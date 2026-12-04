@@ -105,6 +105,51 @@ LLM은 확률·순서·실행 방식을 **바꾸지 않고** 설명만 한다. �
 세션 시작 때의 `allowed_actions` 로 정한다. 멘토링 실행 항목 「자동 점검 모드 허용 범위 초안」이 정해지면
 이 값을 맞춘다.
 
+### 실행기 `ce-exec` (2026-12-04, `executor/CeExec`)
+
+위 약속을 지키는 프로그램이 생겼다. 수집기와 별개의 실행 파일이고(수집기는 읽기만 한다), 설명은 `executor/README.md`.
+`crash_engine diagnose --mode auto --json d.json` 의 결과와 수집기의 `engine-snapshot.json` 을 받아, 사용자가 고른 조치 수준 안에서
+`plan.steps[i].action` 을 실행한다. 실행 전 원복 지점, 실행 후 확인("멈췄던 창이 다시 응답하는가"), 나아지지 않으면 스스로 원복, 전부 로그.
+결과의 `engine_result`(`solved` / `not_solved` / `skipped`)가 `session_report` 의 `result` 값이다.
+
+지금 실행할 줄 아는 동작은 `stop_process` 하나다. 표의 나머지 동작은 필요한 수준만 판정하고 `not_implemented` 로 돌려준다.
+"기다리던 상대 끝내기"(`a_wait_partner_end`)는 멈춘 창이 **지금도 멈춰 있을 때만** 실행한다 — 이미 풀렸거나 닫혔으면 `nothing_to_fix`.
+엔진은 기록으로 판단하고(상대가 누구였나), 실행기는 지금의 상태로 확인한다(아직 멈춰 있나). 실험실 게스트에서 본 결과는 `executor/README.md` 의 표.
+진단의 `weak_evidence` 가 참이면 실행기는 그 진단의 조치를 **수준이 맞아도 스스로 실행하지 않는다**(`weak_evidence` — 사용자가 직접 확인한 `--yes` 일 때만).
+약한 진단에서 할 일은 조치가 아니라 아래의 추가 관찰이다: 관찰로 원인이 가려지면 둘째 진단은 약하지 않고 그 조치가 실행된다.
+이 순서(진단 → 청한 관찰 → 다시 진단 → 고른 수준 안의 첫 단계 → 확인)를 한 명령으로 하는 것이 `ce-exec loop` 다(`executor/CeExec/Loop.cs`).
+엔진을 `crash_engine diagnose <스냅샷> --mode auto --json <파일>` 로 부르고, 진단이 없으면 아무것도 하지 않는다.
+
+### 추가 관찰 — `follow_up` (2026-12-04)
+
+1순위 후보에도 이번 일을 가리키는 기록이 없으면(`weak_evidence: true`) 진단 결과에 `follow_up` 이 붙는다.
+
+```json
+"follow_up": {
+  "checked": ["Windows 이벤트 기록(...): 이 기록 구간에 2건, 그중 InvoiceExport.exe 것 2건", "CPU: 마킹 직전 3분 동안 PC 전체 평균 27.2%, 최고 76.5% · ...", "메모리: ...", "디스크: ..."],
+  "observe": [{"id": "hung_window_waits", "automation": "observe:hung_windows", "level": 0,
+               "label": "응답 없는 창이 지금 무엇을 기다리는지 읽기", "why": "..."}]
+}
+```
+
+- `checked`: 이번 기록에서 확인한 것과 그 값. 수집기가 주지 않은 항목은 적지 않는다("정상"이라고 말하지 않는다).
+- `observe`: 더 읽으면 원인을 가릴 수 있는 것. `automation` 은 위와 같은 문법이고 동작은 항상 `observe`, 수준은 0(읽기 전용)이다.
+  실행기는 `ce-exec observe` 로 그 관찰을 하고, 얻은 것을 **스냅샷의 사본**에 더해 돌려준다. 그 사본으로 `diagnose` 를 다시 부른다.
+
+| 관찰 | 언제 청하나 | 실행기가 하는 일 |
+|---|---|---|
+| `observe:hung_windows` | 증상이 멈춤인데 그 창의 대기 사슬(`hang_waits`)이 기록에 없을 때 | 수집기의 읽기 전용 모드(`BlackBox --watch-hung-windows 13 --json`)로 지금 응답 없는 창과 그 스레드의 대기 사슬을 읽어 `hang_waits.windows` 에 더한다 |
+| `observe:browser_extensions:<chrome\|edge\|brave\|vivaldi\|whale>` | 3순위 안의 `app_busy` 가 브라우저의 확장 프로세스에서 왔고 기록에 확장 목록이 없을 때 — **`needs_permission: true`** | 사용자의 허락(`--allow-observe browser_extensions`)이 있을 때만 수집기의 읽기 전용 모드(`BlackBox --list-browser-extensions <브라우저> --json --mark-time <표시 시각>`)로 프로필의 확장 목록(이름 · 판 · 설치 시각)을 읽어 `browser_extensions` 에 더한다. 허락이 없으면 `not_allowed`, 수집기를 부르지 않는다 |
+
+관찰 뒤의 두 번째 진단에서 사슬에 다른 프로그램이 있으면 규칙 H1 이 그 상대를 후보로 올리고(`wait_other`), 첫 단계가
+`a_wait_partner_end`(`stop_process:<상대>`, 수준 1)가 된다. 표에 없는 관찰은 실행기가 `not_implemented`, `observe` 가 아닌 것은 `refused` 로 돌려준다.
+
+실험실 게스트에서 한 바퀴(12/4 05:10, `office1-loop-observe-wait-message`): 창 감시를 끈 수집기의 기록 → 첫 진단 1순위 백신 56.9%(약한 진단) + `observe:hung_windows`
+→ 실행기가 13초 읽음(1행) → 둘째 진단 1순위 = 실제로 기다리게 한 프로그램 53.6%(약한 진단 아님) → 수준 1 로 끝냄 → 2초 뒤 창이 다시 응답. 표시부터 52초.
+
+`checked` 에는 같은 날 밤부터 두 줄이 더 올 수 있다: "표시한 순간 화면 맨 앞에 있던 프로그램"(스냅샷 `foreground`, 지목 없는 표시일 때)과
+"예전 덤프 파일을 Windows 가 다시 보고한 기록 N건은 이번 일로 세지 않았다"(`events[].stale_report`). 필드의 꼴은 `snapshot_schema.md`.
+
 ## 예시: 파이썬에서 세션 한 바퀴
 
 ```python

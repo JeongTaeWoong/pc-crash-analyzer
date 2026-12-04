@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using BlackBox.Core;
 using BlackBox.Marking;
@@ -28,6 +29,30 @@ public sealed record CollectorHostOptions
 
     /// <summary>커널 ETW 세션 이름(관리자일 때만 쓰임). 같은 이름은 서로 대체되므로 판마다 다르게.</summary>
     public string EtwSessionName { get; init; } = EtwKernelSource.DefaultSessionName;
+
+    /// <summary>
+    /// 시작할 때 수집기 자기 프로세스의 우선순위 등급을 보통 초과로 올릴지 (2026-12-03, CollectorHost.RaiseOwnPriority 의 설명 참고).
+    /// 기본은 끔 — 콘솔판(제품 패키지·실험실)만 켠다. 참여자판은 배포된 판의 동작을 바꾸는 일이라 따로 정한다.
+    /// </summary>
+    public bool RaiseOwnPriority { get; init; }
+
+    /// <summary>
+    /// 응답 없는 창과 그 스레드의 대기 사슬을 지켜볼지 (2026-12-04, HungWindowSource). 읽기만 하고 창 제목은 읽지 않는다.
+    /// 기본은 끔 — 콘솔판(제품 패키지·실험실)만 켠다. 참여자판은 동의서에 적은 수집 항목이 달라지는 일이라 따로 정한다.
+    /// </summary>
+    public bool WatchHungWindows { get; init; }
+
+    /// <summary>
+    /// 브라우저의 크래시 보고서 폴더를 지켜보고, 새 보고서가 생기면 자동 표시할지 (2026-12-04, BrowserCrashReportSource).
+    /// 파일의 수 · 크기 · 시각만 보고 내용은 열지 않는다. 기본은 끔 — WatchHungWindows 와 같은 까닭으로 콘솔판만 켠다.
+    /// </summary>
+    public bool WatchBrowserCrashReports { get; init; }
+
+    /// <summary>
+    /// 브라우저의 프로세스가 크래시의 종료 코드로 끝나면 자동 표시할지 (2026-12-04, CrashExitCodes). 새로 수집하는 것은 없다 —
+    /// 이미 버퍼에 적던 종료 코드를 자동 표시 조건으로 쓸 뿐이다. 기본은 끔 — 자동 표시가 늘어나는 일이라 콘솔판만 켠다.
+    /// </summary>
+    public bool MarkOnCrashExitCodes { get; init; }
 }
 
 /// <summary>
@@ -45,6 +70,8 @@ public sealed class CollectorHost : IDisposable
     public ProcessListSource Processes { get; }
     public ResourceSource Resources { get; }
     public EtwKernelSource Etw { get; }
+    public HungWindowSource? HungWindows { get; }
+    public BrowserCrashReportSource? BrowserCrashReports { get; }
     public MinuteRollup Rollup { get; }
     public BlackBoxConfig Config { get; }
     public MarkService Marks { get; }
@@ -69,7 +96,14 @@ public sealed class CollectorHost : IDisposable
         Processes = new ProcessListSource(Strategy);
         Resources = new ResourceSource();
         Etw = new EtwKernelSource(Options.StripCommandLineArgs, Options.EtwSessionName);
-        _sources = new ISignalSource[] { EventLog, Sensors, Processes, Resources, Etw };
+        // 12/4: 응답 없는 창과 그 스레드의 대기 사슬 — 멈춘 프로그램이 "무엇을 기다렸나"는 멈춰 있는 동안에만 읽을 수 있다
+        if (Options.WatchHungWindows) HungWindows = new HungWindowSource();
+        // 12/4: 브라우저의 크래시 보고서 폴더 — 탭 · 창 크래시는 이벤트 로그에 남지 않는다
+        if (Options.WatchBrowserCrashReports) BrowserCrashReports = new BrowserCrashReportSource();
+        var sources = new List<ISignalSource> { EventLog, Sensors, Processes, Resources, Etw };
+        if (HungWindows != null) sources.Add(HungWindows);
+        if (BrowserCrashReports != null) sources.Add(BrowserCrashReports);
+        _sources = sources.ToArray();
         Rollup = new MinuteRollup(TimeSpan.FromHours(24));
         Config = BlackBoxConfig.Load();
         var snapshotter = new StateSnapshotter(Sensors);
@@ -87,6 +121,13 @@ public sealed class CollectorHost : IDisposable
         log ??= Console.WriteLine;
         StartedAt = DateTimeOffset.Now;
 
+        if (Options.RaiseOwnPriority)
+        {
+            var prio = RaiseOwnPriority();
+            Statuses.Add(prio);
+            log($"[source] {Json.Serialize(prio)}");
+        }
+
         foreach (var source in _sources)
         {
             source.OnSignal += Buffer.Append;
@@ -103,12 +144,42 @@ public sealed class CollectorHost : IDisposable
 
         // 자동 감지: 구독 중인 이벤트(= 전부 크래시/전원/디스플레이/WHEA 계열)는 수신 즉시 자동 마킹
         EventLog.OnTrigger += Marks.OnAutoTrigger;
+        if (BrowserCrashReports != null) BrowserCrashReports.OnTrigger += Marks.OnAutoTrigger;
+        if (Options.MarkOnCrashExitCodes) Etw.OnTrigger += Marks.OnAutoTrigger;
 
         if (Options.ReplaySinceBoot)
         {
             var dumped = DumpedRecordIds(Options.DumpRoot);
             ReplayedSinceBoot = EventLog.ReplaySinceBoot(dumped.Contains);
             log($"[boot] 이번 부팅 이후 기록 재생 {ReplayedSinceBoot}건 (41·BugCheck·WHEA, 이미 덤프한 {dumped.Count}건 제외)");
+        }
+    }
+
+    /// <summary>
+    /// 수집기 '자기 프로세스'의 우선순위 등급을 보통 초과(AboveNormal)로 올린다 (2026-12-03). 다른 프로세스·시스템 설정은 건드리지 않는다.
+    ///
+    /// 왜: 블랙박스는 PC 가 굳었을 때 기록해야 하는데, 굳게 만든 프로그램과 같은 우선순위로는 그 순간에 CPU 를 얻지 못한다.
+    /// 12/3 웹 사례(실험실 게스트, 코어 4개): Edge 158 의 한 탭이 코어마다 워커를 돌리자 그 스레드들이 우선순위 10(기본 8 + 올림)으로
+    /// 돌았고, 옆에서 보통 우선순위로 돈 25ms 짜리 작업이 1.9~6.5초 걸렸다(70~260배). 같은 페이지를 Whale 5.41 로 열면
+    /// 스레드는 8 이었고 같은 작업은 72~171ms 였다. 수집기는 평소 CPU 를 거의 쓰지 않으므로(표본 수집) 등급을 올려도
+    /// 다른 프로그램에 주는 영향은 작다 — 작업 관리자가 높은 우선순위로 도는 것과 같은 이유다.
+    /// 실패하면(권한·정책) 그 사실을 기록하고 그대로 계속한다. 이미 그 이상이면 내리지 않는다.
+    /// </summary>
+    private static SourceStatus RaiseOwnPriority()
+    {
+        try
+        {
+            using var me = Process.GetCurrentProcess();
+            var before = me.PriorityClass;
+            if (before is ProcessPriorityClass.AboveNormal or ProcessPriorityClass.High or ProcessPriorityClass.RealTime)
+                return SourceStatus.Ok("priority", $"{before} (그대로 둠)");
+            me.PriorityClass = ProcessPriorityClass.AboveNormal;
+            me.Refresh();
+            return SourceStatus.Ok("priority", $"{before} -> {me.PriorityClass}");
+        }
+        catch (Exception ex)
+        {
+            return SourceStatus.Unavailable("priority", $"{ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -136,6 +207,8 @@ public sealed class CollectorHost : IDisposable
         if (!_started) return;
         _started = false;
         try { EventLog.OnTrigger -= Marks.OnAutoTrigger; } catch { }
+        try { if (BrowserCrashReports != null) BrowserCrashReports.OnTrigger -= Marks.OnAutoTrigger; } catch { }
+        try { if (Options.MarkOnCrashExitCodes) Etw.OnTrigger -= Marks.OnAutoTrigger; } catch { }
         Marks.Drain(drain);
         foreach (var source in _sources)
         {

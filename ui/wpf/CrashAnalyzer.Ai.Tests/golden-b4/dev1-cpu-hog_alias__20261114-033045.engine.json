@@ -1,0 +1,726 @@
+{
+ "candidates": [
+  {
+   "category": "other_sw",
+   "confidence": 0.432124,
+   "evidence": [
+    {
+     "contribution": 0.471154,
+     "detail": "마킹 직전 약 3분 가운데 측정 2회(약 60초)에 걸쳐 CPU 를 평균 78.6%, 최대 99.5% 썼습니다 (같은 구간 PC 전체 최대 100.0%).",
+     "kind": "coexist"
+    },
+    {
+     "contribution": 0.0673077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "other_sw:scanbridge",
+   "in_focus": false,
+   "label": "scanbridge",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.340212,
+   "product": "scanbridge",
+   "score": 0.538462,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0.7,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.1,
+    "time_correlation": 0
+   },
+   "stage": 0,
+   "subject": "scanbridge"
+  },
+  {
+   "category": "antivirus",
+   "confidence": 0.254944,
+   "evidence": [
+    {
+     "contribution": 0.235577,
+     "detail": "실시간 감시가 켜져 있습니다.",
+     "kind": "coexist"
+    },
+    {
+     "contribution": 0.100962,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "antivirus:windows_defender",
+   "in_focus": true,
+   "label": "Microsoft Defender (Windows Defender)",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.212632,
+   "product": "Microsoft Defender",
+   "score": 0.336538,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0.35,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.15,
+    "time_correlation": 0
+   },
+   "stage": 1,
+   "subject": "Windows Defender"
+  },
+  {
+   "category": "other_sw",
+   "confidence": 0.227481,
+   "evidence": [
+    {
+     "contribution": 0.095367,
+     "detail": "증상 시작 직전에 설치되었습니다 (2026-11-12T00:00:00+09:00, 2.56.0.4).",
+     "kind": "time_corr",
+     "time": "2026-11-12T00:00:00+09:00"
+    },
+    {
+     "contribution": 0.0673077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "other_sw:git",
+   "in_focus": false,
+   "label": "Git",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.102781,
+   "product": "Git",
+   "score": 0.162675,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.1,
+    "time_correlation": 0.157431
+   },
+   "stage": 0,
+   "subject": "Git"
+  },
+  {
+   "category": "other_sw",
+   "confidence": 0.227481,
+   "evidence": [
+    {
+     "contribution": 0.095367,
+     "detail": "증상 시작 직전에 설치되었습니다 (2026-11-12T00:00:00+09:00, 4.7.2).",
+     "kind": "time_corr",
+     "time": "2026-11-12T00:00:00+09:00"
+    },
+    {
+     "contribution": 0.0673077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "other_sw:godot_engine",
+   "in_focus": false,
+   "label": "Godot Engine",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.102781,
+   "product": "Godot Engine",
+   "score": 0.162675,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.1,
+    "time_correlation": 0.157431
+   },
+   "stage": 0,
+   "subject": "Godot Engine"
+  },
+  {
+   "category": "other_sw",
+   "confidence": 0.216183,
+   "evidence": [
+    {
+     "contribution": 0.0238417,
+     "detail": "증상 시작 직전에 설치되었습니다 (2026-11-12T00:00:00+09:00, 157.0.4341.46). 자동 업데이트 프로그램이라 시간 상관 가중을 낮췄습니다.",
+     "kind": "time_corr",
+     "time": "2026-11-12T00:00:00+09:00"
+    },
+    {
+     "contribution": 0.0673077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "other_sw:microsoft_edge",
+   "in_focus": false,
+   "label": "Microsoft Edge",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.0575902,
+   "product": "Microsoft Edge",
+   "score": 0.0911494,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.1,
+    "time_correlation": 0.0393578
+   },
+   "stage": 0,
+   "subject": "Microsoft Edge"
+  },
+  {
+   "category": "other_sw",
+   "confidence": 0.216183,
+   "evidence": [
+    {
+     "contribution": 0.0238417,
+     "detail": "증상 시작 직전에 설치되었습니다 (2026-11-12T00:00:00+09:00, 1.145.2). 자동 업데이트 프로그램이라 시간 상관 가중을 낮췄습니다.",
+     "kind": "time_corr",
+     "time": "2026-11-12T00:00:00+09:00"
+    },
+    {
+     "contribution": 0.0673077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "other_sw:microsoft_visual_studio_code_(user)",
+   "in_focus": false,
+   "label": "Microsoft Visual Studio Code (User)",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.0575902,
+   "product": "Microsoft Visual Studio Code",
+   "score": 0.0911494,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.1,
+    "time_correlation": 0.0393578
+   },
+   "stage": 0,
+   "subject": "Microsoft Visual Studio Code (User)"
+  },
+  {
+   "category": "thermal",
+   "confidence": 0.214799,
+   "evidence": [
+    {
+     "contribution": 0,
+     "detail": "센서 값을 읽을 수 없어 온도는 확인 불가입니다.",
+     "kind": "sensor"
+    },
+    {
+     "contribution": 0.0823846,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "thermal:thermal",
+   "in_focus": true,
+   "label": "냉각·온도 문제(스로틀링)",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0520524,
+   "product": "냉각·온도 문제(스로틀링)",
+   "score": 0.0823846,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.14,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "thermal"
+  },
+  {
+   "category": "storage",
+   "confidence": 0.210151,
+   "evidence": [
+    {
+     "contribution": 0.0529615,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "storage:storage",
+   "in_focus": true,
+   "label": "저장장치 이상",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0334622,
+   "product": "저장장치 이상",
+   "score": 0.0529615,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.09,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "storage"
+  },
+  {
+   "category": "memory",
+   "confidence": 0.207363,
+   "evidence": [
+    {
+     "contribution": 0.0353077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "memory:memory",
+   "in_focus": true,
+   "label": "메모리 이상",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0223082,
+   "product": "메모리 이상",
+   "score": 0.0353077,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.06,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "memory"
+  },
+  {
+   "category": "connection",
+   "confidence": 0.204574,
+   "evidence": [
+    {
+     "contribution": 0.0176538,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "connection:connection",
+   "in_focus": true,
+   "label": "케이블·장착 접촉 불량",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0111541,
+   "product": "케이블·장착 접촉 불량",
+   "score": 0.0176538,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.03,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "connection"
+  },
+  {
+   "category": "power",
+   "confidence": 0.203645,
+   "evidence": [
+    {
+     "contribution": 0.0117692,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "power:power",
+   "in_focus": true,
+   "label": "전원·전력 공급 문제",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.00743605,
+   "product": "전원·전력 공급 문제",
+   "score": 0.0117692,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.02,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "power"
+  }
+ ],
+ "layer": {
+  "confidence": 0.363214,
+  "evidence": [],
+  "probability": {
+   "DRIVER": 0.307692,
+   "HW": 0.307692,
+   "SW": 0.384615
+  },
+  "top": "SW"
+ },
+ "notes": [
+  "1순위 후보는 지원 범위 밖(일반 소프트웨어)입니다. 원인 판정은 그대로 제공하지만 해결 안내는 일반 안내 수준입니다."
+ ],
+ "plan": {
+  "engine": "v1",
+  "expected_cost_minutes": 7.24344,
+  "expected_cost_seconds": 434.606,
+  "expected_total_seconds": 1054.63,
+  "expected_trials": 3.40112,
+  "resolved_probability": 0.913886,
+  "steps": [
+   {
+    "action": {
+     "action_id": "a_stop_process",
+     "automation": "stop_process:scanbridge",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "의심 프로그램 종료",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "프로그램을 다시 실행합니다.",
+     "steps": [
+      "트레이 아이콘 또는 작업 관리자에서 해당 프로그램을 완전히 종료합니다.",
+      "대상 프로그램을 다시 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_stop_process",
+    "advice": "해당 프로그램을 종료한 상태로 재현해 보세요.",
+    "check_id": "pause_other_sw@other_sw:scanbridge",
+    "cost_seconds": 60,
+    "covered_probability": 0.346656,
+    "covers": [
+     "other_sw:scanbridge"
+    ],
+    "group": false,
+    "label": "의심 프로그램 종료",
+    "reach_probability": 1,
+    "reliability": 0.8,
+    "success_probability": 0.277325,
+    "target": "scanbridge"
+   },
+   {
+    "action": {
+     "action_id": "a_av_pause",
+     "automation": "av_realtime:Microsoft Defender:pause:600",
+     "execution": "guide",
+     "kind": "toggle_setting",
+     "label": "백신 실시간 감시 10분 일시 중지",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "medium",
+     "rollback": "10분 뒤 자동으로 다시 켜지며, 직접 다시 켜도 됩니다.",
+     "steps": [
+      "백신 설정에서 실시간 감시를 10분만 일시 중지합니다. 삭제하지 마세요.",
+      "그 사이 대상 프로그램을 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_av_pause",
+    "advice": "백신의 실시간 감시를 10분만 일시 중지하고 재현해 보세요. 삭제하지 마세요.",
+    "check_id": "av_pause@antivirus:windows_defender",
+    "cost_seconds": 120,
+    "covered_probability": 0.21666,
+    "covers": [
+     "antivirus:windows_defender"
+    ],
+    "group": false,
+    "label": "백신 실시간 감시 일시 중지",
+    "reach_probability": 0.722675,
+    "reliability": 0.85,
+    "success_probability": 0.184161,
+    "target": "Microsoft Defender (Windows Defender)"
+   },
+   {
+    "action": {
+     "action_id": "a_stop_process",
+     "automation": "stop_process:Git",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "의심 프로그램 종료",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "프로그램을 다시 실행합니다.",
+     "steps": [
+      "트레이 아이콘 또는 작업 관리자에서 해당 프로그램을 완전히 종료합니다.",
+      "대상 프로그램을 다시 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_stop_process",
+    "advice": "해당 프로그램을 종료한 상태로 재현해 보세요.",
+    "check_id": "pause_other_sw@other_sw:git",
+    "cost_seconds": 60,
+    "covered_probability": 0.104728,
+    "covers": [
+     "other_sw:git"
+    ],
+    "group": false,
+    "label": "의심 프로그램 종료",
+    "reach_probability": 0.538514,
+    "reliability": 0.8,
+    "success_probability": 0.0837826,
+    "target": "Git"
+   },
+   {
+    "action": {
+     "action_id": "a_stop_process",
+     "automation": "stop_process:Godot Engine",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "의심 프로그램 종료",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "프로그램을 다시 실행합니다.",
+     "steps": [
+      "트레이 아이콘 또는 작업 관리자에서 해당 프로그램을 완전히 종료합니다.",
+      "대상 프로그램을 다시 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_stop_process",
+    "advice": "해당 프로그램을 종료한 상태로 재현해 보세요.",
+    "check_id": "pause_other_sw@other_sw:godot_engine",
+    "cost_seconds": 60,
+    "covered_probability": 0.104728,
+    "covers": [
+     "other_sw:godot_engine"
+    ],
+    "group": false,
+    "label": "의심 프로그램 종료",
+    "reach_probability": 0.454732,
+    "reliability": 0.8,
+    "success_probability": 0.0837826,
+    "target": "Godot Engine"
+   },
+   {
+    "action": {
+     "action_id": "a_clean_boot",
+     "automation": "clean_boot:on",
+     "execution": "guide",
+     "kind": "toggle_setting",
+     "label": "클린 부트",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": true,
+     "reversible": true,
+     "risk": "medium",
+     "rollback": "msconfig에서 '모든 서비스 사용', 시작 프로그램을 다시 켜고 재부팅합니다.",
+     "steps": [
+      "msconfig에서 'Microsoft 서비스 모두 숨기기'를 체크한 뒤 나머지 서비스를 끕니다.",
+      "작업 관리자 시작 프로그램을 모두 끄고 재부팅합니다.",
+      "대상 프로그램에서 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_clean_boot",
+    "advice": "Microsoft 서비스를 제외한 모든 서비스와 시작 프로그램을 끄고 재부팅해 재현해 보세요. 소프트웨어 충돌 전체를 한 번에 가릅니다.",
+    "check_id": "clean_boot",
+    "cost_seconds": 480,
+    "covered_probability": 0.890135,
+    "covers": [
+     "other_sw:scanbridge",
+     "antivirus:windows_defender",
+     "other_sw:git",
+     "other_sw:godot_engine",
+     "other_sw:microsoft_edge",
+     "other_sw:microsoft_visual_studio_code_(user)"
+    ],
+    "group": true,
+    "label": "클린 부트(서드파티 전체 중지)",
+    "reach_probability": 0.370949,
+    "reliability": 0.92,
+    "success_probability": 0.240197,
+    "target": "후보 6건"
+   },
+   {
+    "action": {
+     "action_id": "a_fan_curve",
+     "automation": "fan_curve:aggressive",
+     "execution": "guide",
+     "kind": "toggle_setting",
+     "label": "팬 속도를 높게 조정",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "팬 설정을 원래 프로필로 되돌립니다.",
+     "steps": [
+      "메인보드·그래픽카드 유틸에서 팬 커브를 '성능' 또는 더 높은 속도로 바꿉니다.",
+      "같은 작업으로 온도와 증상을 다시 확인합니다."
+     ]
+    },
+    "action_id": "a_fan_curve",
+    "advice": "케이스를 열지 않고 팬 속도만 높여서 같은 작업을 해 보세요. 증상이 줄면 냉각 문제입니다.",
+    "check_id": "fan_curve_test@thermal:thermal",
+    "cost_seconds": 300,
+    "covered_probability": 0.0530384,
+    "covers": [
+     "thermal:thermal"
+    ],
+    "group": false,
+    "label": "팬 속도 높여 재현",
+    "reach_probability": 0.130752,
+    "reliability": 0.7,
+    "success_probability": 0.0371269,
+    "target": "냉각·온도 문제(스로틀링)"
+   },
+   {
+    "action": {
+     "action_id": "a_stop_process",
+     "automation": "stop_process:Microsoft Edge",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "의심 프로그램 종료",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "프로그램을 다시 실행합니다.",
+     "steps": [
+      "트레이 아이콘 또는 작업 관리자에서 해당 프로그램을 완전히 종료합니다.",
+      "대상 프로그램을 다시 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_stop_process",
+    "advice": "해당 프로그램을 종료한 상태로 재현해 보세요.",
+    "check_id": "pause_other_sw@other_sw:microsoft_edge",
+    "cost_seconds": 60,
+    "covered_probability": 0.0586811,
+    "covers": [
+     "other_sw:microsoft_edge"
+    ],
+    "group": false,
+    "label": "의심 프로그램 종료",
+    "reach_probability": 0.093625,
+    "reliability": 0.8,
+    "success_probability": 0.00375559,
+    "target": "Microsoft Edge"
+   },
+   {
+    "action": {
+     "action_id": "a_stop_process",
+     "automation": "stop_process:Microsoft Visual Studio Code (User)",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "의심 프로그램 종료",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "프로그램을 다시 실행합니다.",
+     "steps": [
+      "트레이 아이콘 또는 작업 관리자에서 해당 프로그램을 완전히 종료합니다.",
+      "대상 프로그램을 다시 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_stop_process",
+    "advice": "해당 프로그램을 종료한 상태로 재현해 보세요.",
+    "check_id": "pause_other_sw@other_sw:microsoft_visual_studio_code_(user)",
+    "cost_seconds": 60,
+    "covered_probability": 0.0586811,
+    "covers": [
+     "other_sw:microsoft_visual_studio_code_(user)"
+    ],
+    "group": false,
+    "label": "의심 프로그램 종료",
+    "reach_probability": 0.0898694,
+    "reliability": 0.8,
+    "success_probability": 0.00375559,
+    "target": "Microsoft Visual Studio Code (User)"
+   }
+  ]
+ },
+ "policy": {
+  "allowed_actions": [],
+  "mode": "guide"
+ },
+ "skipped": [],
+ "snapshot_id": "20261114-033527-manual",
+ "symptom": "slow",
+ "target_process": "",
+ "warnings": [
+  "센서 값 확인 불가: 하드웨어 판정 신뢰도를 낮춰 표시했습니다.",
+  "베이스라인 스냅샷 없음: '무엇이 바뀌었는가'는 설치 이력만으로 추정했습니다."
+ ],
+ "weak_evidence": false
+}

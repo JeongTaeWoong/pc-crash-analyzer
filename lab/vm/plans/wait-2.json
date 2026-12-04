@@ -1,0 +1,105 @@
+{
+  "note": "Loop, follow-up observation and auto-detection session, written 2026-12-04 03:30. DEVELOPMENT runs, Windows 11 root, ONE VM at a time. Needs the payload built after 03:25 on 12/4 (the engine and exec folders in the payload; the collector with thread_seen, browser-crash-reports and the --json watch mode; FaultLab with 'stay'). (1) loop-wait-*: the whole loop inside the guest - mark, dump, engine diagnosis, executor at the level the scenario gives, verification, restore. Level 1 must end the partner and the window must answer again; level 0 must end nothing. (2) loop-observe-wait-*: the collector runs WITHOUT the hung-window source, so the first diagnosis has nothing that points at a cause and asks for an observation (follow_up.observe); ce-exec observe reads the wait chain while the window is still hung, the second diagnosis names the partner, level 1 ends it. (3) web-*-tab-crash-auto: nobody marks; the collector must notice the browser's new crash report and dump by itself (kind crash-browser-report). web-chrome-tab-crash with the user's mark is in for what happens when both come. (4) hang with the new payload (thread_seen: a window thread that sleeps), and video1 hang-wait-process again (in plan wait-1 that run produced only kernel-live dumps of the GPU partition guest). Plan wait-1 itself ran to its end at 04:20 with the 02:55 payload: 14 done, 1 failed.",
+  "jobs": [
+    {
+      "id": "wait2-01",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-wait-message",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait2-02",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-observe-wait-message",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait2-03",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-chrome-tab-crash-auto",
+      "repeat": true
+    },
+    {
+      "id": "wait2-04",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-wait-message-lv0",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait2-05",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "hang",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait2-06",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-observe-wait-mutex",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait2-07",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-wait-process",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait2-08",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-firefox-tab-crash-auto",
+      "repeat": true
+    },
+    {
+      "id": "wait2-09",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-edge-tab-crash-auto",
+      "repeat": true
+    },
+    {
+      "id": "wait2-10",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-chrome-tab-crash",
+      "repeat": true
+    },
+    {
+      "id": "wait2-11",
+      "name": "dev1",
+      "from": "bundle-dev",
+      "case": "loop-observe-wait-message",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait2-17",
+      "name": "video1",
+      "from": "bundle-video",
+      "case": "hang-wait-process",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    }
+  ]
+}

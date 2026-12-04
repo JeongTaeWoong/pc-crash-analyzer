@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>사내 결재 - 문서 작성</title>
+<!-- Lab page (2026-12-03): the script of this tab never returns after ?start= seconds (default 10), so the page stops
+     answering ("page unresponsive"). One CPU core is busy for as long as the tab lives. No network.
+     ?warm=N (2026-12-03 afternoon, default off): until then the page works N ms in every 100 ms, like a web app that
+     saves or polls in the background - so its process is already in the collector's CPU list before it stops answering. -->
+<body style="font-family:sans-serif">
+<h3>결재 문서</h3><textarea rows="6" cols="60">내용을 입력하세요</textarea><p id="s">자동 저장 대기</p>
+<script>
+const start = +(new URLSearchParams(location.search).get('start') || 10);
+const warm = +(new URLSearchParams(location.search).get('warm') || 0);
+if (warm > 0) setInterval(() => { const t = performance.now(); let x = 0; while (performance.now() - t < warm) { x = (x + Math.sqrt(x + 1)) % 1e9; } }, 100);
+setTimeout(() => { document.getElementById('s').textContent = '자동 저장 중…'; let x = 0; for (;;) { x = (x + Math.sqrt(x + 1)) % 1e9; } }, start * 1000);
+</script>

@@ -88,7 +88,9 @@ public sealed class EventLogSource : ISignalSource
         //  1002: [0]앱 [2]PID(16진) [5]앱 경로 [6]ReportId
         //  41(Kernel-Power): [0]BugcheckCode [5]SleepInProgress [6]PowerButtonTimestamp (10/29 XML 로 이름 확인)
         //  1001 LiveKernelEvent: [5]P1 = 라이브 덤프 코드(예 "141")
-        string? pname = null, module = null, modulePath = null, exc = null, reportId = null, werType = null;
+        //  1001 AppHangXProcB1: [10]P6 = 기다리던 상대의 실행 파일 이름 (12/4 — P1=[5] · P4=[8] 에서 이어 센 자리. 실험실 기록의 메시지에서는
+        //                       "P6: 상대.exe" 를 5건 확인했고, 속성 자리로 읽은 값은 실험실 다음 회차에서 확인한다)
+        string? pname = null, module = null, modulePath = null, exc = null, reportId = null, werType = null, waitingOn = null;
         int? pid = null;
         EventDetail? detail = null;
         try
@@ -101,11 +103,19 @@ public sealed class EventLogSource : ISignalSource
                     pid = ParsePid(Val(p, 8)); modulePath = Str(p, 11); reportId = Str(p, 12);
                     break;
                 case ("Application", 1001):
-                    werType = Str(p, 2); pname = Str(p, 5); module = Str(p, 8);
+                    werType = Str(p, 2); pname = Str(p, 5);
+                    module = TriggerClassifier.WerP4IsModule(werType) ? Str(p, 8) : null; // P4가 모듈이 아닌 유형(라이브 덤프·응답 없음) 제외
                     if (werType?.StartsWith("LiveKernelEvent", StringComparison.OrdinalIgnoreCase) == true)
                     {
-                        detail = new EventDetail(LiveKernelCode: pname);
+                        // 붙은 덤프 파일 이름의 날짜 → 예전 보고서를 다시 보낸 것인지 가린다(TriggerClassifier.LiveReportFileTime)
+                        DateTime? fileAt = TriggerClassifier.LiveReportFileTime(msg);
+                        double? ageHours = fileAt is { } ft && rec.TimeCreated is { } tc ? (tc - ft).TotalHours : null;
+                        detail = new EventDetail(LiveKernelCode: pname, ReportFileTime: fileAt, ReportAgeHours: ageHours);
                         pname = $"LiveKernelEvent 0x{pname}"; // 프로세스 이름이 아니다 — 엔진이 앱 크래시로 세지 않게
+                    }
+                    else if (TriggerClassifier.WerNamesWaitedProcess(werType))
+                    {
+                        waitingOn = WaitedProcess(Str(p, 10), msg, pname);
                     }
                     break;
                 case ("Application", 1002):
@@ -134,6 +144,9 @@ public sealed class EventLogSource : ISignalSource
             bugcheckCode = detail?.BugcheckCode,
             sleepInProgress = detail?.SleepInProgress,
             powerButtonHeld = detail?.BugcheckCode != null ? detail.PowerButtonHeld : (bool?)null,
+            waitingOnProcess = waitingOn,
+            reportFileAt = detail?.ReportFileTime,
+            staleReport = detail?.ReportAgeHours is > TriggerClassifier.StaleReportHours ? true : (bool?)null,
             recordId = rec.RecordId,
             eventTime = rec.TimeCreated,
             message = msg,
@@ -142,9 +155,24 @@ public sealed class EventLogSource : ISignalSource
         var cls = TriggerClassifier.Classify(logName, rec.Id, rec.ProviderName, werType, detail);
         EventLogTrigger? trigger = cls.IsTrigger
             ? new EventLogTrigger(receivedAt, logName, rec.Id, rec.ProviderName, rec.TimeCreated, msg, pname, pid, module, cls.Kind!,
-                werType, exc, modulePath, reportId, cls, rec.RecordId)
+                werType, exc, modulePath, reportId, cls, rec.RecordId, waitingOn)
             : null;
         return (payload, cls, trigger);
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex P6InMessage = new(@"P6:\s*(\S+\.exe)\s+P7:", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>
+    /// 응답 없음 보고(AppHangXProc…)가 적은 '기다리던 상대'. 속성 자리([10])의 값이 실행 파일 이름이면 그것을, 아니면 메시지의 "P6: 이름.exe" 를 쓴다.
+    /// 둘 다 아니거나 멈춘 프로그램 자신이면 null — 적을 것이 없으면 적지 않는다. 이름만 읽는다(경로 없음).
+    /// </summary>
+    public static string? WaitedProcess(string? property, string? message, string? hungProcess)
+    {
+        string? name = null;
+        if (property is { Length: > 4 } pv && pv.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && pv.IndexOfAny(new[] { ' ', '/', (char)92 }) < 0) name = pv;
+        else if (message != null && P6InMessage.Match(message) is { Success: true } m) name = m.Groups[1].Value;
+        if (name == null || string.Equals(name, hungProcess, StringComparison.OrdinalIgnoreCase)) return null;
+        return name;
     }
 
     /// <summary>

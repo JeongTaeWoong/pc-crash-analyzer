@@ -1,0 +1,32 @@
+# Development set of 2026-12-03 (night + noon): the usable cases made that day on the Windows 11 root.
+# 13 incidents of the post-hoc agent sessions (agent-1, agent-2 - the product's answer next to the agent's),
+# 12 web-browser cases of session web-1, 2 Naver Whale cases. For development only - never a reported number:
+# engine rules and the collector summary were changed after reading these very cases (rules_rationale 11, 12).
+# family / culprit are comments; the loader reads the id only.
+dev1-real-npp-column/20261203-022029               # agent-1  notepad++.exe
+dev1-cpu-hog+alias/20261203-022531                 # agent-1  ScanBridge.exe
+dev1-web-edge-tab-oom/20261203-023225              # agent-1  msedge.exe (the mark said "edge.exe")
+dev1-mem-pressure+alias/20261203-023813            # agent-1  UpdateNotifier.exe
+dev1-real-node-rmsync/20261203-024525              # agent-1  node.exe
+dev1-sys-defender-scan/20261203-030713             # agent-1  MsMpEng.exe (system work)
+dev1-idle/20261203-031428                          # agent-1  none
+dev1-web-edge-tab-oom/20261203-032425              # agent-2  msedge.exe
+dev1-crash-plugin+alias/20261203-033151            # agent-2  nsdeskew64.dll
+dev1-real-node-rmsync/20261203-033735              # agent-2  node.exe
+dev1-hang+alias/20261203-034341                    # agent-2  BackupScheduler.exe
+dev1-web-edge-tab-crash/20261203-035121            # agent-2  msedge.exe
+dev1-real-npp-column/20261203-035752               # agent-2  notepad++.exe
+office1-web-chrome-tab-crash/20261203-022847       # web-1    chrome.exe
+office1-web-chrome-tab-hang/20261203-023309        # web-1    chrome.exe
+office1-web-chrome-tab-cpu/20261203-023831         # web-1    chrome.exe
+office1-busy-web-mem-pressure+alias/20261203-024351 # web-1   ChartRenderHost.exe (Chrome is NOT the culprit)
+office1-web-chrome-many-tabs/20261203-024948       # web-1    chrome.exe (the user's 24 tabs)
+office1-web-chrome-open/20261203-025554            # web-1    none
+office1-web-chrome-browser-crash/20261203-030132   # web-1    chrome.exe
+office1-web-edge-tab-oom/20261203-030559           # web-1    msedge.exe
+office1-web-chrome-tab-leak/20261203-031642        # web-1    chrome.exe
+office1-web-edge-tab-crash/20261203-032229         # web-1    msedge.exe
+office1-web-firefox-tab-hang/20261203-032653       # web-1    firefox.exe
+office1-web-chrome-gpu-crash/20261203-033212       # web-1    chrome.exe (GPU process)
+try1-web-whale-tab-oom/20261203-115208             # whale    whale.exe
+try1-web-whale-tab-crash/20261203-115541           # whale    whale.exe

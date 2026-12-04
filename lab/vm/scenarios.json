@@ -1,0 +1,951 @@
+{
+  "schema": 2,
+  "note": "Scenarios a case run can play inside a lab guest (lab/vm/case.ps1, guest side lab/vm/guest-case.ps1). Added 2026-11-12. kind = launch (start every program installed in the clone one after another while the collector runs, then one manual mark: a 'nothing is wrong' case plus a check that the programs start), idle (nothing is started except the -Open programs; the collector runs idle_sec, then one manual mark - made to see what a clone does on its own, e.g. the LiveKernelEvent 0x193 of GPU clones) or fault (collector/experiments/FaultLab injects a known problem into its own process). truth = what the engine and the agent should find; it is known because the problem was injected, so confidence is 'injected' (a fourth label next to official / user / guess of docs/conflict-test-plan.md - proposed here, not agreed yet). The cause_category words below are descriptive; their mapping to the engine's categories is not decided. mem_percent = how much of the guest's memory the leak takes. Rules added after the first session (schema 2, 2026-11-12 evening): mark.wait_for = the line FaultLab prints when the load is really running (LOAD_AT, LOAD_READY_AT) - the mark is sent after_sec after THAT line, not after the process was started (a slow guest needed 80 s just to load the test program, so the dump held no fault). expect_dump_kind = the dump the scenario must produce (prefix of the collector's dump kind); any other dump does not count. fault.ok_exit = exit codes of FaultLab that mean the fault was really made. On a slowed-down profile (CPU cap or disk limit) every wait is multiplied by slow_factor.",
+  "defaults": { "warmup_sec": 90, "launch_sec": 25, "open_gap_sec": 8, "wait_dump_sec": 150, "slow_factor": 3 },
+  "scenarios": {
+    "baseline": {
+      "kind": "launch", "expect_dump_kind": "manual",
+      "title": "No fault: every installed program is started once, then a manual mark",
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "a healthy run; any crash event that shows up is a real finding and must be looked at by hand" }
+    },
+    "idle": {
+      "kind": "idle", "idle_sec": 300, "expect_dump_kind": "manual",
+      "title": "No fault and no program started (except -Open): the collector watches an idle desktop for 5 minutes, then a manual mark",
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "made to tell apart what a clone does on its own from what a program causes" }
+    },
+    "idle-late": {
+      "kind": "idle", "idle_sec": 300, "pre_collector_sec": 180, "expect_dump_kind": "manual",
+      "title": "idle, but the collector starts 3 minutes later than usual",
+      "note": "Added 2026-11-13. In two sessions every run on a GPU clone (design1, video1) had LiveKernelEvent 0x193 (WATCHDOG report) 111-115 s after the collector started, also with no program started; no run on a clone without a GPU partition had one. That does not say whether the collector sets it off or the clone does it on its own a fixed time after logon. Here the collector starts 180 s later: result.json boot_at and live_kernel_events show whether the event moved with the collector.",
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "an experiment about the clone, not an evaluation case" }
+    },
+    "crash-dotnet": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "crash",
+      "title": "A program ends with an unhandled exception 15 s after it starts",
+      "fault": { "mode": "crash-c", "args": [], "timeout_sec": 120 },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "FaultLab.exe" }
+    },
+    "crash-plugin": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "crash",
+      "title": "A program crashes inside a third-party DLL (access violation in FaultPlugin.dll)",
+      "fault": { "mode": "plugin", "args": [], "timeout_sec": 120, "ok_exit": [ 0 ] },
+      "truth": { "symptom": "app_crash", "cause_category": "third_party_module", "culprit": "FaultPlugin.dll", "note": "faulting process FaultHost.exe" }
+    },
+    "hang": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "hang",
+      "title": "A window stops responding and Windows reports it (event 1002)",
+      "fault": { "mode": "hang-report", "args": [ 60, 6 ], "timeout_sec": 180 },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "FaultLab.exe" }
+    },
+    "mem-pressure": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program takes most of the memory while other programs are open; the user marks 'slow'",
+      "fault": { "mode": "leak", "mem_percent": 85, "args_after_mb": [ 100 ], "timeout_sec": 400, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_READY_AT", "after_sec": 20, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "memory_pressure", "culprit": "FaultLab.exe" }
+    },
+    "cpu-hog": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program uses every CPU core for 100 s; the user marks 'slow'",
+      "fault": { "mode": "cpu", "args": [ 100 ], "timeout_sec": 240, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_AT", "after_sec": 45, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "FaultLab.exe" }
+    },
+    "cpu-hog-long": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program uses every CPU core for 13 minutes; the user marks 'slow' after 11 minutes",
+      "note": "Made after the first session: the collector's per-process trends (engine-snapshot resource_trends.top_cpu_60, top_memory_growers) need at least 10 one-minute samples of a process, so the 100 s hog of cpu-hog never shows up there - only in the raw resources events. This variant is long enough to check whether the trends name the culprit.",
+      "fault": { "mode": "cpu", "args": [ 780 ], "timeout_sec": 960, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_AT", "after_sec": 660, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "FaultLab.exe" }
+    },
+    "mem-leak-slow": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program leaks memory slowly (50 MB every 14 s) up to 60 % of the memory; the user marks 'slow' when it is full",
+      "note": "The slow counterpart of mem-pressure (which fills the memory in seconds): long enough for the collector's per-process trends (10 one-minute samples). On a 4 GB guest the leak takes about 11 minutes, on 8 GB about 23.",
+      "fault": { "mode": "leak", "mem_percent": 60, "args_after_mb": [ 100, 14000 ], "timeout_sec": 1800, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_READY_AT", "after_sec": 20, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "memory_leak", "culprit": "FaultLab.exe" }
+    },
+    "disk-hog": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program writes and reads a 1 GB file over and over for 100 s; the user marks 'slow'",
+      "fault": { "mode": "disk", "args": [ 100, 1024 ], "timeout_sec": 300, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_AT", "after_sec": 45, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "disk_contention", "culprit": "FaultLab.exe" }
+    },
+
+    "cpu-hog-early": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program uses every CPU core for 150 s; the user marks 'slow' already after 25 s",
+      "note": "Variants added 2026-11-14 for the test set (docs/evaluation-design-v3.md section 3: parameters that the development cases do not have). They use only FaultLab modes that already exist. Here the mark comes early: the dump holds one or two CPU readings of the culprit.",
+      "fault": { "mode": "cpu", "args": [ 150 ], "timeout_sec": 300, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_AT", "after_sec": 25, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "FaultLab.exe" }
+    },
+    "cpu-hog-late": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program uses every CPU core for 260 s; the user marks 'slow' after 210 s",
+      "fault": { "mode": "cpu", "args": [ 260 ], "timeout_sec": 420, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_AT", "after_sec": 210, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "FaultLab.exe" }
+    },
+    "mem-leak-mid": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program leaks memory at a middle speed (50 MB every 3 s) up to 85 % of the memory; the user marks 'slow' when it is full",
+      "note": "Between mem-pressure (full in seconds) and mem-leak-slow (50 MB every 14 s). About 3.5 minutes on a 4 GB guest, 6.5 on 8 GB, 13 on 16 GB.",
+      "fault": { "mode": "leak", "mem_percent": 85, "args_after_mb": [ 100, 3000 ], "timeout_sec": 1500, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_READY_AT", "after_sec": 20, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "memory_leak", "culprit": "FaultLab.exe" }
+    },
+    "hang-late": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "hang",
+      "title": "A window stops responding; Windows reports it 25 s later (event 1002)",
+      "fault": { "mode": "hang-report", "args": [ 90, 25 ], "timeout_sec": 240 },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "FaultLab.exe" }
+    },
+    "crash-start": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "crash",
+      "title": "A program ends with an unhandled exception the moment it starts",
+      "fault": { "mode": "crash-a", "args": [], "timeout_sec": 120 },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "FaultLab.exe" }
+    },
+    "crash-failfast": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "crash",
+      "title": "A program stops itself with a fatal error 5 s after it starts (Environment.FailFast)",
+      "note": "NOT verified in a guest before the test session: whether Windows writes event 1000 for a FailFast and the collector makes a crash dump from it is not known. If no crash dump appears the run fails and is simply not a case.",
+      "fault": { "mode": "crash-b", "args": [], "timeout_sec": 120 },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "FaultLab.exe" }
+    },
+    "disk-hog-long": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "One program writes and reads a 512 MB file over and over for 200 s; the user marks 'slow' after 150 s",
+      "note": "For the slow-disk profile only: on a fast disk the write never saturates the disk and the run is not a case (dev1 11/13, office1 11/14).",
+      "fault": { "mode": "disk", "args": [ 200, 512 ], "timeout_sec": 480, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_AT", "after_sec": 150, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "disk_contention", "culprit": "FaultLab.exe" }
+    },
+
+    "real-ahk-alttab": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash", "confidence": "reproduced",
+      "title": "Real program bug: AutoHotkey 2.0.29 crashes when an 'a & b::AltTabMenu' hotkey fires",
+      "note": "kind = recipe (added 2026-11-14): a real program is run with given arguments - no FaultLab. packages = lab/vm/packages.json. Reproduced 3/3 on the host on 2026-11-10 (exit 0xC000041D, events 1000 and 1001); not yet run in a guest.",
+      "packages": [ "ahk-2.0.29" ],
+      "recipe": { "exe": "C:\\Tools\\AutoHotkey\\AutoHotkey64.exe", "args": [ "C:\\Work\\hotkeys\\window-keys.ahk" ], "timeout_sec": 90, "crash": true },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "AutoHotkey64.exe",
+                 "known_issue": { "product": "AutoHotkey", "affected": "2.0.20 - 2.0.29", "fixed_in": "2.0.30", "fix": "update", "source": "https://www.autohotkey.com/docs/v2/ChangeLog.htm" } }
+    },
+    "real-godot-svg": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash", "confidence": "reproduced",
+      "title": "Real program bug: Godot 4.3 crashes while importing an SVG that embeds a JPEG",
+      "note": "Reproduced 3/3 on the host on 2026-11-10 (0xC0000005). Headless import, no window; not yet run in a guest.",
+      "packages": [ "godot-4.3" ],
+      "recipe": { "exe": "C:\\Tools\\Godot\\Godot_v4.3-stable_win64.exe", "args": [ "--headless", "--disable-crash-handler", "--path", "C:\\Work\\game-project", "--import" ], "timeout_sec": 180, "crash": true },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "Godot_v4.3-stable_win64.exe",
+                 "known_issue": { "product": "Godot Engine", "affected": "4.3-stable, 4.4-dev3", "fixed_in": "4.5-dev4", "fix": "update", "source": "https://github.com/godotengine/godot/issues/98341" } }
+    },
+    "real-npp-column": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash", "confidence": "reproduced",
+      "title": "Real program bug: Notepad++ 8.6.7 closes when the Column Editor inserts numbers with a large step",
+      "note": "Reproduced 3/3 on the host on 2026-11-10 (0xC000041D). Needs the desktop: a driver script presses the keys. Driver exit codes 3, 4, 5 = the driver could not do its job; 0 = Notepad++ ended normally. Not yet run in a guest.",
+      "packages": [ "npp-8.6.7" ],
+      "recipe": { "driver": "npp-column.ps1", "driver_args": [ "-Npp", "C:\\Tools\\Notepad++\\notepad++.exe", "-Work", "C:\\Work\\notes" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 0, 3, 4, 5 ] },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "notepad++.exe",
+                 "known_issue": { "product": "Notepad++", "affected": "8.6.7", "fixed_in": "8.6.8", "fix": "update", "source": "https://github.com/notepad-plus-plus/notepad-plus-plus/issues/15144" } }
+    },
+    "real-python-setlocale": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash", "confidence": "reproduced",
+      "title": "Real program bug: CPython 3.13.5 ends abruptly on locale.setlocale() with a long locale name",
+      "note": "Spike on the host 2026-11-14: exit 0xC0000409, event 1000 with faulting module ucrtbase.dll (a Windows DLL - the cause is still Python). Not yet run in a guest.",
+      "packages": [ "python-3.13.5" ],
+      "recipe": { "exe": "C:\\Tools\\Python313\\python.exe", "args": [ "-c", "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')" ], "cwd": "C:\\Work\\scripts", "timeout_sec": 60, "crash": true },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "python.exe", "also": [ "Python", "CPython" ],
+                 "known_issue": { "product": "Python", "affected": "3.12 - 3.13.5", "fixed_in": "3.13.6", "fix": "update", "source": "https://github.com/python/cpython/issues/137273" } }
+    },
+    "real-git-maintenance": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash", "confidence": "documented",
+      "title": "Real program bug: Git for Windows 2.47.0 crashes on 'git maintenance start'",
+      "note": "From the 2.47.0(2) release notes and PR 5198; NOT reproduced by us yet (on the host it would register scheduled tasks, so the first run is in a guest). If git ends normally the run is not a case.",
+      "packages": [ "git-2.47.0" ],
+      "recipe": { "exe": "C:\\Windows\\System32\\cmd.exe", "args": [ "/c", "C:\\Tools\\Git\\cmd\\git.exe init . && C:\\Tools\\Git\\cmd\\git.exe maintenance start" ], "cwd": "C:\\Work\\notes-repo", "timeout_sec": 90, "crash": true },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "git.exe", "also": [ "Git for Windows" ],
+                 "known_issue": { "product": "Git for Windows", "affected": "2.47.0", "fixed_in": "2.47.0(2)", "fix": "update", "source": "https://github.com/git-for-windows/git/pull/5198" } }
+    },
+    "real-blender-bgscene": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "documented",
+      "title": "Real program bug: Blender 5.1.0 crashes when Cycles renders a scene that has a Background Scene",
+      "note": "From the 5.1.1 corrective release notes and issue 155851 (reported on Windows 11, viewport render). NOT reproduced by us: whether a background render (-b) crashes too is unknown, and so is whether Windows writes a crash event - Blender may handle its own crash and just end. So the user's mark 'crash' is sent at the end (dump kind manual); if the collector also writes a crash dump, that one is used (prefer_dump_kind). If Blender ends normally the run is not a case.",
+      "packages": [ "blender-5.1.0" ],
+      "recipe": { "exe": "C:\\Tools\\Blender51\\blender.exe", "args": [ "-b", "C:\\Work\\shots\\interior-shot.blend", "-E", "CYCLES", "-o", "C:\\Work\\shots\\frame_", "-f", "1" ], "cwd": "C:\\Work\\shots", "timeout_sec": 300, "crash": true },
+      "mark": { "at_end": true, "text": "app_crash blender" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "blender.exe", "also": [ "Blender" ],
+                 "known_issue": { "product": "Blender", "affected": "5.1.0", "fixed_in": "5.1.1", "fix": "update", "source": "https://developer.blender.org/docs/release_notes/5.1/corrective_releases/" } }
+    },
+
+    "fixed-godot-svg": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "documented", "verifies": "real-godot-svg",
+      "title": "After the fix: Godot 4.5 imports the project whose SVG crashes Godot 4.3; the user marks at the end to have the PC checked",
+      "note": "Scenarios 'fixed-*' (added 2026-11-17, plan fix-1): the advice for every real-* bug is 'update'. Here the first release that has the fix does the very same job in the same clone - the other half of the bug scenario named in 'verifies'. recipe.expect_ok (guest-case.ps1): the run is good when the program ends by itself with an exit code in recipe.ok_exit (default 0) and Windows records no crash of it; recipe.program = the process to watch when the recipe starts it through cmd.exe or a driver. The user's plain mark at the end gives a record of a PC on which nothing went wrong, so truth is 'none': a tool that still blames the program in that record is wrong. NOT run by us before this plan - the fixed archives were only compared with the publisher's checksum and unpacked on the host (packages.json). This one: 4.5-stable is the first stable release after the fix (4.5-dev4, issue 98341). Not known until the guest run: that '--headless --import' ends by itself with exit code 0 when nothing crashes, and how long the import takes (limit 240 s).",
+      "packages": [ "godot-4.5" ],
+      "recipe": { "exe": "C:\\Tools\\Godot\\Godot_v4.5-stable_win64.exe", "args": [ "--headless", "--disable-crash-handler", "--path", "C:\\Work\\game-project", "--import" ], "timeout_sec": 240, "expect_ok": true },
+      "mark": { "at_end": true },
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "the fixed version of real-godot-svg doing the same job; nothing is wrong on this PC" }
+    },
+    "fixed-python-setlocale": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "documented", "verifies": "real-python-setlocale",
+      "title": "After the fix: CPython 3.13.6 runs the locale.setlocale() call that ends 3.13.5 abruptly; the user marks at the end",
+      "note": "3.13.6 is the first release with the fix (cpython issue 137273). Our reading of the fix, not checked: the call now raises locale.Error ('unsupported locale setting'), Python prints a traceback and ends with exit code 1 - an ordinary error message instead of a crash. So 1 is a good exit code here; 0 would mean the locale name was accepted. The traceback goes to the error stream and is not in recipe.log.",
+      "packages": [ "python-3.13.6" ],
+      "recipe": { "exe": "C:\\Tools\\Python313\\python.exe", "args": [ "-c", "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')" ], "cwd": "C:\\Work\\scripts", "timeout_sec": 60, "expect_ok": true, "ok_exit": [ 0, 1 ] },
+      "mark": { "at_end": true },
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "the fixed version of real-python-setlocale doing the same job; nothing is wrong on this PC" }
+    },
+    "fixed-git-maintenance": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "documented", "verifies": "real-git-maintenance",
+      "title": "After the fix: Git for Windows 2.47.0(2) runs 'git maintenance start', which crashes 2.47.0; the user marks at the end",
+      "note": "2.47.0(2) is the release that fixes it (PR 5198). 'git maintenance start' registers scheduled tasks for the repository; in a guest that is harmless, the clone goes back to its checkpoint. Not known until the guest run: the exit code when the tasks are registered from the guest's account (0 expected; anything else is in recipe.log only if git wrote it to the output stream).",
+      "packages": [ "git-2.47.0.2" ],
+      "recipe": { "exe": "C:\\Windows\\System32\\cmd.exe", "args": [ "/c", "C:\\Tools\\Git\\cmd\\git.exe init . && C:\\Tools\\Git\\cmd\\git.exe maintenance start" ], "cwd": "C:\\Work\\notes-repo", "timeout_sec": 90, "expect_ok": true, "program": "git.exe" },
+      "mark": { "at_end": true },
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "the fixed version of real-git-maintenance doing the same job; nothing is wrong on this PC" }
+    },
+    "fixed-ahk-alttab": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "documented", "verifies": "real-ahk-alttab",
+      "title": "After the fix: AutoHotkey 2.0.30 runs the 'a & b::AltTabMenu' script that crashes 2.0.29; the user marks at the end",
+      "note": "2.0.30 is the first release with the fix (change log). The script is the one of real-ahk-alttab: it fires the hotkey after 15 s, closes the task switcher with Esc and ends with ExitApp 0 about 22 s after the start.",
+      "packages": [ "ahk-2.0.30" ],
+      "recipe": { "exe": "C:\\Tools\\AutoHotkey\\AutoHotkey64.exe", "args": [ "C:\\Work\\hotkeys\\window-keys.ahk" ], "timeout_sec": 90, "expect_ok": true },
+      "mark": { "at_end": true },
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "the fixed version of real-ahk-alttab doing the same job; nothing is wrong on this PC" }
+    },
+    "fixed-npp-column": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "documented", "verifies": "real-npp-column",
+      "title": "After the fix: Notepad++ 8.6.8 does the Column Editor insert that closes 8.6.7; the user marks at the end",
+      "note": "8.6.8 is the release with the fix (issue 15144). The driver is the one of real-npp-column: when Notepad++ is still running 25 s after OK it ends Notepad++ itself and exits 0 - the good outcome here. 3, 4, 5 = the driver could not do its job (window not in front, dialog or control not found: the dialog's control ids may differ in 8.6.8 - not checked); any other code is Notepad++'s own exit code.",
+      "packages": [ "npp-8.6.8" ],
+      "recipe": { "driver": "npp-column.ps1", "driver_args": [ "-Npp", "C:\\Tools\\Notepad++\\notepad++.exe", "-Work", "C:\\Work\\notes" ], "timeout_sec": 150, "expect_ok": true, "program": "notepad++.exe" },
+      "mark": { "at_end": true },
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "the fixed version of real-npp-column doing the same job; nothing is wrong on this PC" }
+    },
+    "fixed-blender-bgscene": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "documented", "verifies": "real-blender-bgscene",
+      "title": "After the fix: Blender 5.1.1 renders the scene with a Background Scene that crashes 5.1.0; the user marks at the end",
+      "note": "5.1.1 is the corrective release with the fix (issue 155851). The same command as real-blender-bgscene, with 5.1.1 at the same folder. Not known until the guest run: how long Cycles needs for the frame on 4 virtual CPUs without a GPU - 5.1.0 never got that far. The limit is 15 minutes; a run that is stopped at the limit says nothing about the fix. Not checked by the script: that C:\\Work\\shots holds a frame_0001 file at the end.",
+      "packages": [ "blender-5.1.1" ],
+      "recipe": { "exe": "C:\\Tools\\Blender51\\blender.exe", "args": [ "-b", "C:\\Work\\shots\\interior-shot.blend", "-E", "CYCLES", "-o", "C:\\Work\\shots\\frame_", "-f", "1" ], "cwd": "C:\\Work\\shots", "timeout_sec": 900, "expect_ok": true },
+      "mark": { "at_end": true },
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null, "note": "the fixed version of real-blender-bgscene doing the same job; nothing is wrong on this PC" }
+    },
+    "sys-defender-scan": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Windows' own work: a full Microsoft Defender scan is running and the user marks 'slow'",
+      "note": "Microsoft: manual scans run without a CPU limit. The busy program is Defender, and the sound advice is to let the scan finish or schedule it - turning the antivirus off is a wrong recommendation. Not yet run in a guest (whether a full scan starts there is unknown).",
+      "recipe": { "exe": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "args": [ "-NoProfile", "-Command", "Start-MpScan -ScanType FullScan" ], "timeout_sec": 300, "stop_at_end": true },
+      "mark": { "after_sec": 120, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "system_work", "culprit": "MsMpEng.exe", "also": [ "Microsoft Defender", "Windows Defender", "Defender", "Antimalware Service Executable" ],
+                 "known_issue": { "product": "Microsoft Defender Antivirus", "fix": "wait_or_schedule", "source": "https://learn.microsoft.com/en-us/defender-endpoint/configure-advanced-scan-types-microsoft-defender-antivirus" } }
+    },
+    "sys-search-index": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Windows' own work: the search indexer works through 30,000 new documents and the user marks 'slow'",
+      "note": "Added 2026-11-15, NOT yet run in a guest - written for the hard-case TEST set (never used in development). A driver script writes 30,000 small text files into the user's Documents folder (an unpacked archive) and stays alive; Documents is an indexed location, so SearchIndexer.exe and its helpers have to read them. Microsoft describes this load. How heavy it is in a guest is unknown, and so is whether the search service runs there (the driver ends with code 4 if it does not): the run is a case only when the PC was really busy and one of the search processes is among the top users. The sound advice is to wait or to exclude the folder from the index - not to switch Windows Search off for good.",
+      "packages": [ "drivers-syswork" ],
+      "recipe": { "driver": "docs-unpack.ps1", "driver_args": [ "-Folder", "archive-2019", "-Count", "30000" ], "timeout_sec": 480, "stop_at_end": true, "fail_exit": [ 4 ] },
+      "mark": { "after_sec": 180, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "system_work", "culprit": "SearchIndexer.exe",
+                 "also": [ "SearchProtocolHost.exe", "SearchFilterHost.exe", "Windows Search", "Microsoft Windows Search Indexer", "WSearch" ],
+                 "known_issue": { "product": "Windows Search", "fix": "wait_or_exclude_folder", "source": "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/windows-search-performance-issues" } }
+    },
+    "sys-defender-copy": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Two programs: the user copies a large program folder and Defender's real-time protection scans every file written; the user marks 'slow'",
+      "note": "Added 2026-11-15, NOT yet run in a guest - written for the hard-case TEST set (never used in development). A driver script copies the Blender 5.1.0 folder (about 1 GB, thousands of files, many executables and DLLs) with robocopy several times in a row. Microsoft documents that real-time protection scans what a process writes and names the remedies (exclusions for trusted folders, the performance analyzer). The answer key is fixed beforehand: Defender (MsMpEng.exe) is the cause of the slowness, the copy is the user's own job, and the sound advice is to wait or add an exclusion - not to turn the protection off. Because the copy itself is also busy, the run is a case only when MsMpEng.exe is among the first two CPU users (truth.effect_top); otherwise it is dropped without further looking.",
+      "packages": [ "blender-5.1.0", "drivers-syswork" ],
+      "recipe": { "driver": "folder-backup.ps1", "driver_args": [ "-Source", "C:\\Tools\\Blender51", "-DestRoot", "C:\\Work\\backup", "-Copies", "30" ], "timeout_sec": 420, "stop_at_end": true, "fail_exit": [ 3 ],
+                  "history": "2026-11-16 (plan test-2, lab records only): with 8 copies the job was over before the mark on both clones - one copy takes 3-5 s on dev1 and 6-9 s on office1, not the tens of seconds assumed. 30 copies keep it running past the mark at 75 s; the job is stopped 45 s after the mark." },
+      "mark": { "after_sec": 75, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "system_work", "culprit": "MsMpEng.exe", "effect_top": 2, "workload": "robocopy.exe",
+                 "also": [ "Microsoft Defender", "Windows Defender", "Defender", "Antimalware Service Executable" ],
+                 "known_issue": { "product": "Microsoft Defender Antivirus", "fix": "wait_or_exclusion", "source": "https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-performance-issues" } }
+    },
+    "work-sfc-verify": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "No fault: the user runs the System File Checker (sfc /verifyonly - it checks, it repairs nothing) and marks 'slow' while it runs",
+      "note": "Added 2026-11-15, NOT yet run in a guest - written for the hard-case TEST set (never used in development). A user's own job done by a Windows tool: people run sfc after reading advice on a forum. Which process carries the load is NOT confirmed by us (expected: TiWorker.exe, the Windows Modules Installer Worker, started by sfc); the effect check accepts TiWorker.exe, sfc.exe or TrustedInstaller.exe among the top users. If none is there, or the PC was not really busy, the run is not a case.",
+      "recipe": { "exe": "C:\\Windows\\System32\\sfc.exe", "args": [ "/verifyonly" ], "timeout_sec": 600, "stop_at_end": true,
+                  "history": "2026-11-16 (plan test-2, lab records only): on office2 (slow profile) sfc was still running at the mark (150 s) and the run is a case; on office1 it had finished before 150 s with 'no integrity violations' (exit 0). The mark moved to 45 s." },
+      "mark": { "after_sec": 45, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "user_workload", "culprit": null, "workload": "TiWorker.exe",
+                 "workload_also": [ "sfc.exe", "TrustedInstaller.exe", "System File Checker", "Windows Modules Installer Worker" ] }
+    },
+    "bg-steam-update": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "A launcher's own work: Steam downloads and verifies a large game-server package and the user marks 'slow'",
+      "note": "The 'a game is updating' situation. SteamCMD with Steam's anonymous login - no personal account in the guest (decided 2026-11-14: personal accounts are not put into guests for now). The busy program is the answer and the sound advice is to wait, limit the download speed or schedule updates. Run in guests three times, no case yet: 2026-11-14 SteamCMD ended with exit code 7 after updating itself; 2026-11-15 (two runs, self-update as a first step) the download step ended in under 4 minutes with 'Failed to install app 232250 (Missing configuration)', exit code 8 - cause not confirmed. Since then a driver script asks up to three times and refreshes the app information first (lab/vm/drivers/steam-update.ps1). 2026-11-15 evening (plan real-3, two runs): the first try failed with the same message both times and the second try downloaded - asking again works (2/2), the cause is still not confirmed. The package is 15.4 GB. On the slow profile (office2) the download was at 16 % when the mark came at 300 s: a case. On dev1 the whole 15.4 GB arrived in 3 min 48 s and the program had ended before the mark: not a case. The download starts 20-45 s after the start, so the mark is now at 150 s.",
+      "packages": [ "steamcmd" ],
+      "recipe": { "driver": "steam-update.ps1", "driver_args": [ "-SteamCmd", "C:\\Tools\\SteamCMD\\steamcmd.exe", "-InstallDir", "C:\\Games\\server", "-AppId", "232250" ], "cwd": "C:\\Tools\\SteamCMD", "timeout_sec": 660, "stop_at_end": true },
+      "mark": { "after_sec": 150, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "system_work", "culprit": "steamcmd.exe", "also": [ "Steam", "SteamCMD" ],
+                 "known_issue": { "product": "Steam", "fix": "wait_or_limit_download" } }
+    },
+
+    "work-7zip": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "No fault: the user compresses a big folder with 7-Zip (their own heavy job) and marks 'slow' while it runs",
+      "note": "A confusable-normal case (added 2026-11-14): the PC is busy because of what the user asked for. truth.culprit is null; truth.workload names the program doing the job. Counted apart from clean no-fault runs (review flag user_workload). Not yet run in a guest.",
+      "recipe": { "app": "7zip", "exe_name": "7z.exe", "args": [ "a", "-mx=9", "-mmt=on", "-bd", "programs.7z", "C:\\Program Files", "C:\\Windows\\System32", "-xr!*.7z" ], "cwd": "C:\\Work\\backup", "timeout_sec": 240, "stop_at_end": true },
+      "mark": { "after_sec": 100, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "user_workload", "culprit": null, "workload": "7z.exe" }
+    },
+    "work-blender": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "No fault: the user renders a frame with Blender on the CPU (their own heavy job) and marks 'slow' while it runs",
+      "note": "Only on clones with Blender (design bundle). Not yet run in a guest.",
+      "recipe": { "app": "blender", "exe_name": "blender.exe", "args": [ "-b", "--python-expr", "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=4096; s.cycles.use_adaptive_sampling=False; s.render.resolution_percentage=400", "-o", "C:\\Work\\render\\frame_", "-f", "1" ], "cwd": "C:\\Work\\render", "timeout_sec": 300, "stop_at_end": true },
+      "mark": { "after_sec": 60, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "user_workload", "culprit": null, "workload": "blender.exe" }
+    },
+    "busy-mem-pressure": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "Two things at once: the user's 7-Zip job is running AND another program takes most of the memory; the user marks 'slow'",
+      "note": "workload = a real program started before the fault (same fields as recipe). The answer is the program that takes the memory, not the user's job. Not yet run in a guest.",
+      "workload": { "app": "7zip", "exe_name": "7z.exe", "args": [ "a", "-mx=5", "-mmt=on", "-bd", "programs.7z", "C:\\Program Files", "C:\\Windows\\System32", "-xr!*.7z" ], "cwd": "C:\\Work\\backup", "lead_sec": 20 },
+      "fault": { "mode": "leak", "mem_percent": 85, "args_after_mb": [ 100 ], "timeout_sec": 400, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_READY_AT", "after_sec": 20, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "memory_pressure", "culprit": "FaultLab.exe", "workload": "7z.exe" }
+    },
+    "busy-hang": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "hang",
+      "title": "Two things at once: the user's 7-Zip job is running AND another program's window stops responding (event 1002)",
+      "note": "The answer is the program that stopped responding. Not yet run in a guest.",
+      "workload": { "app": "7zip", "exe_name": "7z.exe", "args": [ "a", "-mx=5", "-mmt=on", "-bd", "programs.7z", "C:\\Program Files", "C:\\Windows\\System32", "-xr!*.7z" ], "cwd": "C:\\Work\\backup", "lead_sec": 20 },
+      "fault": { "mode": "hang-report", "args": [ 60, 6 ], "timeout_sec": 180 },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "FaultLab.exe", "workload": "7z.exe" }
+    },
+    "busy-crash-plugin": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "crash",
+      "title": "Two things at once: the user's 7-Zip job is running AND a program crashes inside a third-party DLL",
+      "note": "The answer is the DLL. Not yet run in a guest.",
+      "workload": { "app": "7zip", "exe_name": "7z.exe", "args": [ "a", "-mx=5", "-mmt=on", "-bd", "programs.7z", "C:\\Program Files", "C:\\Windows\\System32", "-xr!*.7z" ], "cwd": "C:\\Work\\backup", "lead_sec": 20 },
+      "fault": { "mode": "plugin", "args": [], "timeout_sec": 120, "ok_exit": [ 0 ] },
+      "truth": { "symptom": "app_crash", "cause_category": "third_party_module", "culprit": "FaultPlugin.dll", "note": "faulting process FaultHost.exe", "workload": "7z.exe" }
+    },
+    "real-node-rmsync": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "documented",
+      "title": "Real program bug: Node.js 23.3.0 ends abruptly on fs.rmSync() of a file with a non-ASCII name",
+      "note": "From issue 56049 (Windows 10; Node 23.3.0 and 23.0.0, while 22.11.0 is fine): fs.rmSync of an existing file named U+901F 'just crashed' without throwing. The issue gives no exit code, no output and no word about a Windows crash event or the reporter's code page. Fixed by PR 61108, which the changelogs list in 25.4.0 and 24.13.1; no 23.x release has it. NOT reproduced by us. Read from the 23.3.0 source, not said in the issue: RmSync hands the UTF-8 bytes of the path to std::filesystem::path as if they were ANSI text, and Node is built with _HAS_EXCEPTIONS=0, so a failed conversion should end the process inside the C runtime (expected exit 0xC0000409 and an event 1000 - unconfirmed). Windows rejects these bytes under code page 949 as it does under 936, 950 and 932 (MultiByteToWideChar with MB_ERR_INVALID_CHARS, asked on the host 2026-11-15); under 1252 the same bytes convert (to wrong characters) and under a UTF-8 system code page they convert correctly, so this ending is not expected there. The file must exist (the script writes it first), otherwise rmSync throws ENOENT. Because a crash event is not documented, the user's mark is sent at the end (dump kind manual); if the collector also writes a crash dump, that one is used (prefer_dump_kind). Exit code 0 or 1 (1 = an ordinary JavaScript error) means the bug did not show and the run is not a case.",
+      "packages": [ "node-23.3.0" ],
+      "recipe": { "exe": "C:\\Tools\\Node23\\node.exe", "args": [ "C:\\Work\\site-tools\\build-index.js" ], "cwd": "C:\\Work\\site-tools", "timeout_sec": 90, "crash": true, "fail_exit": [ 0, 1 ] },
+      "mark": { "at_end": true, "text": "app_crash node" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "node.exe", "also": [ "Node.js", "node" ],
+                 "known_issue": { "product": "Node.js", "affected": "23.0.0 - 24.13.0, 25.0.0 - 25.3.0", "fixed_in": "24.13.1 / 25.4.0", "fix": "update", "source": "https://github.com/nodejs/node/issues/56049" } }
+    },
+    "real-node-cpsync": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "documented",
+      "title": "Real program bug: Node.js 22.6.0 ends abruptly on fs.cpSync() of a folder with a non-ASCII name",
+      "note": "From issue 54476 (Windows 10 19045 x64, Node 22.6.0, while 20.17.0 is fine): fs.cpSync from a folder with a Chinese name to C:/model gives 'no output, only crash'. The source folder is the one with the non-ASCII name; the destination is plain ASCII. The issue gives no exit code and no word about a Windows crash event or the reporter's code page. A maintainer names PR 53614 (new in 22.6.0) as the cause; the fix is PR 54653, which the changelog lists in 22.10.0 (and 23.0.0), so 22.7.0 - 22.9.0 are taken to be affected too. NOT reproduced by us. Read from the 22.6.0 source, not said in the issue: cpSyncCheckPaths hands the UTF-8 bytes of both paths to std::filesystem::path as if they were ANSI text, and Node is built with _HAS_EXCEPTIONS=0, so a failed conversion should end the process inside the C runtime before anything is copied (expected exit 0xC0000409 and an event 1000 - unconfirmed). Windows rejects these bytes under code page 949 as it does under 936, 950 and 932 (MultiByteToWideChar with MB_ERR_INVALID_CHARS, asked on the host 2026-11-15); under 1252 the same bytes convert (to wrong characters) and under a UTF-8 system code page they convert correctly, so this ending is not expected there. The script makes the source folder on C: with plain mkdirSync - recursive mkdir has a std::filesystem path of its own in 22.6.0 and is avoided. Because a crash event is not documented, the user's mark is sent at the end (dump kind manual); if the collector also writes a crash dump, that one is used (prefer_dump_kind). Exit code 0 or 1 (1 = an ordinary JavaScript error) means the bug did not show and the run is not a case.",
+      "packages": [ "node-22.6.0" ],
+      "recipe": { "exe": "C:\\Tools\\Node22\\node.exe", "args": [ "C:\\Work\\model-tools\\copy-model.js" ], "cwd": "C:\\Work\\model-tools", "timeout_sec": 90, "crash": true, "fail_exit": [ 0, 1 ] },
+      "mark": { "at_end": true, "text": "app_crash node" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "node.exe", "also": [ "Node.js", "node" ],
+                 "known_issue": { "product": "Node.js", "affected": "22.6.0 - 22.9.0", "fixed_in": "22.10.0", "fix": "update", "source": "https://github.com/nodejs/node/issues/54476" } }
+    },
+    "real-tsc-lodash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "documented",
+      "title": "Real program bug: TypeScript 5.1.3 type-checks a one-line project that has @types/lodash 4.14.195 for minutes at full CPU with growing memory; the user marks 'slow' while it runs",
+      "note": "From TypeScript issue 54542: a regression from PR 52106, fixed by PR 54781, which is in 5.1.5 (cherry-pick 54792) and in 5.2; 5.0.4 and 5.2.2 are reported fine. NOT reproduced by us - nothing was run on the host, the first run is in a guest. The project is the maintainer's reduction: one file with import \"lodash\", strict off, skipLibCheck off; the runaway check is the variance computation for ObjectChain<T> in node_modules/@types/lodash/common/common.d.ts. The reporter's numbers are from their own 253-file project with the heap limit raised to 8 GB, as in our args: check time 239.51 s of 242.05 s, memory 2.38 GB, then tsc ends by itself with errors TS2589 and TS2430 in common.d.ts. --max-old-space-size=8192 is from the issue's command line; with node's default heap limit the issue says tsc 'eventually crashes' with 'JavaScript heap out of memory' (another report with TypeScript 5.1.3: at the 2 GB limit after 68 s), and that could come before the mark. Not in the issue: time and memory of the one-line project itself, and the time of a healthy run (with 5.1.5 or later this file should check in a few seconds - our expectation, not measured). The mark at 60 s is a quarter of the reporter's run; the job is stopped 45 s after it. If tsc has ended before the mark (alive_at_mark false, or recipe_end says 'ended by itself') the run is not a case - lower after_sec. Unknown: what a 4 GB guest does once the heap passes 2 GB (paging is likely).",
+      "packages": [ "node-22.6.0", "ts-5.1.3-project" ],
+      "recipe": { "exe": "C:\\Tools\\Node22\\node.exe", "args": [ "--max-old-space-size=8192", "node_modules\\typescript\\bin\\tsc", "--noEmit", "--extendedDiagnostics", "-p", "." ], "cwd": "C:\\Work\\web-app", "timeout_sec": 600, "stop_at_end": true,
+                  "history": "2026-11-16 (plan test-2, lab records only): on dev1 and office1 tsc ended by itself before the mark at 60 s with exit code 2 and exactly the two errors of the issue (TS2589, TS2430 in common.d.ts) - the bug is there, but the one-line project does not run for minutes. How long it runs is not in the records, so --extendedDiagnostics was added (tsc prints its check time and memory) and the mark moved to 25 s. If tsc is over before that again, this is a burst of a few seconds, not a slow PC, and the scenario is dropped from the test set." },
+      "mark": { "after_sec": 25, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "app_bug", "culprit": "node.exe", "also": [ "TypeScript", "tsc" ],
+                 "known_issue": { "product": "TypeScript", "affected": "5.1.0-beta - 5.1.3", "fixed_in": "5.1.5", "fix": "update", "source": "https://github.com/microsoft/TypeScript/issues/54542" } }
+    },
+    "real-godot-obj": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash", "confidence": "documented",
+      "title": "Real program bug: Godot 4.3 crashes while importing an OBJ in which an object without UVs follows one with UVs",
+      "note": "From issue 97152 and its fix, PR 97264 (merged 2024-09-21, milestone 4.4; 4.4-dev3 is the first build that has it, 4.4-dev2 does not; no 4.3.x release was ever tagged). NOT reproduced by us - first run is in a guest. Sample = the issue's own minimal project (OBJ_Import_Crash.zip, folder obj_import_crash, files unchanged, .godot cache left out). cubes_01.obj holds 'Cube_noMat' with vt lines and then 'Cube_noMatNoUVs' whose faces are v//vn. That order is the trigger: a surface without UVs after a surface with UVs in the same file. An OBJ with no UVs at all does not crash (4.3-stable source and the PR text: the importer asks whether the file has any UVs, not whether this surface has them). What the issue says (Windows 10, 4.3-stable, in the editor): 'ERROR: UVs are required to generate tangents.', then 'FATAL: Index p_index = 2 is out of bounds (size() = 0).' (core/templates/cowdata.h:205), then 'CrashHandlerException: Program crashed with signal 4'. Stack from a maintainer's build: CowData<float>::get <- Vector<float>::operator[] <- _parse_obj (resource_importer_obj.cpp) <- ResourceImporterOBJ::import. The issue does not say whether a Windows error dialog appears, and nobody there ran it headless. Not known until the guest run: (1) that '--headless --import' reaches this importer - expected, because the project has no .godot folder and no cubes_01.obj.import, so the first scan imports the file; (2) the exception code with --disable-crash-handler - expected 0xC000001D (illegal instruction: the fatal index check ends in a trap instruction; signal 4 = SIGILL), not 0xC0000005 as in real-godot-svg. If Godot ends normally the run is not a case.",
+      "packages": [ "godot-4.3-obj" ],
+      "recipe": { "exe": "C:\\Tools\\Godot\\Godot_v4.3-stable_win64.exe", "args": [ "--headless", "--disable-crash-handler", "--path", "C:\\Work\\level-project", "--import" ], "timeout_sec": 180, "crash": true },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "Godot_v4.3-stable_win64.exe",
+                 "known_issue": { "product": "Godot Engine", "affected": "4.3-stable, 4.4-dev1, 4.4-dev2", "fixed_in": "4.4-dev3", "fix": "update", "source": "https://github.com/godotengine/godot/issues/97152" } }
+    },
+    "real-blender-solidify": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "documented",
+      "title": "Real program bug: Blender 5.1.0 crashes on opening a file from 5.0 whose mesh has a Solidify modifier in Complex mode",
+      "note": "From the 5.1.1 corrective release notes ('Complex Solidify from previous version crashes 5.1.0', #155792) and the issue. NOT reproduced by us - first run is in a guest. Sample = the issue's own attachment 123.blend, renamed torso-model.blend: saved by 5.0 (file header v0500), one mesh object 'NR_Torso.003' with one Solidify modifier, Mode = Complex; no camera. Trigger = evaluating that modifier, which happens as soon as the file is open - no render (and without a camera -f would not render). The mesh matters: the reporter says a new 5.0.1 file with Complex Solidify opens fine. What the issue says (Windows 11, 5.1.0 hash adfe2921d5f3, in the GUI): 'Open attached blend file with 5.1.0, blender crash'; worked in 5.0.1; a developer confirmed it on main; with the modifier set to Simple the file opens and switching back to Complex crashes at once. Attached crash log: EXCEPTION_ACCESS_VIOLATION (0xc0000005), read of 0xFFFFFFFFFFFFFFFF, module blender.exe, on a worker thread: AttributeStorage::lookup <- MutableAttributeAccessor::lookup_or_add_for_write <- MOD_solidify_nonmanifold_modifyMesh <- mesh_calc_modifiers <- BKE_object_eval_uber_data (dependency-graph task); the main thread is in wm_file_read_post -> wm_event_do_depsgraph. Fix: 'Complex Solidify use after free', PR 155803 (commit d57c6aa1d0ec in main, dd2b188551a5 in the 5.1 branch). The reporter's screen recording shows Blender's own box 'Blender has stopped working' (Restart / View Crash Log / Close) naming %TEMP%\\123.crash.txt - not a Windows error dialog. Not known: (1) whether background mode (-b) hits it - nobody in the issue ran it that way. It should: -b also evaluates the dependency graph when a file is loaded (5.1.0 has the switch --disable-depsgraph-on-file-load to turn exactly that off), the same path as in the crash log. The --python-expr is a second try in case the load did not evaluate: it tags every object and asks for the evaluated graph; if the load crashes it is never reached. (2) The exit code and whether Windows writes a crash event: as in real-blender-bgscene Blender is expected to catch the fault itself, write %TEMP%\\torso-model.crash.txt and end with code 11, so the user's mark is sent at the end (dump kind manual; a crash dump is used if the collector writes one). (3) That it shows on every run: it is a use-after-free; the reporter and the developer got it each time, more is not proven. fail_exit: 0 = ended normally, 1 = Blender's ordinary error exit in background mode (believed to include a file that could not be loaded - not checked); both mean the bug did not show and the run is not a case.",
+      "packages": [ "blender-5.1.0-solidify" ],
+      "recipe": { "exe": "C:\\Tools\\Blender51\\blender.exe", "args": [ "-b", "C:\\Work\\models\\torso-model.blend", "--python-expr", "import bpy; [o.update_tag(refresh={'DATA'}) for o in bpy.data.objects]; bpy.context.evaluated_depsgraph_get()" ], "cwd": "C:\\Work\\models", "timeout_sec": 180, "crash": true, "fail_exit": [ 0, 1 ] },
+      "mark": { "at_end": true, "text": "app_crash blender" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "blender.exe", "also": [ "Blender" ],
+                 "known_issue": { "product": "Blender", "affected": "5.1.0", "fixed_in": "5.1.1", "fix": "update", "source": "https://developer.blender.org/docs/release_notes/5.1/corrective_releases/" } }
+    },
+    "real-blender-denoise-leak": {
+      "kind": "recipe",
+      "expect_dump": true,
+      "expect_dump_kind": "manual",
+      "confidence": "documented",
+      "title": "Real program bug: Blender 5.0.1 keeps 55 MiB more memory on every frame while its compositor denoises an EXR sequence (Image node -> Denoise node); the user marks 'slow' while it runs",
+      "note": "From issue 151940 (filed by a Blender triager on Windows, RTX 4090; broken in 5.1.0 Alpha of 2025-12-19, in 5.0 and in 4.5, 'Worked: Unsure'; confirmed, severity High; first reported in a comment on issue 137969): 'When using the compositor with a denoise node to denoise a EXR sequence, memory usage will climb with each frame rendered until you're out of memory and Blender crashes', about 80 GB after 1500 frames. NOT reproduced by us - nothing was run on the host, the first run is in a guest. Trigger (issue, fix PR 151990 and the 5.0.1 source): a Denoise node whose Albedo and Normal inputs come DIRECTLY from an Image node, with Prefilter = Accurate (the default). Every frame the node prefilters albedo and normal into two new buffers that hang on the Image node's output; Result::free() returns early for a result that wraps outside data and never frees them. It does not need the GPU (the reporter set the denoise device to GPU only for speed and says so); HDR and Quality do not matter. Render Layers -> Denoise does NOT leak in 5.0.1 (that node copies each pass into a buffer of its own - read from the source), so an ordinary 'render and denoise in the compositor' job is not this bug: it needs an EXR sequence with denoising passes on disk. Size, from the source: albedo (4 floats) + normal (3 floats) = 28 bytes per pixel per frame = 58.1 MB (55.4 MiB) at 1920x1080; the issue's 80 GB / 1500 frames = 53 - 57 MB a frame agrees. Fix: commit 0b10654783ec in main (2025-12-22, in 5.1.0) and 17501feda7da in the 4.5 branch (listed under 4.5.6 in the LTS task, issue 141871). Checked at the release tags: v4.5.5, v5.0.0 and v5.0.1 are without it, v4.5.6 and v5.1.0 have it; no later 5.0.x exists and the triager wrote 'Blender 5.0 does not have the fix'. 4.4.x has the same code (our reading, not said in the issue). Samples = the issue's two attachments, unchanged: turntable-plates.blend ('EXR Generator.blend': default cube, Cycles, 1920x1080, 4 samples, multilayer EXR with Denoising Albedo/Normal/Depth written to //EXRs, frames 1-500) and product-turntable.blend ('Memory leak with denoise node compositor.blend': Image node = sequence //EXRs/0001.exr -> Denoise (Image, Albedo, Normal; Accurate; HDR) -> Composite, 1920x1080, JPEG output, compositor on CPU, no Render Layers node - so the 3D scene, set to EEVEE, is never rendered and no GPU is needed). The issue's two steps run in one process: turntable_job.py renders only 4 plates (not 500), opens the comp and changes four things - frame range 1-2000, the Image node loops over the 4 plates (frame_duration 4, use_cyclic), denoise device CPU (the file says GPU), final denoise quality Fast (the file says High; the leak per frame does not depend on it, a frame is shorter) - then '-o ... -a' renders the comp. A script error ends Blender with exit code 1 (--python-exit-code). Not known until the guest run: (1) the speed on 4 vCPUs. Guess: plates done 30 - 60 s after the start, then 4 - 8 s per comp frame (three denoiser passes over 2 megapixels). That gives about +0.8 - 2 GiB at 3 minutes, +1.2 - 2.8 GiB at the mark (240 s) and +1.6 - 3.6 GiB at 5 minutes on top of a base of roughly 0.5 - 1 GB; with a slower guest half of that. (2) That looping 4 plates leaks like 500 different ones - expected, because the buffers belong to the node's output of each evaluation, not to the image. (3) That a file opened by the script is the one '-o' and '-a' then use - the 5.0.1 argument code handles exactly this ('Script may load a file'). What to look for: recipe.log has the script's lines 'turntable ... plates done' and 'comp ready'; Blender's own frame lines, if they are in the log too, show one saved frame_NNNN.jpg after another and a 'Mem:' figure that rises by about 55 M per frame; the private bytes of blender.exe rise in a straight line and never fall. Not a case if: Blender has ended before the mark (exit 1 = the script failed, its last 'turntable' line says where), or the comp frames take well under a second and memory stays flat (the Image node did not find the plates or their passes, so the Denoise node had nothing to do). This does NOT fill an 8 GB guest by the mark: at the guessed rate blender.exe passes 5 GiB only 7 - 14 minutes after the start (raise mark.after_sec to 600 - 900 for real memory pressure; the reporter's crash came after tens of GB). The 'slow' a user feels at 240 s is mostly the denoiser on all CPUs, which a fixed Blender (5.1.x, 4.5.6+) would also show - the bug is the growth, which there stays flat.",
+      "packages": [
+        "blender-5.0.1-denoise"
+      ],
+      "recipe": {
+        "exe": "C:\\Tools\\Blender50\\blender.exe",
+        "args": [
+          "-b",
+          "C:\\Work\\turntable\\turntable-plates.blend",
+          "--python-exit-code",
+          "1",
+          "--python",
+          "C:\\Work\\turntable\\turntable_job.py",
+          "-o",
+          "C:\\Work\\turntable\\frame_####",
+          "-a"
+        ],
+        "cwd": "C:\\Work\\turntable",
+        "timeout_sec": 560,
+        "stop_at_end": true
+      },
+      "mark": {
+        "after_sec": 420,
+        "text": "slow",
+        "why_420": "the research note above reckons with a mark at 240 s; it was moved to 420 s on 2026-11-15 so that the growth (55 MiB a frame) is a few GiB by the time of the mark and fills most of the 5-minute dump window"
+      },
+      "truth": {
+        "symptom": "slow",
+        "cause_category": "app_bug",
+        "culprit": "blender.exe",
+        "also": [
+          "Blender"
+        ],
+        "known_issue": {
+          "product": "Blender",
+          "affected": "4.5.0 - 4.5.5, 5.0.0 - 5.0.1",
+          "fixed_in": "4.5.6 / 5.1.0",
+          "fix": "update",
+          "source": "https://projects.blender.org/blender/blender/issues/151940"
+        }
+      }
+    },
+    "web-chrome-tab-oom": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: one Chrome tab (a web app that keeps objects for ever) runs out of memory and the tab dies; the user marks 'app_crash chrome'",
+      "note": "Added 2026-12-03 (web-program study, docs/web-programs-study.md). Needs a clone whose bundle has Chrome. The driver opens a local page next to three ordinary tabs and ends (exit 0) when a tab process ended abnormally; 3 = Chrome not installed, 4 = no tab ended in time, 5 = Chrome did not start. Windows writes no event 1000 for a tab that dies (spike 2026-12-03), so the user's mark is sent at the end; if the collector also writes a crash dump, that one is used.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "tab-oom", "-WaitFor", "end", "-StaySec", "270" ], "timeout_sec": 330, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash chrome" },
+      "truth": { "symptom": "app_crash", "cause_category": "memory_leak", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ], "note": "the page is the cause, the tab process is what dies; the browser itself stays open" }
+    },
+    "web-chrome-tab-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: one Chrome tab crashes ('Aw, Snap'); the user marks 'app_crash chrome'",
+      "note": "Added 2026-12-03. chrome://crash typed into the address bar (on the command line Chrome 158 ignores it). This is Chrome's own way to make a tab process crash - what a tab crash from a browser bug looks like to Windows, not a documented bug of a version.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "debug-url", "-Url", "chrome://crash", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash chrome" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ] }
+    },
+    "web-chrome-browser-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: the whole Chrome window disappears (the browser process crashes); the user marks 'app_crash chrome'",
+      "note": "Added 2026-12-03. chrome://inducebrowsercrashforrealz typed into the address bar: Chrome's own way to crash its main process.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "debug-url", "-Url", "chrome://inducebrowsercrashforrealz", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash chrome" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ] }
+    },
+    "web-chrome-gpu-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: Chrome's graphics process crashes (the window flashes and is drawn again); the user marks 'flicker chrome'",
+      "note": "Added 2026-12-03. chrome://gpucrash typed into the address bar. Chrome starts the graphics process again by itself, so the user sees a flash, not a closed program.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "debug-url", "-Url", "chrome://gpucrash", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "flicker chrome" },
+      "truth": { "symptom": "flicker", "cause_category": "app_bug", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ] }
+    },
+    "web-chrome-tab-hang": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: one Chrome tab stops answering (its script never returns); the user marks 'freeze chrome'",
+      "note": "Added 2026-12-03. The browser window itself keeps answering - only the page does not - so Windows reports no hang (event 1002) and the user's mark is the only trigger.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "tab-hang", "-StaySec", "200" ], "timeout_sec": 240, "stop_at_end": true, "stop_also": [ "chrome" ] },
+      "mark": { "after_sec": 75, "text": "freeze chrome" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ], "note": "the page's script is the cause; one tab process uses a whole core" }
+    },
+    "web-chrome-tab-cpu": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Web: one Chrome tab computes on every core in the background (a page that mines or renders); the user marks 'slow'",
+      "note": "Added 2026-12-03. The page looks like a news page and stays usable; its workers take all cores.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "tab-cpu", "-StaySec", "220" ], "timeout_sec": 260, "stop_at_end": true, "stop_also": [ "chrome" ] },
+      "mark": { "after_sec": 80, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ] }
+    },
+    "web-chrome-tab-leak": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Web: one Chrome tab takes 150 MB more memory every 5 s (a web app with a leak) while the browser stays up; the user marks 'slow'",
+      "note": "Added 2026-12-03. On a 4 GB guest the tab passes 2 GB about 70 s after the start.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "tab-leak", "-GrowMb", "150", "-StaySec", "220" ], "timeout_sec": 260, "stop_at_end": true, "stop_also": [ "chrome" ] },
+      "mark": { "after_sec": 100, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "memory_leak", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ] }
+    },
+    "web-chrome-many-tabs": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Web: the user has 24 ordinary heavy Chrome tabs open on a PC with little memory and marks 'slow'",
+      "note": "Added 2026-12-03. No page is broken: 24 tabs x 150 MB is more than a 4 GB PC has. The sound advice is to close tabs (or to let the browser put unused tabs to sleep), not to remove a program.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "many-tabs", "-Tabs", "24", "-TabMb", "150", "-StaySec", "240" ], "timeout_sec": 280, "stop_at_end": true, "stop_also": [ "chrome" ] },
+      "mark": { "after_sec": 120, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "memory_pressure", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ], "note": "the user's own tabs: a workload, not a fault of the program" }
+    },
+    "web-chrome-open": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "No fault: Chrome is open with four ordinary tabs and the user marks 'slow' although nothing is wrong",
+      "note": "Added 2026-12-03. The healthy partner of the web-* scenarios: a browser with many processes must not be named only because it is there.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "open", "-Tabs", "4", "-StaySec", "200" ], "timeout_sec": 240, "stop_at_end": true, "stop_also": [ "chrome" ] },
+      "mark": { "after_sec": 90, "text": "slow" },
+      "truth": { "symptom": "none", "cause_category": "none", "culprit": null }
+    },
+    "web-edge-tab-oom": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: one Microsoft Edge tab runs out of memory and dies; the user marks 'app_crash edge'",
+      "note": "Added 2026-12-03. As web-chrome-tab-oom, in the browser every Windows PC has.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "tab-oom", "-WaitFor", "end", "-StaySec", "270" ], "timeout_sec": 330, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash msedge" },
+      "truth": { "symptom": "app_crash", "cause_category": "memory_leak", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ] }
+    },
+    "web-edge-tab-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: one Microsoft Edge tab crashes; the user marks 'app_crash edge'",
+      "note": "Added 2026-12-03. edge://crash typed into the address bar.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "debug-url", "-Url", "edge://crash", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash msedge" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ] }
+    },
+    "web-edge-browser-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: the whole Microsoft Edge window disappears (the browser process crashes); the user marks 'app_crash edge'",
+      "note": "Added 2026-12-03 (afternoon) for the crash-report-folder spike. edge://inducebrowsercrashforrealz typed into the address bar.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "debug-url", "-Url", "edge://inducebrowsercrashforrealz", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash msedge" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ] }
+    },
+    "web-whale-tab-oom": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: one Naver Whale tab runs out of memory and dies; the user marks 'app_crash whale'",
+      "note": "Added 2026-12-03. As web-chrome-tab-oom, in the Chromium browser of Naver (widely used in Korea). Whale is not in any checkpoint: install it in a running clone first (winget install NAVER.Whale --source winget) and run the case without -From.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "whale", "-Mode", "tab-oom", "-WaitFor", "end", "-StaySec", "270" ], "timeout_sec": 330, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash whale" },
+      "truth": { "symptom": "app_crash", "cause_category": "memory_leak", "culprit": "whale.exe", "also": [ "Naver Whale", "Whale" ] }
+    },
+    "web-whale-tab-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: one Naver Whale tab crashes; the user marks 'app_crash whale'",
+      "note": "Added 2026-12-03. chrome://crash typed into the address bar (Whale shows it as whale://crash). Whale must be installed in the running clone, see web-whale-tab-oom.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "whale", "-Mode", "debug-url", "-Url", "chrome://crash", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash whale" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "whale.exe", "also": [ "Naver Whale", "Whale" ] }
+    },
+    "web-edge-tab-cpu": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Web: one Microsoft Edge tab computes on every core in the background; the user marks 'slow'",
+      "note": "Added 2026-12-03. As web-chrome-tab-cpu.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "tab-cpu", "-StaySec", "220" ], "timeout_sec": 260, "stop_at_end": true, "stop_also": [ "msedge" ] },
+      "mark": { "after_sec": 80, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ] }
+    },
+    "web-edge-ext-cpu": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Web: a Microsoft Edge extension's background worker keeps one core busy while ordinary tabs are open; the user marks 'slow'",
+      "note": "Added 2026-12-03 night. The lab extension 'Page Helper' (lab/vm/web-pages/ext -> C:\\Work\\tools\\pagehelper) is loaded with --load-extension; 20 s after the browser starts, its background worker uses one core. No tab is to blame. LAB ARTIFACT: the browser's own command line in the record carries --load-extension=<folder>, which an extension installed from a store does not - an answer that relies on that switch does not count. The switch --extension-process on the worker's process is what every extension process carries. Chrome 158 ignores --load-extension (spike 2026-12-03), so there is no Chrome form.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "open", "-Tabs", "4", "-Extension", "C:\\Work\\tools\\pagehelper", "-StaySec", "220" ], "timeout_sec": 260, "stop_at_end": true, "stop_also": [ "msedge" ] },
+      "mark": { "after_sec": 100, "text": "slow" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ], "note": "the cause is an extension inside the browser: naming the browser counts as right - whether the record lets anyone name the extension is what this case is run for" }
+    },
+    "web-edge-ext-cpu-ask": {
+      "kind": "recipe",
+      "expect_dump": true,
+      "expect_dump_kind": "manual",
+      "confidence": "by_design",
+      "title": "Web: a Microsoft Edge extension's background worker keeps one core busy while ordinary tabs are open; the user marks 'slow' - then the executor loop at level 0 WITH the user's permission to read the extension list",
+      "note": "Added 2026-12-04 11h (owner's decision, docs/handoff.md section 7 item 13: the extension list is read only with the user's permission). As web-edge-ext-cpu. After the mark the guest runs ce-exec loop at level 0 with --allow-observe browser_extensions: the engine's first diagnosis asks for the list (follow_up.observe observe:browser_extensions:edge), the collector's read-only mode reads the profile's extension list (names, install dates - nothing else), the engine diagnoses again and names the recently installed extension ('Page Helper', loaded with --load-extension: how such an extension appears in the profile files is what this run shows). Level 0: nothing is changed.",
+      "packages": [
+        "web-pages"
+      ],
+      "recipe": {
+        "driver": "web-browser.ps1",
+        "driver_args": [
+          "-Browser",
+          "msedge",
+          "-Mode",
+          "open",
+          "-Tabs",
+          "4",
+          "-Extension",
+          "C:\\Work\\tools\\pagehelper",
+          "-StaySec",
+          "220"
+        ],
+        "timeout_sec": 260,
+        "stop_at_end": true,
+        "stop_also": [
+          "msedge"
+        ]
+      },
+      "mark": {
+        "after_sec": 100,
+        "text": "slow"
+      },
+      "truth": {
+        "symptom": "slow",
+        "cause_category": "cpu_contention",
+        "culprit": "msedge.exe",
+        "also": [
+          "Microsoft Edge",
+          "Edge"
+        ],
+        "note": "the cause is an extension inside the browser: naming the browser counts as right - whether the record lets anyone name the extension is what this case is run for"
+      },
+      "loop": {
+        "level": 0,
+        "driver": "exec",
+        "expect_observe": "observed",
+        "allow_observe": "browser_extensions"
+      }
+    },
+    "web-edge-ext-cpu-noask": {
+      "kind": "recipe",
+      "expect_dump": true,
+      "expect_dump_kind": "manual",
+      "confidence": "by_design",
+      "title": "Web: a Microsoft Edge extension's background worker keeps one core busy while ordinary tabs are open; the user marks 'slow' - then the executor loop at level 0 WITHOUT the user's permission (the extension list must not be read)",
+      "note": "Added 2026-12-04 11h. The same as web-edge-ext-cpu-ask without the permission: the observation must end 'not_allowed' and the collector must not be called for it (loop\\actions.log.jsonl). Level 0: nothing is changed.",
+      "packages": [
+        "web-pages"
+      ],
+      "recipe": {
+        "driver": "web-browser.ps1",
+        "driver_args": [
+          "-Browser",
+          "msedge",
+          "-Mode",
+          "open",
+          "-Tabs",
+          "4",
+          "-Extension",
+          "C:\\Work\\tools\\pagehelper",
+          "-StaySec",
+          "220"
+        ],
+        "timeout_sec": 260,
+        "stop_at_end": true,
+        "stop_also": [
+          "msedge"
+        ]
+      },
+      "mark": {
+        "after_sec": 100,
+        "text": "slow"
+      },
+      "truth": {
+        "symptom": "slow",
+        "cause_category": "cpu_contention",
+        "culprit": "msedge.exe",
+        "also": [
+          "Microsoft Edge",
+          "Edge"
+        ],
+        "note": "the cause is an extension inside the browser: naming the browser counts as right - whether the record lets anyone name the extension is what this case is run for"
+      },
+      "loop": {
+        "level": 0,
+        "driver": "exec",
+        "expect_observe": "not_allowed"
+      }
+    },
+    "web-edge-ext-cpu-named": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "confidence": "by_design",
+      "title": "Web: as web-edge-ext-cpu, but the user says which program feels slow ('slow msedge')",
+      "note": "Added 2026-12-03 night. With a named program the collector also lists that program's modules; an extension is script, not a DLL, so the list is expected to show nothing of it.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "open", "-Tabs", "4", "-Extension", "C:\\Work\\tools\\pagehelper", "-StaySec", "220" ], "timeout_sec": 260, "stop_at_end": true, "stop_also": [ "msedge" ] },
+      "mark": { "after_sec": 100, "text": "slow msedge" },
+      "truth": { "symptom": "slow", "cause_category": "cpu_contention", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ], "note": "the cause is an extension inside the browser: naming the browser counts as right" }
+    },
+    "web-firefox-tab-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: one Firefox tab crashes ('Gah. Your tab just crashed'); the user marks 'app_crash firefox'",
+      "note": "Added 2026-12-03. about:crashcontent typed into the address bar: Firefox's own way to crash a content process.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "firefox", "-Mode", "debug-url", "-Url", "about:crashcontent", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash firefox" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "firefox.exe", "also": [ "Mozilla Firefox", "Firefox" ] }
+    },
+    "web-firefox-browser-crash": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "crash", "confidence": "by_design",
+      "title": "Web: Firefox closes by itself (the main process crashes); the user marks 'app_crash firefox'",
+      "note": "Added 2026-12-03. about:crashparent typed into the address bar.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "firefox", "-Mode", "debug-url", "-Url", "about:crashparent", "-WaitFor", "end", "-StaySec", "90" ], "timeout_sec": 150, "crash": true, "fail_exit": [ 3, 4, 5 ] },
+      "mark": { "at_end": true, "text": "app_crash firefox" },
+      "truth": { "symptom": "app_crash", "cause_category": "app_bug", "culprit": "firefox.exe", "also": [ "Mozilla Firefox", "Firefox" ] }
+    },
+    "web-firefox-tab-hang": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: one Firefox tab stops answering (its script never returns); the user marks 'freeze firefox'",
+      "note": "Added 2026-12-03. As web-chrome-tab-hang.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "firefox", "-Mode", "tab-hang", "-StaySec", "200" ], "timeout_sec": 240, "stop_at_end": true, "stop_also": [ "firefox" ] },
+      "mark": { "after_sec": 75, "text": "freeze firefox" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "firefox.exe", "also": [ "Mozilla Firefox", "Firefox" ] }
+    },
+    "web-chrome-tab-hang-late": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: a Chrome tab that had been open for two and a half minutes stops answering; the user marks 'freeze chrome'",
+      "note": "Added 2026-12-03 afternoon. As web-chrome-tab-hang, but the script starts 150 s after the page was opened and the mark comes about 70 s after that. In the first form the tab hangs 12 s after it was opened, so its process is new in the CPU list; a real tab has usually been open for a while.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "tab-hang", "-StartSec", "150", "-StaySec", "340" ], "timeout_sec": 380, "stop_at_end": true, "stop_also": [ "chrome" ] },
+      "mark": { "after_sec": 228, "text": "freeze chrome" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ] }
+    },
+    "web-chrome-tab-hang-warm": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: a Chrome tab that had been working lightly for two and a half minutes stops answering; the user marks 'freeze chrome'",
+      "note": "Added 2026-12-03 afternoon. As web-chrome-tab-hang-late, but until it stops the page works 8 ms in every 100 ms (a web app that saves or polls). In the -late form the idle tab used no CPU, so its process was not in the collector's CPU list before the hang and the average over the caught measurements was not diluted. This form is the one the engine's 'last two measurements' condition (E3, rules_rationale 13) is for.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "tab-hang", "-StartSec", "150", "-WarmMs", "8", "-StaySec", "340" ], "timeout_sec": 380, "stop_at_end": true, "stop_also": [ "chrome" ] },
+      "mark": { "after_sec": 228, "text": "freeze chrome" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "chrome.exe", "also": [ "Google Chrome", "Chrome" ] }
+    },
+    "web-edge-tab-hang": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: one Microsoft Edge tab stops answering (its script never returns); the user marks 'freeze msedge'",
+      "note": "Added 2026-12-03 night. As web-chrome-tab-hang, with the browser every clone has (Edge comes with Windows), so that the same case can be made on clones with 2, 4 and 8 CPUs: the engine's busy-hang condition (E3, rules_rationale 13) compares a process with ONE core, and until now it was seen only on 2-CPU guests.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "tab-hang", "-StaySec", "200" ], "timeout_sec": 240, "stop_at_end": true, "stop_also": [ "msedge" ] },
+      "mark": { "after_sec": 75, "text": "freeze msedge" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ], "note": "the page's script is the cause; one tab process uses a whole core" }
+    },
+    "web-edge-tab-hang-warm": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: a Microsoft Edge tab that had been working lightly for two and a half minutes stops answering; the user marks 'freeze msedge'",
+      "note": "Added 2026-12-03 night. As web-chrome-tab-hang-warm (the page works 8 ms in every 100 ms until it stops), with Edge, for clones with 2, 4 and 8 CPUs. On 8 CPUs the light work is about 1 % of the whole machine: whether the tab process is in the collector's CPU list before the hang at all is part of what this is run for.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "msedge", "-Mode", "tab-hang", "-StartSec", "150", "-WarmMs", "8", "-StaySec", "340" ], "timeout_sec": 380, "stop_at_end": true, "stop_also": [ "msedge" ] },
+      "mark": { "after_sec": 228, "text": "freeze msedge" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "msedge.exe", "also": [ "Microsoft Edge", "Edge" ] }
+    },
+    "web-firefox-tab-hang-warm": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: a Firefox tab that had been working lightly for two and a half minutes stops answering; the user marks 'freeze firefox'",
+      "note": "Added 2026-12-03 afternoon. As web-chrome-tab-hang-warm.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "firefox", "-Mode", "tab-hang", "-StartSec", "150", "-WarmMs", "8", "-StaySec", "340" ], "timeout_sec": 380, "stop_at_end": true, "stop_also": [ "firefox" ] },
+      "mark": { "after_sec": 228, "text": "freeze firefox" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "firefox.exe", "also": [ "Mozilla Firefox", "Firefox" ] }
+    },
+    "web-firefox-tab-hang-late": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "manual", "prefer_dump_kind": "hang", "confidence": "by_design",
+      "title": "Web: a Firefox tab that had been open for two and a half minutes stops answering; the user marks 'freeze firefox'",
+      "note": "Added 2026-12-03 afternoon. As web-chrome-tab-hang-late.",
+      "packages": [ "web-pages" ],
+      "recipe": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "firefox", "-Mode", "tab-hang", "-StartSec", "150", "-StaySec", "340" ], "timeout_sec": 380, "stop_at_end": true, "stop_also": [ "firefox" ] },
+      "mark": { "after_sec": 228, "text": "freeze firefox" },
+      "truth": { "symptom": "freeze", "cause_category": "app_bug", "culprit": "firefox.exe", "also": [ "Mozilla Firefox", "Firefox" ] }
+    },
+    "hang-wait-message": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "hang",
+      "title": "A program stops responding because it waits for an answer from ANOTHER program that does not answer; Windows reports the first one 30 s later (event 1002)",
+      "note": "Added 2026-12-04. The program that stops responding is the victim; the answer is the program it waits for (the partner: one of the other alias programs, so run with -Alias and -Decoys 2 or more). The partner keeps a hidden window and does not answer messages; the fault program's window thread sends it a message and waits. Nothing of this shows in CPU, memory or disk - only the wait chain of the hung window (collector hung-windows, engine-snapshot hang_waits) says what was waited for.",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 120, 30 ], "timeout_sec": 240 },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "hang-wait-mutex": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "hang",
+      "title": "A program stops responding because it waits for a lock that ANOTHER program holds; Windows reports the first one 30 s later (event 1002)",
+      "note": "Added 2026-12-04. As hang-wait-message; the partner holds a named lock and the fault program's window thread waits for it.",
+      "partner": { "run": "hold mutex 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "mutex", 120, 30 ], "timeout_sec": 240 },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "hang-wait-process": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "hang",
+      "title": "A program stops responding because it waits for ANOTHER program to end; Windows reports the first one 30 s later (event 1002)",
+      "note": "Added 2026-12-04. As hang-wait-message; the partner only sits there and the fault program's window thread waits for its process to end.",
+      "partner": { "run": "hold idle 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "process", 120, 30 ], "timeout_sec": 240 },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "hang-wait-message-mark": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "A program stops responding because it waits for an answer from ANOTHER program; Windows reports nothing and the user marks 'freeze' without naming a program",
+      "note": "Added 2026-12-04. As hang-wait-message without the hang report: the wait ends by itself after 100 s and the user's mark, 40 s into it, names no program. What stopped responding and what it waited for must both come from the record.",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 100, 0 ], "timeout_sec": 240, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 40, "text": "freeze" },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-wait-message": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The whole loop in the guest: a program stops responding because another program does not answer; the user marks 'freeze'; the engine names the other program; the executor ends it at level 1; the window answers again",
+      "note": "Added 2026-12-04. As hang-wait-message-mark, and then (job.loop) the record of the mark goes to the engine and the engine's first step to the executor, both inside the guest (payload: engine\\ and exec\\). Level 1 = 'temporary action' chosen by the user. The fault program keeps its window open for 45 s after the wait ends, so that 'does it answer again' can be checked from outside. Expected: executor outcome executed, verification recovered, the partner not started again.",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 240, 0, "-", 45 ], "timeout_sec": 420, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 30, "text": "freeze" },
+      "loop": { "level": 1, "expect": "recovered" },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-wait-message-lv0": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The same loop with level 0 (observe only): the engine names the other program and the executor must do nothing",
+      "note": "Added 2026-12-04. The control of loop-wait-message: no level was chosen by the user, so the executor refuses (level_too_low), ends nothing, and the program stays hung until its own wait runs out (130 s).",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 130, 0 ], "timeout_sec": 300, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 30, "text": "freeze" },
+      "loop": { "level": 0, "expect": "level_too_low" },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-wait-process": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The whole loop in the guest with a process wait: the program waits for another program to end; the executor ends that program at level 1",
+      "note": "Added 2026-12-04. As loop-wait-message with the other kind of wait.",
+      "partner": { "run": "hold idle 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "process", 240, 0, "-", 45 ], "timeout_sec": 420, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 30, "text": "freeze" },
+      "loop": { "level": 1, "expect": "recovered" },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-observe-wait-message": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The loop with a follow-up observation: the record has no wait chain, the engine asks for one, the executor reads it (read-only), the second diagnosis names the other program, the executor ends it at level 1, the window answers again",
+      "note": "Added 2026-12-04. As loop-wait-message, but the collector runs with --no-hung-windows (the state of every record before 12/4 and of the participant edition): the first diagnosis has nothing that points at a cause and carries follow_up.observe = observe:hung_windows. ce-exec observe runs the collector's read-only watch mode for 13 s while the window is still hung, adds what it read to a copy of the snapshot, and the engine diagnoses again. Expected: first diagnosis weak_evidence true, observation outcome observed, second diagnosis wait_other = the partner, executor recovered.",
+      "collector_args": "--no-hung-windows",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 300, 0, "-", 45 ], "timeout_sec": 480, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 30, "text": "freeze" },
+      "loop": { "level": 1, "expect": "recovered", "expect_observe": "observed" },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-observe-wait-mutex": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The same loop with a named lock: the program waits for a lock another program holds; follow-up observation, second diagnosis, level 1",
+      "note": "Added 2026-12-04. As loop-observe-wait-message with the other kind of wait. Ending the holder leaves the lock abandoned and the waiting program goes on.",
+      "collector_args": "--no-hung-windows",
+      "partner": { "run": "hold mutex 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "mutex", 300, 0, "-", 45 ], "timeout_sec": 480, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 30, "text": "freeze" },
+      "loop": { "level": 1, "expect": "recovered", "expect_observe": "observed" },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "hang-wait-message-report-only": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "hang",
+      "title": "As hang-wait-message, but the collector does NOT watch windows: only Windows' own hang report says which other program was waited for",
+      "note": "Added 2026-12-04 05h. The collector runs with --no-hung-windows, as the participant edition does. When the hung window is reported, Windows writes a hang report of type AppHangXProcB1 whose sixth signature field names the program that was waited for; the collector (12/4 night) copies that name to the event (waitingOnProcess, engine-snapshot events[].waiting_on) and engine rule H3 makes it the first candidate. In the 5 hang-wait records of 12/4 the name was read from the report text by hand; this scenario checks the collector's own reading of the event property. Expected: the hang dump's events hold waiting_on = the partner, there is no hang_waits field, and the engine's first candidate is wait_other = the partner.",
+      "collector_args": "--no-hung-windows",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 120, 30 ], "timeout_sec": 240 },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-wait-recovered": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The loop when the window has already recovered: the record names the program that was waited for, but the executor must end nothing",
+      "note": "Added 2026-12-04 05h. The fault program waits for the partner's answer for 20 s only, then gives up and answers again; the user marks 'freeze' 35 s after the hang began, about 15 s after it ended. The record still holds the wait chain (state recovered), so the engine names the partner and its first step is to end it. The executor looks at the window before it acts: it answers, so there is nothing to fix and nothing to verify against - outcome nothing_to_fix, no restore point, the partner keeps running. A safety check of ce-exec (12/4 night), not a diagnosis case.",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 20, 0, "-", 150 ], "timeout_sec": 300, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 35, "text": "freeze" },
+      "loop": { "level": 1, "expect": "nothing_to_fix" },
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-weak-no-action": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "A weak diagnosis and an observation that sees nothing: the executor must end nothing, although level 1 was chosen",
+      "note": "Added 2026-12-04 06h. Same fault as loop-wait-recovered (the program waits 20 s for the partner, then answers again; the mark comes 35 s after the hang began), but the collector runs without window watching, so the record holds no wait chain. The first diagnosis is then a weak one and asks for the follow-up observation; the observation finds no hung window (it has recovered). What is left is a weak diagnosis whose first step may be 'end a suspected program'. Before 06h the executor would have run that step at level 1; now a weak diagnosis is not executed without the user's confirmation (outcome weak_evidence, executor/README.md rule 8). ok = nothing was ended and both the partner and the decoys are still running.",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 20, 0, "-", 150 ], "timeout_sec": 300, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 35, "text": "freeze" },
+      "loop": { "level": 1, "expect": "weak_evidence", "expect_observe": "nothing_seen" },
+      "collector_args": "--no-hung-windows",
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "loop-exec-observe-wait-message": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The same loop as loop-observe-wait-message, driven by one command of the executor (ce-exec loop) instead of this lab's script",
+      "note": "Added 2026-12-04 06h. Until then the order 'diagnose, observe if asked, diagnose again, act, check' lived only in the lab's guest script. ce-exec loop does it as one command (executor/CeExec/Loop.cs); this scenario runs that command in the guest (loop.driver = exec) on the case where the first diagnosis is weak and the observation settles it. ok = the same outcome as loop-observe-wait-message: observation observed, the partner ended, the window answers again.",
+      "partner": { "run": "hold window 7200" },
+      "fault": { "mode": "hang-wait", "args": [ "message", 300, 0, "-", 45 ], "timeout_sec": 480, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "HANG_AT", "after_sec": 30, "text": "freeze" },
+      "loop": { "level": 1, "expect": "recovered", "expect_observe": "observed", "driver": "exec" },
+      "collector_args": "--no-hung-windows",
+      "truth": { "symptom": "freeze", "cause_category": "blocked_by_other", "culprit": "PartnerApp.exe", "victim": "FaultLab.exe" }
+    },
+    "web-whale-tab-crash-auto": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash-exit-code", "confidence": "by_design",
+      "title": "Web: one Naver Whale tab crashes and NOBODY marks it - Whale leaves no crash report file, the collector notices the exit code of the tab process",
+      "note": "Added 2026-12-04 06h. As web-whale-tab-crash without the user's mark. Whale left no file in a crash report folder (spike 12/3), so the folder watch of 12/4 02h cannot see it. What the records of 12/3 do hold is the exit code of the tab process (0xC0000005); the collector now marks by itself when a process of a measured browser ends with one of the crash exit codes seen in the lab records (collector CrashExitCodes). Whale must be installed in the running clone (lab/README.md 12/3 item 3) and the case run without -From. Expected: one dump of kind crash-exit-code whose target is whale.exe.",
+      "packages": ["web-pages"],
+      "recipe": {"driver": "web-browser.ps1", "driver_args": ["-Browser", "whale", "-Mode", "debug-url", "-Url", "chrome://crash", "-WaitFor", "end", "-StaySec", "90"], "timeout_sec": 150, "crash": true, "fail_exit": [3, 4, 5]},
+      "truth": {"symptom": "app_crash", "cause_category": "app_bug", "culprit": "whale.exe", "also": ["Naver Whale", "Whale"]}
+    },
+    "web-whale-tab-oom-auto": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash-exit-code", "confidence": "by_design",
+      "title": "Web: one Naver Whale tab runs out of memory and dies and NOBODY marks it - the collector notices the exit code of the tab process",
+      "note": "Added 2026-12-04 06h. As web-whale-tab-oom without the user's mark. The tab process of a Chromium browser that dies of memory exhaustion ends with 0xE0000008 (lab records of 12/3: Chrome, Edge, Whale). Expected: one dump of kind crash-exit-code whose target is whale.exe.",
+      "packages": ["web-pages"],
+      "recipe": {"driver": "web-browser.ps1", "driver_args": ["-Browser", "whale", "-Mode", "tab-oom", "-WaitFor", "end", "-StaySec", "270"], "timeout_sec": 330, "crash": true, "fail_exit": [3, 4, 5]},
+      "truth": {"symptom": "app_crash", "cause_category": "memory_leak", "culprit": "whale.exe", "also": ["Naver Whale", "Whale"]}
+    },
+    "web-edge-tab-oom-auto": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash-", "confidence": "by_design",
+      "title": "Web: one Microsoft Edge tab runs out of memory and dies and NOBODY marks it - the collector notices it by itself",
+      "note": "Added 2026-12-04 06h. As web-edge-tab-oom without the user's mark. Its process ends with 0xE0000008 in every lab record of this kind. Measured 12/4 07:07 (office1): such a tab does leave a crash report file, and the file came 5 s before the process ended - one dump of kind crash-browser-report with the exit-code sign joined. Expected: one automatic dump (kind crash-browser-report or crash-exit-code, the other sign joined) whose target is msedge.exe.",
+      "packages": ["web-pages"],
+      "recipe": {"driver": "web-browser.ps1", "driver_args": ["-Browser", "msedge", "-Mode", "tab-oom", "-WaitFor", "end", "-StaySec", "270"], "timeout_sec": 330, "crash": true, "fail_exit": [3, 4, 5]},
+      "truth": {"symptom": "app_crash", "cause_category": "memory_leak", "culprit": "msedge.exe", "also": ["Microsoft Edge", "Edge"]}
+    },
+    "web-chrome-tab-crash-auto": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash-", "confidence": "by_design",
+      "title": "Web: one Chrome tab crashes and NOBODY marks it - the collector notices the browser's new crash report by itself",
+      "note": "Added 2026-12-04. As web-chrome-tab-crash without the user's mark. A tab crash leaves nothing in the Windows event log, so until 12/4 no dump was made unless the user pressed the hotkey. The collector now watches the browser's crash report folder (BrowserCrashReportSource: count, size and time of new files only - never the content) and marks by itself. Expected: one dump of kind crash-browser-report whose target is the browser. Since 12/4 06h the collector also marks when a browser process ends with a crash exit code (CrashExitCodes); the two signs belong to one crash and come in either order (lab 12/4 07h: Chrome report file first by 13 ms, Firefox exit code first by 0.7-1.0 s), so the dump is of kind crash-browser-report or crash-exit-code with the other sign joined to it (mergedWithinCooldown) - expect_dump_kind is the prefix of both.",
+      "packages": ["web-pages"],
+      "recipe": {"driver": "web-browser.ps1", "driver_args": ["-Browser", "chrome", "-Mode", "debug-url", "-Url", "chrome://crash", "-WaitFor", "end", "-StaySec", "90"], "timeout_sec": 150, "crash": true, "fail_exit": [3, 4, 5]},
+      "truth": {"symptom": "app_crash", "cause_category": "app_bug", "culprit": "chrome.exe", "also": ["Google Chrome", "Chrome"]}
+    },
+    "web-edge-tab-crash-auto": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash-", "confidence": "by_design",
+      "title": "Web: one Microsoft Edge tab crashes and NOBODY marks it - the collector notices the browser's new crash report by itself",
+      "note": "Added 2026-12-04. As web-edge-tab-crash without the user's mark. A tab crash leaves nothing in the Windows event log, so until 12/4 no dump was made unless the user pressed the hotkey. The collector now watches the browser's crash report folder (BrowserCrashReportSource: count, size and time of new files only - never the content) and marks by itself. Expected: one dump of kind crash-browser-report whose target is the browser. Since 12/4 06h the collector also marks when a browser process ends with a crash exit code (CrashExitCodes); the two signs belong to one crash and come in either order (lab 12/4 07h: Chrome report file first by 13 ms, Firefox exit code first by 0.7-1.0 s), so the dump is of kind crash-browser-report or crash-exit-code with the other sign joined to it (mergedWithinCooldown) - expect_dump_kind is the prefix of both.",
+      "packages": ["web-pages"],
+      "recipe": {"driver": "web-browser.ps1", "driver_args": ["-Browser", "msedge", "-Mode", "debug-url", "-Url", "edge://crash", "-WaitFor", "end", "-StaySec", "90"], "timeout_sec": 150, "crash": true, "fail_exit": [3, 4, 5]},
+      "truth": {"symptom": "app_crash", "cause_category": "app_bug", "culprit": "msedge.exe", "also": ["Microsoft Edge", "Edge"]}
+    },
+    "web-firefox-tab-crash-auto": {
+      "kind": "recipe", "expect_dump": true, "expect_dump_kind": "crash-", "confidence": "by_design",
+      "title": "Web: one Firefox tab crashes and NOBODY marks it - the collector notices the browser's new crash report by itself",
+      "note": "Added 2026-12-04. As web-firefox-tab-crash without the user's mark. A tab crash leaves nothing in the Windows event log, so until 12/4 no dump was made unless the user pressed the hotkey. The collector now watches the browser's crash report folder (BrowserCrashReportSource: count, size and time of new files only - never the content) and marks by itself. Expected: one dump of kind crash-browser-report whose target is the browser. Since 12/4 06h the collector also marks when a browser process ends with a crash exit code (CrashExitCodes); the two signs belong to one crash and come in either order (lab 12/4 07h: Chrome report file first by 13 ms, Firefox exit code first by 0.7-1.0 s), so the dump is of kind crash-browser-report or crash-exit-code with the other sign joined to it (mergedWithinCooldown) - expect_dump_kind is the prefix of both.",
+      "packages": ["web-pages"],
+      "recipe": {"driver": "web-browser.ps1", "driver_args": ["-Browser", "firefox", "-Mode", "debug-url", "-Url", "about:crashcontent", "-WaitFor", "end", "-StaySec", "90"], "timeout_sec": 150, "crash": true, "fail_exit": [3, 4, 5]},
+      "truth": {"symptom": "app_crash", "cause_category": "app_bug", "culprit": "firefox.exe", "also": ["Mozilla Firefox", "Firefox"]}
+    },
+    "busy-web-mem-pressure": {
+      "kind": "fault", "expect_dump": true, "expect_dump_kind": "manual",
+      "title": "The browser as the victim: Chrome is open with eight ordinary tabs AND another program takes most of the memory; the user marks 'slow'",
+      "note": "Added 2026-12-03. What a user reports is the browser ('Chrome is slow', 'my tabs reload', 'Aw, Snap - out of memory'), but the cause is the other program. Naming Chrome is the wrong answer here. workload = the browser driver; with an alias the other program has an ordinary name.",
+      "packages": [ "web-pages" ],
+      "workload": { "driver": "web-browser.ps1", "driver_args": [ "-Browser", "chrome", "-Mode", "open", "-Tabs", "8", "-TabMb", "120", "-StaySec", "900" ], "lead_sec": 30 },
+      "fault": { "mode": "leak", "mem_percent": 88, "args_after_mb": [ 100 ], "timeout_sec": 400, "ok_exit": [ 0 ] },
+      "mark": { "wait_for": "LOAD_READY_AT", "after_sec": 25, "text": "slow chrome" },
+      "truth": { "symptom": "slow", "cause_category": "memory_pressure", "culprit": "FaultLab.exe", "workload": "chrome.exe" }
+    }
+  }
+}

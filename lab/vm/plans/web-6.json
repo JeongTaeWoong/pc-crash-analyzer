@@ -1,0 +1,15 @@
+{
+  "note": "Web-program study, sixth (short) session, written 2026-12-03 23:05. DEVELOPMENT runs, Windows 11 root, ONE VM at a time (three clones, one after another). Why: the engine's busy-hang condition (E3, engine/docs/rules_rationale.md 13) compares the named program's CPU with ONE logical core (host.logical_cpus), and every record it was built and checked on came from a 2-CPU guest (one core = 50 % of the machine). On 4 CPUs one core is 25 %, on 8 CPUs 12.5 %: the band 0.7-1.3 of a core gets narrow in absolute terms, and a tab that works lightly before it hangs (8 % of one core) is 2 % and 1 % of the machine - it may not be in the collector's CPU list before the hang at all. Edge is used because every clone has it (Chrome and Firefox are only in the office bundle). Check per record: host.logical_cpus, the tab process's shares in top_cpu, cpu_prev / cpu_last, whether the engine's busy-hang evidence is on and by which condition, and the rank of msedge.exe. Engine only.",
+  "jobs": [
+    { "id": "web6-01", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-hang" },
+    { "id": "web6-02", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-hang-warm" },
+    { "id": "web6-03", "name": "dev1",    "from": "bundle-dev",    "case": "web-edge-tab-hang" },
+    { "id": "web6-04", "name": "dev1",    "from": "bundle-dev",    "case": "web-edge-tab-hang-warm" },
+    { "id": "web6-05", "name": "video1",  "from": "bundle-video",  "case": "web-edge-tab-hang" },
+    { "id": "web6-06", "name": "video1",  "from": "bundle-video",  "case": "web-edge-tab-hang-warm" },
+    { "id": "web6-08", "name": "office1", "from": "bundle-office", "case": "web-edge-ext-cpu", "why": "an extension is the cause (its background worker uses one core): what does the record show, and does the product name the browser" },
+    { "id": "web6-09", "name": "office1", "from": "bundle-office", "case": "web-edge-ext-cpu-named" },
+    { "id": "web6-10", "name": "office1", "from": "bundle-office", "case": "web-edge-browser-crash", "why": "the scenario was added for the crash-report-folder spike; this is its first run under standard conditions (clone put back before and after)" },
+    { "id": "web6-07", "name": "office1", "from": "bundle-office", "case": "hang", "repeat": true, "why": "a record with a long modules list (30 in the earlier runs of this case) made with the collector that reads signer names: the dump time in collector.log shows what the signer read costs on a long list (the web records have 5-15 modules)" }
+  ]
+}

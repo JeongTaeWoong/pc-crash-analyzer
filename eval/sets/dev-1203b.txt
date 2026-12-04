@@ -1,0 +1,26 @@
+# Development set of 2026-12-03 (afternoon): the usable cases of the web sessions web-2 ... web-5 on the Windows 11 root
+# that are not in dev-1203.txt. Made after the lab's priority fix, with the collector of that hour (web-2: noon collector;
+# web-3 on: the collector that writes modules[].signer; web-4 on: also top_cpu[].cpu_prev - both fields are held back from
+# the model input, eval/cases.py HELD_BACK). For development only - never a reported number: engine rules 13 (9)-(11) were
+# written after reading these very cases. family / culprit are comments; the loader reads the id only.
+office1-web-chrome-tab-oom/20261203-123738                 # web-2  chrome.exe (tab out of memory)
+office1-web-chrome-many-tabs/20261203-124216               # web-2  chrome.exe (24 tabs, PC-wide slow - no target named)
+office1-web-chrome-tab-hang/20261203-124817                # web-2  chrome.exe
+office1-web-firefox-tab-crash/20261203-125340              # web-2  firefox.exe
+office1-web-firefox-browser-crash/20261203-125804          # web-2  firefox.exe (whole window; exit code 1 only)
+office1-web-firefox-tab-hang/20261203-130226               # web-2  firefox.exe (the record that led to rule 13 (11))
+office1-cpu-hog+alias/20261203-130745                      # web-2  InvoiceExport.exe (old scenario, new priority condition)
+office1-mem-pressure+alias/20261203-131316                 # web-2  PrintQueueHelper.exe
+office1-hang+alias/20261203-131857                         # web-2  DocSyncAgent.exe
+office1-crash-plugin+alias/20261203-132325                 # web-2  dsfilter64.dll
+office1-idle/20261203-132741                               # web-2  (none - nothing wrong)
+office1-web-chrome-tab-cpu/20261203-133629                 # web-2  chrome.exe (PC-wide slow - no target named)
+office1-web-chrome-open/20261203-134150                    # web-2  (none - Chrome only open, marked "slow")
+office1-web-edge-tab-oom/20261203-135045                   # web-3  msedge.exe
+office1-web-firefox-tab-crash/20261203-135533              # web-3  firefox.exe
+office1-web-chrome-tab-crash/20261203-135954               # web-3  chrome.exe
+office1-web-edge-tab-cpu/20261203-140411                   # web-3  msedge.exe (PC-wide slow - no target named)
+office1-web-firefox-tab-hang-late/20261203-141457          # web-4  firefox.exe
+office1-web-chrome-tab-hang-late/20261203-142248           # web-4  chrome.exe
+office1-web-chrome-tab-hang-warm/20261203-143104           # web-5  chrome.exe
+office1-web-firefox-tab-hang-warm/20261203-143852          # web-5  firefox.exe

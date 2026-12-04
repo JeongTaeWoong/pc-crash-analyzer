@@ -1,0 +1,11 @@
+{
+  "note": "Post-hoc agent comparison, second pilot (written 2026-12-03 03:00). Run with lab\\vm\\agent-session.ps1 -TellTarget both - PAID, budget phase 'supp'. Same clone as agent-1 (dev1, 4 CPUs, 8 GB, Windows 11, checkpoint bundle-dev). Why a second plan: in agent-1 the agent got only the fixed symptom sentence, while the product's record knows which program was in front when the key was pressed. A person would say the program's name, so each incident here is asked twice per model: P1 (sentence only) and P1t (sentence + 'the program I was using was X'). Incidents were chosen to have a program in front: three that Windows itself records (a crash inside a third-party DLL, a window that stops answering, a Notepad++ crash) and three that it does not (an Edge tab out of memory, an Edge tab crash, node.exe ending with an exception code). With the program named, top-1 on a 'program's own fault' incident is given away by the question - read P1t for what the agent can say about the CAUSE. DEVELOPMENT data, a pilot.",
+  "jobs": [
+    { "id": "ag2-01", "name": "dev1", "from": "bundle-dev", "case": "web-edge-tab-oom" },
+    { "id": "ag2-02", "name": "dev1", "from": "bundle-dev", "case": "crash-plugin", "alias": "auto", "decoys": 1 },
+    { "id": "ag2-03", "name": "dev1", "from": "bundle-dev", "case": "real-node-rmsync" },
+    { "id": "ag2-04", "name": "dev1", "from": "bundle-dev", "case": "hang", "alias": "auto", "decoys": 1 },
+    { "id": "ag2-05", "name": "dev1", "from": "bundle-dev", "case": "web-edge-tab-crash" },
+    { "id": "ag2-06", "name": "dev1", "from": "bundle-dev", "case": "real-npp-column" }
+  ]
+}

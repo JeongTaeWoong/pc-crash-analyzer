@@ -1,0 +1,21 @@
+{
+  "note": "Two cases after lab session wait-4 (12/4 07:00-07:23), DEVELOPMENT run, Windows 11 root, ONE VM. Needs the payload built after 07:20 on 12/4. In wait-4 the Firefox tab crash was recorded by the exit-code sign first (0x80000003, the report file 1.0 s later, one dump) and the dump's significance came out 20 / hidden: the scorer takes 10 points off for exception code 80000003 (a debug breakpoint in a Windows error report), but Firefox ends a crashed tab with that code on purpose. The same incident scored 30 / minor when the report file came first. Fixed 07:20 (MarkService.ComputeSignificance: the exit code of a browser process is not used for the score). (1) web-firefox-tab-crash-auto again: whichever sign comes first there must be one dump with significance 30 / minor. (2) hang-wait-message-report-only: the fifth job of wait-4, which failed before the guest started (the job had no alias/decoys) - a record made by the collector itself whose event rows carry events[].wer_event_type, to ask the small model again.",
+  "jobs": [
+    {
+      "id": "wait5-01",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-firefox-tab-crash-auto",
+      "repeat": true
+    },
+    {
+      "id": "wait5-02",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "hang-wait-message-report-only",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    }
+  ]
+}

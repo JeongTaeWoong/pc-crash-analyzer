@@ -1,0 +1,7 @@
+{
+  "note": "Web-program study, fifth (short) session, written 2026-12-03 14:25. DEVELOPMENT runs, Windows 11 root, clone office1 from bundle-office, one VM. Why: web-4's first record (a tab that had been open, idle, for 150 s before its script stopped returning) did NOT have the shape it was meant to make - an idle tab uses no CPU, so its process was not in the collector's CPU list before the hang and the average over the caught measurements stayed at one core (37.4, 49.7, 49.3 %): the engine's old condition fired. The shape that defeated the old condition in web-2 (0.4, 22.2, 48.5, 48.9 %) needs a tab that was working lightly before it hung. These two scenarios add that: the page works 8 ms in every 100 ms until it stops (web-browser.ps1 -WarmMs 8, hang.html ?warm=). Check: the process is in the CPU list before the hang, cpu_avg_active is below 0.7 of a core, cpu_prev and cpu_last are both about one core, and the engine's evidence sentence says 'the last two measurements'. Rebuild the web-pages package first (packages.ps1 -Only web-pages -Force). Engine only.",
+  "jobs": [
+    { "id": "web5-01", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-hang-warm" },
+    { "id": "web5-02", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-hang-warm" }
+  ]
+}

@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using CrashAnalyzer.UI.Models;
 using CrashAnalyzer.UI.Services;
+using CrashAnalyzer.UI.Services.Executor;
 using Microsoft.Win32;
 
 namespace CrashAnalyzer.UI;
@@ -57,13 +58,20 @@ public partial class MainWindow : Window
     private string? _chatReason;          // 상담 창을 자동으로 연 이유 (같은 이유로 두 번 열지 않게)
     private BitmapSource? _chatImage;
 
-    // PC블랙박스 연결 · 실행기는 2026-11-02 UI/UX 푸시에서 빼고 보관함 (README 「보관」 참고)
+    // 실행기 (2026-11-16 추가). PC블랙박스 연결은 UI/UX 푸시에서 빼고 보관 (README 「보관」 참고)
+    private readonly ActionExecutor _executor;
+    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private int _timerTicks;
+    private bool _execBusy;
+    private readonly HashSet<string> _autoRanContexts = new();
     private bool _autoPlay;                                       // 임시(시연용) 자동 진행 중   // Lv1 자동 실행을 이미 한 대상 (같은 점검을 두 번 자동 실행하지 않게)
 
     public MainWindow()
     {
         InitializeComponent();
         icActivity.ItemsSource = _activity;
+        RefreshAiButton();   // 2026-11-16 추가
+        Activated += (_, _) => RefreshAiButton();   // 2026-11-17 추가: AI 설명 창에서 키를 바꾸고 돌아올 때
 
         icChat.ItemsSource = _chatLines;
         _chatImage = LoadChatImage();
@@ -79,6 +87,7 @@ public partial class MainWindow : Window
         }
 
         _repoRoot = RepoPaths.FindRepoRoot();
+        DemoFaults.DemoRoot = _repoRoot is null ? null : DemoFaults.GodotRoot(_repoRoot);   // 시연용 Godot 업데이트 (2026-11-18)
         if (_repoRoot is null)
         {
             SetStatus("저장소 루트(engine+collector 폴더)를 찾지 못했습니다 — 저장소 안에서 실행하세요");
@@ -112,10 +121,19 @@ public partial class MainWindow : Window
             txtElevation.Text = elevated ? "관리자 모드" : "비관리자 — ETW·모듈 추적 제한 (관리자로 실행하면 더 많이 기록해요)";
         }
 
+        // 실행기: 기본은 시험 실행 (CE_EXEC_LIVE=1 이면 처음부터 실제 실행)
+        _executor = new ActionExecutor(new WindowsSystemOps(), new ExecJournal());
+        _executor.Changed += _ => Dispatcher.BeginInvoke(new Action(OnExecChanged));
+        chkDryRun.IsChecked = Environment.GetEnvironmentVariable("CE_EXEC_LIVE") != "1";
+
+        _timer.Tick += (_, _) => OnTimer();
+        _timer.Start();
+        Loaded += async (_, _) => await RecoverPendingActions();
         UpdateCollectorHeader();
 
         Closing += (_, _) =>
         {
+            _timer.Stop();
             _collector?.Dispose();
         };
 
@@ -172,15 +190,431 @@ public partial class MainWindow : Window
         txtCollectorHeader.Text = on ? "블랙박스 수집 중" : "수집기 꺼짐";
     }
 
-    private void OnNewDump(string path)
+    /// <summary>5초마다: 시간이 다 된 일시 중지(예: 실시간 감시 끄기)를 원래대로 되돌린다</summary>
+    private void OnTimer()
+    {
+        _timerTicks++;
+        bool hasTimed = false;
+        for (int i = 0; i < _executor.Journal.Entries.Count; i++)
+            if (_executor.Journal.Entries[i].IsActive && _executor.Journal.Entries[i].AutoRollbackAt != null) hasTimed = true;
+        if (hasTimed && !_execBusy)
+        {
+            _execBusy = true;
+            Task.Run(() => _executor.RollbackExpired()).ContinueWith(_ => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _execBusy = false;
+                OnExecChanged();
+            })));
+        }
+    }
+
+    private async void OnNewDump(string path)
     {
         string name = System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(path)) ?? path;
         AppendLog($"[새 덤프] {path}");
         Activity($"새 기록: {name}");
         SetStatus($"새 기록 감지: {name}");
 
+        // 조치를 확인하는 중에 새 오류가 기록됨 = 조치 뒤 악화 → 원래대로 되돌린다 (2026-11-16)
+        if (_session?.SessionPath is string sp && _executor.Active(sp).Count > 0)
+        {
+            var active = _executor.Active(sp);
+            _execBusy = true;
+            await Task.Run(() =>
+            {
+                for (int i = 0; i < active.Count; i++)
+                    _executor.Rollback(active[i], "조치를 확인하는 중에 블랙박스가 새 오류(" + name + ")를 기록했어요");
+            });
+            _execBusy = false;
+            Activity("새 오류 감지 → 조치를 원래대로 되돌림");
+            SetStatus("조치 뒤 새 오류가 기록돼 원래대로 되돌렸어요. 같은 증상이면 '그대로예요'를 눌러 주세요. 새 기록은 [최근 기록 열기]로 볼 수 있어요.");
+            OnExecChanged();
+            if (!SuppressDialogs)
+                MessageBox.Show(this, "조치를 확인하는 중에 블랙박스가 새 오류를 기록해서, 바꾼 것을 원래대로 되돌렸어요.\n" +
+                                      "같은 증상이면 '그대로예요'를, 다른 문제면 [최근 기록 열기]로 새 기록을 검진해 주세요.", "조치 되돌림");
+            return; // 지금 세션을 이어 가도록 새 기록은 자동으로 열지 않는다
+        }
+
+        // 2026-12-04(정태웅 결정 — docs/handoff.md 7절 19번): 사용자의 표시와 자동 표시가 같은 사건에 같이 오면 둘 다 기록하되
+        // 사용자의 표시를 먼저 처리한다. 수집기는 사용자의 표시 곁에 생긴 자동 기록에 incident_role "auto_with_user_mark" 를 적는다 —
+        // 그 기록은 자동으로 열지 않는다(사용자의 기록이 곧 오거나 이미 열려 있다). 활동 목록과 [최근 기록 열기]·[파일 열기]로 볼 수 있다.
+        if (IncidentRole(path) == "auto_with_user_mark")
+        {
+            Activity($"같은 사건의 자동 기록: {name} — 사용자가 표시한 기록을 먼저 봅니다");
+            SetStatus($"자동 기록 {name} 은 사용자가 표시한 기록과 같은 때의 것이라 자동으로 열지 않았어요. 사용자의 기록을 먼저 봅니다.");
+            return;
+        }
+
         if (chkAutoDiagnose.IsChecked == true)
             LoadSnapshot(path);
+    }
+
+    /// <summary>덤프의 engine-snapshot.json 에 수집기가 적은 incident_role (없으면 null). 읽지 못해도 null — 예전처럼 연다.</summary>
+    private static string? IncidentRole(string snapshotPath)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(snapshotPath));
+            return doc.RootElement.TryGetProperty("incident_role", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.String ? r.GetString() : null;
+        }
+        catch { return null; }
+    }
+
+    // ═══════════════════════ 시연: 문제 일으키기 (2026-11-18 추가) ═══════════════════════
+
+    private bool _demoRunning;
+
+    /// <summary>버튼을 누르면 고를 수 있는 문제 목록을 띄운다</summary>
+    private void OnDemoFault(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = btnDemoFault, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        for (int i = 0; i < DemoFaults.All.Length; i++)
+        {
+            DemoFault f = DemoFaults.All[i];
+            var item = new MenuItem { Header = f.Label, ToolTip = f.Description, IsEnabled = !_demoRunning };
+            item.Click += (_, _) => RunDemoFault(f);
+            menu.Items.Add(item);
+        }
+        // 실제 프로그램 버그 (2026-11-18 추가): demo-godot 폴더가 있을 때만 쓸 수 있다
+        menu.Items.Add(new Separator());
+        string? godotRoot = _repoRoot is null ? null : DemoFaults.GodotRoot(_repoRoot);
+        DemoFaults.DemoRoot = godotRoot;
+        if (godotRoot is null)
+        {
+            menu.Items.Add(new MenuItem { Header = DemoFaults.Real[0].Label, ToolTip = "demo-godot 폴더가 없어요(저장소 옆에 두세요)", IsEnabled = false });
+        }
+        else
+        {
+            // 지금 '설치된' 버전으로 실행한다. 검진 → 점검 "업데이트 후 재현" 실행 → 다시 실행하면 4.5 로 바뀌어 정상으로 끝난다
+            // 보여 주는 방식 3가지 (2026-11-18 추가): 편집기 화면 2가지 + 창 없이
+            string ver = DemoFaults.InstalledVersion(godotRoot);
+            string[] modes = { "editor-drop", "editor", "headless" };
+            for (int m = 0; m < modes.Length; m++)
+            {
+                DemoFault f = DemoFaults.InstalledFault(godotRoot, modes[m]);
+                var run = new MenuItem
+                {
+                    Header = "실제 프로그램: Godot " + ver + " 실행 — " + DemoFaults.ModeKo(modes[m]),
+                    ToolTip = f.Description,
+                    IsEnabled = !_demoRunning,
+                };
+                run.Click += (_, _) => RunDemoFault(f);
+                menu.Items.Add(run);
+            }
+
+            var reset = new MenuItem
+            {
+                Header = "Godot 를 " + DemoFaults.BuggyVersion + " 으로 되돌리기 (시연 처음 상태)",
+                ToolTip = "시연을 다시 하려고 '설치된 버전' 표시를 버그가 있는 " + DemoFaults.BuggyVersion + " 으로 돌려요.",
+                IsEnabled = !_demoRunning && ver != DemoFaults.BuggyVersion,
+            };
+            reset.Click += (_, _) =>
+            {
+                try
+                {
+                    DemoFaults.SetInstalledVersion(godotRoot, DemoFaults.BuggyVersion);
+                    chkDryRun.IsChecked = true;   // 시연 동안 꺼 둔 시험 실행을 다시 켠다
+                    _godotDemo = false;
+                    FillExec();
+                    Activity("시연: Godot 를 " + DemoFaults.BuggyVersion + " 으로 되돌림");
+                    SetStatus("Godot 를 " + DemoFaults.BuggyVersion + " 으로 되돌렸어요. 다시 시연할 수 있어요.");
+                }
+                catch (Exception ex) { SetStatus("되돌리지 못했어요: " + ex.Message); }
+            };
+            menu.Items.Add(reset);
+        }
+        menu.IsOpen = true;
+    }
+
+    /// <summary>
+    /// Godot 시연 준비 (2026-11-18 추가): 검진이 뜨기 전에 '자동으로 해 주세요'를 켜고 '시험 실행'을 꺼 둔다.
+    /// 검진 뒤에 방식을 바꾸면 처음부터 다시 검진하므로 미리 바꿔 둔다. 시험 실행을 끄는 것은 이 시연에서만이며,
+    /// 이때 실행기가 바꾸는 것은 demo-godot\installed.txt (시연용 '설치된 버전' 표시) 뿐이다. 'Godot 를 4.3 으로 되돌리기'를 누르면 시험 실행을 다시 켠다.
+    /// </summary>
+    private void PrepareGodotDemoMode()
+    {
+        // 클릭 이벤트만 연결돼 있어서 코드에서 값을 바꿔도 확인 창이 뜨지 않는다
+        _godotDemo = true;
+        _mode = "auto";
+        rbModeGuide.IsChecked = false;
+        rbModeAuto.IsChecked = true;
+        chkDryRun.IsChecked = false;
+        UpdateStatusBar();
+        FillExec();
+        AppendLog("[시연] 자동으로 해 주세요 + 시험 실행 끔 (Godot 업데이트는 demo-godot 폴더의 '설치된 버전' 표시만 바꿔요)");
+    }
+
+    // ═══════════════════════ Godot 자동 시연 — 2026-11-18 추가 ═══════════════════════
+    // Godot 4.3 이 꺼지면: 수집기 기록 → 자동 검진 → 점검을 차례로 자동 처리 → 업데이트(4.3→4.5) 실행 → Godot 를 다시 실행해 실제로 확인
+    // → 결과 알리기 → 원인 확인 → 해결책 적용 기록. 사람이 버튼을 누르지 않아도 되게 한다.
+    //   * 점검 결과는 정답 파일이 아니라 'Godot 를 다시 실행했을 때 꺼지는지'로 정한다(업데이트 점검).
+    //   * 백신·드라이버·다른 프로그램 점검은 이 시연에서 실제 설정을 바꾸지 않으므로 '할 수 없어요(건너뜀)'로 알린다.
+    //   * 해결 확인(재발 없음)은 엔진 규칙상 60분 이상 써 본 뒤라 여기서 멈춘다.
+
+    private bool _godotDemo;   // Godot 시연 중 (시연용 업데이트 말고는 자동 실행하지 않는다)
+
+    private async Task GodotAutoAfterCrashAsync(string? sourceBefore, DemoFault fault)
+    {
+        // 기다리는 동안에도 멈춘 것처럼 보이지 않게, 자동 진행 띠에 무엇을 기다리는지와 남은 시간을 보여 준다 (2026-11-18)
+        _autoStepNo = 0;
+        _autoLogNo = 0;
+        _autoLog.Clear();
+        icAutoLog.ItemsSource = _autoLog;
+        bdAutoPlay.Background = (Brush)FindResource("Accent");
+        btnAutoClose.Visibility = Visibility.Collapsed;
+        pbAutoWait.Visibility = Visibility.Visible;
+        AddAutoLog("Godot 4.3 이 꺼짐 (0xC0000005)");
+        const int collectSec = 32;   // 수집기는 문제 뒤 30초 동안의 변화까지 모아서 저장한다 (+ 쓰기 시간)
+        DateTime crashedAt = DateTime.Now;
+
+        // 수집기가 기록을 저장하고 자동 검진이 끝날 때까지 기다린다 (최대 120초). 기록이 2개 생길 수 있어 6초 동안 바뀌지 않을 때까지 본다.
+        string? seen = null;
+        int stable = 0;
+        for (int i = 0; i < 240 && stable < 12; i++)
+        {
+            await Task.Delay(500);
+            bool ready = _sourcePath != null && _sourcePath != sourceBefore && _view != null && !_autoStarting &&
+                         Str(_view["target_process"]).Contains("Godot", StringComparison.OrdinalIgnoreCase);
+
+            int passed = (int)(DateTime.Now - crashedAt).TotalSeconds;
+            SetAutoBanner(true);   // 검진 화면이 열리면서 띠를 숨겨도 다시 보이게
+            txtAutoHead.Text = "▶ 자동 진행 중 · " + (ready ? "검진 결과 정리" : "블랙박스 기록 저장");
+            if (!ready)
+            {
+                int left = Math.Max(0, collectSec - passed);
+                txtAutoStep.Text = left > 0 ? "블랙박스가 꺼진 순간 앞뒤 기록을 모으는 중… " + left + "초"
+                                            : "기록을 저장하고 검진하는 중…";
+                txtAutoWhy.Text = "수집기는 프로그램이 꺼지기 전 몇 분과, 꺼진 뒤 30초 동안 무슨 일이 뒤따랐는지까지 함께 저장해요.";
+                pbAutoWait.Value = Math.Max(0, 1.0 - (double)passed / collectSec);
+            }
+            else
+            {
+                txtAutoStep.Text = "검진 완료 — 원인 후보 순위를 정리하는 중…";
+                txtAutoWhy.Text = "같은 순간의 기록이 더 들어오는지 잠깐 확인한 뒤 점검을 시작해요.";
+                pbAutoWait.Value = 0;
+            }
+
+            if (!ready) { stable = 0; continue; }
+            if (_sourcePath == seen) stable++;
+            else { seen = _sourcePath; stable = 0; }
+        }
+        if (stable < 12)
+        {
+            StopGodotAuto("Godot 검진 결과를 기다리다 멈췄어요. [최근 기록 열기]로 열고 직접 진행해 주세요.");
+            return;
+        }
+        if (_autoPlay) return;
+
+        BringToFront();
+        chkAutoDiagnose.IsChecked = false;   // 진행 중에 늦게 저장된 기록이 화면을 바꾸지 않게
+        AddAutoLog("블랙박스 기록 저장 · 자동 검진 (" + (int)(DateTime.Now - crashedAt).TotalSeconds + "초)");
+        SetAutoBanner(true);
+        OnNavMain(this, new RoutedEventArgs());
+        _autoPlay = true;
+        btnAutoPlay.Content = "■ 자동 진행 멈추기";
+        try
+        {
+            await GodotAutoLoop(fault);
+        }
+        finally
+        {
+            chkAutoDiagnose.IsChecked = true;
+        }
+    }
+
+    private async Task GodotAutoLoop(DemoFault crashed)
+    {
+        string? root = DemoFaults.DemoRoot;
+        ShowAutoBanner("자동 진행 시작", "Godot 4.3 이 그림을 가져오다 꺼졌어요. 블랙박스 기록으로 원인을 찾고, 고칠 때까지 자동으로 진행해요.");
+        if (!await AutoWait(AutoStepMs)) { StopGodotAuto("자동 진행을 멈췄어요."); return; }
+
+        int guard = 0;
+        while (_autoPlay && guard++ < 20)
+        {
+            string status = Str(_view?["status"]);
+            if (status == "checking" && _view?["next_check"] is JsonNode nc)
+            {
+                string label = Str(nc["label"]);
+                string target = Str(nc["target"]);
+                if (target.Length > 0) label += " → " + target;
+                string automation = Str(nc["action"]?["automation"]);
+
+                if (!DemoFaults.IsDemoUpdate(automation) || root is null)
+                {
+                    ShowAutoBanner("점검: " + label + " → 건너뜀",
+                                   "이 시연에서는 백신·드라이버·다른 프로그램 설정을 실제로 바꾸지 않아요. '할 수 없어요'로 알리고 다음 점검으로 가요.");
+                    if (!await AutoWait(AutoStepMs)) break;
+                    await AutoPress(btnSkipped);
+                    if (!_autoPlay) break;
+                    await Report("skipped");
+                    AddAutoLog("점검 " + label + " → 건너뜀");
+                    if (!await AutoWait(1500)) break;
+                    continue;
+                }
+
+                // 프로그램 업데이트 후 재현: 실행기가 4.3 → 4.5 로 바꾸고, Godot 를 다시 실행해 실제로 확인한다
+                ShowAutoBanner("점검: " + label, "오류가 Godot 자체 코드에서 났어요. 버그가 고쳐진 버전으로 바꾸고 같은 작업을 다시 해 봐요.");
+                if (!await AutoWait(AutoStepMs)) break;
+                await AutoPress(btnExecRun);
+                if (!_autoPlay) break;
+                await RunCurrentActionAsync();
+                AddAutoLog("조치 실행: Godot " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " 업데이트");
+                if (!await AutoWait(AutoStepMs)) break;
+
+                DemoFault recheck = DemoFaults.InstalledFault(root, crashed.Mode == "headless" ? "headless" : "editor");
+                ShowAutoBanner("같은 작업 다시 해 보기 — Godot " + DemoFaults.InstalledVersion(root),
+                               "같은 프로젝트를 다시 열어요. 20초 동안 꺼지지 않으면 그림을 문제없이 가져온 거예요.");
+                Action<string> progress = msg => Dispatcher.BeginInvoke(new Action(() => SetStatus(msg)));
+                int code;
+                try
+                {
+                    code = await Task.Run(() => DemoFaults.RunGodotAsync(root, recheck, progress, default, 20));
+                }
+                catch (Exception ex)
+                {
+                    StopGodotAuto("Godot 를 다시 실행하지 못했어요: " + ex.Message);
+                    return;
+                }
+                BringToFront();   // 다시 띄운 Godot 창을 닫은 뒤 앱을 앞으로
+                bool ok = code == 0;
+                AddAutoLog("다시 실행: " + (ok ? "꺼지지 않음" : $"또 꺼짐 (0x{code:X8})"));
+                string answer = ok ? "증상이 사라졌어요" : "그대로예요";
+                ShowAutoBanner("결과 알리기 → '" + answer + "'",
+                               ok ? "고친 버전에서는 같은 그림을 문제없이 가져왔어요. 원인은 Godot 4.3 자체의 버그예요."
+                                  : "고친 버전에서도 꺼졌어요. 업데이트는 해결책이 아니에요(실행기가 원래대로 되돌려요).");
+                if (!await AutoWait(AutoStepMs)) break;
+                await AutoPress(ok ? btnSolved : btnNotSolved);
+                if (!_autoPlay) break;
+                await Report(ok ? "solved" : "not_solved");
+                AddAutoLog("점검 " + label + " → " + answer);
+                if (!await AutoWait(AutoStepMs)) break;
+            }
+            else if (status == "confirmed")
+            {
+                ShowAutoBanner("원인 확인 → 해결책 적용", "원인이 확인됐어요: Godot 4.3 자체의 버그. 해결책은 고쳐진 버전으로 업데이트예요(이미 바꿔 두었어요).");
+                if (!await AutoWait(AutoStepMs)) break;
+                string remedyId = lvRemedies.SelectedItem is RemedyRow r ? r.RemedyId : "";
+                string appliedAt = txtAppliedAt.Text.Trim();
+                await AutoPress(btnApply);
+                if (!_autoPlay) break;
+                await RunSession(s => s.ApplyFix(remedyId, appliedAt));
+                AddAutoLog("해결책 적용 기록" + (remedyId.Length > 0 ? " (" + remedyId + ")" : ""));
+                if (!await AutoWait(AutoStepMs)) break;
+            }
+            else if (status == "fixing")
+            {
+                StopGodotAuto("자동 진행 끝 — 원인(Godot 4.3 버그)을 찾아 업데이트로 고쳤어요. 실제로는 한동안(60분 이상) 써 본 뒤 '재발 없음'으로 확인하면 해결로 끝나요.");
+                return;
+            }
+            else
+            {
+                StopGodotAuto(status == "exhausted" ? "자동 진행 끝 — 점검을 다 했지만 원인을 못 찾았어요." : "자동 진행 끝");
+                return;
+            }
+        }
+        StopGodotAuto(_autoPlay ? "자동 진행 끝 (단계가 너무 많아 멈췄어요)" : "자동 진행을 멈췄어요.");
+    }
+
+    /// <summary>앱 창을 맨 앞으로 가져온다 (최소화돼 있으면 되살린다). 2026-11-18 추가</summary>
+    private void BringToFront()
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        if (!IsVisible) Show();
+        Activate();
+        Topmost = true;    // Windows 는 다른 프로그램이 앞에 있으면 Activate 만으로 앞으로 안 올 때가 있다
+        Topmost = false;
+        Focus();
+    }
+
+    private void StopGodotAuto(string message)
+    {
+        StopAutoPlay(message);
+        if (message.Contains("업데이트로 고쳤어요")) bdAutoPlay.Background = (Brush)FindResource("Accent");
+    }
+
+    private async void RunDemoFault(DemoFault fault)
+    {
+        if (_demoRunning) return;
+        if (_repoRoot is null || _collector is null) { SetStatus("저장소 루트를 찾지 못해 시연을 시작할 수 없어요"); return; }
+        string? godotRoot = DemoFaults.GodotRoot(_repoRoot);
+        string? exe = fault.Kind == "godot" ? godotRoot : DemoFaults.ExePath(_repoRoot);
+        if (exe is null && fault.Kind == "godot")
+        {
+            MessageBox.Show(this, "demo-godot 폴더를 찾지 못했어요. 저장소(pc-crash-analyzer) 옆에 demo-godot 폴더를 두세요.",
+                            "시연: 문제 일으키기", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (exe is null)
+        {
+            MessageBox.Show(this, "시험 프로그램(FaultLab)이 아직 빌드돼 있지 않아요.\n앱을 닫고 ui\\wpf\\run_ui.bat 을 다시 실행하면 함께 빌드돼요.",
+                            "시연: 문제 일으키기", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        _demoRunning = true;
+        btnDemoFault.IsEnabled = false;
+        try
+        {
+            if (!_collector.IsRunning)
+            {
+                OnCollectorStart(this, new RoutedEventArgs());
+                if (!_collector.IsRunning) return;
+                SetStatus("수집기 준비 중… (5초)");
+                await Task.Delay(5000);   // 수집기가 최근 상태를 모으기 시작할 시간
+            }
+            chkAutoDiagnose.IsChecked = true;   // 새 기록이 생기면 바로 검진 결과로 넘어가게
+            if (fault.Kind == "godot") PrepareGodotDemoMode();
+            else _godotDemo = false;
+            string? sourceBefore = _sourcePath;
+            Activity("시연 시작: " + fault.Label);
+            SetStatus($"시연: {fault.Label} — 약 {fault.ExpectSec}초 뒤 검진 결과가 나와요");
+
+            Action<string> progress = msg => Dispatcher.BeginInvoke(new Action(() => SetStatus(msg)));
+            int code = fault.Kind == "godot"
+                ? await Task.Run(() => DemoFaults.RunGodotAsync(exe, fault, progress))
+                : await Task.Run(() => DemoFaults.RunAsync(exe, fault,
+                    args => Dispatcher.Invoke(() =>
+                    {
+                        bool ok = _collector.Mark(args);
+                        AppendLog($"[시연] 수동 마킹: m {args} ({(ok ? "보냄" : "수집기가 꺼져 있음")})");
+                    }),
+                    progress));
+
+            AppendLog($"[시연] {fault.Label}: 종료 코드 {code} (0x{code:X8})");
+            if (fault.ExpectOk)
+            {
+                bool ok = code == 0;
+                Activity(ok ? "고친 버전: 정상으로 끝남" : $"고친 버전: 종료 코드 {code}");
+                SetStatus(ok
+                    ? $"시연: {fault.Label} — 정상으로 끝났어요(종료 코드 0). 점검 화면에서 '증상이 사라졌어요'를 누르면 업데이트가 해결책으로 확정돼요."
+                    : $"시연: {fault.Label} — 종료 코드 {code}. 고친 버전에서도 문제가 있어요. 수집기 기록을 확인해 주세요.");
+            }
+            else if (fault.Kind == "godot" && code == 0)
+            {
+                SetStatus($"시연: {fault.Label} — 이번에는 꺼지지 않고 끝났어요(종료 코드 0). " +
+                          (fault.Mode == "editor-drop" ? "그림을 넣기 전에 편집기를 닫았거나, " : "") + "이 PC 에서는 이 그림으로 버그가 나지 않았어요.");
+            }
+            else if (fault.Kind == "godot")
+            {
+                // Godot 가 꺼짐 → 검진이 뜨면 업데이트로 해결하는 데까지 자동으로 진행한다 (2026-11-18 추가)
+                SetStatus($"시연: Godot 가 꺼졌어요(종료 코드 0x{code:X8}). 기록이 저장되면 검진하고, 해결까지 자동으로 진행해요(30초쯤).");
+                BringToFront();   // Godot 창이 사라진 뒤 앱이 다른 창 뒤에 숨어 있지 않게 (2026-11-18)
+                _ = GodotAutoAfterCrashAsync(sourceBefore, fault);
+            }
+            else
+            {
+                SetStatus($"시연: {fault.Label} — 프로그램이 끝났어요. 기록이 저장되면 자동으로 검진해요(최대 30초쯤).");
+            }
+        }
+        catch (Exception ex)
+        {
+            SetStatus("시연을 진행하지 못했어요: " + ex.Message);
+        }
+        finally
+        {
+            _demoRunning = false;
+            btnDemoFault.IsEnabled = true;
+        }
     }
 
     private void Activity(string text)
@@ -194,6 +628,33 @@ public partial class MainWindow : Window
 
     /// <summary>--open 인자용: 창이 뜬 직후 스냅샷 자동 진단.</summary>
     public void OpenSnapshotOnStartup(string path) => LoadSnapshot(path);
+
+    /// <summary>--shot --page 인자용 (2026-12-04): 그리기 전에 페이지를 바꾼다(main · bb · progress).</summary>
+    public void ShowPageForShot(string page) => ShowPage(page);
+
+    /// <summary>AI 설명 창 (2026-11-16). 화면은 열기만 한다 — 무엇을 보내고 어떻게 묻는지는 CrashAnalyzer.Ai 의 몫.</summary>
+    private void OnAiExplain(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_snapshotPath) || !System.IO.File.Exists(_snapshotPath))
+        {
+            MessageBox.Show(this, "먼저 기록을 열어 주세요. [최근 기록 열기] 또는 [파일 열기…]", "AI 설명", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try { new AiWindow(_snapshotPath) { Owner = this }.Show(); }
+        catch (Exception ex) { MessageBox.Show(this, "이 기록을 읽지 못했습니다: " + ex.Message, "AI 설명", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    /// <summary>원인 추적 · 조치 창 (2026-12-04). 화면은 열기만 한다 — 진단은 엔진, 실행 규칙은 실행기(ce-exec)의 것.</summary>
+    private void OnTraceFix(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_snapshotPath) || !System.IO.File.Exists(_snapshotPath))
+        {
+            MessageBox.Show(this, "먼저 기록을 열어 주세요. [최근 기록 열기] 또는 [파일 열기…]", "원인 추적 · 조치", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try { new TraceFixWindow(_snapshotPath) { Owner = this }.Show(); }
+        catch (Exception ex) { MessageBox.Show(this, "창을 열지 못했습니다: " + ex.Message, "원인 추적 · 조치", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
 
     /// <summary>
     /// --rehearse 인자용: 수집기 기동 → (외부에서 크래시 유발) → 새 덤프 자동 진단까지의
@@ -411,6 +872,8 @@ public partial class MainWindow : Window
         var nc = _view?["next_check"];
         if (nc is null) return;
         string checkId = Str(nc["check_id"]);
+        await SettleAction("check:" + checkId, result == "solved",
+            result == "solved" ? "증상이 사라져서 원인이 확인됐어요" : "점검 결과가 '" + (result == "skipped" ? "할 수 없어요" : "그대로") + "'라 원인이 아니었어요");
         if (await RunSession(s => s.Report(checkId, result)) != null)
             AutoOpenChat();
     }
@@ -472,6 +935,7 @@ public partial class MainWindow : Window
         string after = dlg.FileName;
         if (await RunSession(s => s.VerifyAfter(after)) != null)
         {
+            await SettleRemedyAfterVerify();
             AutoOpenChat();
         }
     }
@@ -489,6 +953,7 @@ public partial class MainWindow : Window
         int whole = (int)Math.Round(minutes);
         if (await RunSession(s => s.VerifyAnswer(recurred, whole)) != null)
         {
+            await SettleRemedyAfterVerify();
             AutoOpenChat();
         }
     }
@@ -508,6 +973,8 @@ public partial class MainWindow : Window
         FillFix();
         FillTodo();
         FillRightHeader();
+        FillExec();
+        FillExecHistory();
         UpdateChatButton();
         FillBlackBox();
         UpdateStatusBar();
@@ -575,7 +1042,7 @@ public partial class MainWindow : Window
     /// <summary>맨 아래 작은 상태 글. 엔진·세션 경로(사용자 이름이 들어감)는 글에 넣지 않고 마우스를 올리면 보이게 했다.</summary>
     private void UpdateStatusBar()
     {
-        var parts = new List<string> { _mode == "auto" ? "자동 점검 모드" : "안내 모드" };
+        var parts = new List<string> { _mode == "auto" ? "점검 방식: 자동으로" : "점검 방식: 직접" };   // 2026-11-17 쉬운 말로
         if (_lastStatusMessage.Length > 0) parts.Add(_lastStatusMessage);
         txtStatus.Text = string.Join(" · ", parts);
         var tip = new List<string>();
@@ -657,12 +1124,14 @@ public partial class MainWindow : Window
             if (p2 > 0.001) AddArc(c, cx, cy, 66, 6, p2, Ui.Accent2);
         }
         bool confirmed = _view?["confirmed"] is JsonObject;
-        txtRingCaption.Text = confirmed ? "확인된 원인" : "가장 유력한 원인";
+        txtRingCaption.Text = confirmed ? "확인된 원인" : "가장 의심되는 원인";   // 2026-11-17: 순위로 말하기
         txtRingPct.Text = Ui.Pct(p1);
         txtRingPct.FontSize = 34;
         txtRingPct.Foreground = Ui.Accent;
         txtRingName.Text = Ui.Short(NameOf(cands[0]), 16);
+        // 2026-11-17 추가: 고리 위 글이 '가장 의심되는 원인'이라 아래에는 진행 단계만 둔다. 숫자 뜻은 툴팁으로
         txtRingSub.Text = confirmed ? "원인 확인됨" : (Str(_view?["status"]) == "exhausted" ? "확정 못 함 · 상담으로" : "아직 확정 전");
+        txtRingPct.ToolTip = confirmed ? null : Ui.SuspicionTip(true, p1);
     }
 
     private static void AddCircle(Canvas c, double cx, double cy, double r, double thick, Brush stroke)
@@ -702,16 +1171,35 @@ public partial class MainWindow : Window
                 "DRIVER" => txtStateDRIVER,
                 _ => txtStateHW,
             };
+            TextBlock note = k switch   // 2026-11-17 추가: 상태 아래 쉬운 설명
+            {
+                "SW" => txtStateNoteSW,
+                "DRIVER" => txtStateNoteDRIVER,
+                _ => txtStateNoteHW,
+            };
             if (probs is null)
             {
                 val.Text = "-";
                 val.Foreground = Ui.FaintFg;
                 val.ToolTip = null;
+                note.Text = "검진하면 여기에 결과가 나와요";
                 continue;
             }
             double p = Num(probs[k]);
             string word = k == top ? "주의" : (p >= 0.2 ? "관찰" : "양호");
-            val.Text = word;
+            // 2026-11-17 추가: 색만으로 구분하지 않도록 아이콘을 붙인다
+            val.Text = word switch
+            {
+                "주의" => "⚠ 주의",
+                "관찰" => "◐ 관찰",
+                _ => "✓ 양호",
+            };
+            note.Text = word switch
+            {
+                "주의" => "원인이 있을 가능성이 가장 커요",
+                "관찰" => "원인일 수도 있어요",
+                _ => "문제없어 보여요",
+            };
             val.Foreground = word switch
             {
                 "주의" => Ui.Hex("#A23B1E"),
@@ -741,7 +1229,7 @@ public partial class MainWindow : Window
         }
         txtRankNote.Text = string.Join("\n", lines);
         txtRankNote.ToolTip = _diag != null && cands.Count > 0
-            ? "층 판정 신뢰도 " + Ui.Pct(Num(_diag["layer"]?["confidence"])) + " · 1순위 범위: " + Ui.StageKo((int)Num(cands[0]?["stage"]))
+            ? "층 판정 신뢰도 " + Ui.Pct(Num(_diag["layer"]?["confidence"])) + " · 1순위 범위: " + Ui.StageKo((int)Num(cands[0]?["stage"]), Str(cands[0]?["category"]))
             : null;
     }
 
@@ -964,6 +1452,7 @@ public partial class MainWindow : Window
         btnNotSolved.IsEnabled = enabled;
         btnSkipped.IsEnabled = enabled;
         spReport.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+        bdFirstSteps.Visibility = v is null ? Visibility.Visible : Visibility.Collapsed;   // 2026-11-17 추가: 검진 전에만
 
         if (!enabled)
         {
@@ -1064,7 +1553,8 @@ public partial class MainWindow : Window
         }
         string status = Str(v["status"]);
         txtCauseTitle.Text = "원인: " + Str(c["label"]);
-        var lines = new List<string> { Ui.StageKo((int)Num(c["stage"])) + " 범위" };
+        // 2026-11-17 추가: app_self 는 '범위'를 붙이지 않고 '프로그램 자체 문제'로
+        var lines = new List<string> { Str(c["category"]) == "app_self" ? "프로그램 자체 문제" : Ui.StageKo((int)Num(c["stage"])) + " 범위" };
         if (c["evidence"] is JsonArray ev)
             for (int i = 0; i < ev.Count && lines.Count < 4; i++)
             {
@@ -1111,6 +1601,7 @@ public partial class MainWindow : Window
     private void OnRemedySelected(object sender, SelectionChangedEventArgs e)
     {
         FillRemedyDetail();
+        FillExec();
     }
 
     private void FillRemedyDetail()
@@ -1413,6 +1904,314 @@ public partial class MainWindow : Window
         }
     }
 
+    // ═══════════════════════ 실행기: 조치 실행 · 되돌리기 (2026-11-16 추가) ═══════════════════════
+    // 위험도 단계(중간발표 9번 슬라이드): Lv1 자동 실행 · Lv2 원클릭 동의 · Lv3 명시적 승인 · Lv4 직접 작업.
+    // 이번 버전은 Lv1~2 (되돌릴 수 있는 조치)만 실행한다. 기본은 '시험 실행'(실제로 바꾸지 않음).
+
+    /// <summary>지금 '지금 할 일'에 보이는 조치: (대상 키, 이름, 엔진 action 목록)</summary>
+    private (string Context, string Label, List<JsonNode> Actions)? CurrentExecTarget()
+    {
+        var v = _view;
+        if (v is null) return null;
+        string status = Str(v["status"]);
+        if (status == "checking" && v["next_check"] is JsonNode nc && nc["action"] is JsonNode act)
+            return ("check:" + Str(nc["check_id"]), Str(nc["label"]) + " → " + Str(nc["target"]), new List<JsonNode> { act });
+        if ((status == "confirmed" || status == "fixing") && lvRemedies.SelectedItem is RemedyRow row &&
+            v["remedies"] is JsonArray rem && row.Index < rem.Count)
+        {
+            var actions = new List<JsonNode>();
+            if (rem[row.Index]?["actions"] is JsonArray acts)
+                for (int i = 0; i < acts.Count; i++)
+                    if (acts[i] != null) actions.Add(acts[i]!);
+            return ("remedy:" + row.RemedyId, "해결책: " + row.Label, actions);
+        }
+        return null;
+    }
+
+    private static int LevelOf(List<JsonNode> actions)
+    {
+        int level = 0;
+        for (int i = 0; i < actions.Count; i++)
+        {
+            bool reversible = IsReversible(actions[i]);
+            int lv = RiskLevel.FromAction(Str(actions[i]["execution"]), reversible);
+            if (lv > level) level = lv;
+        }
+        return level;
+    }
+
+    private static List<ActionRequest> Requests(List<JsonNode> actions)
+    {
+        var list = new List<ActionRequest>();
+        for (int i = 0; i < actions.Count; i++)
+            list.Add(new ActionRequest
+            {
+                Label = Str(actions[i]["label"]),
+                Automation = Str(actions[i]["automation"]),
+                Execution = Str(actions[i]["execution"]),
+                Reversible = IsReversible(actions[i]),
+            });
+        return list;
+    }
+
+    /// <summary>엔진이 '되돌릴 수 있음'이라고 한 조치. 시연용 Godot 업데이트는 실행기가 이전 버전으로 되돌릴 수 있어 Lv2 로 본다 (2026-11-18)</summary>
+    private static bool IsReversible(JsonNode action)
+    {
+        if (action["reversible"] is JsonValue rv && rv.TryGetValue<bool>(out bool b) && b) return true;
+        return DemoFaults.IsDemoUpdate(Str(action["automation"]));
+    }
+
+    private void OnExecChanged()
+    {
+        FillExec();
+        FillExecHistory();
+        FillBlackBox();
+    }
+
+    /// <summary>점검 진행 탭의 '조치 실행 기록' — 지금 세션에서 실행기가 한 일 (2026-11-16)</summary>
+    private void FillExecHistory()
+    {
+        var rows = new List<ExecEventRow>();
+        string? session = _session?.SessionPath;
+        if (session != null)
+            for (int i = 0; i < _executor.Journal.Entries.Count; i++)
+            {
+                ExecEntry en = _executor.Journal.Entries[i];
+                if (en.SessionPath != session) continue;
+                rows.Add(new ExecEventRow { Kind = "done", Text = en.Label + " · " + RiskLevel.Name(en.Level) + (en.DryRun ? " · 시험 실행" : "") });
+                for (int k = 0; k < en.Events.Count; k++)
+                    rows.Add(new ExecEventRow
+                    {
+                        Kind = en.Events[k].Kind,
+                        Text = "   " + en.Events[k].Time.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + "  " + en.Events[k].Text,
+                    });
+            }
+        icExecHistory.ItemsSource = rows;
+        txtExecHistoryEmpty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void FillExec()
+    {
+        var target = CurrentExecTarget();
+        string? session = _session?.SessionPath;
+        ExecEntry? entry = target != null && session != null ? _executor.Latest(session, target.Value.Context) : null;
+        bool auto = _mode == "auto";
+        if (target is null || (!auto && entry is null))
+        {
+            bdExec.Visibility = Visibility.Collapsed;
+            return;
+        }
+        bdExec.Visibility = Visibility.Visible;
+
+        var (context, label, actions) = target.Value;
+        int level = LevelOf(actions);
+        txtExecTitle.Text = "조치: " + label;
+        txtExecLevel.Text = RiskLevel.Name(level);
+        (Brush bg, Brush fg) = level switch
+        {
+            1 => (Ui.AutoBg, Ui.AutoFg),
+            2 => (Ui.ConfirmBg, Ui.ConfirmFg),
+            3 or 4 => (Ui.ManualBg, Ui.ManualFg),
+            _ => (Ui.GuideBg, Ui.GuideFg),
+        };
+        bdExecLevel.Background = bg;
+        txtExecLevel.Foreground = fg;
+
+        // 이번 버전에서 실행할 수 있는 조치인가
+        string? why = null;
+        int supported = 0;
+        for (int i = 0; i < actions.Count; i++)
+        {
+            string? w = ActionExecutor.WhyNotSupported(Str(actions[i]["automation"]));
+            if (w == null) supported++;
+            else why ??= w;
+        }
+
+        bool dry = chkDryRun.IsChecked == true;
+        string note;
+        bool canRun;
+        if (level >= 3)
+        {
+            note = level == 3
+                ? "Lv3 — 되돌리기 어려워 자동 실행하지 않아요. 위 단계를 직접 해 주세요."
+                : "Lv4 — 직접 해야 하는 조치예요. 위 단계를 따라 해 주세요.";
+            canRun = false;
+        }
+        else if (level == 0)
+        {
+            note = "'직접 할게요'를 골라서 실행하지 않아요. 안내대로 직접 해 주세요.";
+            canRun = false;
+        }
+        else if (supported == 0)
+        {
+            note = "자동 실행을 지원하지 않아요(" + why + "). 위 단계를 직접 해 주세요.";
+            canRun = false;
+        }
+        else
+        {
+            note = (level == 1 ? "자동으로 실행" : "[동의하고 실행]을 누르면 실행") +
+                   " · 실패하거나 '그대로'·새 오류면 원래대로 되돌려요" + (dry ? " · 시험 실행(실제로 안 바꿈)" : "");
+            canRun = true;
+        }
+        txtExecNote.Text = note;
+
+        var rows = new List<ExecEventRow>();
+        if (entry != null)
+            for (int i = 0; i < entry.Events.Count; i++)
+            {
+                ExecEvent ev = entry.Events[i];
+                string icon = ev.Kind switch
+                {
+                    "record" => "○ ",
+                    "apply" => "● ",
+                    "rollback" => "↩ ",
+                    "error" => "✕ ",
+                    "done" => "✓ ",
+                    _ => "· ",
+                };
+                rows.Add(new ExecEventRow { Kind = ev.Kind, Text = ev.Time.ToString("HH:mm:ss", CultureInfo.InvariantCulture) + "  " + icon + ev.Text });
+            }
+        // 카드에는 마지막 2줄만 (전체 기록은 '점검 진행' 탭)
+        icExecEvents.ItemsSource = rows.Count > 2 ? rows.GetRange(rows.Count - 2, 2) : rows;
+        svExecEvents.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        svExecEvents.ScrollToEnd();
+
+        bool active = entry != null && entry.IsActive;
+        btnExecRun.Visibility = canRun && !active && auto ? Visibility.Visible : Visibility.Collapsed;
+        btnExecRun.Content = entry != null ? "다시 실행" : (level == 1 ? "실행" : "동의하고 실행");
+        btnExecRun.IsEnabled = !_execBusy;
+        btnExecRollback.Visibility = entry != null && (entry.State == EntryState.Verifying || entry.State == EntryState.Kept)
+            ? Visibility.Visible : Visibility.Collapsed;
+        btnExecRollback.IsEnabled = !_execBusy;
+        chkDryRun.IsEnabled = !active;
+
+        // Lv1 은 자동 실행 (같은 대상은 한 번만)
+        // Godot 시연 중에는 시연용 업데이트(자동 진행이 실행)만 실행하고, 다른 Lv1 조치는 자동 실행하지 않는다 (2026-11-18)
+        if (canRun && auto && level == 1 && entry is null && !_execBusy && !_godotDemo && _autoRanContexts.Add(session + "|" + context))
+            Dispatcher.BeginInvoke(new Action(() => OnExecRun(this, new RoutedEventArgs())));
+    }
+
+    private async void OnExecRun(object sender, RoutedEventArgs e) => await RunCurrentActionAsync();
+
+    private async Task RunCurrentActionAsync()
+    {
+        var target = CurrentExecTarget();
+        string? session = _session?.SessionPath;
+        if (target is null || session is null || _execBusy) return;
+        var (context, label, actions) = target.Value;
+        int level = LevelOf(actions);
+        bool dry = chkDryRun.IsChecked == true;
+        var reqs = Requests(actions);
+        _execBusy = true;
+        FillExec();
+        ExecEntry? entry = null;
+        try
+        {
+            entry = await Task.Run(() => _executor.Run(session, context, label, level, dry, reqs));
+        }
+        catch (Exception ex)
+        {
+            SetStatus("실행기 오류: " + ex.Message);
+        }
+        _execBusy = false;
+        if (entry != null)
+        {
+            string result = entry.State switch
+            {
+                EntryState.Verifying => "실행함 — 결과 확인 중",
+                EntryState.Failed => "실패 → 원래대로 되돌림",
+                EntryState.Refused => "실행하지 않음",
+                _ => entry.State,
+            };
+            Activity((dry ? "[시험] " : "") + "조치 " + result + ": " + label);
+            SetStatus("조치 " + result + (dry ? " (시험 실행 · 실제로 바꾸지 않음)" : ""));
+        }
+        OnExecChanged();
+    }
+
+    private async void OnExecRollback(object sender, RoutedEventArgs e)
+    {
+        var target = CurrentExecTarget();
+        string? session = _session?.SessionPath;
+        if (target is null || session is null || _execBusy) return;
+        ExecEntry? entry = _executor.Latest(session, target.Value.Context);
+        if (entry is null) return;
+        _execBusy = true;
+        FillExec();
+        await Task.Run(() => _executor.Rollback(entry, "사용자가 [지금 되돌리기]를 눌렀어요"));
+        _execBusy = false;
+        Activity("조치 되돌림: " + entry.Label);
+        OnExecChanged();
+    }
+
+    private void OnDryRunToggle(object sender, RoutedEventArgs e)
+    {
+        if (chkDryRun.IsChecked != true && !SuppressDialogs)
+        {
+            var answer = MessageBox.Show(this,
+                "시험 실행을 끄면 서비스·방화벽·Defender 설정을 실제로 바꿔요.\n" +
+                "바꾸기 전 상태를 기록해 두고 문제가 생기면 되돌리지만, 처음에는 테스트용 PC 에서 해 보는 걸 권해요.\n\n실제로 실행할까요?",
+                "실제 실행", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.Yes) chkDryRun.IsChecked = true;
+        }
+        FillExec();
+    }
+
+    /// <summary>점검 결과를 알릴 때: 효과가 있으면 그대로 두고, 아니면 원래대로 되돌린다.</summary>
+    private async Task SettleAction(string context, bool keep, string reason)
+    {
+        string? session = _session?.SessionPath;
+        if (session is null) return;
+        ExecEntry? entry = _executor.Latest(session, context);
+        if (entry is null || entry.State != EntryState.Verifying) return;
+        _execBusy = true;
+        await Task.Run(() =>
+        {
+            if (keep) _executor.Keep(entry, reason);
+            else _executor.Rollback(entry, reason);
+        });
+        _execBusy = false;
+        Activity((keep ? "조치 유지: " : "조치 되돌림: ") + entry.Label);
+    }
+
+    /// <summary>해결책 검증 뒤: 해결됨이면 그대로 두고, 재발이면 해결책 조치를 원래대로 되돌린다.</summary>
+    private async Task SettleRemedyAfterVerify()
+    {
+        string? session = _session?.SessionPath;
+        if (session is null) return;
+        string outcome = Str(_view?["last_verify"]?["outcome"]);
+        if (outcome != "resolved" && outcome != "recurred") return;
+        var active = _executor.Active(session);
+        for (int i = 0; i < active.Count; i++)
+        {
+            if (!active[i].Context.StartsWith("remedy:", StringComparison.Ordinal)) continue;
+            await SettleAction(active[i].Context, outcome == "resolved",
+                outcome == "resolved" ? "검증 결과 해결됐어요" : "해결책을 적용했는데 재발했어요");
+        }
+        OnExecChanged();
+    }
+
+    /// <summary>UI 를 켤 때: 지난번 조치 도중 꺼졌으면 원래대로 되돌린다.</summary>
+    private async Task RecoverPendingActions()
+    {
+        bool any = false;
+        for (int i = 0; i < _executor.Journal.Entries.Count; i++)
+            if (_executor.Journal.Entries[i].IsActive) any = true;
+        if (!any) return;
+        _execBusy = true;
+        List<ExecEntry> recovered = await Task.Run(() => _executor.RecoverPending());
+        _execBusy = false;
+        if (recovered.Count == 0) return;
+        var names = new List<string>();
+        for (int i = 0; i < recovered.Count; i++) names.Add("· " + recovered[i].Label + (recovered[i].DryRun ? " (시험 실행)" : ""));
+        Activity("지난번 조치 " + recovered.Count + "개를 원래대로 되돌림");
+        SetStatus("지난번 조치 도중 꺼져서 원래대로 되돌렸어요");
+        if (!SuppressDialogs)
+            MessageBox.Show(this, "지난번에 조치를 확인하는 도중 프로그램이나 PC 가 꺼졌어요.\n문제가 생기기 전 상태로 되돌렸어요.\n\n" +
+                                  string.Join("\n", names), "조치 되돌림");
+        OnExecChanged();
+    }
+
     // ═══════════════════════ 임시(시연용) 자동 진행 — 2026-11-02 추가 ═══════════════════════
     // "지금 할 일"을 사람 대신 차례로 처리한다: 조치 실행(자동 점검 모드일 때) → 점검 결과 알리기 → 해결책 적용 → 검증.
     // 점검 결과는 실험용 시나리오의 정답(ground_truth)으로 정한다. 정답이 없는 실제 기록은 조치까지만 하고 결과에서 멈춘다.
@@ -1615,8 +2414,13 @@ public partial class MainWindow : Window
                 string label = Str(nc["label"]);
                 string target = Str(nc["target"]);
                 if (target.Length > 0) label += " → " + target;   // 같은 점검 이름(예: 오버레이 종료)도 대상으로 구분
-                ShowAutoBanner("점검: " + label, "오른쪽 '지금 할 점검'의 점검을 해 봐요.");
+                ShowAutoBanner("점검: " + label, "오른쪽 '지금 할 일'의 점검을 해 봐요.");
                 if (!await AutoWait(AutoStepMs)) break;
+                if (await RunActionIfPossible())
+                {
+                    AddAutoLog("조치 실행: " + label);
+                    if (!await AutoWait(AutoStepMs)) break;
+                }
                 if (truth is null)
                 {
                     StopAutoPlay("정답 정보가 없는 기록이라 결과를 자동으로 정할 수 없어요. 해 본 결과를 버튼으로 알려 주세요.");
@@ -1640,6 +2444,11 @@ public partial class MainWindow : Window
             {
                 ShowAutoBanner("원인 확인 → 해결책 적용", "원인이 확인됐어요. 추천 해결책을 적용하고 '적용했어요'를 눌러요.");
                 if (!await AutoWait(AutoStepMs)) break;
+                if (await RunActionIfPossible())
+                {
+                    AddAutoLog("해결 조치 실행");
+                    if (!await AutoWait(AutoStepMs)) break;
+                }
                 string remedyId = lvRemedies.SelectedItem is RemedyRow r ? r.RemedyId : "";
                 string appliedAt = txtAppliedAt.Text.Trim();
                 await AutoPress(btnApply);
@@ -1663,7 +2472,8 @@ public partial class MainWindow : Window
                 if (!_autoPlay) break;
                 if (await RunSession(s => s.VerifyAnswer(false, 120)) != null)
                 {
-                            AddAutoLog("해결 확인: 재발 없음 · 120분");
+                    await SettleRemedyAfterVerify();
+                    AddAutoLog("해결 확인: 재발 없음 · 120분");
                     AutoOpenChat();
                 }
                 if (!await AutoWait(AutoStepMs)) break;
@@ -1684,6 +2494,28 @@ public partial class MainWindow : Window
         StopAutoPlay(_autoPlay ? "자동 진행 끝 (단계가 너무 많아 멈췄어요)" : "자동 진행을 멈췄어요.");
     }
 
+    /// <summary>자동 점검 모드이고 Lv1~2 로 실행할 수 있는 조치면, 아직 안 했을 때 실행한다. 실행했으면 true.</summary>
+    private async Task<bool> RunActionIfPossible()
+    {
+        if (_mode != "auto") return false;
+        var target = CurrentExecTarget();
+        string? session = _session?.SessionPath;
+        if (target is null || session is null) return false;
+        int level = LevelOf(target.Value.Actions);
+        if (level < 1 || level > 2) return false;
+        bool supported = false;
+        for (int i = 0; i < target.Value.Actions.Count; i++)
+            if (ActionExecutor.WhyNotSupported(Str(target.Value.Actions[i]["automation"])) == null) supported = true;
+        if (!supported) return false;
+        // Lv1 은 화면이 이미 자동 실행했을 수 있다 — 끝날 때까지 기다린다
+        for (int i = 0; i < 20 && _execBusy; i++) await Task.Delay(300);
+        if (_executor.Latest(session, target.Value.Context) != null) return true;
+        _autoRanContexts.Add(session + "|" + target.Value.Context);
+        await AutoPress(btnExecRun);
+        await RunCurrentActionAsync();
+        return true;
+    }
+
     private void StopAutoPlay(string message)
     {
         _autoPlay = false;
@@ -1700,6 +2532,39 @@ public partial class MainWindow : Window
             if (message.Contains("해결이 확인")) bdAutoPlay.Background = (Brush)FindResource("Accent");
             else bdAutoPlay.Background = (Brush)FindResource("Ink");
         }
+    }
+
+    /// <summary>타임라인·목록에 넣을 실행기 기록 (지금 세션)</summary>
+    private List<BlackBoxItem> ExecTimelineItems()
+    {
+        var items = new List<BlackBoxItem>();
+        string? session = _session?.SessionPath;
+        if (session is null) return items;
+        for (int i = 0; i < _executor.Journal.Entries.Count; i++)
+        {
+            ExecEntry en = _executor.Journal.Entries[i];
+            if (en.SessionPath != session) continue;
+            for (int k = 0; k < en.Events.Count; k++)
+            {
+                ExecEvent ev = en.Events[k];
+                string kind = ev.Kind switch
+                {
+                    "apply" => "조치 실행",
+                    "rollback" => "원래대로 되돌림",
+                    "error" => "조치 오류",
+                    _ => "",
+                };
+                if (kind.Length == 0) continue;
+                items.Add(new BlackBoxItem
+                {
+                    Time = ev.Time, Lane = "action", Kind = (en.DryRun ? "[시험] " : "") + kind, Text = ev.Text,
+                    Source = "조치", Title = kind,
+                    Detail = en.Label + "\n" + RiskLevel.Name(en.Level) + (en.DryRun ? " · 시험 실행" : ""),
+                    ActionKind = ev.Kind,
+                });
+            }
+        }
+        return items;
     }
 
     // ═══════════════════════ 블랙박스 기록 페이지 (확정안 2-4-C) ═══════════════════════
@@ -1783,6 +2648,12 @@ public partial class MainWindow : Window
     {
         if (_page != "bb") return;
         var bb = _blackbox;
+        // 실행기 기록(조치 실행·되돌림)을 덧붙인다
+        if (bb != null && bb.Source != "none")
+        {
+            var extra = ExecTimelineItems();
+            if (extra.Count > 0) bb = bb.WithExtra(extra);
+        }
         _bbView = bb;
         _bbItems.Clear();
         lvBlackBox.ItemsSource = null;
@@ -2067,7 +2938,7 @@ public partial class MainWindow : Window
         if (bb != null)
             for (int i = 0; i < bb.Items.Count; i++)
                 if (bb.Items[i].Lane == "action") hasAction = true;
-        if (hasAction) _lanes.Add(("action", "조치 실행·되돌림", false));
+        if (hasAction || ExecTimelineItems().Count > 0) _lanes.Add(("action", "조치 실행·되돌림", false));
         cvTimeline.Height = TimelineTop + _lanes.Count * RowH + 6;
     }
 
@@ -2354,4 +3225,21 @@ public partial class MainWindow : Window
     private static double Num(JsonNode? n) => n is JsonValue v && v.TryGetValue<double>(out var d) ? d : 0;
 
     private static bool Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
+
+    // ═══════════════════════ AI 설정 (2026-11-16 추가, 2026-11-17 KeyStore 로 맞춤) ═══════════════════════
+
+    /// <summary>머리글 'AI 설정' 버튼 글자: 키가 있으면 '키 등록됨', 없으면 '키 없음'. 키 자체는 보이지 않는다.
+    /// 모델은 AI 설명 창에서 고르므로 여기에는 쓰지 않는다.</summary>
+    private void RefreshAiButton()
+    {
+        btnAiSettings.Content = AiSettings.HasKey() ? "AI 설정 · 키 등록됨" : "AI 설정 · 키 없음";
+    }
+
+    private void OnAiSettings(object sender, RoutedEventArgs e)
+    {
+        var dlg = new AiSettingsWindow { Owner = this };
+        dlg.ShowDialog();
+        RefreshAiButton();
+        if (dlg.Changed) SetStatus(AiSettings.HasKey() ? "AI 설정을 저장했어요" : "AI 키가 없어요 — 검진만 동작해요");
+    }
 }

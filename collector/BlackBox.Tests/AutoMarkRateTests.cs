@@ -4,6 +4,8 @@ using Xunit;
 
 namespace BlackBox.Tests;
 
+// 콘솔 출력을 가로채 세는 시험끼리는 나란히 돌리지 않는다(12/4: CrashExitCodesTests 가 같은 방법을 써서 서로의 줄이 섞였다)
+[Collection("console-capture")]
 public class AutoMarkRateTests
 {
     [Fact]

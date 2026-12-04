@@ -30,6 +30,9 @@ public sealed class EtwKernelSource : ISignalSource
     private long _imageLoadKept;
     private long _processEvents;
     private readonly bool _stripArgs;
+    // pid → 시작 기록에서 꺼낸 종류(ProcessRole). 종료 기록에는 종류가 없어서, 끝난 프로세스가 탭인지 그래픽 프로세스인지 말하려면 기억해 둬야 한다.
+    // 살아 있는 프로세스 수만큼만 든다(종료를 보면 지운다).
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, string> _roles = new();
 
     /// <param name="stripCommandLineArgs">true 면 processStart 명령줄에서 인자를 지우고 실행 파일만 남긴다(참여자판).</param>
     /// <param name="sessionName">같은 이름의 세션은 새로 만들 때 대체되므로, 판(콘솔·참여자·자체 점검)마다 다른 이름을 쓴다.</param>
@@ -42,6 +45,8 @@ public sealed class EtwKernelSource : ISignalSource
     public string Name => "etw-kernel";
 
     public event Action<SignalEvent>? OnSignal;
+    /// <summary>브라우저의 프로세스가 크래시의 종료 코드로 끝났을 때 자동 표시를 청한다(CrashExitCodes, 2026-12-04). 구독자가 없으면 아무 일도 없다.</summary>
+    public event Action<EventLogTrigger>? OnTrigger;
 
     /// <summary>필터 효과 실측용 카운터 (전체 ImageLoad / 버퍼 적재분 / 프로세스 이벤트).</summary>
     public (long ImageLoadTotal, long ImageLoadKept, long ProcessEvents) Counters =>
@@ -95,16 +100,22 @@ public sealed class EtwKernelSource : ISignalSource
     {
         Interlocked.Increment(ref _processEvents);
         string cmd = data.CommandLine ?? "";
+        // role (2026-12-04): 명령줄에서 종류 표시만 꺼낸 값(ProcessRole). 인자를 지우거나 200자로 자르기 전의 원문에서 꺼낸다 —
+        // 참여자판(인자 생략)에서도 "이 프로세스는 확장 프로그램이다 / 어느 서비스다"는 남는다. 알아볼 표시가 없으면 칸을 뺀다.
+        string? role = ProcessRole.FromCommandLine(data.ImageFileName, cmd);
         if (_stripArgs) cmd = CommandLineText.ExecutableOnly(cmd);
         if (cmd.Length > 200) cmd = cmd[..200] + "...";
-        OnSignal?.Invoke(SignalEvent.Create(Name, new
+        var payload = new Dictionary<string, object?>
         {
-            ev = "processStart",
-            pid = data.ProcessID,
-            ppid = data.ParentID,
-            name = data.ImageFileName,
-            cmd,
-        }));
+            ["ev"] = "processStart",
+            ["pid"] = data.ProcessID,
+            ["ppid"] = data.ParentID,
+            ["name"] = data.ImageFileName,
+            ["cmd"] = cmd,
+        };
+        if (role != null) { payload["role"] = role; _roles[data.ProcessID] = role; }
+        else _roles.TryRemove(data.ProcessID, out _);   // 같은 PID 가 다시 쓰였다
+        OnSignal?.Invoke(SignalEvent.Create(Name, payload));
     }
 
     private void OnProcessStop(ProcessTraceData data)
@@ -117,6 +128,12 @@ public sealed class EtwKernelSource : ISignalSource
             name = data.ImageFileName,
             exit = data.ExitStatus,
         }));
+        _roles.TryRemove(data.ProcessID, out var role);
+        var handler = OnTrigger;
+        if (handler == null) return;
+        // 버퍼에 종료 기록을 적은 뒤에 청한다 — 덤프에 그 줄이 들어 있어야 한다
+        var trigger = CrashExitCodes.Classify(data.ImageFileName, data.ProcessID, data.ExitStatus, role, DateTimeOffset.Now);
+        if (trigger != null) handler(trigger);
     }
 
     private static string SafeProcessName(string? name) => string.IsNullOrEmpty(name) ? "?" : name;

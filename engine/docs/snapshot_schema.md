@@ -86,6 +86,92 @@
 `gpu_temp_max ≥ 83 && gpu_clock_min < 0.75×gpu_clock_max` → thermal · 초점이 아닌 프로세스 `cpuAvg ≥ 10` → 상주 과부하 후보(hints 로 분류) ·
 이벤트 37(Kernel-Processor-Power) → power 근거.
 
+## resource_recent (선택 — 수집기 2026-11-12)
+
+수집기가 **덤프 창(마킹 전 5분 ~ 후 30초)의 원시 표본**에서 뽑은 요약. `resource_trends` 는 프로세스가 1분 표본 10개 이상
+있어야 행이 생기므로, 방금 켠 프로그램이 몇 분 동안 만든 느려짐은 여기에만 남는다(11/12 가상 머신 사례 13개에서 `top_cpu_60`·
+`top_memory_growers` 가 전부 빈 배열이었고, `commit_pct_now` 는 최대 1분 늦었다 — 실제 96.4%, 요약 33.6%).
+값이 없는 항목은 필드를 생략한다. `disks` 는 디스크 신호가 추가된 수집기부터 있다.
+
+```json
+"resource_recent": {
+  "window_seconds": 190, "samples": 20, "cpu_measurements": 6,
+  "cpu_total_pct_avg": 48.8, "cpu_total_pct_max": 100.0,
+  "commit_pct_last": 51.7, "commit_pct_min": 46.1, "commit_pct_max": 63.1, "commit_limit_mb": 5503,
+  "avail_mb_last": 1179, "avail_mb_min": 455, "pages_per_sec_avg": 14777.9, "pages_per_sec_max": 115546.6,
+  "top_cpu":    [ {"pid": 3280, "name": "faultlab", "cpu_avg": 31.8, "cpu_max": 99.1, "measurements": 2, "priv_mb_last": 7.5} ],
+  "top_io":     [ {"pid": 5304, "name": "faultlab", "io_mbps_avg": 354.08, "io_mbps_max": 1121.13, "measurements": 2} ],
+  "top_memory": [ {"pid": 9888, "name": "FaultLab", "priv_mb_last": 7104.1, "priv_mb_first": 5435.2, "priv_mb_delta": 1668.9,
+                   "seconds": 80, "samples": 9, "started_in_window": true} ],
+  "top_memory_growth": [ {"...": "top_memory 와 같은 형식, 창 안에서 50MB 이상 늘어난 것만"} ],
+  "disks":      [ {"name": "1 C:", "samples": 30, "busy_pct_avg": 97.5, "busy_pct_max": 100.0, "queue_avg": 4.2, "queue_max": 9.0,
+                   "latency_ms_avg": 85.0, "latency_ms_max": 310.0, "iops_avg": 480.0, "mbps_avg": 30.1} ]
+}
+```
+
+- CPU 는 30초마다 잰다. `cpu_avg` 는 창 안 측정 전체의 평균이고 상위 목록에 없던 측정은 0 으로 센다. `measurements` 는 상위 목록에 든 횟수.
+- `top_cpu`·`top_io` 의 `name` 은 성능 카운터 인스턴스 이름(소문자, 확장자 없음), `top_memory` 의 `name` 은 프로세스 이름이다.
+- `disks[].busy_pct` = 100 − 쉬는 시간 비율(PhysicalDisk `% Idle Time`). 바쁜 순으로 정렬.
+
+엔진 규칙(`candidates.cpp addFromResourceRecent`, 기준값은 잠정 — `rules_rationale.md` 9절):
+`cpu_max ≥ 50 && measurements ≥ 2 && cpu_avg ≥ 15` → 그 프로세스(대상 프로그램 자신은 제외) ·
+`commit_pct_last ≥ 85` 이고 `top_memory[0].priv_mb_last ≥ 0.3 × commit_limit_mb` → 그 프로그램(app_memory) ·
+`disks[0].busy_pct_avg ≥ 80 && samples ≥ 6` 이고 `top_io[0].io_mbps_avg ≥ 1` → 그 프로세스, 그리고 디스크가 바빴다는 안내.
+
+## 2026-12-04 에 더한 선택 필드 — 프로세스의 종류 · 응답 없는 창 · 맨 앞 프로그램 · 응답 없음 보고서가 적은 상대
+
+전부 "기록에 빠져 있던 것"을 수집기가 더 적기 시작한 칸이다(`collector/NOTES.md` "12/4 02시~아침"). 없는 기록에서는 필드가 없고, 엔진은 없으면 쓰지 않는다
+— 그래서 옛 기록의 진단은 바뀌지 않는다. 규칙과 눈금의 근거는 `rules_rationale.md` 14절.
+
+```json
+"resource_recent": { "top_cpu": [ {"pid": 5064, "name": "msedge", "cpu_last": 42.5, "cpu_prev": 45, "measurements": 4,
+                                   "role": "renderer+extension", "parent": "msedge", "started_sec_before_mark": 97} ],
+                     "process_detail": {"processes": 12, "from_start_events": 5, "from_live_lookup": 7, "live_lookup": "ok"} },
+
+"hang_waits": {
+  "windows": [ {"process": "InvoiceExport", "pid": 2472, "tid": 9824,
+                "first_seen_sec_before_mark": 28, "last_seen_sec_before_mark": 0, "hung_sec": 28, "observations": 3,
+                "state": "hung|recovered|gone",
+                "chain": [ {"kind": "thread", "status": "blocked", "pid": 2472, "process": "InvoiceExport", "tid": 9824},
+                           {"kind": "mutex", "status": "owned", "object": "\\Sessions\\1\\BaseNamedObjects\\FontPreviewHost.SingleInstance"},
+                           {"kind": "thread", "status": "blocked", "pid": 6592, "process": "FontPreviewHost", "tid": 4696} ],
+                "cycle": false,
+                "thread_seen": [ {"state": "Wait", "wait_reason": "UserRequest", "count": 2} ] } ],
+  "observed_after_mark": {"at": "2026-12-04T05:15:30+09:00", "seconds": 13, "rows": 1}
+},
+
+"foreground": { "samples": 28,
+                "at_mark": {"process": "msedge", "pid": 2656, "read_sec_before_mark": 1, "in_front_sec": 91, "samples": 10},
+                "seen": [ {"process": "msedge", "samples": 10, "last_sec_before_mark": 1},
+                          {"process": "powershell", "samples": 18, "last_sec_before_mark": 101} ] },
+
+"events": [ {"time": "...", "provider": "Windows Error Reporting", "id": 1001, "subject": "ChartRenderHost.exe",
+             "waiting_on": "CloudNoteSync.exe"},
+            {"time": "...", "provider": "Windows Error Reporting", "id": 1001, "subject": "LiveKernelEvent 0x193",
+             "stale_report": true} ]
+```
+
+- `role` · `parent` · `started_sec_before_mark` (자원 요약의 프로세스 줄): 그 프로세스가 프로그램 안에서 맡은 일. 명령줄에서 **정해진 낱말만** 옮긴 것이다
+  (`renderer` = 브라우저의 탭, `renderer+extension` = 확장 프로그램, `gpu-process`, `utility/<종류>`, `service/<이름>`, Firefox 는 `contentproc/tab` 등).
+  엔진: 규칙 E4 · 범주 `app_busy`.
+- `hang_waits.windows[]`: 덤프 창에서 응답이 없던 창 하나가 한 행(표시에 가까운 순, 많아야 8행). `chain` = 그 창의 스레드에서 시작한 Windows 의 대기 사슬:
+  첫 칸이 창의 스레드, 그 뒤로 "기다리는 대상"과 "그것을 쥔 스레드"가 번갈아 온다. 다른 프로세스의 스레드가 있으면 멈춘 프로그램은 그 프로세스를 기다리고 있었다.
+  사슬을 읽지 못했으면 `chain` 대신 `chain_status: "unavailable: <이유>"`. `thread_seen` = 그 스레드의 상태를 읽은 횟수(`Wait`/`ExecutionDelay` = 스스로 잠듦).
+  `observed_after_mark` 는 수집기가 아니라 실행기(`ce-exec observe`)가 표시 뒤에 읽어 더했을 때만 있다 — 그 행의 `*_sec_before_mark` 는 음수다.
+  엔진: 규칙 H1(상대 = 범주 `wait_other`) · H2(칸 하나 + 스레드 상태).
+- `foreground`: 덤프 창에서 화면 맨 앞에 있던 프로그램. 10초마다 읽은 맨 앞 창의 프로세스 이름과 횟수뿐이다(창 제목은 읽지 않는다).
+  `at_mark` = 표시 직전 마지막 측정의 프로그램, `in_front_sec` = 그때까지 계속 앞에 있던 시간(±10초). 맨 앞 창을 알 수 없었으면 `at_mark` 는 null.
+  엔진: 규칙 F1 — 지목이 없는 표시에서, 다른 규칙이 관측으로 올린 후보가 이 프로그램이면 정황을 하나 더한다. 스스로 후보를 만들지는 않는다.
+- `events[].waiting_on`: Windows 의 응답 없음 보고서(WER 1001, 유형 `AppHangXProc…`)가 적은 "그 프로그램이 기다리던 다른 프로그램"의 실행 파일 이름.
+  혼자 멈춘 프로그램의 보고서(`AppHangB1`)에는 없다. 엔진: 규칙 H3 — `hang_waits` 가 없어도 상대가 후보에 오른다. `merged_triggers[]` 에도 같은 이름의 칸이 온다.
+- `events[].wer_event_type`(12/4 06:45): Windows 오류 보고(1001)의 유형 이름(`APPCRASH` · `AppHangB1` · `AppHangXProcB1` · `LiveKernelEvent` …). 수집기의 이벤트 기록에
+  처음부터 있던 값이고 `merged_triggers[]` 에는 같은 이름으로 실려 왔다. 엔진은 읽지 않는다(증상 분류는 수집기의 트리거가 이미 했다) — AI 입력(묶음 b4)이 읽는다.
+- `events[].stale_report: true`: 예전 덤프 파일을 Windows 가 다시 보고한 기록(붙은 파일 이름의 날짜가 사건 기록보다 하루 넘게 앞선다). 수집기는 이런 기록으로
+  자동 표시를 하지 않고, 엔진은 이 행을 세지 않는다(`Snapshot::stale_reports` 에 수만 남는다).
+
+- `browser_extensions` (선택, 2026-12-04 — **수집기의 덤프에는 없다.** 사용자가 허락했을 때 실행기 ce-exec 가 스냅샷 사본에 더한다): `{"browsers":[{"browser","status":"ok|unavailable","reason","profiles":[{"profile","skipped_builtin","extensions":[{"id","name","version","enabled":true|false|null,"location":"store|unpacked|command_line|policy|external|other","installed_at","days_before_mark"}]}]}],"observed_after_mark":{"at","browser","allowed_by_user":true}}`. 엔진은 `status: ok` 인 브라우저의 확장만 읽는다.
+- `related_marks` (선택, 2026-12-04 낮): 이 표시 앞뒤 60초 안의 다른 표시 — `[{"kind","user_mark":true|false,"process","symptom","sec_from_this_mark","dump"}]`. `incident_role`: 사용자의 표시면 `"user_mark"`, 사용자의 표시 곁의 자동 표시면 `"auto_with_user_mark"`. 엔진은 읽지 않는다(화면이 어느 기록을 먼저 열지에 쓴다).
+
 ## 배열 원소 형식
 
 ```json

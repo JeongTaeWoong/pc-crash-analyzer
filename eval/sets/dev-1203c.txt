@@ -1,0 +1,15 @@
+# Development set of 2026-12-03 night (session web-6, 23:29 - 00:30): the usable web cases that are in neither
+# dev-1203.txt nor dev-1203b.txt. Collector payload of 12/3 14:12 (writes modules[].signer, top_cpu[].cpu_prev and
+# host.logical_cpus - all three are held back from the model input, eval/cases.py HELD_BACK). For development only -
+# never a reported number. family / culprit are comments; the loader reads the id only.
+# The two extension cases carry a lab artifact: the browser was started with --load-extension. Command lines are not part
+# of the model input (A3), so the switch cannot give the answer away there; an agent that reads raw events would see it.
+office1-web-edge-tab-hang/20261203-232956                  # web-6  msedge.exe (2 CPUs; hung right after opening)
+office1-web-edge-tab-hang-warm/20261203-233519             # web-6  msedge.exe (2 CPUs; worked lightly, then hung)
+dev1-web-edge-tab-hang/20261203-234308                     # web-6  msedge.exe (4 CPUs)
+dev1-web-edge-tab-hang-warm/20261203-234818                # web-6  msedge.exe (4 CPUs)
+video1-web-edge-tab-hang/20261203-235601                   # web-6  msedge.exe (8 CPUs)
+video1-web-edge-tab-hang-warm/20261204-000210              # web-6  msedge.exe (8 CPUs)
+office1-web-edge-ext-cpu/20261204-001048                   # web-6  msedge.exe (an extension's worker takes one core; user marked "slow", no program named)
+office1-web-edge-ext-cpu-named/20261204-001635             # web-6  msedge.exe (same; user marked "slow" and named msedge)
+office1-web-edge-browser-crash/20261204-002216             # web-6  msedge.exe (whole window gone, 0x80000003)

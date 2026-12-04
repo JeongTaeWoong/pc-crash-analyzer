@@ -9,6 +9,8 @@ public partial class App : Application
 {
     private void OnAppStartup(object sender, StartupEventArgs e)
     {
+        KoreanWordWrap.Install();   // 2026-11-18 추가: 한글을 단어(띄어쓰기) 단위로만 줄바꿈
+
         // --selftest [출력파일]: GUI 없이 엔진 연결·진단 변환을 검증하고 종료 (CI/스모크용)
         if (e.Args.Length >= 1 && e.Args[0] == "--selftest")
         {
@@ -34,6 +36,81 @@ public partial class App : Application
             }
             File.WriteAllText(outPath, text);
             Shutdown(code);
+            return;
+        }
+
+        // --shot-ai <png> --open <스냅샷> [--answer <ce-ai ask --json 으로 저장한 결과>]: AI 설명 창을 화면 밖에서 그려 PNG 로 저장하고 종료
+        // (자가 검수용 — 아무것도 보내지 않는다. --answer 가 있으면 그 답을 화면에 채운다.)
+        int aiIdx = Array.IndexOf(e.Args, "--shot-ai");
+        if (aiIdx >= 0 && aiIdx + 1 < e.Args.Length)
+        {
+            int oi = Array.IndexOf(e.Args, "--open"), ai = Array.IndexOf(e.Args, "--answer");
+            string png = e.Args[aiIdx + 1];
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var w = new AiWindow(Path.GetFullPath(e.Args[oi + 1]))
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual, Left = -16000, Top = 0, ShowActivated = false, ShowInTaskbar = false,
+                };
+                w.Loaded += async (_, _) =>
+                {
+                    // --raw (2026-12-04): 원본까지 보내기를 켠 모양 — 짧게 적고 되돌려 확인하는 시간을 기다린다
+                    if (Array.IndexOf(e.Args, "--raw") >= 0) { w.chkRaw.IsChecked = true; await Task.Delay(6000); }
+                    if (ai >= 0 && ai + 1 < e.Args.Length)
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(e.Args[ai + 1]));
+                        var root = doc.RootElement;
+                        var answer = CrashAnalyzer.Ai.AiAnswer.Parse(root.GetProperty("answer").GetRawText());
+                        string model = root.GetProperty("Model").GetString() ?? "";
+                        long inTok = root.GetProperty("InputTokens").GetInt64(), outTok = root.GetProperty("OutputTokens").GetInt64();
+                        w.Show(new CrashAnalyzer.Ai.AiResult(answer is null ? "unparseable" : "ok", answer,
+                            answer is null ? [] : CrashAnalyzer.Ai.AdviceCheck.Check(answer), model, inTok, outTok,
+                            CrashAnalyzer.Ai.Pricing.CostUsd(model, inTok, outTok), root.GetProperty("Attempts").GetInt32()));
+                    }
+                    await Task.Delay(1500);
+                    w.SavePng(png);
+                    Shutdown(0);
+                };
+                w.Show();
+            }
+            catch (Exception ex)
+            {
+                File.WriteAllText(png + ".error.txt", ex.ToString());
+                Shutdown(1);
+            }
+            return;
+        }
+
+        // --shot-trace <png> --open <스냅샷> --loop <ce-exec 기록 폴더> [--preview] [--allow-ext] (2026-12-04): 원인 추적 · 조치 창을
+        // 화면 밖에서 그려 PNG 로 저장하고 종료. 실행기를 부르지 않는다 — 이미 돈 한 바퀴의 loop.json 을 창이 그리는 그대로 보인다.
+        int trIdx = Array.IndexOf(e.Args, "--shot-trace");
+        if (trIdx >= 0 && trIdx + 1 < e.Args.Length)
+        {
+            int oi = Array.IndexOf(e.Args, "--open"), li = Array.IndexOf(e.Args, "--loop");
+            string png = e.Args[trIdx + 1];
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var w = new TraceFixWindow(Path.GetFullPath(e.Args[oi + 1]))
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual, Left = -16000, Top = 0, ShowActivated = false, ShowInTaskbar = false,
+                };
+                w.Loaded += async (_, _) =>
+                {
+                    w.ShowSaved(Path.GetFullPath(e.Args[li + 1]), preview: Array.IndexOf(e.Args, "--preview") >= 0,
+                                allowExt: Array.IndexOf(e.Args, "--allow-ext") >= 0);
+                    await Task.Delay(1200);
+                    w.SavePng(png);
+                    Shutdown(0);
+                };
+                w.Show();
+            }
+            catch (Exception ex)
+            {
+                File.WriteAllText(png + ".error.txt", ex.ToString());
+                Shutdown(1);
+            }
             return;
         }
 
@@ -89,10 +166,14 @@ public partial class App : Application
 
         if (openPath != null)
             win.Loaded += (_, _) => win.OpenSnapshotOnStartup(openPath);
+        // --page <main|bb|progress> (2026-12-04): --shot 과 같이 — 그 페이지를 띄운 뒤 그린다
+        int pageIdx = Array.IndexOf(e.Args, "--page");
+        string? shotPage = pageIdx >= 0 && pageIdx + 1 < e.Args.Length ? e.Args[pageIdx + 1] : null;
         if (shotPath != null)
             win.Loaded += async (_, _) =>
             {
                 await Task.Delay(3500); // 진단·레이아웃 완료 대기
+                if (shotPage != null) { win.ShowPageForShot(shotPage); await Task.Delay(800); }
                 win.SaveWindowPng(shotPath);
                 Shutdown(0);
             };

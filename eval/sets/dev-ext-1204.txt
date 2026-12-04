@@ -1,0 +1,6 @@
+# The two extension cases of 2026-12-04 00:10-00:21 (session web-6), asked again with bundle b4 (--bundle b4): the same
+# records, now with what the collector's 12/4 summary adds (role / parent / started_sec_before_mark, read again from the
+# dump's own start records by eval/replay.py) and the two fields b3 holds back (logical_cpus, cpu_prev).
+# For development only - never a reported number.
+office1-web-edge-ext-cpu/20261204-001048                   # msedge.exe - an extension's worker takes one core; "slow", no program named
+office1-web-edge-ext-cpu-named/20261204-001635             # msedge.exe - same; user named msedge

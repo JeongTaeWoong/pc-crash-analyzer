@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>재고 관리 - 품목 목록</title>
+<!-- Lab page (lab/vm/web-pages, 2026-12-03): a tab whose script keeps objects for ever, like a web app with a leak.
+     The JavaScript heap of this tab grows until the browser ends the tab ("Aw, Snap" / out of memory).
+     No network, nothing leaves the page. ?rate=<objects per tick> (default 400000), ?start=<seconds before it begins> (default 8). -->
+<body style="font-family:sans-serif">
+<h3>품목 목록을 불러오는 중…</h3><p id="s">준비</p>
+<script>
+const q = new URLSearchParams(location.search);
+const rate = +(q.get('rate') || 400000), start = +(q.get('start') || 8);
+const keep = []; let n = 0;
+function tick() {
+  const part = new Array(rate);
+  for (let i = 0; i < rate; i++) part[i] = { id: n++, name: 'item-' + n, price: n * 1.5, tags: ['a' + n, 'b' + n] };
+  keep.push(part);
+  document.getElementById('s').textContent = keep.length + ' 묶음, ' + n.toLocaleString() + ' 개';
+  setTimeout(tick, 30);
+}
+setTimeout(tick, start * 1000);
+</script>

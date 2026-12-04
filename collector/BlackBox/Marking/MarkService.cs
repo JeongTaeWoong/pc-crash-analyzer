@@ -6,7 +6,7 @@ namespace BlackBox.Marking;
 
 /// <summary>덤프 1건 완료 알림. 참여자판이 전송 대기열에 넣고 알림을 띄운다 — 수집기 자신은 업로드하지 않는다(CLAUDE.md 1).</summary>
 public sealed record DumpRecord(string Dir, string Kind, DateTimeOffset MarkTime, bool Auto, string? ProcessName,
-    int? Score, string? Tier, string? Symptom, string? Target);
+    int? Score, string? Tier, string? Symptom, string? Target, string? IncidentRole = null);
 
 /// <summary>
 /// 마킹 처리: T 시점에 상태 스냅샷을 뜨기 시작하고, T+post까지 수집을 계속한 뒤
@@ -38,6 +38,23 @@ public sealed class MarkService
     private readonly Dictionary<string, List<DateTimeOffset>> _autoByTarget = new(StringComparer.OrdinalIgnoreCase);
     private DateTimeOffset _lastAutoMark = DateTimeOffset.MinValue;
     private List<EventLogTrigger>? _mergeTarget;
+
+    /// <summary>
+    /// 같은 사건으로 볼 표시의 간격(2026-12-04 정태웅 결정 — docs/handoff.md 7절 19번). 사용자의 표시와 자동 표시가 이 안에 같이 오면
+    /// <b>둘 다 덤프로 남기고</b>(사용자가 느낀 문제는 수집기가 본 것과 다를 수 있다) 서로를 덤프의 related_marks 에 적는다.
+    /// 사용자의 표시가 먼저다: 자동 덤프에는 incident_role "auto_with_user_mark" 를 적어 화면이 사용자의 기록을 먼저 열게 한다.
+    /// 판단은 없다 — 시각이 가깝다는 것만 적는다(같은 프로그램인지는 읽는 쪽이 본다).
+    /// </summary>
+    public static readonly TimeSpan RelatedMarkWindow = TimeSpan.FromSeconds(60);
+    private sealed class MarkEntry
+    {
+        public DateTimeOffset At;
+        public string Kind = "";
+        public bool UserMark;
+        public string? Process;
+        public string? Symptom;
+    }
+    private readonly List<MarkEntry> _recentMarks = new();
 
     /// <summary>덤프를 디스크에 다 쓴 직후(작업 스레드에서) 호출된다. 처리기 예외는 삼킨다.</summary>
     public event Action<DumpRecord>? DumpWritten;
@@ -112,13 +129,24 @@ public sealed class MarkService
             if (t.ProcessName != null && _recentByProcess.TryGetValue(t.ProcessName, out var r) && now - r.At < DedupeWindow)
             {
                 bool dup = (t.Kind == "crash-1001" && r.Kind == "crash-1000") || (t.Kind == "hang-1001" && r.Kind == "hang-1002");
+                // 12/4: 브라우저의 크래시는 표지가 둘 온다 — 프로세스의 종료 코드와 보고서 파일(5초마다 봄). 어느 쪽이 먼저 올지는 정해져 있지 않다
+                // (게스트 12/4 07시: Chrome 은 보고서가 13밀리초 먼저, Edge 의 메모리 부족 탭은 보고서가 5초 먼저, Firefox 는 종료 코드가 1초 먼저).
+                // 종류가 다른 두 표지가 같은 프로그램에서 이어 오면 순서와 상관없이 같은 사건이다: 직전 표시가 아직 모으는 중이면 거기에 적어 두고
+                // (덤프의 mergedWithinCooldown 에 남는다), 아니면 덤프를 또 만들지 않는다. 어느 쪽이든 1시간 상한에는 한 번만 센다.
+                if (!dup && IsSelfHandledCrashKind(t.Kind) && IsSelfHandledCrashKind(r.Kind) && t.Kind != r.Kind)
+                {
+                    bool joined = now - _lastAutoMark < AutoCooldown && _mergeTarget != null;
+                    if (joined) _mergeTarget!.Add(t);
+                    Console.WriteLine($"[trigger] {Json.Serialize(new { receivedAt = t.ReceivedAt, kind = t.Kind, processName = t.ProcessName, suppressed = true, reason = joined ? $"같은 프로그램의 {r.Kind}와 같은 사건 — 직전 마킹에 병합" : $"같은 프로그램의 {r.Kind}와 같은 사건 — 덤프 생략" })}");
+                    return;
+                }
                 if (dup)
                 {
                     Console.WriteLine($"[trigger] {Json.Serialize(new { receivedAt = t.ReceivedAt, kind = t.Kind, id = t.EventId, werEventType = t.WerEventType, processName = t.ProcessName, suppressed = true, reason = $"같은 프로그램의 {r.Kind}와 중복(WER 후속 보고)" })}");
                     return;
                 }
             }
-            if (t.Kind is "crash-1000" or "hang-1002" && t.ProcessName != null)
+            if ((t.Kind is "crash-1000" or "hang-1002" || IsSelfHandledCrashKind(t.Kind)) && t.ProcessName != null)
                 _recentByProcess[t.ProcessName] = (t.Kind, now);
 
             var targetKey = t.ProcessName ?? t.Kind;
@@ -146,11 +174,53 @@ public sealed class MarkService
         StartMark(t.Kind, t, t, t.Pid, t.ProcessName, merged);
     }
 
+    /// <summary>
+    /// 이 표시 앞뒤 <see cref="RelatedMarkWindow"/> 안의 다른 표시(덤프를 쓰는 지금까지 들어온 것). 뒤에 온 표시는 아직 덤프가 없을 수 있다 —
+    /// 그 덤프 쪽이 이 표시를 적는다. role: 사용자의 표시 = "user_mark", 사용자의 표시가 곁에 있는 자동 표시 = "auto_with_user_mark".
+    /// </summary>
+    private (List<Dictionary<string, object?>> Related, string? Role) RelatedMarks(MarkEntry self)
+    {
+        var list = new List<Dictionary<string, object?>>();
+        bool userNearby = false;
+        lock (_lock)
+        {
+            foreach (var x in _recentMarks)
+            {
+                if (ReferenceEquals(x, self)) continue;
+                var gap = x.At - self.At;
+                if (gap.Duration() > RelatedMarkWindow) continue;
+                userNearby |= x.UserMark;
+                list.Add(new Dictionary<string, object?>
+                {
+                    ["kind"] = x.Kind,
+                    ["user_mark"] = x.UserMark,
+                    ["process"] = x.Process,
+                    ["symptom"] = x.Symptom,
+                    ["sec_from_this_mark"] = Math.Round(gap.TotalSeconds, 1),
+                    ["dump"] = $"{x.At:yyyyMMdd-HHmmss}-{x.Kind}",
+                });
+            }
+        }
+        list.Sort((a, c) => ((double)a["sec_from_this_mark"]!).CompareTo((double)c["sec_from_this_mark"]!));
+        string? role = list.Count == 0 ? null : self.UserMark ? "user_mark" : userNearby ? "auto_with_user_mark" : null;
+        return (list, role);
+    }
+
+    /// <summary>Windows 이벤트 없이 프로그램이 스스로 처리한 크래시의 두 표지: 프로세스의 종료 코드, 브라우저의 보고서 파일.</summary>
+    private static bool IsSelfHandledCrashKind(string kind) =>
+        kind == CrashExitCodes.TriggerKind || kind == BlackBox.Sources.BrowserCrashReportSource.TriggerKind;
+
     private DateTimeOffset StartMark(string kind, object trigger, EventLogTrigger? autoTrigger, int? crashPid, string? crashProcessName, List<EventLogTrigger>? mergedTriggers,
         ManualMark? manual = null, int? fgPidHint = null, Task<ManualMark?>? lateDetails = null, TimeSpan? lateWait = null, string? via = null)
     {
         var markTime = DateTimeOffset.Now;
         Console.WriteLine($"[mark] {markTime:HH:mm:ss.fff} kind={kind} — {_post.TotalSeconds:0}초 후 덤프 예정");
+        var self = new MarkEntry { At = markTime, Kind = kind, UserMark = autoTrigger == null, Process = crashProcessName ?? manual?.Target, Symptom = manual?.Symptom };
+        lock (_lock)
+        {
+            _recentMarks.RemoveAll(x => markTime - x.At > TimeSpan.FromMinutes(10));
+            _recentMarks.Add(self);
+        }
 
         var task = Task.Run(async () =>
         {
@@ -173,6 +243,7 @@ public sealed class MarkService
                     ManualMark? answer = lateDetails.IsCompletedSuccessfully ? lateDetails.Result : null;
                     manual = answer is null ? null : NormalizeManual(answer);
                     crashProcessName = manual?.Target;
+                    lock (_lock) { self.Process = manual?.Target; self.Symptom = manual?.Symptom; }
                     trigger = new { type = "manual", via, symptom = manual?.Symptom, target = manual?.Target, memo = manual?.Memo, answered = answer != null };
                 }
 
@@ -217,17 +288,27 @@ public sealed class MarkService
                     snapshot["significance"] = new { significance.Score, significance.Tier, significance.Tags, significance.Factors };
                 }
 
-                object triggerObj = mergedTriggers is { Count: > 0 }
-                    ? new { primary = trigger, mergedWithinCooldown = mergedTriggers }
+                // 병합 목록은 OnAutoTrigger 가 쿨다운 동안 잠금 안에서 덧붙인다 — 같은 잠금으로 복사해 쓴다
+                List<EventLogTrigger>? mergedCopy;
+                lock (_lock) mergedCopy = mergedTriggers?.ToList();
+                object triggerObj = mergedCopy is { Count: > 0 }
+                    ? new { primary = trigger, mergedWithinCooldown = mergedCopy }
                     : trigger;
 
-                var engineSnapshot = EngineSnapshotBuilder.Build(markTime, kind, autoTrigger, events, snapResult.Facts, crashModulePaths, significance, resourceTrends, manual);
+                var engineSnapshot = EngineSnapshotBuilder.Build(markTime, kind, autoTrigger, events, snapResult.Facts, crashModulePaths, significance, resourceTrends, manual, mergedCopy,
+                    LiveProcessDetails.Query);
+                var (related, role) = RelatedMarks(self);
+                if (related.Count > 0 && engineSnapshot is Dictionary<string, object?> es)
+                {
+                    es["related_marks"] = related;
+                    if (role != null) es["incident_role"] = role;
+                }
                 var dir = _writer.Write(markTime, kind, triggerObj, from, to, events, snapshot, engineSnapshot, significance, _buffer.Stats, _statuses);
-                Console.WriteLine($"[dump] {Json.Serialize(new { dir, completedAt = DateTimeOffset.Now, kind, events = events.Count, significance = significance?.Score, tier = significance?.Tier })}");
+                Console.WriteLine($"[dump] {Json.Serialize(new { dir, completedAt = DateTimeOffset.Now, kind, events = events.Count, significance = significance?.Score, tier = significance?.Tier, related = related.Count > 0 ? related.Count : (int?)null, incidentRole = role })}");
                 try
                 {
                     DumpWritten?.Invoke(new DumpRecord(dir, kind, markTime, autoTrigger != null, autoTrigger?.ProcessName ?? manual?.Target,
-                        significance?.Score, significance?.Tier, manual?.Symptom, manual?.Target));
+                        significance?.Score, significance?.Tier, manual?.Symptom, manual?.Target, role));
                 }
                 catch (Exception ex)
                 {
@@ -297,29 +378,151 @@ public sealed class MarkService
         if (t.Kind == "crash-1000" && t.ProcessName != null)
             recurrence = Math.Max(0, EventLogSource.CountRecentCrashes(t.ProcessName, TimeSpan.FromDays(7)) - 1);
 
+        // 12/4 07시: 브라우저 프로세스의 종료 코드는 WER 기록의 예외 코드와 같은 자리에 실려 오지만 점수에는 쓰지 않는다.
+        // Firefox 의 탭과 Chrome · Edge 의 창은 크래시 때 스스로 0x80000003 으로 끝낸다 — WER 기록에서는 그 코드를 "디버그 중단점"으로 보고 10점을 깎는다.
+        // 그대로 두면 같은 사건의 등급이 어느 표지가 먼저 왔느냐로 갈린다(게스트 07:12 — Firefox 탭 크래시: 종료 코드가 먼저 와 20점 hidden,
+        // 보고서 파일이 먼저였으면 30점 minor). 두 표지 모두 기본 점수만으로 센다.
+        string? exceptionCode = t.Kind == CrashExitCodes.TriggerKind ? null : t.ExceptionCode;
+
         return SignificanceScorer.Compute(new SignificanceInput(
             t.Class.BaseScore, userFacing, t.FaultingModule, t.FaultingModulePath, lifetime, recurrence,
-            t.ExceptionCode, _config.IsTestArtifact(t.ProcessName)));
+            exceptionCode, _config.IsTestArtifact(t.ProcessName)));
     }
 
     /// <summary>
-    /// 크래시 프로세스의 마지막 모듈 목록 찾기.
-    /// 1차: ETW ImageLoad 누적 (관리자 + 해당 PID의 로드가 버퍼에 있을 때) — 수명이 짧은 프로세스도 실시간으로 잡힘.
-    /// 폴백: 주기 프로세스 스냅샷 (비관리자이거나, ETW 가동 전에 시작된 프로세스).
+    /// 대상 프로세스의 모듈 목록 찾기. 재료는 둘이고 둘 다 이미 버퍼에 있다 — 여기서는 고르고 합치기만 한다(판단 없음).
+    ///   (가) ETW ImageLoad 누적 (관리자). 그 PID 가 덤프 창 안에서 시작됐다면 처음부터의 전체 목록이다 — 수명이 짧은 프로세스도 잡힌다.
+    ///   (나) 주기 프로세스 스냅샷(10초 틱의 Toolhelp 열거). 창보다 먼저 시작된 프로세스의 전체 목록은 여기에만 있다.
+    /// 순서:
+    ///   1. PID 를 알고 그 PID 의 시작이 창 안에 있으면 (가) 그대로 (예전과 같다).
+    ///   2. 그 밖에는 (나)에서 찾고(PID 일치 우선, 없으면 이름), **같은 PID 에 그 스냅샷 뒤로 올라온** (가)를 덧붙인다 (2026-12-04 추가).
+    ///   3. (나)에 없으면 (가)만, 둘 다 없으면 unavailable (예전과 같다).
+    /// 2 를 더한 이유 — 본 것(12/4, 실험실): 멈춤 기록(트리거에 PID 가 없다 → 예전에는 (나)만 썼다) 11건 중 4건의 목록이 30개 중 6개였다.
+    ///   멈춘 프로그램이 10초쯤만 살아서 그것을 본 틱이 하나뿐이었고, 그 틱이 시작 0.3~1.1초 뒤(아직 DLL 을 올리는 중)였다.
+    ///   같은 기록의 ETW 로드 이벤트에는 30개가 다 있었다.
+    /// 코드로만 확인한 것(실험실 기록에는 없다): PID 를 아는 크래시라도 프로세스가 창보다 먼저 시작됐으면 (가)에는 최근에 올라온
+    ///   DLL 몇 개만 있다. 예전에는 그것이 목록 전체가 됐다(본체 실행 파일도 빠진다). 이제 (나)의 목록에 덧붙는다.
+    /// 덧붙이는 범위를 좁게 둔 이유 (같은 날 저장된 기록 218건에 재생해 보고 정함):
+    ///   - **스냅샷 뒤에 받은 로드만**(ETW 이벤트의 시각은 받은 시각이라 1~3초 늦다 — 5초의 여유를 둔다). 스냅샷 시점의 목록은
+    ///     스냅샷이 정확하다. 그 전에 올라왔다 내려간 모듈(Edge 의 HEVC 디코더)을 다시 끌어오지 않는다.
+    ///   - **파일 이름이 이미 목록에 있으면 넣지 않는다.** ETW 와 Toolhelp 가 같은 파일을 다른 경로로 적는 일이 있다 — Edge 와
+    ///     WebView2 는 하드링크라, 스냅샷의 `…\Edge\Application\157…\msedge.dll` 이 ETW 에는 `…\EdgeWebView\Application\157…\msedge.dll` 로 온다.
     /// </summary>
-    private static (object Dump, List<string>? Paths) FindLastModules(IReadOnlyList<SignalEvent> events, DateTimeOffset markTime, int? pid, string? processName)
+    public static (object Dump, List<string>? Paths) FindLastModules(IReadOnlyList<SignalEvent> events, DateTimeOffset markTime, int? pid, string? processName)
     {
-        if (pid.HasValue && AccumulateEtwImageLoads(events, markTime, pid.Value) is { } etwMatch)
-            return etwMatch;
-        return FindLastModulesFromSnapshots(events, markTime, pid, processName);
+        var etw = pid.HasValue ? AccumulateEtwImageLoads(events, markTime, pid.Value) : null;
+        if (etw is { StartedAt: not null }) return EtwOnly(etw);
+
+        var snap = FindLastModulesFromSnapshots(events, markTime, pid, processName);
+        if (snap == null)
+        {
+            if (etw != null) return EtwOnly(etw);
+            return (new
+            {
+                status = "unavailable",
+                reason = "버퍼의 모듈 스냅샷에서 크래시 프로세스를 찾지 못함 (프로세스 수명이 스냅샷 주기보다 짧았거나 열거 대상에서 제외됨)",
+                pid,
+                processName,
+            }, null);
+        }
+
+        // 스냅샷이 가리킨 바로 그 PID 의 ETW 로드만 합친다. PID 를 아는데 스냅샷은 이름만 같은 다른 프로세스라면 예전처럼 한쪽만 낸다.
+        if (pid.HasValue && snap.Pid != pid.Value)
+            return etw != null ? EtwOnly(etw) : SnapshotOnly(snap);
+        etw ??= AccumulateEtwImageLoads(events, markTime, snap.Pid);
+        if (etw == null || LooksLikeAnotherProcess(etw, snap))
+            return SnapshotOnly(snap);
+
+        var merged = new List<string>(snap.Modules);
+        var names = new HashSet<string>(snap.Modules.Select(FileNameOf), StringComparer.OrdinalIgnoreCase);
+        var after = snap.At - EtwDeliveryGrace;
+        foreach (var (path, lastAt) in etw.Loads)
+        {
+            if (lastAt < after) continue;                 // 스냅샷보다 먼저 올라온 것 — 스냅샷이 이미 봤다
+            if (names.Add(FileNameOf(path))) merged.Add(path);
+        }
+        if (merged.Count == snap.Modules.Count) return SnapshotOnly(snap);   // 덧붙일 것이 없다 — 예전과 같은 출력
+
+        var capped = merged.Take(60).ToList();
+        return (new
+        {
+            matchedBy = snap.ByPid ? "pid" : "name",
+            source = "snapshot+etw-imageload",
+            snapshotAt = snap.At,
+            pid = snap.Pid,
+            name = snap.Name,
+            snapshotModules = snap.Modules.Count,
+            etwAdded = capped.Count - Math.Min(snap.Modules.Count, capped.Count),
+            firstLoadAt = etw.First,
+            lastLoadAt = etw.Last,
+            modules = capped,
+        }, capped);
+    }
+
+    /// <summary>ETW 이벤트의 시각은 실제가 아니라 받은 시각이다 — 1~3초 늦는다(10/9 실측). 그만큼의 여유.</summary>
+    private static readonly TimeSpan EtwDeliveryGrace = TimeSpan.FromSeconds(5);
+
+    /// <summary>경로의 마지막 조각. Path.GetFileName 은 경로에 못 쓰는 글자가 있으면 예외를 낼 수 있어 직접 자른다.</summary>
+    private static string FileNameOf(string path)
+    {
+        int i = path.LastIndexOfAny(new[] { '\\', '/' });
+        return i >= 0 ? path[(i + 1)..] : path;
+    }
+
+    /// <summary>Loads: 경로(처음 본 순서)와 그 경로가 **마지막으로** 올라온 시각(받은 시각).</summary>
+    private sealed record EtwLoads(int Pid, string? Name, List<(string Path, DateTimeOffset LastAt)> Loads, DateTimeOffset? StartedAt, DateTimeOffset? First, DateTimeOffset? Last);
+
+    private sealed record SnapshotHit(bool ByPid, DateTimeOffset At, int Pid, string Name, List<string> Modules);
+
+    private static (object Dump, List<string>? Paths) EtwOnly(EtwLoads etw)
+    {
+        var capped = etw.Loads.Select(l => l.Path).Take(60).ToList();
+        return (new
+        {
+            matchedBy = "etw-pid",
+            source = "etw-imageload-accumulated",
+            pid = etw.Pid,
+            name = etw.Name,
+            firstLoadAt = etw.First,
+            lastLoadAt = etw.Last,
+            modules = capped,
+        }, capped);
     }
 
     /// <summary>
-    /// 버퍼의 etw-kernel ImageLoad 이벤트에서 해당 PID의 로드 경로를 누적한다.
-    /// PID 재사용 대비: 그 PID의 마지막 processStart(마킹 이전) 이후 이벤트만 센다.
+    /// PID 재사용 가드: 스냅샷이 본 프로세스와 ETW 로드의 프로세스가 같은 PID 의 **다른** 프로세스로 보이면 합치지 않는다.
+    /// 창 안에서 그 PID 의 시작이 보였을 때만 따진다(안 보였으면 창 내내 같은 프로세스다).
+    ///   - 이름이 다르면 다른 프로세스다.
+    ///   - 시작이 스냅샷보다 5초 넘게 뒤면 다른 프로세스다. 5초의 여유를 두는 이유: ETW 이벤트의 시각은 받은 시각이라 실제보다
+    ///     1~3초 늦다(위 AccumulateEtwImageLoads 주석). 갓 켜진 프로세스는 스냅샷이 먼저 보고 시작 이벤트가 나중에 도착할 수 있다.
+    /// </summary>
+    private static bool LooksLikeAnotherProcess(EtwLoads etw, SnapshotHit snap)
+    {
+        if (!etw.StartedAt.HasValue) return false;
+        if (etw.StartedAt.Value > snap.At + EtwDeliveryGrace) return true;
+        string? etwName = etw.Name;
+        if (string.IsNullOrEmpty(etwName) || etwName == "?") return false;
+        return !string.Equals(BareName(etwName), BareName(snap.Name), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string BareName(string name) =>
+        name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
+
+    private static (object Dump, List<string>? Paths) SnapshotOnly(SnapshotHit snap) => (new
+    {
+        matchedBy = snap.ByPid ? "pid" : "name",
+        snapshotAt = snap.At,
+        pid = snap.Pid,
+        name = snap.Name,
+        modules = snap.Modules,
+    }, snap.Modules);
+
+    /// <summary>
+    /// 버퍼의 etw-kernel ImageLoad 이벤트에서 해당 PID의 로드 경로를 누적한다. 로드가 하나도 없으면 null.
+    /// PID 재사용 대비: 그 PID의 마지막 processStart(마킹 이전) 이후 이벤트만 센다. 그 시작이 창 안에 있었으면 StartedAt 에 적는다.
     /// ETW 실시간 전달은 1~3초 늦게 도착하므로(수명 100ms급 크래시에서 실측), ImageLoad는 마킹 +5초까지 유예해 받아들인다.
     /// </summary>
-    private static (object Dump, List<string> Paths)? AccumulateEtwImageLoads(IReadOnlyList<SignalEvent> events, DateTimeOffset markTime, int pid)
+    private static EtwLoads? AccumulateEtwImageLoads(IReadOnlyList<SignalEvent> events, DateTimeOffset markTime, int pid)
     {
         var graceCap = markTime + TimeSpan.FromSeconds(5);
         DateTimeOffset? lastStart = null;
@@ -336,7 +539,7 @@ public sealed class MarkService
             catch { /* 형식이 다른 이벤트는 건너뛴다 */ }
         }
 
-        var paths = new List<string>();
+        var loads = new List<(string Path, DateTimeOffset LastAt)>();
         string? name = null;
         DateTimeOffset? first = null, last = null;
         foreach (var e in events)
@@ -350,36 +553,31 @@ public sealed class MarkService
                 if (root.GetProperty("ev").GetString() != "imageLoad" || root.GetProperty("pid").GetInt32() != pid) continue;
                 name ??= root.TryGetProperty("proc", out var p) ? p.GetString() : null;
                 var path = root.GetProperty("path").GetString();
-                if (!string.IsNullOrEmpty(path) && !paths.Contains(path)) paths.Add(path);
+                if (!string.IsNullOrEmpty(path))
+                {
+                    int at = loads.FindIndex(l => l.Path == path);
+                    if (at < 0) loads.Add((path, e.Timestamp));
+                    else if (e.Timestamp > loads[at].LastAt) loads[at] = (path, e.Timestamp);
+                }
                 first ??= e.Timestamp;
                 last = e.Timestamp;
             }
             catch { /* 형식이 다른 이벤트는 건너뛴다 */ }
         }
 
-        if (paths.Count == 0) return null;
-        var capped = paths.Take(60).ToList();
-        return (new
-        {
-            matchedBy = "etw-pid",
-            source = "etw-imageload-accumulated",
-            pid,
-            name,
-            firstLoadAt = first,
-            lastLoadAt = last,
-            modules = capped,
-        }, capped);
+        if (loads.Count == 0) return null;
+        return new EtwLoads(pid, name, loads, lastStart, first, last);
     }
 
     /// <summary>
-    /// 주기 스냅샷 폴백: 최신부터 거슬러 PID 일치 우선, 프로세스명(확장자 제외) 일치는 차선.
+    /// 주기 스냅샷: 최신부터 거슬러 PID 일치 우선, 프로세스명(확장자 제외) 일치는 차선. 없으면 null.
     /// 마킹 시점 이후 스냅샷 제외 — 이름 폴백이 크래시 후 새로 뜬 동명 프로세스를 집어오는 오류 방지.
     /// </summary>
-    private static (object Dump, List<string>? Paths) FindLastModulesFromSnapshots(IReadOnlyList<SignalEvent> events, DateTimeOffset markTime, int? pid, string? processName)
+    private static SnapshotHit? FindLastModulesFromSnapshots(IReadOnlyList<SignalEvent> events, DateTimeOffset markTime, int? pid, string? processName)
     {
         string? bareName = processName?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) == true
             ? processName[..^4] : processName;
-        (object Dump, List<string>? Paths)? nameMatch = null;
+        SnapshotHit? nameMatch = null;
 
         for (int i = events.Count - 1; i >= 0; i--)
         {
@@ -399,14 +597,7 @@ public sealed class MarkService
 
                     var mods = m.GetProperty("mods").EnumerateArray()
                         .Select(x => x.GetString()).Where(x => !string.IsNullOrEmpty(x)).Cast<string>().ToList();
-                    (object Dump, List<string>? Paths) entry = (new
-                    {
-                        matchedBy = pidHit ? "pid" : "name",
-                        snapshotAt = e.Timestamp,
-                        pid = mPid,
-                        name = mName,
-                        modules = mods,
-                    }, mods);
+                    var entry = new SnapshotHit(pidHit, e.Timestamp, mPid, mName, mods);
                     if (pidHit) return entry;
                     nameMatch ??= entry;
                 }
@@ -414,13 +605,7 @@ public sealed class MarkService
             catch { /* 형식이 다른 이벤트는 건너뛴다 */ }
         }
 
-        return nameMatch ?? ((object)new
-        {
-            status = "unavailable",
-            reason = "버퍼의 모듈 스냅샷에서 크래시 프로세스를 찾지 못함 (프로세스 수명이 스냅샷 주기보다 짧았거나 열거 대상에서 제외됨)",
-            pid,
-            processName,
-        }, null);
+        return nameMatch;
     }
 
     /// <summary>

@@ -1,0 +1,917 @@
+{
+ "schema_version": "1.1",
+ "snapshot_id": "20261204-061530-hang-1001",
+ "marked_at": "2026-12-04T06:15:30.1793581+09:00",
+ "trigger": {
+  "kind": "auto_app_crash",
+  "event_id": 1001
+ },
+ "host": {
+  "os": "Windows 10.0.26300.0",
+  "sensor_support": false,
+  "logical_cpus": 2
+ },
+ "symptom": {
+  "type": "freeze",
+  "target_process": "LabelPrintAgent.exe",
+  "scope": "single_app",
+  "started_at": "2026-12-04T06:15:29.2016963+09:00",
+  "faulting_modules": []
+ },
+ "significance": {
+  "score": 60,
+  "tier": "major",
+  "tags": []
+ },
+ "resource_trends": {
+  "window_minutes": 60,
+  "samples": 2,
+  "cpu_samples": 2,
+  "commit_slope_pct_per_hour": null,
+  "commit_pct_now": 51.81,
+  "avail_mb_slope_per_min": null,
+  "gpu_dedicated_mb_slope_per_min": null,
+  "gpu_temp_max": null,
+  "gpu_clock_min": null,
+  "gpu_clock_max": null,
+  "gpu_name": null,
+  "gpu_mem_total_mb": null,
+  "gpu_mem_used_mb_max": null,
+  "gpu_mem_pct_max": null,
+  "focus_process": null,
+  "focus_process_last15": null,
+  "top_memory_growers": [],
+  "top_cpu_60": []
+ },
+ "resource_recent": {
+  "window_seconds": 150,
+  "samples": 16,
+  "commit_pct_last": 50,
+  "commit_pct_min": 47.5,
+  "commit_pct_max": 52.2,
+  "commit_limit_mb": 5503,
+  "avail_mb_last": 1136,
+  "avail_mb_min": 1032,
+  "pages_per_sec_avg": 3517.9,
+  "pages_per_sec_max": 39057.8,
+  "cpu_measurements": 5,
+  "cpu_total_pct_avg": 15.8,
+  "cpu_total_pct_max": 30.9,
+  "top_cpu": [
+   {
+    "pid": 3648,
+    "name": "msmpeng",
+    "cpu_avg": 4.9,
+    "cpu_avg_active": 4.9,
+    "cpu_max": 12.2,
+    "cpu_last": 6.5,
+    "cpu_prev": 1.6,
+    "measurements": 5,
+    "priv_mb_last": 272.3,
+    "parent": "services",
+    "started_sec_before_mark": 250
+   },
+   {
+    "pid": 4,
+    "name": "system",
+    "cpu_avg": 1.2,
+    "cpu_avg_active": 1.2,
+    "cpu_max": 4.1,
+    "cpu_last": 0.6,
+    "cpu_prev": 0.4,
+    "measurements": 5,
+    "priv_mb_last": 0,
+    "started_sec_before_mark": 255
+   },
+   {
+    "pid": 3400,
+    "name": "svchost",
+    "cpu_avg": 0.6,
+    "cpu_avg_active": 3.1,
+    "cpu_max": 3.1,
+    "cpu_last": null,
+    "cpu_prev": null,
+    "measurements": 1,
+    "priv_mb_last": 42.4,
+    "parent": "services",
+    "started_sec_before_mark": 250
+   },
+   {
+    "pid": 9928,
+    "name": "runtimebroker",
+    "cpu_avg": 0.5,
+    "cpu_avg_active": 0.7,
+    "cpu_max": 1,
+    "cpu_last": 0.5,
+    "cpu_prev": 1,
+    "measurements": 4,
+    "priv_mb_last": 10.4,
+    "parent": "svchost",
+    "started_sec_before_mark": 69
+   },
+   {
+    "pid": 5136,
+    "name": "sihost",
+    "cpu_avg": 0.3,
+    "cpu_avg_active": 0.5,
+    "cpu_max": 1,
+    "cpu_last": 0.2,
+    "cpu_prev": 0.3,
+    "measurements": 3,
+    "priv_mb_last": 8.3,
+    "parent": "svchost",
+    "started_sec_before_mark": 247
+   }
+  ],
+  "top_io": [
+   {
+    "pid": 3648,
+    "name": "msmpeng",
+    "io_mbps_avg": 7.22,
+    "io_mbps_avg_active": 7.22,
+    "io_mbps_max": 35.95,
+    "io_mbps_last": 0.01,
+    "measurements": 5,
+    "parent": "services",
+    "started_sec_before_mark": 250
+   },
+   {
+    "pid": 3400,
+    "name": "svchost",
+    "io_mbps_avg": 1.93,
+    "io_mbps_avg_active": 9.63,
+    "io_mbps_max": 9.63,
+    "io_mbps_last": null,
+    "measurements": 1,
+    "parent": "services",
+    "started_sec_before_mark": 250
+   },
+   {
+    "pid": 4692,
+    "name": "svchost",
+    "io_mbps_avg": 1.09,
+    "io_mbps_avg_active": 5.45,
+    "io_mbps_max": 5.45,
+    "io_mbps_last": null,
+    "measurements": 1,
+    "parent": "services",
+    "started_sec_before_mark": 212
+   }
+  ],
+  "top_memory": [
+   {
+    "pid": 3648,
+    "name": "MsMpEng",
+    "priv_mb_last": 272.3,
+    "priv_mb_first": 306.2,
+    "priv_mb_delta": -33.9,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "services",
+    "started_sec_before_mark": 250
+   },
+   {
+    "pid": 8756,
+    "name": "powershell",
+    "priv_mb_last": 179,
+    "priv_mb_first": 179.3,
+    "priv_mb_delta": -0.3,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 200
+   },
+   {
+    "pid": 9604,
+    "name": "KakaoTalk",
+    "priv_mb_last": 128.6,
+    "priv_mb_first": 128.5,
+    "priv_mb_delta": 0.1,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "explorer",
+    "started_sec_before_mark": 180
+   },
+   {
+    "pid": 4148,
+    "name": "powershell",
+    "priv_mb_last": 82.4,
+    "priv_mb_first": 81.9,
+    "priv_mb_delta": 0.5,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 135
+   },
+   {
+    "pid": 6748,
+    "name": "StartMenuExperienceHost",
+    "priv_mb_last": 73.7,
+    "priv_mb_first": 75.9,
+    "priv_mb_delta": -2.2,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 244
+   }
+  ],
+  "top_memory_growth": [],
+  "top_memory_by_name": [
+   {
+    "name": "svchost",
+    "processes": 85,
+    "priv_mb_sum_last": 434.2,
+    "priv_mb_sum_first": 633,
+    "priv_mb_sum_delta": -198.8,
+    "priv_mb_largest": 56.9
+   },
+   {
+    "name": "powershell",
+    "processes": 2,
+    "priv_mb_sum_last": 261.4,
+    "priv_mb_sum_first": 261.2,
+    "priv_mb_sum_delta": 0.2,
+    "priv_mb_largest": 179
+   },
+   {
+    "name": "msedgewebview2",
+    "processes": 6,
+    "priv_mb_sum_last": 136.3,
+    "priv_mb_sum_first": 137.2,
+    "priv_mb_sum_delta": -0.9,
+    "priv_mb_largest": 63.6
+   },
+   {
+    "name": "RuntimeBroker",
+    "processes": 4,
+    "priv_mb_sum_last": 31.5,
+    "priv_mb_sum_first": 9.7,
+    "priv_mb_sum_delta": 21.8,
+    "priv_mb_largest": 10.5
+   },
+   {
+    "name": "backgroundTaskHost",
+    "processes": 2,
+    "priv_mb_sum_last": 29.4,
+    "priv_mb_sum_first": 0,
+    "priv_mb_sum_delta": 29.4,
+    "priv_mb_largest": 22.2
+   }
+  ],
+  "process_detail": {
+   "processes": 11,
+   "from_start_events": 1,
+   "from_live_lookup": 10,
+   "live_lookup": "ok"
+  },
+  "disks": [
+   {
+    "name": "0 C:",
+    "samples": 15,
+    "busy_pct_avg": 6,
+    "busy_pct_max": 50.1,
+    "busy_ge90_samples": 0,
+    "busy_pct_recent": 2.6,
+    "latency_ms_recent": 0.34,
+    "mbps_recent": 5.43,
+    "queue_avg": 0.22,
+    "queue_max": 2.64,
+    "latency_ms_avg": 0.43,
+    "latency_ms_max": 1.78,
+    "iops_avg": 219.3,
+    "mbps_avg": 21.44
+   }
+  ]
+ },
+ "foreground": {
+  "samples": 14,
+  "at_mark": {
+   "process": "KakaoTalk",
+   "pid": 9604,
+   "read_sec_before_mark": 0,
+   "in_front_sec": 0,
+   "samples": 1
+  },
+  "seen": [
+   {
+    "process": "KakaoTalk",
+    "samples": 1,
+    "last_sec_before_mark": 0
+   },
+   {
+    "process": "LabelPrintAgent",
+    "samples": 3,
+    "last_sec_before_mark": 10
+   },
+   {
+    "process": "powershell",
+    "samples": 10,
+    "last_sec_before_mark": 40
+   }
+  ]
+ },
+ "merged_triggers": [
+  {
+   "kind": "hang-1002",
+   "event_id": 1002,
+   "received_at": "2026-12-04T06:15:30.1926695+09:00",
+   "process": "LabelPrintAgent.exe",
+   "faulting_module": null,
+   "exception_code": null,
+   "wer_event_type": null,
+   "waiting_on": null,
+   "symptom_type": "freeze"
+  }
+ ],
+ "process_exits": {
+  "window_stops": 67,
+  "nonzero_stops": 20,
+  "rows": [
+   {
+    "name": "LabelPrintAgent.exe",
+    "exit_code": 3489660927,
+    "exit_hex": "0xCFFFFFFF",
+    "count": 1,
+    "last_at": "2026-12-04T06:15:29.6609073+09:00",
+    "sec_before_mark": 0.5,
+    "lived_sec": 34.4,
+    "is_target": true
+   },
+   {
+    "name": "backgroundTaskHost.exe",
+    "exit_code": 1,
+    "exit_hex": "0x00000001",
+    "count": 14,
+    "last_at": "2026-12-04T06:15:53.1565202+09:00",
+    "sec_before_mark": -23,
+    "lived_sec": 64
+   },
+   {
+    "name": "BackgroundTransferHost.exe",
+    "exit_code": 1,
+    "exit_hex": "0x00000001",
+    "count": 5,
+    "last_at": "2026-12-04T06:15:51.1564802+09:00",
+    "sec_before_mark": -21,
+    "lived_sec": 59.9
+   }
+  ]
+ },
+ "processes": [
+  "Idle",
+  "System",
+  "Registry",
+  "smss",
+  "csrss",
+  "wininit",
+  "csrss",
+  "winlogon",
+  "services",
+  "lsass",
+  "fontdrvhost",
+  "fontdrvhost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "dwm",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "VSSVC",
+  "svchost",
+  "Memory Compression",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "spoolsv",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "MpDefenderCoreService",
+  "svchost",
+  "svchost",
+  "MsMpEng",
+  "svchost",
+  "wlms",
+  "svchost",
+  "svchost",
+  "AggregatorHost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "sihost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "taskhostw",
+  "explorer",
+  "svchost",
+  "ShellHost",
+  "smartscreen",
+  "svchost",
+  "CrossDeviceResume",
+  "NisSrv",
+  "svchost",
+  "svchost",
+  "SearchHost",
+  "StartMenuExperienceHost",
+  "RuntimeBroker",
+  "svchost",
+  "WmiPrvSE",
+  "Widgets",
+  "msedgewebview2",
+  "msedgewebview2",
+  "msedgewebview2",
+  "msedgewebview2",
+  "msedgewebview2",
+  "msedgewebview2",
+  "svchost",
+  "WidgetService",
+  "svchost",
+  "svchost",
+  "ctfmon",
+  "svchost",
+  "svchost",
+  "TextInputHost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "SecurityHealthSystray",
+  "SecurityHealthService",
+  "SearchIndexer",
+  "svchost",
+  "svchost",
+  "svchost",
+  "WmiPrvSE",
+  "svchost",
+  "svchost",
+  "svchost",
+  "powershell",
+  "conhost",
+  "taskhostw",
+  "KakaoTalk",
+  "OneDrive",
+  "OneDrive.Sync.Service",
+  "powershell",
+  "conhost",
+  "cmd",
+  "conhost",
+  "BlackBox",
+  "WmiPrvSE",
+  "svchost",
+  "svchost",
+  "svchost",
+  "RuntimeBroker",
+  "MoUsoCoreWorker",
+  "MediaIndexer",
+  "conhost",
+  "backgroundTaskHost",
+  "backgroundTaskHost",
+  "RuntimeBroker",
+  "RuntimeBroker",
+  "BackgroundTransferHost",
+  "CloudNoteSync",
+  "conhost",
+  "svchost",
+  "svchost"
+ ],
+ "modules": [
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "LabelPrintAgent.exe",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\LabelPrintAgent.exe",
+   "company": "Seorin Systems",
+   "microsoft_signed": false,
+   "version": "1.0.0.0"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "hostfxr.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\hostfxr.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "hostpolicy.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\hostpolicy.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "coreclr.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\coreclr.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Private.CoreLib.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Private.CoreLib.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "clrjit.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\clrjit.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "LabelPrintAgent.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\LabelPrintAgent.dll",
+   "company": "Seorin Systems",
+   "microsoft_signed": false,
+   "version": "1.0.0.0"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Runtime.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Runtime.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Collections.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Collections.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Diagnostics.Process.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Diagnostics.Process.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.ComponentModel.Primitives.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.ComponentModel.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Windows.Forms.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Windows.Forms.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Windows.Forms.Primitives.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Windows.Forms.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Drawing.Primitives.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Drawing.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Collections.Specialized.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Collections.Specialized.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Text.Encoding.Extensions.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Text.Encoding.Extensions.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Console.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Console.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Runtime.InteropServices.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Runtime.InteropServices.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Linq.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Linq.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Threading.Thread.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Threading.Thread.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Threading.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Threading.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Memory.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Memory.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "Microsoft.Win32.Primitives.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\Microsoft.Win32.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Drawing.Common.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Drawing.Common.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Diagnostics.TraceSource.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Diagnostics.TraceSource.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.ComponentModel.EventBasedAsync.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.ComponentModel.EventBasedAsync.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "Accessibility.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\Accessibility.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "Microsoft.Win32.SystemEvents.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\Microsoft.Win32.SystemEvents.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.Collections.NonGeneric.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Collections.NonGeneric.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "LabelPrintAgent.exe",
+   "name": "System.ComponentModel.TypeConverter.dll",
+   "path": "C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.ComponentModel.TypeConverter.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  }
+ ],
+ "drivers": [
+  {
+   "name": "CDD"
+  },
+  {
+   "name": "bindflt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "UCPD",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "WdFilter",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "applockerfltr",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "storqosflt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "wcifs",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "CldFlt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "bfs",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "FileCrypt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "luafv",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "UnionFS",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "npsvctrig",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "Wof",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "FileInfo",
+   "type": "kernel_filter"
+  }
+ ],
+ "device_filters": {
+  "keyboard_upper": [
+   "kbdclass"
+  ],
+  "mouse_upper": [
+   "mouclass"
+  ]
+ },
+ "security": {
+  "realtime_av": [
+   "Windows Defender"
+  ]
+ },
+ "change_history": [
+  {
+   "time": "2026-12-04T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Google Chrome",
+   "version": "158.0.8127.108"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029",
+   "version": "14.52.37029"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "LibreOffice 26.8.2.2",
+   "version": "26.8.2.2"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029",
+   "version": "14.52.37029"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Edge",
+   "version": "157.0.4341.46"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Edge WebView2 런타임",
+   "version": "157.0.4341.46"
+  }
+ ],
+ "events": [
+  {
+   "time": "2026-12-04T06:15:30.1690812+09:00",
+   "id": 1001,
+   "provider": "Windows Error Reporting",
+   "subject": "LabelPrintAgent.exe",
+   "waiting_on": "MediaIndexer.exe"
+  },
+  {
+   "time": "2026-12-04T06:15:30.1938769+09:00",
+   "id": 1002,
+   "provider": "Application Hang",
+   "subject": "LabelPrintAgent.exe"
+  }
+ ]
+}

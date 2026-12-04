@@ -1,0 +1,270 @@
+using System.Diagnostics;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using CrashAnalyzer.Ai;
+using CrashAnalyzer.UI.Models;
+using CrashAnalyzer.UI.Services;
+
+namespace CrashAnalyzer.UI;
+
+/// <summary>
+/// AI 설명 창 (2026-11-16). 화면은 판단하지 않는다 — 묶음·호출·권고 검사는 CrashAnalyzer.Ai 가 하고 여기서는 보여 주기만 한다.
+///  - 키는 제품에 없다. 사용자가 등록한 자기 키로만 보낸다(KeyStore, 사용자 계정으로 암호화).
+///  - [AI 에게 묻기]를 누르기 전에는 요금이 드는 요청을 보내지 않는다. 창을 열면 무엇을 보낼지와 예상 요금만 보여 준다
+///    (입력 토큰 수 세기는 무료 호출이고, 키가 있을 때만 한다).
+///  - 권고 검사에 걸린 조치는 지우지 않고 경고를 붙여 보여 준다.
+///  - 2026-12-04(정태웅 결정 — docs/handoff.md 7절 17번): 묶음 b4 · 지시문 p6 · 엔진의 진단을 같이 보낸다(방법 A4).
+///    엔진의 진단은 평가 도구와 같은 명령(crash_engine diagnose &lt;스냅샷&gt; --json)으로 이 창이 직접 얻는다 — 화면의 검진(실행 방식 guide/auto)과
+///    따로 돌려야 평가에서 잰 입력과 같다. 엔진이 돌지 못하면 기록 요약만 보내고 그렇다고 알린다.
+/// </summary>
+public partial class AiWindow : Window
+{
+    private readonly string _snapshotPath;
+    private readonly string _baseText;          // 증거 묶음(+ 엔진의 진단) — 늘 보낸다
+    private string? _rawSection;                // 원본의 짧은 표기 — 사용자가 고를 때만 (2026-12-04)
+    private readonly string _withEngine;
+    private readonly int _itemCount;
+    private readonly IReadOnlySet<string> _ids;
+    private CancellationTokenSource? _cts;
+
+    private string UserText => _baseText + (_rawSection ?? "");
+
+    public AiWindow(string snapshotPath)
+    {
+        InitializeComponent();
+        _snapshotPath = snapshotPath;
+        using var doc = JsonDocument.Parse(File.ReadAllText(snapshotPath));
+        string? engineNote = null;
+        using var diag = AiPrompt.Input == "A4" ? EngineDiagnosis(snapshotPath, out engineNote) : null;
+        var bundle = EvidenceBundle.ForProduct(doc.RootElement, diag?.RootElement);
+        _baseText = EvidenceBundle.UserMessage(bundle.Text);
+        _itemCount = bundle.Ids.Count;
+        _ids = bundle.Ids;
+        _withEngine = AiPrompt.Input != "A4" ? ""
+            : diag != null ? " 규칙 엔진의 진단을 참고 자료로 함께 보냅니다(AI 는 엔진도 틀릴 수 있다고 듣고, 기록과 맞춰 봅니다)."
+            : " 규칙 엔진의 진단은 붙이지 못해 기록 요약만 보냅니다(" + engineNote + ").";
+        string? dumpDir = Path.GetDirectoryName(Path.GetFullPath(snapshotPath));
+        if (dumpDir is null || !File.Exists(Path.Combine(dumpDir, "events.json")) || !File.Exists(Path.Combine(dumpDir, "snapshot.json")))
+        {
+            chkRaw.IsEnabled = false;
+            chkRaw.ToolTip = "이 기록에는 원본(events.json · snapshot.json)이 없습니다.";
+        }
+        ShowSendText();
+
+        foreach (var m in Pricing.Models) cboModel.Items.Add(new ComboBoxItem { Content = m.Label, Tag = m.Id, ToolTip = m.Note });
+        cboModel.SelectedIndex = 0;
+        Loaded += async (_, _) => { RefreshKey(); await RefreshCostAsync(); };
+        Closed += (_, _) => _cts?.Cancel();
+    }
+
+    private void ShowSendText()
+    {
+        txtSend.Text = $"이 기록에서 정리한 증거 {_itemCount}개 항목(약 {_baseText.Length:N0}자)을 보냅니다.{_withEngine} "
+                       + (_rawSection is null ? "원본 기록, 파일 내용, 키 입력, 화면은 보내지 않습니다."
+                                              : $"원본 기록도 값을 빼지 않고 짧게 적어 함께 보냅니다(약 {_rawSection.Length:N0}자). 파일 내용, 키 입력, 화면은 보내지 않습니다.");
+        const int Preview = 30_000;
+        txtBundle.Text = _rawSection is null || _rawSection.Length <= Preview
+            ? UserText
+            : _baseText + _rawSection[..Preview] + $"\n… (이하 {_rawSection.Length - Preview:N0}자는 여기서 줄였습니다 — 보낼 때는 전부 보냅니다)";
+    }
+
+    /// <summary>원본까지 보내기: 짧게 적고 되돌려 확인한 뒤에만 붙인다. 크기와 요금은 RefreshCostAsync 가 다시 잰다.</summary>
+    private async void OnRawToggled(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        if (chkRaw.IsChecked != true)
+        {
+            _rawSection = null;
+            txtRaw.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            chkRaw.IsEnabled = false;
+            txtRaw.Visibility = Visibility.Visible;
+            txtRaw.Text = "원본을 짧게 적고 되돌려 확인하는 중…";
+            string dumpDir = Path.GetDirectoryName(Path.GetFullPath(_snapshotPath))!;
+            var r = await Task.Run(() => RawCompact.FromDumpFolder(dumpDir));
+            chkRaw.IsEnabled = true;
+            if (!r.Lossless)
+            {
+                _rawSection = null;
+                chkRaw.IsChecked = false;
+                txtRaw.Visibility = Visibility.Visible;
+                txtRaw.Text = "원본은 보내지 않습니다 — " + r.Note;
+                return;
+            }
+            _rawSection = RawCompact.UserSection(r.Text);
+            txtRaw.Text = $"원본 {r.RawChars:N0}자 → 짧게 {r.Text.Length:N0}자 (약 {(double)r.RawChars / Math.Max(1, r.Text.Length):0.0}분의 1, 값은 그대로 — 되돌려 원본과 같은지 확인함). "
+                          + "시험(66건)에서 원본만 준 쪽은 정리한 자료를 준 쪽보다 덜 맞혔습니다. 둘을 같이 주는 조합은 재지 않았습니다.";
+        }
+        ShowSendText();
+        await RefreshCostAsync();
+    }
+
+    private string Model => (cboModel.SelectedItem as ComboBoxItem)?.Tag as string ?? Pricing.Models[0].Id;
+
+    /// <summary>평가 도구(eval/cases.py engine_output)와 같은 명령으로 엔진의 진단을 얻는다. 실패하면 null 과 그 까닭.</summary>
+    private static JsonDocument? EngineDiagnosis(string snapshotPath, out string? why)
+    {
+        why = null;
+        try
+        {
+            string? root = RepoPaths.FindRepoRoot();
+            if (root is null) { why = "엔진 폴더를 찾지 못함"; return null; }
+            string exe = RepoPaths.ResolveEnginePath(root);
+            string outPath = Path.Combine(RepoPaths.SessionDir(), $"ai_engine_{DateTime.Now:HHmmssfff}.json");
+            var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in new[] { "diagnose", Path.GetFullPath(snapshotPath), "--json", outPath }) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi);
+            if (p is null) { why = "엔진을 시작하지 못함"; return null; }
+            p.StandardOutput.ReadToEndAsync();
+            p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(30_000)) { try { p.Kill(true); } catch { } why = "엔진이 30초 안에 끝나지 않음"; return null; }
+            if (p.ExitCode != 0 || !File.Exists(outPath)) { why = $"엔진 종료 코드 {p.ExitCode}"; return null; }
+            var d = JsonDocument.Parse(File.ReadAllText(outPath));
+            try { File.Delete(outPath); } catch { }
+            return d;
+        }
+        catch (Exception ex) { why = ex.Message; return null; }
+    }
+
+    private void RefreshKey()
+    {
+        string? key = KeyStore.Load();
+        bool has = !string.IsNullOrEmpty(key);
+        txtKey.Text = has
+            ? $"등록된 키: {KeyStore.Masked(key)} — 이 PC 의 이 Windows 계정으로만 풀 수 있게 보관합니다. 요금은 이 키의 계정에 청구됩니다."
+            : "이 프로그램에는 API 키가 들어 있지 않습니다. 자기 키를 등록하면 그 키로 AI 에 묻습니다. (키가 없어도 검진 결과 화면의 엔진 진단은 그대로 쓸 수 있습니다.)";
+        btnKey.Content = has ? "키 바꾸기…" : "키 등록…";
+        btnKeyDelete.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+        btnAsk.IsEnabled = has;
+    }
+
+    /// <summary>보내기 전 크기 재기(2026-12-04): 키가 있으면 무료 토큰 세기로, 없으면 글자 수로 어림해 모델의 한도 · 요금 구간과 견준다.
+    /// 한도를 넘으면 [AI 에게 묻기]를 끈다(요청 쪽에서도 한 번 더 막는다 — ClaudeDiagnosis.RunAsync).</summary>
+    private async Task RefreshCostAsync()
+    {
+        string model = Model, text = UserText;
+        string? key = KeyStore.Load();
+        if (string.IsNullOrEmpty(key))
+        {
+            var est = InputSize.Assess(model, InputSize.Estimate(text), measured: false);
+            txtCost.Text = est.Text + " 키를 등록하면 정확히 세고 보낼 수 있습니다.";
+            return;
+        }
+        txtCost.Text = "입력 크기를 세는 중…";
+        var (status, tokens, _) = await ClaudeDiagnosis.CountAsync(key, model, text);
+        if (model != Model || text != UserText) return;               // 그사이 모델이나 보낼 내용이 바뀌었다
+        if (status != "ok") { txtCost.Text = ClaudeDiagnosis.StatusText(status); btnAsk.IsEnabled = false; return; }
+        var a = InputSize.Assess(model, tokens, measured: true);
+        txtCost.Text = a.Text + (a.Status == "ok" ? $" ({Pricing.Of(model).Note})" : "");
+        btnAsk.IsEnabled = a.Status != "too_large";
+    }
+
+    private async void OnModelChanged(object sender, SelectionChangedEventArgs e) { if (IsLoaded) await RefreshCostAsync(); }
+
+    private async void OnKeySet(object sender, RoutedEventArgs e)
+    {
+        var dlg = new KeyDialog { Owner = this };
+        if (dlg.ShowDialog() == true && dlg.ApiKey is { Length: > 0 } k) KeyStore.Save(k);
+        RefreshKey();
+        await RefreshCostAsync();
+    }
+
+    private async void OnKeyDelete(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(this, "등록된 API 키를 이 PC 에서 지울까요?", "키 지우기", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        KeyStore.Delete();
+        RefreshKey();
+        await RefreshCostAsync();
+    }
+
+    private async void OnAsk(object sender, RoutedEventArgs e)
+    {
+        btnAsk.IsEnabled = false;
+        pnlAnswer.Visibility = Visibility.Collapsed;
+        txtStatus.Visibility = Visibility.Visible;
+        txtStatus.Text = "AI 에 묻는 중입니다… (보통 10~40초)";
+        txtUsage.Text = "";
+        _cts = new CancellationTokenSource();
+        AiResult r;
+        try { r = await ClaudeDiagnosis.RunAsync(KeyStore.Load(), Model, UserText, _cts.Token); }
+        finally { btnAsk.IsEnabled = KeyStore.Exists(); }
+        Show(r);
+    }
+
+    /// <summary>받은 결과를 화면에 옮긴다 (--shot-ai 자가 검수에서도 쓴다).</summary>
+    public void Show(AiResult r)
+    {
+        txtUsage.Text = r.InputTokens > 0
+            ? $"실제 사용: 입력 {r.InputTokens:N0} · 출력 {r.OutputTokens:N0} 토큰 · {r.CostUsd:0.0000} 달러 · {Pricing.Of(r.Model).Label}" + (r.Attempts > 1 ? $" · {r.Attempts}번 물음(첫 답이 잘림)" : "")
+              + $" · 지시문 {AiPrompt.PromptVersion} · 묶음 {AiPrompt.BundleVersion} · 방법 {AiPrompt.Input}" + (_rawSection is null ? "" : " + 원본(짧게)")
+            : "";
+        if (r.Answer is null)
+        {
+            txtStatus.Visibility = Visibility.Visible;
+            txtStatus.Text = ClaudeDiagnosis.StatusText(r.Status);
+            pnlAnswer.Visibility = Visibility.Collapsed;
+            return;
+        }
+        var a = r.Answer;
+        txtStatus.Visibility = Visibility.Collapsed;
+        pnlAnswer.Visibility = Visibility.Visible;
+        txtVerdict.Text = a.VerdictText;
+        txtExplain.Text = a.Explanation;
+
+        icCands.ItemsSource = a.Candidates.Select((c, i) => new CandRow(
+            $"{i + 1}. {c.Name}",
+            "확신 " + c.Confidence switch { "high" => "높음", "medium" => "중간", "low" => "낮음", var x => x },
+            c.Reason,
+            c.EvidenceIds.Count == 0 ? "" : "근거 항목: " + string.Join(", ", c.EvidenceIds) + (c.EvidenceIds.Any(id => !_ids.Contains(id)) ? "  (보낸 자료에 없는 번호가 있습니다)" : ""))).ToList();
+        txtNoCand.Visibility = a.Candidates.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        icActs.ItemsSource = a.Actions.Select((x, i) =>
+        {
+            var warns = r.Findings.Where(f => f.ActionIndex == i).Select(f => "권고 검사: " + f.Why).ToList();
+            var (bg, fg, text) = LevelStyle(x.Level);
+            return new ActRow(text, bg, fg, x.Action, "대상: " + x.Target, x.Why, string.Join("\n", warns), warns.Count > 0 ? Visibility.Visible : Visibility.Collapsed);
+        }).ToList();
+        txtNoAct.Visibility = a.Actions.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        txtCheck.Text = r.Findings.Count == 0
+            ? "권고 검사: 걸린 조치가 없습니다(백신 끄기, Windows 재설치, 원인 후보에 없는 드라이버·런타임·하드웨어를 건드리는 조치를 코드로 확인)."
+            : $"권고 검사: 조치 {r.Findings.Select(f => f.ActionIndex).Distinct().Count()}개에 주의 표시를 붙였습니다. 지우지는 않았습니다.";
+    }
+
+    /// <summary>창의 내용을 PNG 로 저장한다 (화면 밖에서 그린 창 — 사용자 화면을 찍지 않는다).</summary>
+    public void SavePng(string path)
+    {
+        var root = (FrameworkElement)Content;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            (int)Math.Ceiling(root.ActualWidth * dpi.DpiScaleX), (int)Math.Ceiling(root.ActualHeight * dpi.DpiScaleY), dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.DrawRectangle(Background, null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+            dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+        }
+        bmp.Render(dv);
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+        using var fs = File.Create(path);
+        enc.Save(fs);
+    }
+
+    private static (Brush Bg, Brush Fg, string Text) LevelStyle(string level) => level switch
+    {
+        "Lv0" => (Ui.GuideBg, Ui.GuideFg, "Lv0 관찰"),
+        "Lv1" => (Ui.AutoBg, Ui.AutoFg, "Lv1 일시 조치"),
+        "Lv2" => (Ui.ConfirmBg, Ui.ConfirmFg, "Lv2 설정 변경"),
+        "Lv3" => (Ui.ManualBg, Ui.ManualFg, "Lv3 시스템 변경"),
+        "Lv4" => (Ui.GuideBg, Ui.GuideFg, "Lv4 직접 하기"),
+        _ => (Ui.GuideBg, Ui.GuideFg, level),
+    };
+
+    public sealed record CandRow(string Title, string Confidence, string Reason, string Evidence);
+    public sealed record ActRow(string LevelText, Brush LevelBg, Brush LevelFg, string Action, string Target, string Why, string Warn, Visibility WarnVisibility);
+}

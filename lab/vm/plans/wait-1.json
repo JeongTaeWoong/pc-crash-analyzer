@@ -1,0 +1,20 @@
+{
+  "note": "Wait-chain and process-role session, written 2026-12-04 02:55. DEVELOPMENT runs, Windows 11 root, ONE VM at a time. Two things the collector records since today are checked on real records for the first time. (1) hung-windows / hang_waits: a window that stops responding and the wait chain of its thread. hang-wait-* are new scenarios where the program that stops responding is the VICTIM and the answer is another program it waits for (a message answer, a lock, a process end); the partner is one of the other alias programs, so these run with alias + decoys. Check per record: is there a hang_waits row for the hung program, does its chain end in the partner's process (name and pid), what does the engine put first (rule H1, category wait_other) and is weak_evidence false. The plain hang (a .NET Thread.Sleep on the window thread) and the browser tab hangs are in for the other side: a chain of one node, or no hung window at all (the browser window itself keeps answering) - the engine must claim nothing from them. (2) role / parent / started_sec_before_mark on the process rows (ProcessRole + the live lookup at dump time): until now seen only on replayed records. web-edge-ext-cpu on 2, 4 and 8 CPUs (one core = 50 / 25 / 12.5 % of the machine: engine rule E4 and the app_busy candidate), web-edge-tab-cpu as the contrast (a tab, not an extension), Chrome and Firefox for the words their child processes carry (Firefox kinds are unverified).",
+  "jobs": [
+    { "id": "wait1-01", "name": "office1", "from": "bundle-office", "case": "hang-wait-message", "alias": "auto", "decoys": 2 },
+    { "id": "wait1-02", "name": "office1", "from": "bundle-office", "case": "hang-wait-mutex", "alias": "auto", "decoys": 2 },
+    { "id": "wait1-03", "name": "office1", "from": "bundle-office", "case": "hang-wait-process", "alias": "auto", "decoys": 2 },
+    { "id": "wait1-04", "name": "office1", "from": "bundle-office", "case": "hang-wait-message-mark", "alias": "auto", "decoys": 2 },
+    { "id": "wait1-05", "name": "office1", "from": "bundle-office", "case": "web-edge-ext-cpu", "repeat": true },
+    { "id": "wait1-06", "name": "dev1",    "from": "bundle-dev",    "case": "web-edge-ext-cpu" },
+    { "id": "wait1-07", "name": "video1",  "from": "bundle-video",  "case": "web-edge-ext-cpu" },
+    { "id": "wait1-08", "name": "dev1",    "from": "bundle-dev",    "case": "web-edge-ext-cpu-named" },
+    { "id": "wait1-09", "name": "video1",  "from": "bundle-video",  "case": "web-edge-ext-cpu-named" },
+    { "id": "wait1-10", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-cpu", "repeat": true },
+    { "id": "wait1-11", "name": "office1", "from": "bundle-office", "case": "hang", "alias": "auto", "decoys": 2, "repeat": true },
+    { "id": "wait1-12", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-hang", "repeat": true },
+    { "id": "wait1-13", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-hang", "repeat": true },
+    { "id": "wait1-14", "name": "dev1",    "from": "bundle-dev",    "case": "hang-wait-message", "alias": "auto", "decoys": 2 },
+    { "id": "wait1-15", "name": "video1",  "from": "bundle-video",  "case": "hang-wait-process", "alias": "auto", "decoys": 2 }
+  ]
+}

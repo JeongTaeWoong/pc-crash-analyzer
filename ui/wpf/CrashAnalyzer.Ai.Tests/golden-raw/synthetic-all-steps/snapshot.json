@@ -1,0 +1,24 @@
+{
+ "processes": [
+  {
+   "pid": 4,
+   "name": "System",
+   "wsMB": 0.1,
+   "privMB": 1.5,
+   "handles": 10,
+   "win": false
+  },
+  {
+   "pid": 101,
+   "name": "app",
+   "wsMB": 32,
+   "privMB": 1.5,
+   "handles": 10,
+   "win": false
+  }
+ ],
+ "rollup24h": {
+  "crashes": 0
+ },
+ "note": "C:\\Users\\%USERPROFILE%\\x.txt"
+}

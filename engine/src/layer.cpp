@@ -160,7 +160,12 @@ LayerResult classifyLayer(const Snapshot& s, const Rules& r) {
   const std::vector<int> mods = s.moduleIndexesOf(s.target_process);
   int injected = 0;
   for (std::size_t i = 0; i < mods.size(); i++) {
-    if (!s.modules[mods[i]].microsoft_signed) injected++;
+    const ModuleInfo& m = s.modules[mods[i]];
+    if (m.microsoft_signed) continue;
+    // 프로그램 본체와 그 자기 부품은 '주입된 서드파티 모듈'이 아니다 (2026-12-03: Chrome 에서 자기 DLL 4개와
+    // chrome.exe 자신까지 세어 "서드파티 모듈 5개" 로 적었다)
+    if (signals::isTargetProgram(s, m.name) || signals::isOwnComponent(s, m)) continue;
+    injected++;
   }
   if (injected > 0) {
     a.add(Layer::Software, r.layerWeight("third_party_module_loaded_sw", 0), "coexist",

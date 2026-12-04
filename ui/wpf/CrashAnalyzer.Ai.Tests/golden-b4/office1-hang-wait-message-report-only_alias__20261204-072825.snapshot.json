@@ -1,0 +1,928 @@
+{
+ "schema_version": "1.1",
+ "snapshot_id": "20261204-073240-hang-1001",
+ "marked_at": "2026-12-04T07:32:40.5649041+09:00",
+ "trigger": {
+  "kind": "auto_app_crash",
+  "event_id": 1001
+ },
+ "host": {
+  "os": "Windows 10.0.26300.0",
+  "sensor_support": false,
+  "logical_cpus": 2
+ },
+ "symptom": {
+  "type": "freeze",
+  "target_process": "ScanBridge.exe",
+  "scope": "single_app",
+  "started_at": "2026-12-04T07:32:39.6104079+09:00",
+  "faulting_modules": []
+ },
+ "significance": {
+  "score": 60,
+  "tier": "major",
+  "tags": []
+ },
+ "resource_trends": {
+  "window_minutes": 60,
+  "samples": 2,
+  "cpu_samples": 2,
+  "commit_slope_pct_per_hour": null,
+  "commit_pct_now": 52.21,
+  "avail_mb_slope_per_min": null,
+  "gpu_dedicated_mb_slope_per_min": null,
+  "gpu_temp_max": null,
+  "gpu_clock_min": null,
+  "gpu_clock_max": null,
+  "gpu_name": null,
+  "gpu_mem_total_mb": null,
+  "gpu_mem_used_mb_max": null,
+  "gpu_mem_pct_max": null,
+  "focus_process": null,
+  "focus_process_last15": null,
+  "top_memory_growers": [],
+  "top_cpu_60": []
+ },
+ "resource_recent": {
+  "window_seconds": 150,
+  "samples": 16,
+  "commit_pct_last": 50.5,
+  "commit_pct_min": 47.7,
+  "commit_pct_max": 52.5,
+  "commit_limit_mb": 5503,
+  "avail_mb_last": 1322,
+  "avail_mb_min": 1178,
+  "pages_per_sec_avg": 1550.3,
+  "pages_per_sec_max": 3352.8,
+  "cpu_measurements": 5,
+  "cpu_total_pct_avg": 16.7,
+  "cpu_total_pct_max": 29.7,
+  "top_cpu": [
+   {
+    "pid": 3728,
+    "name": "msmpeng",
+    "cpu_avg": 2.8,
+    "cpu_avg_active": 2.8,
+    "cpu_max": 6.3,
+    "cpu_last": 6.3,
+    "cpu_prev": 2,
+    "measurements": 5,
+    "priv_mb_last": 284.8,
+    "parent": "services",
+    "started_sec_before_mark": 241
+   },
+   {
+    "pid": 4,
+    "name": "system",
+    "cpu_avg": 1.6,
+    "cpu_avg_active": 1.6,
+    "cpu_max": 3.5,
+    "cpu_last": 0.7,
+    "cpu_prev": 0.4,
+    "measurements": 5,
+    "priv_mb_last": 0,
+    "started_sec_before_mark": 246
+   },
+   {
+    "pid": 3408,
+    "name": "svchost",
+    "cpu_avg": 1.4,
+    "cpu_avg_active": 2.3,
+    "cpu_max": 3.1,
+    "cpu_last": null,
+    "cpu_prev": null,
+    "measurements": 3,
+    "priv_mb_last": 38.9,
+    "parent": "services",
+    "started_sec_before_mark": 241
+   },
+   {
+    "pid": 1832,
+    "name": "runtimebroker",
+    "cpu_avg": 0.6,
+    "cpu_avg_active": 0.9,
+    "cpu_max": 1.3,
+    "cpu_last": 0.5,
+    "cpu_prev": 1,
+    "measurements": 3,
+    "priv_mb_last": 10.7,
+    "parent": "svchost",
+    "started_sec_before_mark": 60
+   },
+   {
+    "pid": 5328,
+    "name": "sihost",
+    "cpu_avg": 0.5,
+    "cpu_avg_active": 0.6,
+    "cpu_max": 1.5,
+    "cpu_last": 0.3,
+    "cpu_prev": 0.3,
+    "measurements": 4,
+    "priv_mb_last": 8,
+    "parent": "svchost",
+    "started_sec_before_mark": 239
+   }
+  ],
+  "top_io": [
+   {
+    "pid": 3408,
+    "name": "svchost",
+    "io_mbps_avg": 3.31,
+    "io_mbps_avg_active": 5.51,
+    "io_mbps_max": 8.44,
+    "io_mbps_last": null,
+    "measurements": 3,
+    "parent": "services",
+    "started_sec_before_mark": 241
+   },
+   {
+    "pid": 9688,
+    "name": "svchost",
+    "io_mbps_avg": 1.34,
+    "io_mbps_avg_active": 3.34,
+    "io_mbps_max": 5.39,
+    "io_mbps_last": null,
+    "measurements": 2,
+    "parent": "services",
+    "started_sec_before_mark": 214
+   },
+   {
+    "pid": 6060,
+    "name": "backgroundtaskhost",
+    "io_mbps_avg": 0.31,
+    "io_mbps_avg_active": 1.54,
+    "io_mbps_max": 1.54,
+    "io_mbps_last": null,
+    "measurements": 1,
+    "parent": "svchost",
+    "started_sec_before_mark": 62
+   }
+  ],
+  "top_memory": [
+   {
+    "pid": 3728,
+    "name": "MsMpEng",
+    "priv_mb_last": 285.8,
+    "priv_mb_first": 269.5,
+    "priv_mb_delta": 16.3,
+    "seconds": 160,
+    "samples": 17,
+    "started_in_window": false,
+    "parent": "services",
+    "started_sec_before_mark": 241
+   },
+   {
+    "pid": 4744,
+    "name": "powershell",
+    "priv_mb_last": 178.5,
+    "priv_mb_first": 179.1,
+    "priv_mb_delta": -0.6,
+    "seconds": 160,
+    "samples": 17,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 191
+   },
+   {
+    "pid": 10036,
+    "name": "KakaoTalk",
+    "priv_mb_last": 128.7,
+    "priv_mb_first": 128.6,
+    "priv_mb_delta": 0.1,
+    "seconds": 160,
+    "samples": 17,
+    "started_in_window": false,
+    "parent": "explorer",
+    "started_sec_before_mark": 222
+   },
+   {
+    "pid": 4792,
+    "name": "powershell",
+    "priv_mb_last": 91.5,
+    "priv_mb_first": 82.1,
+    "priv_mb_delta": 9.4,
+    "seconds": 160,
+    "samples": 17,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 135
+   },
+   {
+    "pid": 5632,
+    "name": "StartMenuExperienceHost",
+    "priv_mb_last": 73.7,
+    "priv_mb_first": 76.1,
+    "priv_mb_delta": -2.4,
+    "seconds": 160,
+    "samples": 17,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 235
+   }
+  ],
+  "top_memory_growth": [],
+  "top_memory_by_name": [
+   {
+    "name": "svchost",
+    "processes": 85,
+    "priv_mb_sum_last": 433,
+    "priv_mb_sum_first": 457.5,
+    "priv_mb_sum_delta": -24.5,
+    "priv_mb_largest": 55.9
+   },
+   {
+    "name": "powershell",
+    "processes": 2,
+    "priv_mb_sum_last": 270,
+    "priv_mb_sum_first": 261.2,
+    "priv_mb_sum_delta": 8.8,
+    "priv_mb_largest": 178.5
+   },
+   {
+    "name": "msedgewebview2",
+    "processes": 6,
+    "priv_mb_sum_last": 138.5,
+    "priv_mb_sum_first": 139.1,
+    "priv_mb_sum_delta": -0.6,
+    "priv_mb_largest": 64.8
+   },
+   {
+    "name": "RuntimeBroker",
+    "processes": 3,
+    "priv_mb_sum_last": 27,
+    "priv_mb_sum_first": 7,
+    "priv_mb_sum_delta": 20,
+    "priv_mb_largest": 10.7
+   },
+   {
+    "name": "WmiPrvSE",
+    "processes": 3,
+    "priv_mb_sum_last": 12.8,
+    "priv_mb_sum_first": 12.9,
+    "priv_mb_sum_delta": -0.1,
+    "priv_mb_largest": 6.2
+   }
+  ],
+  "process_detail": {
+   "processes": 12,
+   "from_start_events": 2,
+   "from_live_lookup": 10,
+   "live_lookup": "ok"
+  },
+  "disks": [
+   {
+    "name": "0 C:",
+    "samples": 15,
+    "busy_pct_avg": 5.2,
+    "busy_pct_max": 22,
+    "busy_ge90_samples": 0,
+    "busy_pct_recent": 2.7,
+    "latency_ms_recent": 0.35,
+    "mbps_recent": 6,
+    "queue_avg": 0.1,
+    "queue_max": 0.63,
+    "latency_ms_avg": 0.4,
+    "latency_ms_max": 1.04,
+    "iops_avg": 211.8,
+    "mbps_avg": 12.52
+   }
+  ]
+ },
+ "foreground": {
+  "samples": 14,
+  "at_mark": {
+   "process": "KakaoTalk",
+   "pid": 10036,
+   "read_sec_before_mark": 0,
+   "in_front_sec": 0,
+   "samples": 1
+  },
+  "seen": [
+   {
+    "process": "KakaoTalk",
+    "samples": 1,
+    "last_sec_before_mark": 0
+   },
+   {
+    "process": "ScanBridge",
+    "samples": 3,
+    "last_sec_before_mark": 10
+   },
+   {
+    "process": "powershell",
+    "samples": 10,
+    "last_sec_before_mark": 40
+   }
+  ]
+ },
+ "merged_triggers": [
+  {
+   "kind": "hang-1002",
+   "event_id": 1002,
+   "received_at": "2026-12-04T07:32:40.5810602+09:00",
+   "process": "ScanBridge.exe",
+   "faulting_module": null,
+   "exception_code": null,
+   "wer_event_type": null,
+   "waiting_on": null,
+   "symptom_type": "freeze"
+  }
+ ],
+ "process_exits": {
+  "window_stops": 79,
+  "nonzero_stops": 20,
+  "rows": [
+   {
+    "name": "ScanBridge.exe",
+    "exit_code": 3489660927,
+    "exit_hex": "0xCFFFFFFF",
+    "count": 1,
+    "last_at": "2026-12-04T07:32:39.8011124+09:00",
+    "sec_before_mark": 0.8,
+    "lived_sec": 34.2,
+    "is_target": true
+   },
+   {
+    "name": "backgroundTaskHost.exe",
+    "exit_code": 1,
+    "exit_hex": "0x00000001",
+    "count": 14,
+    "last_at": "2026-12-04T07:32:50.0190011+09:00",
+    "sec_before_mark": -9.5,
+    "lived_sec": 2
+   },
+   {
+    "name": "BackgroundTransferHost.exe",
+    "exit_code": 1,
+    "exit_hex": "0x00000001",
+    "count": 5,
+    "last_at": "2026-12-04T07:32:40.9068351+09:00",
+    "sec_before_mark": -0.3,
+    "lived_sec": 60.6
+   }
+  ]
+ },
+ "processes": [
+  "Idle",
+  "System",
+  "Registry",
+  "smss",
+  "csrss",
+  "wininit",
+  "csrss",
+  "winlogon",
+  "services",
+  "lsass",
+  "fontdrvhost",
+  "fontdrvhost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "dwm",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "VSSVC",
+  "svchost",
+  "Memory Compression",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "spoolsv",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "MpDefenderCoreService",
+  "svchost",
+  "svchost",
+  "svchost",
+  "wlms",
+  "svchost",
+  "MsMpEng",
+  "svchost",
+  "AggregatorHost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "sihost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "taskhostw",
+  "svchost",
+  "svchost",
+  "explorer",
+  "ShellHost",
+  "smartscreen",
+  "svchost",
+  "CrossDeviceResume",
+  "NisSrv",
+  "svchost",
+  "svchost",
+  "SearchHost",
+  "StartMenuExperienceHost",
+  "RuntimeBroker",
+  "svchost",
+  "WmiPrvSE",
+  "Widgets",
+  "msedgewebview2",
+  "msedgewebview2",
+  "svchost",
+  "msedgewebview2",
+  "msedgewebview2",
+  "WidgetService",
+  "msedgewebview2",
+  "msedgewebview2",
+  "svchost",
+  "svchost",
+  "ctfmon",
+  "SecurityHealthSystray",
+  "SecurityHealthService",
+  "svchost",
+  "svchost",
+  "SearchIndexer",
+  "svchost",
+  "KakaoTalk",
+  "TextInputHost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "WmiPrvSE",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "powershell",
+  "conhost",
+  "OneDrive",
+  "OneDrive.Sync.Service",
+  "taskhostw",
+  "powershell",
+  "conhost",
+  "cmd",
+  "conhost",
+  "BlackBox",
+  "WmiPrvSE",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "RuntimeBroker",
+  "RuntimeBroker",
+  "MoUsoCoreWorker",
+  "ChartRenderHost",
+  "conhost",
+  "MediaIndexer",
+  "conhost",
+  "svchost"
+ ],
+ "modules": [
+  {
+   "process": "ScanBridge.exe",
+   "name": "ScanBridge.exe",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\ScanBridge.exe",
+   "company": "Narae Works",
+   "microsoft_signed": false,
+   "version": "1.0.0.0"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "hostfxr.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\hostfxr.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "hostpolicy.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\hostpolicy.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "coreclr.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\coreclr.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Private.CoreLib.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Private.CoreLib.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "clrjit.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\clrjit.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "ScanBridge.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\ScanBridge.dll",
+   "company": "Narae Works",
+   "microsoft_signed": false,
+   "version": "1.0.0.0"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Runtime.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Runtime.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Collections.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Collections.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Diagnostics.Process.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Diagnostics.Process.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.ComponentModel.Primitives.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.ComponentModel.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Windows.Forms.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Windows.Forms.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Windows.Forms.Primitives.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Windows.Forms.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Drawing.Primitives.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Drawing.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Collections.Specialized.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Collections.Specialized.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Text.Encoding.Extensions.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Text.Encoding.Extensions.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Console.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Console.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Runtime.InteropServices.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Runtime.InteropServices.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Linq.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Linq.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Threading.Thread.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Threading.Thread.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Threading.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Threading.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Memory.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Memory.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "Microsoft.Win32.Primitives.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\Microsoft.Win32.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Drawing.Common.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Drawing.Common.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Diagnostics.TraceSource.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Diagnostics.TraceSource.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.ComponentModel.EventBasedAsync.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.ComponentModel.EventBasedAsync.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "Accessibility.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\Accessibility.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "Microsoft.Win32.SystemEvents.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\Microsoft.Win32.SystemEvents.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.Collections.NonGeneric.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.Collections.NonGeneric.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "ScanBridge.exe",
+   "name": "System.ComponentModel.TypeConverter.dll",
+   "path": "C:\\Program Files\\Narae Works\\Scan\\System.ComponentModel.TypeConverter.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  }
+ ],
+ "drivers": [
+  {
+   "name": "CDD"
+  },
+  {
+   "name": "bindflt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "UCPD",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "WdFilter",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "applockerfltr",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "storqosflt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "wcifs",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "CldFlt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "bfs",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "FileCrypt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "luafv",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "UnionFS",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "npsvctrig",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "Wof",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "FileInfo",
+   "type": "kernel_filter"
+  }
+ ],
+ "device_filters": {
+  "keyboard_upper": [
+   "kbdclass"
+  ],
+  "mouse_upper": [
+   "mouclass"
+  ]
+ },
+ "security": {
+  "realtime_av": [
+   "Windows Defender"
+  ]
+ },
+ "change_history": [
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029",
+   "version": "14.52.37029"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "LibreOffice 26.8.2.2",
+   "version": "26.8.2.2"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029",
+   "version": "14.52.37029"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Google Chrome",
+   "version": "157.0.8103.51"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Edge",
+   "version": "157.0.4341.46"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Edge WebView2 런타임",
+   "version": "157.0.4341.46"
+  }
+ ],
+ "events": [
+  {
+   "time": "2026-12-04T07:30:44.0702807+09:00",
+   "id": 1001,
+   "provider": "Windows Error Reporting",
+   "subject": "MicrosoftEdgeUpdate.exe",
+   "wer_event_type": "crashpad_log"
+  },
+  {
+   "time": "2026-12-04T07:30:44.07769+09:00",
+   "id": 1001,
+   "provider": "Windows Error Reporting",
+   "subject": "MicrosoftEdgeUpdate.exe",
+   "wer_event_type": "crashpad_log"
+  },
+  {
+   "time": "2026-12-04T07:32:40.5613454+09:00",
+   "id": 1001,
+   "provider": "Windows Error Reporting",
+   "subject": "ScanBridge.exe",
+   "wer_event_type": "AppHangXProcB1",
+   "waiting_on": "ChartRenderHost.exe"
+  },
+  {
+   "time": "2026-12-04T07:32:40.5821996+09:00",
+   "id": 1002,
+   "provider": "Application Hang",
+   "subject": "ScanBridge.exe"
+  }
+ ]
+}

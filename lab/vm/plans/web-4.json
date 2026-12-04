@@ -1,0 +1,7 @@
+{
+  "note": "Web-program study, fourth (short) session, written 2026-12-03 14:10. DEVELOPMENT runs, Windows 11 root, clone office1 from bundle-office, one VM. Purpose: the busy-hang rule (engine E3) did not fire on the second Firefox tab-hang record (web-2, 13:06) because the tab's process had been in the CPU list before it started to spin and its average was diluted (0.4, 22.2, 48.5, 48.9 %). The collector now also writes top_cpu[].cpu_prev (the measurement before the last one) and the engine accepts 'the last two measurements in a row' as well. These two scenarios make that shape on purpose: the tab has been open for 150 s when its script stops returning, the mark comes about 70 s later. Check in the records: cpu_prev is written by the guest's collector, the engine's evidence sentence, and (new since web-3) modules[].signer for Chrome. Rebuild the payload first (payload.ps1 -Force). Engine only.",
+  "jobs": [
+    { "id": "web4-01", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-hang-late" },
+    { "id": "web4-02", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-hang-late" }
+  ]
+}

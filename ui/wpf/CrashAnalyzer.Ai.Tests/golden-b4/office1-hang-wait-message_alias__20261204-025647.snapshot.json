@@ -1,0 +1,953 @@
+{
+ "schema_version": "1.1",
+ "snapshot_id": "20261204-030049-hang-1001",
+ "marked_at": "2026-12-04T03:00:49.5463671+09:00",
+ "trigger": {
+  "kind": "auto_app_crash",
+  "event_id": 1001
+ },
+ "host": {
+  "os": "Windows 10.0.26300.0",
+  "sensor_support": false,
+  "logical_cpus": 2
+ },
+ "symptom": {
+  "type": "freeze",
+  "target_process": "InvoiceExport.exe",
+  "scope": "single_app",
+  "started_at": "2026-12-04T03:00:48.5814366+09:00",
+  "faulting_modules": []
+ },
+ "significance": {
+  "score": 60,
+  "tier": "major",
+  "tags": []
+ },
+ "resource_trends": {
+  "window_minutes": 60,
+  "samples": 2,
+  "cpu_samples": 2,
+  "commit_slope_pct_per_hour": null,
+  "commit_pct_now": 52.59,
+  "avail_mb_slope_per_min": null,
+  "gpu_dedicated_mb_slope_per_min": null,
+  "gpu_temp_max": null,
+  "gpu_clock_min": null,
+  "gpu_clock_max": null,
+  "gpu_name": null,
+  "gpu_mem_total_mb": null,
+  "gpu_mem_used_mb_max": null,
+  "gpu_mem_pct_max": null,
+  "focus_process": null,
+  "focus_process_last15": null,
+  "top_memory_growers": [],
+  "top_cpu_60": []
+ },
+ "resource_recent": {
+  "window_seconds": 150,
+  "samples": 16,
+  "commit_pct_last": 52.2,
+  "commit_pct_min": 46.9,
+  "commit_pct_max": 52.7,
+  "commit_limit_mb": 5503,
+  "avail_mb_last": 1138,
+  "avail_mb_min": 1054,
+  "pages_per_sec_avg": 2979.9,
+  "pages_per_sec_max": 14250.4,
+  "cpu_measurements": 5,
+  "cpu_total_pct_avg": 27.2,
+  "cpu_total_pct_max": 76.5,
+  "top_cpu": [
+   {
+    "pid": 3700,
+    "name": "msmpeng",
+    "cpu_avg": 12.4,
+    "cpu_avg_active": 12.4,
+    "cpu_max": 46,
+    "cpu_last": 5.8,
+    "cpu_prev": 1.6,
+    "measurements": 5,
+    "priv_mb_last": 300.4,
+    "parent": "services",
+    "started_sec_before_mark": 228
+   },
+   {
+    "pid": 4,
+    "name": "system",
+    "cpu_avg": 1.2,
+    "cpu_avg_active": 1.2,
+    "cpu_max": 3.7,
+    "cpu_last": 0.8,
+    "cpu_prev": 0.6,
+    "measurements": 5,
+    "priv_mb_last": 0,
+    "started_sec_before_mark": 233
+   },
+   {
+    "pid": 9924,
+    "name": "kakaotalk",
+    "cpu_avg": 1,
+    "cpu_avg_active": 2.5,
+    "cpu_max": 3,
+    "cpu_last": null,
+    "cpu_prev": null,
+    "measurements": 2,
+    "priv_mb_last": 129.7,
+    "parent": "explorer",
+    "started_sec_before_mark": 131
+   },
+   {
+    "pid": 3408,
+    "name": "svchost",
+    "cpu_avg": 0.8,
+    "cpu_avg_active": 4.1,
+    "cpu_max": 4.1,
+    "cpu_last": null,
+    "cpu_prev": null,
+    "measurements": 1,
+    "priv_mb_last": 45.8,
+    "parent": "services",
+    "started_sec_before_mark": 228
+   },
+   {
+    "pid": 5844,
+    "name": "runtimebroker",
+    "cpu_avg": 0.7,
+    "cpu_avg_active": 1.1,
+    "cpu_max": 1.9,
+    "cpu_last": 0.5,
+    "cpu_prev": 1,
+    "measurements": 3,
+    "priv_mb_last": 11.1,
+    "parent": "svchost",
+    "started_sec_before_mark": 49
+   }
+  ],
+  "top_io": [
+   {
+    "pid": 3408,
+    "name": "svchost",
+    "io_mbps_avg": 2.88,
+    "io_mbps_avg_active": 14.42,
+    "io_mbps_max": 14.42,
+    "io_mbps_last": null,
+    "measurements": 1,
+    "parent": "services",
+    "started_sec_before_mark": 228
+   },
+   {
+    "pid": 9924,
+    "name": "kakaotalk",
+    "io_mbps_avg": 2.29,
+    "io_mbps_avg_active": 5.72,
+    "io_mbps_max": 8.43,
+    "io_mbps_last": null,
+    "measurements": 2,
+    "parent": "explorer",
+    "started_sec_before_mark": 131
+   },
+   {
+    "pid": 9952,
+    "name": "svchost",
+    "io_mbps_avg": 1.98,
+    "io_mbps_avg_active": 9.89,
+    "io_mbps_max": 9.89,
+    "io_mbps_last": null,
+    "measurements": 1,
+    "parent": "services",
+    "started_sec_before_mark": 197
+   }
+  ],
+  "top_memory": [
+   {
+    "pid": 3700,
+    "name": "MsMpEng",
+    "priv_mb_last": 300.8,
+    "priv_mb_first": 309.7,
+    "priv_mb_delta": -8.9,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "services",
+    "started_sec_before_mark": 228
+   },
+   {
+    "pid": 10144,
+    "name": "powershell",
+    "priv_mb_last": 185.3,
+    "priv_mb_first": 185.8,
+    "priv_mb_delta": -0.5,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 178
+   },
+   {
+    "pid": 9924,
+    "name": "KakaoTalk",
+    "priv_mb_last": 129.8,
+    "priv_mb_first": 62.2,
+    "priv_mb_delta": 67.6,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "explorer",
+    "started_sec_before_mark": 131
+   },
+   {
+    "pid": 640,
+    "name": "powershell",
+    "priv_mb_last": 79.9,
+    "priv_mb_first": 79.2,
+    "priv_mb_delta": 0.7,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 137
+   },
+   {
+    "pid": 6928,
+    "name": "StartMenuExperienceHost",
+    "priv_mb_last": 73.5,
+    "priv_mb_first": 75.6,
+    "priv_mb_delta": -2.1,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "svchost",
+    "started_sec_before_mark": 223
+   }
+  ],
+  "top_memory_growth": [
+   {
+    "pid": 9924,
+    "name": "KakaoTalk",
+    "priv_mb_last": 129.8,
+    "priv_mb_first": 62.2,
+    "priv_mb_delta": 67.6,
+    "seconds": 150,
+    "samples": 16,
+    "started_in_window": false,
+    "parent": "explorer",
+    "started_sec_before_mark": 131
+   }
+  ],
+  "top_memory_by_name": [
+   {
+    "name": "svchost",
+    "processes": 85,
+    "priv_mb_sum_last": 433.8,
+    "priv_mb_sum_first": 434.4,
+    "priv_mb_sum_delta": -0.6,
+    "priv_mb_largest": 54.9
+   },
+   {
+    "name": "powershell",
+    "processes": 2,
+    "priv_mb_sum_last": 265.2,
+    "priv_mb_sum_first": 265,
+    "priv_mb_sum_delta": 0.2,
+    "priv_mb_largest": 185.3
+   },
+   {
+    "name": "msedgewebview2",
+    "processes": 6,
+    "priv_mb_sum_last": 138.2,
+    "priv_mb_sum_first": 138.8,
+    "priv_mb_sum_delta": -0.6,
+    "priv_mb_largest": 65.4
+   },
+   {
+    "name": "backgroundTaskHost",
+    "processes": 7,
+    "priv_mb_sum_last": 58.9,
+    "priv_mb_sum_first": 0,
+    "priv_mb_sum_delta": 58.9,
+    "priv_mb_largest": 22.2
+   },
+   {
+    "name": "RuntimeBroker",
+    "processes": 4,
+    "priv_mb_sum_last": 31,
+    "priv_mb_sum_first": 13.4,
+    "priv_mb_sum_delta": 17.6,
+    "priv_mb_largest": 9.8
+   }
+  ],
+  "process_detail": {
+   "processes": 11,
+   "from_start_events": 1,
+   "from_live_lookup": 10,
+   "live_lookup": "ok"
+  },
+  "disks": [
+   {
+    "name": "0 C:",
+    "samples": 15,
+    "busy_pct_avg": 7.3,
+    "busy_pct_max": 29.8,
+    "busy_ge90_samples": 0,
+    "busy_pct_recent": 4.7,
+    "latency_ms_recent": 0.34,
+    "mbps_recent": 5.96,
+    "queue_avg": 0.23,
+    "queue_max": 1.65,
+    "latency_ms_avg": 0.59,
+    "latency_ms_max": 2.37,
+    "iops_avg": 294.4,
+    "mbps_avg": 17.99
+   }
+  ]
+ },
+ "hang_waits": {
+  "windows": [
+   {
+    "process": "InvoiceExport",
+    "pid": 4328,
+    "tid": 2240,
+    "first_seen_sec_before_mark": 29,
+    "last_seen_sec_before_mark": 1,
+    "hung_sec": 28,
+    "observations": 4,
+    "state": "gone",
+    "chain": [
+     {
+      "kind": "thread",
+      "status": "blocked",
+      "pid": 4328,
+      "process": "InvoiceExport",
+      "tid": 2240
+     },
+     {
+      "kind": "send-message",
+      "status": "owned"
+     },
+     {
+      "kind": "thread",
+      "status": "blocked",
+      "pid": 7568,
+      "process": "UpdateNotifier",
+      "tid": 7184
+     }
+    ],
+    "cycle": false,
+    "chains_seen": 2
+   }
+  ]
+ },
+ "merged_triggers": [
+  {
+   "kind": "hang-1002",
+   "event_id": 1002,
+   "received_at": "2026-12-04T03:00:49.5613801+09:00",
+   "process": "InvoiceExport.exe",
+   "faulting_module": null,
+   "exception_code": null,
+   "wer_event_type": null,
+   "symptom_type": "freeze"
+  }
+ ],
+ "process_exits": {
+  "window_stops": 73,
+  "nonzero_stops": 16,
+  "rows": [
+   {
+    "name": "InvoiceExport.exe",
+    "exit_code": 3489660927,
+    "exit_hex": "0xCFFFFFFF",
+    "count": 1,
+    "last_at": "2026-12-04T03:00:49.4906032+09:00",
+    "sec_before_mark": 0.1,
+    "lived_sec": 34.3,
+    "is_target": true
+   },
+   {
+    "name": "backgroundTaskHost.exe",
+    "exit_code": 1,
+    "exit_hex": "0x00000001",
+    "count": 7,
+    "last_at": "2026-12-04T03:01:11.8016655+09:00",
+    "sec_before_mark": -22.3,
+    "lived_sec": 2
+   },
+   {
+    "name": "BackgroundTransferHost.exe",
+    "exit_code": 1,
+    "exit_hex": "0x00000001",
+    "count": 5,
+    "last_at": "2026-12-04T03:00:06.0584284+09:00",
+    "sec_before_mark": 43.5,
+    "lived_sec": 1
+   },
+   {
+    "name": "conhost.exe",
+    "exit_code": 109,
+    "exit_hex": "0x0000006D",
+    "count": 3,
+    "last_at": "2026-12-04T02:59:10.9122471+09:00",
+    "sec_before_mark": 98.6,
+    "lived_sec": 2
+   }
+  ]
+ },
+ "processes": [
+  "Idle",
+  "System",
+  "Registry",
+  "smss",
+  "csrss",
+  "wininit",
+  "csrss",
+  "winlogon",
+  "services",
+  "lsass",
+  "fontdrvhost",
+  "fontdrvhost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "dwm",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "VSSVC",
+  "svchost",
+  "svchost",
+  "svchost",
+  "Memory Compression",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "spoolsv",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "MpDefenderCoreService",
+  "svchost",
+  "svchost",
+  "svchost",
+  "wlms",
+  "svchost",
+  "MsMpEng",
+  "svchost",
+  "AggregatorHost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "sihost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "taskhostw",
+  "svchost",
+  "explorer",
+  "smartscreen",
+  "ShellHost",
+  "svchost",
+  "NisSrv",
+  "CrossDeviceResume",
+  "svchost",
+  "WmiPrvSE",
+  "svchost",
+  "svchost",
+  "SearchHost",
+  "StartMenuExperienceHost",
+  "RuntimeBroker",
+  "svchost",
+  "Widgets",
+  "msedgewebview2",
+  "msedgewebview2",
+  "svchost",
+  "msedgewebview2",
+  "msedgewebview2",
+  "msedgewebview2",
+  "msedgewebview2",
+  "WidgetService",
+  "svchost",
+  "svchost",
+  "ctfmon",
+  "svchost",
+  "svchost",
+  "TextInputHost",
+  "SecurityHealthSystray",
+  "SecurityHealthService",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "svchost",
+  "WmiPrvSE",
+  "svchost",
+  "svchost",
+  "svchost",
+  "powershell",
+  "conhost",
+  "SearchIndexer",
+  "svchost",
+  "taskhostw",
+  "powershell",
+  "conhost",
+  "cmd",
+  "conhost",
+  "BlackBox",
+  "OneDrive",
+  "KakaoTalk",
+  "WmiPrvSE",
+  "OneDrive.Sync.Service",
+  "svchost",
+  "svchost",
+  "svchost",
+  "RuntimeBroker",
+  "MoUsoCoreWorker",
+  "UpdateNotifier",
+  "conhost",
+  "ScanBridge",
+  "conhost",
+  "StoreDesktopExtension",
+  "backgroundTaskHost",
+  "backgroundTaskHost",
+  "backgroundTaskHost",
+  "backgroundTaskHost",
+  "backgroundTaskHost",
+  "backgroundTaskHost",
+  "backgroundTaskHost",
+  "RuntimeBroker",
+  "RuntimeBroker",
+  "BackgroundTransferHost",
+  "svchost",
+  "WMIADAP"
+ ],
+ "modules": [
+  {
+   "process": "InvoiceExport.exe",
+   "name": "InvoiceExport.exe",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\InvoiceExport.exe",
+   "company": "Haneul Biz",
+   "microsoft_signed": false,
+   "version": "1.0.0.0"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "hostfxr.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\hostfxr.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "hostpolicy.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\hostpolicy.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "coreclr.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\coreclr.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Private.CoreLib.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Private.CoreLib.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "clrjit.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\clrjit.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "InvoiceExport.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\InvoiceExport.dll",
+   "company": "Haneul Biz",
+   "microsoft_signed": false,
+   "version": "1.0.0.0"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Runtime.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Runtime.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Collections.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Collections.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Diagnostics.Process.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Diagnostics.Process.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.ComponentModel.Primitives.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.ComponentModel.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Windows.Forms.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Windows.Forms.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Windows.Forms.Primitives.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Windows.Forms.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Drawing.Primitives.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Drawing.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Collections.Specialized.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Collections.Specialized.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Text.Encoding.Extensions.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Text.Encoding.Extensions.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Console.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Console.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Runtime.InteropServices.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Runtime.InteropServices.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Linq.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Linq.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Threading.Thread.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Threading.Thread.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Threading.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Threading.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Memory.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Memory.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "Microsoft.Win32.Primitives.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\Microsoft.Win32.Primitives.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Drawing.Common.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Drawing.Common.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Diagnostics.TraceSource.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Diagnostics.TraceSource.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.ComponentModel.EventBasedAsync.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.ComponentModel.EventBasedAsync.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "Accessibility.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\Accessibility.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52208",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "Microsoft.Win32.SystemEvents.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\Microsoft.Win32.SystemEvents.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.Collections.NonGeneric.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.Collections.NonGeneric.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  },
+  {
+   "process": "InvoiceExport.exe",
+   "name": "System.ComponentModel.TypeConverter.dll",
+   "path": "C:\\Program Files\\Haneul Biz\\Invoice\\System.ComponentModel.TypeConverter.dll",
+   "company": "Microsoft Corporation",
+   "microsoft_signed": true,
+   "version": "8.0.3426.52217",
+   "signer": ".NET"
+  }
+ ],
+ "drivers": [
+  {
+   "name": "CDD"
+  },
+  {
+   "name": "bindflt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "UCPD",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "WdFilter",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "applockerfltr",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "storqosflt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "wcifs",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "CldFlt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "bfs",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "FileCrypt",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "luafv",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "UnionFS",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "npsvctrig",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "Wof",
+   "type": "kernel_filter"
+  },
+  {
+   "name": "FileInfo",
+   "type": "kernel_filter"
+  }
+ ],
+ "device_filters": {
+  "keyboard_upper": [
+   "kbdclass"
+  ],
+  "mouse_upper": [
+   "mouclass"
+  ]
+ },
+ "security": {
+  "realtime_av": [
+   "Windows Defender"
+  ]
+ },
+ "change_history": [
+  {
+   "time": "2026-12-04T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Google Chrome",
+   "version": "158.0.8127.107"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029",
+   "version": "14.52.37029"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "LibreOffice 26.8.2.2",
+   "version": "26.8.2.2"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029",
+   "version": "14.52.37029"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Edge",
+   "version": "157.0.4341.46"
+  },
+  {
+   "time": "2026-11-12T00:00:00+09:00",
+   "kind": "install",
+   "subject": "Microsoft Edge WebView2 런타임",
+   "version": "157.0.4341.46"
+  }
+ ],
+ "events": [
+  {
+   "time": "2026-12-04T03:00:49.5350979+09:00",
+   "id": 1001,
+   "provider": "Windows Error Reporting",
+   "subject": "InvoiceExport.exe"
+  },
+  {
+   "time": "2026-12-04T03:00:49.5625096+09:00",
+   "id": 1002,
+   "provider": "Application Hang",
+   "subject": "InvoiceExport.exe"
+  }
+ ]
+}

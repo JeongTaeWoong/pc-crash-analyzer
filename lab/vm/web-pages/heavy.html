@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>탭</title>
+<!-- Lab page (2026-12-03): an ordinary "heavy" tab. It keeps ?mb= megabytes (default 150) of data that cannot be shared
+     or compressed (random bytes) and redraws a small canvas, like a mail, chat or map tab that stays open.
+     ?grow=<MB per 5 s> lets it keep growing (a tab with a slow leak). No network. -->
+<body style="font-family:sans-serif">
+<h3 id="t">탭</h3><canvas id="c" width="320" height="120"></canvas><p id="s"></p>
+<script>
+const q = new URLSearchParams(location.search);
+const mb = +(q.get('mb') || 150), grow = +(q.get('grow') || 0), name = q.get('n') || '';
+document.title = (name ? name + ' - ' : '') + ['메일', '메신저', '지도', '문서', '쇼핑', '뉴스', '동영상', '캘린더'][(+name || 0) % 8];
+document.getElementById('t').textContent = document.title;
+const keep = [];
+function add(m) { for (let i = 0; i < m; i++) { const b = new Uint8Array(1048576); for (let o = 0; o < b.length; o += 65536) crypto.getRandomValues(b.subarray(o, o + 65536)); keep.push(b); } document.getElementById('s').textContent = keep.length + ' MB'; }
+let left = mb; (function step() { const m = Math.min(10, left); if (m > 0) { add(m); left -= m; setTimeout(step, 20); } })();
+if (grow > 0) setInterval(() => add(grow), 5000);
+const ctx = document.getElementById('c').getContext('2d'); let f = 0;
+setInterval(() => { f++; ctx.fillStyle = 'hsl(' + (f % 360) + ',60%,60%)'; ctx.fillRect((f * 3) % 320, 20, 40, 80); }, 250);
+</script>

@@ -1,0 +1,1121 @@
+﻿{
+  "capturedAt": "2026-11-15T18:54:03.9708188+09:00",
+  "fgPidAtMark": 8124,
+  "processes": {
+    "total": 148,
+    "accessDenied": 18,
+    "method": "toolhelp32",
+    "withNonSystemModules": [
+      {
+        "pid": 0,
+        "name": "Idle",
+        "count": 53,
+        "modules": [
+          "C:\\%USERNAME%\\collector\\BlackBox.exe",
+          "C:\\%USERNAME%\\collector\\hostfxr.dll",
+          "C:\\%USERNAME%\\collector\\hostpolicy.dll",
+          "C:\\%USERNAME%\\collector\\coreclr.dll",
+          "C:\\%USERNAME%\\collector\\System.Private.CoreLib.dll",
+          "C:\\%USERNAME%\\collector\\clrjit.dll",
+          "C:\\%USERNAME%\\collector\\BlackBox.dll",
+          "C:\\%USERNAME%\\collector\\System.Runtime.dll",
+          "C:\\%USERNAME%\\collector\\System.Collections.dll",
+          "C:\\%USERNAME%\\collector\\System.Console.dll",
+          "C:\\%USERNAME%\\collector\\System.Linq.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.dll",
+          "C:\\%USERNAME%\\collector\\System.Runtime.InteropServices.dll",
+          "C:\\%USERNAME%\\collector\\System.Diagnostics.EventLog.dll",
+          "C:\\%USERNAME%\\collector\\LibreHardwareMonitorLib.dll",
+          "C:\\%USERNAME%\\collector\\System.Text.Json.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.ThreadPool.dll",
+          "C:\\%USERNAME%\\collector\\System.Text.Encodings.Web.dll",
+          "C:\\%USERNAME%\\collector\\System.Runtime.Intrinsics.dll",
+          "C:\\%USERNAME%\\collector\\System.Numerics.Vectors.dll",
+          "C:\\%USERNAME%\\collector\\System.Memory.dll",
+          "C:\\%USERNAME%\\collector\\System.Text.Encoding.Extensions.dll",
+          "C:\\%USERNAME%\\collector\\System.Private.Uri.dll",
+          "C:\\%USERNAME%\\collector\\System.Collections.Concurrent.dll",
+          "C:\\%USERNAME%\\collector\\System.Reflection.Emit.Lightweight.dll",
+          "C:\\%USERNAME%\\collector\\System.Reflection.Primitives.dll",
+          "C:\\%USERNAME%\\collector\\System.Reflection.Emit.ILGeneration.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.AccessControl.dll",
+          "C:\\%USERNAME%\\collector\\System.Security.AccessControl.dll",
+          "C:\\%USERNAME%\\collector\\System.Security.Principal.Windows.dll",
+          "C:\\%USERNAME%\\collector\\Microsoft.Win32.Primitives.dll",
+          "C:\\%USERNAME%\\collector\\Mono.Posix.NETStandard.dll",
+          "C:\\%USERNAME%\\collector\\netstandard.dll",
+          "C:\\%USERNAME%\\collector\\Microsoft.Win32.Registry.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.Thread.dll",
+          "C:\\%USERNAME%\\collector\\System.Management.dll",
+          "C:\\%USERNAME%\\collector\\System.ComponentModel.Primitives.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\wminet_utils.dll",
+          "C:\\%USERNAME%\\collector\\System.Collections.Specialized.dll",
+          "C:\\Program Files\\Windows Defender\\MpOav.dll"
+        ]
+      },
+      {
+        "pid": 1356,
+        "name": "svchost",
+        "count": 1,
+        "modules": [
+          "C:\\Program Files\\Windows Defender\\MpClient.dll"
+        ]
+      },
+      {
+        "pid": 2288,
+        "name": "VSSVC",
+        "count": 1,
+        "modules": [
+          "C:\\Program Files\\Windows Defender\\MpOav.dll"
+        ]
+      },
+      {
+        "pid": 3824,
+        "name": "svchost",
+        "count": 1,
+        "modules": [
+          "C:\\Program Files\\Windows Defender\\MpOav.dll"
+        ]
+      },
+      {
+        "pid": 4796,
+        "name": "AggregatorHost",
+        "count": 3,
+        "modules": [
+          "C:\\WINDOWS\\uus\\AMD64\\uusbrain.dll",
+          "C:\\WINDOWS\\uus\\AMD64\\UusFailover.dll",
+          "C:\\WINDOWS\\uus\\AMD64\\UpdatePlatformAggregators.dll"
+        ]
+      },
+      {
+        "pid": 5484,
+        "name": "explorer",
+        "count": 17,
+        "modules": [
+          "C:\\WINDOWS\\Explorer.EXE",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\VCRUNTIME140_1_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\MSVCP140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\VCRUNTIME140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\IrisService.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0006\\FileSyncShell64.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\\Microsoft.UI.Xaml.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\Taskbar.View.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchUx.UI.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\vccorlib140_app.DLL",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\CONCRT140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\SystemTray.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchUx.Model.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\StartMenu.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\Taskbar\\AdaptiveCards.ObjectModel.Uwp.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\Taskbar\\AdaptiveCards.Rendering.Uwp.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\DesktopSpotlight.dll"
+        ]
+      },
+      {
+        "pid": 5528,
+        "name": "ShellHost",
+        "count": 1,
+        "modules": [
+          "C:\\Windows\\SystemApps\\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\\Microsoft.UI.Xaml.dll"
+        ]
+      },
+      {
+        "pid": 5980,
+        "name": "CrossDeviceResume",
+        "count": 13,
+        "modules": [
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResume.exe",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\MSVCP140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_1_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\CrossDeviceResumeView.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\Microsoft.UI.Xaml.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\CoreMessagingXP.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\Microsoft.Internal.FrameworkUdk.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\Microsoft.UI.Windowing.Core.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\Microsoft.Internal.FrameworkUdk.CBS.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\Microsoft.Windows.ApplicationModel.Resources.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\MRM.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.WindowsAppRuntime.CBS_8wekyb3d8bbwe\\Microsoft.UI.Xaml.Controls.dll"
+        ]
+      },
+      {
+        "pid": 600,
+        "name": "SearchHost",
+        "count": 15,
+        "modules": [
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\vccorlib140_app.DLL",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_1_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\MSVCP140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchUx.UI.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\CONCRT140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchUx.InternalWebApi.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchUx.Core.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\\Microsoft.UI.Xaml.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\Microsoft.Web.WebView2.Core.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchUx.Model.dll",
+          "C:\\Windows\\SystemApps\\Shared\\WebView2SDK\\WebView2Standalone.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\EBWebView\\x64\\EmbeddedBrowserWebView.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\wv2winrt.dll"
+        ]
+      },
+      {
+        "pid": 5864,
+        "name": "StartMenuExperienceHost",
+        "count": 21,
+        "modules": [
+          "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+          "C:\\Windows\\SystemApps\\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\\Microsoft.UI.Xaml.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartDocked.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\StartMenu.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\MSVCP140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\VCRUNTIME140_1_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\VCRUNTIME140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\StartMenu.NET.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\OSClient.UWP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Core_cw5n1h2txyewy\\StartMenu\\AdaptiveCards.Rendering.Uwp.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\ExperienceExtensions.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\Microsoft.ReactNative.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\WinRTComponents.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\Payments.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\Clipboard.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\ux-phui.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\ReactNativeXaml.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\WinRTTurboModule.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\WsxPackManager.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\hermes.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\IrisService.dll"
+        ]
+      },
+      {
+        "pid": 6320,
+        "name": "RuntimeBroker",
+        "count": 5,
+        "modules": [
+          "C:\\Windows\\ImmersiveControlPanel\\SystemSettingsViewModel.Desktop.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.Photon_cw5n1h2txyewy\\WsxPackManager.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\MSVCP140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\VCRUNTIME140_1_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\VCRUNTIME140_APP.dll"
+        ]
+      },
+      {
+        "pid": 6384,
+        "name": "svchost",
+        "count": 4,
+        "modules": [
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchUx.Core.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\MSVCP140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_1_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_APP.dll"
+        ]
+      },
+      {
+        "pid": 6524,
+        "name": "Widgets",
+        "count": 7,
+        "modules": [
+          "C:\\Program Files\\WindowsApps\\MicrosoftWindows.Client.WebExperience_526.21100.40.0_x64__cw5n1h2txyewy\\Dashboard\\Widgets.exe",
+          "C:\\Program Files\\WindowsApps\\Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe\\MSVCP140_APP.dll",
+          "C:\\Program Files\\WindowsApps\\Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe\\CONCRT140_APP.dll",
+          "C:\\Program Files\\WindowsApps\\Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe\\VCRUNTIME140_1_APP.dll",
+          "C:\\Program Files\\WindowsApps\\Microsoft.VCLibs.140.00_14.0.33519.0_x64__8wekyb3d8bbwe\\VCRUNTIME140_APP.dll",
+          "C:\\Program Files\\WindowsApps\\MicrosoftWindows.Client.WebExperience_526.21100.40.0_x64__cw5n1h2txyewy\\Dashboard\\WebView2Loader.dll",
+          "C:\\Program Files\\WindowsApps\\MicrosoftWindows.Client.WebExperience_526.21100.40.0_x64__cw5n1h2txyewy\\Dashboard\\Microsoft.Windows.Widgets.dll"
+        ]
+      },
+      {
+        "pid": 6888,
+        "name": "msedgewebview2",
+        "count": 10,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\webview2_integration.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\VCRUNTIME140.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\VCRUNTIME140_1.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\oneauth.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\telclient.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\ffmpeg.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\oneds.dll"
+        ]
+      },
+      {
+        "pid": 6964,
+        "name": "msedgewebview2",
+        "count": 2,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge_elf.dll"
+        ]
+      },
+      {
+        "pid": 7568,
+        "name": "msedgewebview2",
+        "count": 3,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge.dll"
+        ]
+      },
+      {
+        "pid": 7576,
+        "name": "msedgewebview2",
+        "count": 5,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge.dll",
+          "C:\\Program Files\\WindowsApps\\Microsoft.HEVCVideoExtension_2.0.61931.0_x64__8wekyb3d8bbwe\\x64\\hevcdecoder_store.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\D3DCompiler_47.dll"
+        ]
+      },
+      {
+        "pid": 7796,
+        "name": "WidgetService",
+        "count": 2,
+        "modules": [
+          "C:\\Program Files\\WindowsApps\\Microsoft.WidgetsPlatformRuntime_1.6.19.0_x64__8wekyb3d8bbwe\\WidgetService\\WidgetService.exe",
+          "C:\\Program Files\\WindowsApps\\Microsoft.WidgetsPlatformRuntime_1.6.19.0_x64__8wekyb3d8bbwe\\WidgetService\\Microsoft.Windows.Widgets.dll"
+        ]
+      },
+      {
+        "pid": 7816,
+        "name": "msedgewebview2",
+        "count": 3,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge.dll"
+        ]
+      },
+      {
+        "pid": 7848,
+        "name": "msedgewebview2",
+        "count": 4,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedgewebview2.exe",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\msedge.dll",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeWebView\\Application\\157.0.4341.46\\ffmpeg.dll"
+        ]
+      },
+      {
+        "pid": 8248,
+        "name": "svchost",
+        "count": 10,
+        "modules": [
+          "C:\\WINDOWS\\uus\\AMD64\\uusbrain.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\wuauengcore.dll",
+          "C:\\Program Files\\Windows Defender\\MpOav.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\wuuhdrv.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\wuuhext.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\wuuhosdeployment.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\UpdateDeploy.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\wupscore.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\UpdatePolicyCore.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\StoreWUAuthCore.dll"
+        ]
+      },
+      {
+        "pid": 9096,
+        "name": "SecurityHealthSystray",
+        "count": 2,
+        "modules": [
+          "\\\\?\\C:\\Windows\\System32\\SecurityHealthSSO.dll",
+          "\\\\?\\C:\\Windows\\System32\\SecurityHealthProxyStub.dll"
+        ]
+      },
+      {
+        "pid": 9408,
+        "name": "msedge",
+        "count": 10,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\oneauth.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\Edge\\User Data\\Well Known Domains\\1.2.0.3\\well_known_domains.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\VCRUNTIME140.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\microsoft_shell_integration.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\ffmpeg.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\telclient.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\oneds.dll"
+        ]
+      },
+      {
+        "pid": 9440,
+        "name": "msedge",
+        "count": 2,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge_elf.dll"
+        ]
+      },
+      {
+        "pid": 9636,
+        "name": "msedge",
+        "count": 3,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge.dll"
+        ]
+      },
+      {
+        "pid": 9644,
+        "name": "msedge",
+        "count": 5,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge.dll",
+          "C:\\Program Files\\WindowsApps\\Microsoft.HEVCVideoExtension_2.0.61931.0_x64__8wekyb3d8bbwe\\x64\\hevcdecoder_store.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\D3DCompiler_47.dll"
+        ]
+      },
+      {
+        "pid": 9704,
+        "name": "msedge",
+        "count": 3,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge_elf.dll",
+          "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\157.0.4341.46\\msedge.dll"
+        ]
+      },
+      {
+        "pid": 9268,
+        "name": "TextInputHost",
+        "count": 12,
+        "modules": [
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\MSVCP140_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_1_APP.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\VCRUNTIME140_APP.dll",
+          "C:\\Windows\\SystemApps\\SxS\\MicrosoftWindows.61869836.InpApp_cw5n1h2txyewy\\InputApp.dll",
+          "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\\vccorlib140_app.DLL",
+          "C:\\Windows\\SystemApps\\SxS\\MicrosoftWindows.61869836.InpApp_cw5n1h2txyewy\\TextInputCommon.dll",
+          "C:\\Windows\\SystemApps\\SxS\\MicrosoftWindows.61869836.InpApp_cw5n1h2txyewy\\TextInput.dll",
+          "C:\\Windows\\SystemApps\\SxS\\MicrosoftWindows.61869836.InpApp_cw5n1h2txyewy\\TextInputLayoutData.dll",
+          "C:\\Windows\\SystemApps\\Microsoft.UI.Xaml.CBS_8wekyb3d8bbwe\\Microsoft.UI.Xaml.dll",
+          "C:\\Windows\\SystemApps\\SxS\\MicrosoftWindows.61869836.InpApp_cw5n1h2txyewy\\TextInput.DictationUI.dll",
+          "C:\\Windows\\SystemApps\\SxS\\MicrosoftWindows.61869836.InpApp_cw5n1h2txyewy\\WindowsInternal.ComposableShell.Experiences.SuggestionUIUndocked.dll"
+        ]
+      },
+      {
+        "pid": 10116,
+        "name": "svchost",
+        "count": 1,
+        "modules": [
+          "C:\\Program Files\\Windows Defender\\MpOav.dll"
+        ]
+      },
+      {
+        "pid": 10804,
+        "name": "powershell",
+        "count": 21,
+        "modules": [
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clr.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\mscorlib\\d58223d72654fb5882ec14154690476f\\mscorlib.ni.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clrjit.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System\\4c3f76440960cd4a016a723cfd995531\\System.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Core\\9f907bb3ac59a07da05d1f58f79a9e95\\System.Core.ni.dll",
+          "C:\\Program Files\\Windows Defender\\MpOav.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Xml\\76545365d7c2ec7c5179314707d4fa23\\System.Xml.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Dired13b18a9#\\6d33ae64bd4aff47856e4c413acfee8c\\System.DirectoryServices.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Management\\2dcb8264b9d90fd29cf34533bf97ff7c\\System.Management.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Data\\da58b87bdf01fd423956102e82078202\\System.Data.ni.dll",
+          "C:\\WINDOWS\\Microsoft.Net\\assembly\\GAC_64\\System.Data\\v4.0_4.0.0.0__b77a5c561934e089\\System.Data.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Configuration\\833fe03366693fe7ff159f2853608415\\System.Configuration.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Transactions\\87e84ed36eb3ec699534815b3ce7dfef\\System.Transactions.ni.dll",
+          "C:\\WINDOWS\\Microsoft.Net\\assembly\\GAC_64\\System.Transactions\\v4.0_4.0.0.0__b77a5c561934e089\\System.Transactions.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\diasymreader.dll",
+          "C:\\Program Files\\Windows Defender\\MPCLIENT.DLL",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Confe64a9051#\\4ad70572e16c5482c1304b5bdd7a8b4e\\System.Configuration.Install.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Serv759bfb78#\\a23f888c7d40854283085181a5928f94\\System.ServiceProcess.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Drawing\\0965a1c42e0c1dc106365dcb960b767c\\System.Drawing.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Windows.Forms\\1446e1c786c3a44eda43b4e637aeaf3f\\System.Windows.Forms.ni.dll"
+        ]
+      },
+      {
+        "pid": 9104,
+        "name": "MicrosoftEdgeUpdate",
+        "count": 2,
+        "modules": [
+          "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe",
+          "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\1.3.315.17\\msedgeupdate.dll"
+        ]
+      },
+      {
+        "pid": 10420,
+        "name": "svchost",
+        "count": 2,
+        "modules": [
+          "C:\\WINDOWS\\uus\\AMD64\\uusbrain.dll",
+          "C:\\WINDOWS\\uus\\AMD64\\UsoSvcImpl.dll"
+        ]
+      },
+      {
+        "pid": 2956,
+        "name": "svchost",
+        "count": 3,
+        "modules": [
+          "C:\\WINDOWS\\uus\\AMD64\\uusbrain.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\wuapicore.dll",
+          "\\\\?\\C:\\Windows\\UUS\\AMD64\\wupscore.dll"
+        ]
+      },
+      {
+        "pid": 6364,
+        "name": "OneDrive",
+        "count": 37,
+        "modules": [
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\ucrtbase.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncRNWin32Lib.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\VCRUNTIME140_1.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\MSVCP140.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\VCRUNTIME140.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\LoggingPlatform.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\OneDriveTelemetryStable.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncTelemetryExtensions.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncClient.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncHost.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\UpdateRingSettings.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\MSVCP140_ATOMIC_WAIT.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\Telemetry.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncEvents.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFS.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\ODResult.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\WebView2Loader.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncCxP.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\LogUploader.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncSqlite3.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncSessions.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\SyncEngine.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\adal.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\WnsClientApi.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncCxPImpl.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFSNtfs.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFSNtfsWB.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFSDbfsWB.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFALWB.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSync.Resources.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSync.LocalizedResources.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\Microsoft.ReactNative.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\VCRUNTIME140_APP.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\VCRUNTIME140_1_APP.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\MSVCP140_APP.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileCoAuthLib64.dll"
+        ]
+      },
+      {
+        "pid": 7896,
+        "name": "OneDrive.Sync.Service",
+        "count": 37,
+        "modules": [
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\OneDrive.Sync.Service.exe",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\LoggingPlatform.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\MSVCP140.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\VCRUNTIME140_1.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\VCRUNTIME140.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\OneDriveTelemetryStable.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncTelemetryExtensions.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\OneDrive.Sync.Service.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncSqlite3.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncHost.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncEvents.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\ODResult.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\UpdateRingSettings.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFS.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\LogUploader.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncSessions.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\MSVCP140_ATOMIC_WAIT.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\Telemetry.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\brotlidec.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\exif.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\adal.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\Microsoft.SharePoint.Calc.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\OneDrive.Sync.Service.WebSocketClient.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\brotlicommon.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\libssl-3-x64.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\libcrypto-3-x64.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFSNtfs.DLL",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFSNtfsWB.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFSDbfsWB.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSyncFALWB.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSync.Resources.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\FileSync.LocalizedResources.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\Codecs\\8.1.2\\avutil-60.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\26.204.1019.0007\\OneDrive.Sync.Service.HttpSvr.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\Codecs\\8.1.2\\avcodec-62.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\Codecs\\8.1.2\\avformat-62.dll",
+          "%USERPROFILE%\\AppData\\Local\\Microsoft\\OneDrive\\Codecs\\8.1.2\\swscale-9.dll"
+        ]
+      },
+      {
+        "pid": 10872,
+        "name": "svchost",
+        "count": 1,
+        "modules": [
+          "C:\\Program Files\\Windows Defender\\MpOav.dll"
+        ]
+      },
+      {
+        "pid": 8124,
+        "name": "powershell",
+        "count": 21,
+        "modules": [
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clr.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\mscorlib\\d58223d72654fb5882ec14154690476f\\mscorlib.ni.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clrjit.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System\\4c3f76440960cd4a016a723cfd995531\\System.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Core\\9f907bb3ac59a07da05d1f58f79a9e95\\System.Core.ni.dll",
+          "C:\\Program Files\\Windows Defender\\MpOav.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Xml\\76545365d7c2ec7c5179314707d4fa23\\System.Xml.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Dired13b18a9#\\6d33ae64bd4aff47856e4c413acfee8c\\System.DirectoryServices.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Management\\2dcb8264b9d90fd29cf34533bf97ff7c\\System.Management.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Data\\da58b87bdf01fd423956102e82078202\\System.Data.ni.dll",
+          "C:\\WINDOWS\\Microsoft.Net\\assembly\\GAC_64\\System.Data\\v4.0_4.0.0.0__b77a5c561934e089\\System.Data.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Configuration\\833fe03366693fe7ff159f2853608415\\System.Configuration.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Transactions\\87e84ed36eb3ec699534815b3ce7dfef\\System.Transactions.ni.dll",
+          "C:\\WINDOWS\\Microsoft.Net\\assembly\\GAC_64\\System.Transactions\\v4.0_4.0.0.0__b77a5c561934e089\\System.Transactions.dll",
+          "C:\\Program Files\\Windows Defender\\MPCLIENT.DLL",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Confe64a9051#\\4ad70572e16c5482c1304b5bdd7a8b4e\\System.Configuration.Install.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Serv759bfb78#\\a23f888c7d40854283085181a5928f94\\System.ServiceProcess.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Drawing\\0965a1c42e0c1dc106365dcb960b767c\\System.Drawing.ni.dll",
+          "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Windows.Forms\\1446e1c786c3a44eda43b4e637aeaf3f\\System.Windows.Forms.ni.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\webengine4.dll"
+        ]
+      },
+      {
+        "pid": 10944,
+        "name": "BlackBox",
+        "count": 53,
+        "modules": [
+          "C:\\%USERNAME%\\collector\\BlackBox.exe",
+          "C:\\%USERNAME%\\collector\\hostfxr.dll",
+          "C:\\%USERNAME%\\collector\\hostpolicy.dll",
+          "C:\\%USERNAME%\\collector\\coreclr.dll",
+          "C:\\%USERNAME%\\collector\\System.Private.CoreLib.dll",
+          "C:\\%USERNAME%\\collector\\clrjit.dll",
+          "C:\\%USERNAME%\\collector\\BlackBox.dll",
+          "C:\\%USERNAME%\\collector\\System.Runtime.dll",
+          "C:\\%USERNAME%\\collector\\System.Collections.dll",
+          "C:\\%USERNAME%\\collector\\System.Console.dll",
+          "C:\\%USERNAME%\\collector\\System.Linq.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.dll",
+          "C:\\%USERNAME%\\collector\\System.Runtime.InteropServices.dll",
+          "C:\\%USERNAME%\\collector\\System.Diagnostics.EventLog.dll",
+          "C:\\%USERNAME%\\collector\\LibreHardwareMonitorLib.dll",
+          "C:\\%USERNAME%\\collector\\System.Text.Json.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.ThreadPool.dll",
+          "C:\\%USERNAME%\\collector\\System.Text.Encodings.Web.dll",
+          "C:\\%USERNAME%\\collector\\System.Runtime.Intrinsics.dll",
+          "C:\\%USERNAME%\\collector\\System.Numerics.Vectors.dll",
+          "C:\\%USERNAME%\\collector\\System.Memory.dll",
+          "C:\\%USERNAME%\\collector\\System.Text.Encoding.Extensions.dll",
+          "C:\\%USERNAME%\\collector\\System.Private.Uri.dll",
+          "C:\\%USERNAME%\\collector\\System.Collections.Concurrent.dll",
+          "C:\\%USERNAME%\\collector\\System.Reflection.Emit.Lightweight.dll",
+          "C:\\%USERNAME%\\collector\\System.Reflection.Primitives.dll",
+          "C:\\%USERNAME%\\collector\\System.Reflection.Emit.ILGeneration.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.AccessControl.dll",
+          "C:\\%USERNAME%\\collector\\System.Security.AccessControl.dll",
+          "C:\\%USERNAME%\\collector\\System.Security.Principal.Windows.dll",
+          "C:\\%USERNAME%\\collector\\Microsoft.Win32.Primitives.dll",
+          "C:\\%USERNAME%\\collector\\Mono.Posix.NETStandard.dll",
+          "C:\\%USERNAME%\\collector\\netstandard.dll",
+          "C:\\%USERNAME%\\collector\\Microsoft.Win32.Registry.dll",
+          "C:\\%USERNAME%\\collector\\System.Threading.Thread.dll",
+          "C:\\%USERNAME%\\collector\\System.Management.dll",
+          "C:\\%USERNAME%\\collector\\System.ComponentModel.Primitives.dll",
+          "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\wminet_utils.dll",
+          "C:\\%USERNAME%\\collector\\System.Collections.Specialized.dll",
+          "C:\\Program Files\\Windows Defender\\MpOav.dll"
+        ]
+      }
+    ]
+  },
+  "filterDrivers": {
+    "upperFilters": {
+      "keyboard": [
+        "kbdclass"
+      ],
+      "mouse": [
+        "mouclass"
+      ]
+    },
+    "minifilters": {
+      "status": "ok",
+      "filters": [
+        "bindflt",
+        "UCPD",
+        "WdFilter",
+        "applockerfltr",
+        "storqosflt",
+        "wcifs",
+        "CldFlt",
+        "bfs",
+        "FileCrypt",
+        "luafv",
+        "UnionFS",
+        "npsvctrig",
+        "Wof",
+        "FileInfo"
+      ]
+    },
+    "kernelDrivers": {
+      "total": 394,
+      "running": 125,
+      "nonStandardPathRunning": [
+        {
+          "name": "CDD",
+          "path": "c:\\windows\\system32\\cdd.dll"
+        }
+      ]
+    }
+  },
+  "sensors": {
+    "primaryGpu": null,
+    "sensors": [],
+    "zeroAsUnavailableCount": 8,
+    "zeroAsUnavailableSample": [
+      "AMD Ryzen 7 9800X3D/Package",
+      "AMD Ryzen 7 9800X3D/Cores (Average)",
+      "AMD Ryzen 7 9800X3D/Cores (Average Effective)"
+    ]
+  },
+  "recentInstalls30d": {
+    "entries": [
+      {
+        "name": "Inkscape",
+        "date": "2026-11-12",
+        "version": "1.4.4",
+        "hive": "HKLM64"
+      },
+      {
+        "name": "Blender",
+        "date": "2026-11-12",
+        "version": "5.3.0",
+        "hive": "HKLM64"
+      },
+      {
+        "name": "Microsoft Edge",
+        "date": "2026-11-12",
+        "version": "157.0.4341.46",
+        "hive": "HKLM32"
+      },
+      {
+        "name": "Microsoft Edge WebView2 런타임",
+        "date": "2026-11-12",
+        "version": "157.0.4341.46",
+        "hive": "HKLM32"
+      },
+      {
+        "name": "GIMP 3.2.6",
+        "date": "2026-11-12",
+        "version": "3.2.6.0",
+        "hive": "HKCU"
+      }
+    ],
+    "entriesWithoutInstallDate": 4
+  },
+  "securityProducts": {
+    "antivirus": [
+      "Windows Defender"
+    ]
+  },
+  "appCrashLogs": [
+    {
+      "app": "blender",
+      "dir": "%USERPROFILE%\\AppData\\Local\\Temp\\",
+      "recent30d": 0,
+      "entries": []
+    },
+    {
+      "app": "unity",
+      "status": "absent",
+      "dir": "%USERPROFILE%\\AppData\\Local\\Temp\\Unity\\Editor\\Crashes"
+    },
+    {
+      "app": "wer-archive",
+      "status": "absent",
+      "dir": "%USERPROFILE%\\AppData\\Local\\Microsoft\\Windows\\WER\\ReportArchive"
+    },
+    {
+      "app": "wer-queue",
+      "status": "absent",
+      "dir": "%USERPROFILE%\\AppData\\Local\\Microsoft\\Windows\\WER\\ReportQueue"
+    },
+    {
+      "app": "maya",
+      "dir": "%USERPROFILE%\\AppData\\Local\\Temp\\",
+      "recent30d": 0,
+      "entries": []
+    }
+  ],
+  "wmiClients24h": {
+    "errors5858": 6,
+    "topClients": [
+      {
+        "pid": 9120,
+        "name": "SecurityHealthService",
+        "errors": 4,
+        "sampleOperation": "Start IWbemServices::ExecQuery - root\\Microsoft\\Windows\\DeviceGuard : SELECT * FROM Win32_DeviceGuard"
+      },
+      {
+        "pid": 9932,
+        "name": "svchost",
+        "errors": 1,
+        "sampleOperation": "Start IWbemServices::ExecQuery - ROOT\\CIMV2 : SELECT Manufacturer, Product FROM Win32_BaseBoard"
+      },
+      {
+        "pid": 10944,
+        "name": "BlackBox",
+        "errors": 1,
+        "sampleOperation": "Start IWbemServices::ExecQuery - root\\WMI : SELECT * FROM Microsoft_IPMI WHERE Active='True'"
+      }
+    ]
+  },
+  "captureDurationMs": 4217,
+  "captureTimingsMs": {
+    "processModules": 77,
+    "filterDrivers": 4122,
+    "recentInstalls": 5,
+    "securityProducts": 3,
+    "appCrashLogs": 1,
+    "wmiClients": 6
+  },
+  "etwImageLoadTopPids": {
+    "totalImageLoadsInWindow": 65,
+    "distinctPids": 10,
+    "top10": [
+      {
+        "pid": 8248,
+        "name": "svchost",
+        "imageLoads": 48,
+        "distinctModules": 4,
+        "firstAt": "2026-11-15T18:53:50.4512074+09:00",
+        "lastAt": "2026-11-15T18:54:09.8528411+09:00",
+        "startedInWindow": false,
+        "parentPid": null,
+        "startCmd": null
+      },
+      {
+        "pid": 10840,
+        "name": "wuaucltcore",
+        "imageLoads": 8,
+        "distinctModules": 4,
+        "firstAt": "2026-11-15T18:53:50.4514266+09:00",
+        "lastAt": "2026-11-15T18:53:50.4514429+09:00",
+        "startedInWindow": true,
+        "parentPid": 8248,
+        "startCmd": "\"C:\\WINDOWS\\uus\\AMD64\\wuaucltcore.exe\" /DeploymentHandlerFullPath \\\\?\\C:\\Windows\\UUS\\AMD64\\UpdateDeploy.dll /ClassId 888..."
+      },
+      {
+        "pid": 10944,
+        "name": "BlackBox",
+        "imageLoads": 2,
+        "distinctModules": 2,
+        "firstAt": "2026-11-15T18:53:16.1910679+09:00",
+        "lastAt": "2026-11-15T18:53:55.5152478+09:00",
+        "startedInWindow": false,
+        "parentPid": null,
+        "startCmd": null
+      },
+      {
+        "pid": 3556,
+        "name": "MpSigStub",
+        "imageLoads": 1,
+        "distinctModules": 1,
+        "firstAt": "2026-11-15T18:53:50.4514461+09:00",
+        "lastAt": "2026-11-15T18:53:50.4514461+09:00",
+        "startedInWindow": true,
+        "parentPid": 10840,
+        "startCmd": "\"C:\\WINDOWS\\SoftwareDistribution\\Download\\Install\\MpSigStub.exe\" /Store"
+      },
+      {
+        "pid": 5472,
+        "name": "AM_Engine",
+        "imageLoads": 1,
+        "distinctModules": 1,
+        "firstAt": "2026-11-15T18:53:50.4514575+09:00",
+        "lastAt": "2026-11-15T18:53:50.4514575+09:00",
+        "startedInWindow": true,
+        "parentPid": 10840,
+        "startCmd": "\"C:\\WINDOWS\\SoftwareDistribution\\Download\\Install\\AM_Engine.exe\" "
+      },
+      {
+        "pid": 6444,
+        "name": "MpSigStub",
+        "imageLoads": 1,
+        "distinctModules": 1,
+        "firstAt": "2026-11-15T18:53:50.4514661+09:00",
+        "lastAt": "2026-11-15T18:53:50.4514661+09:00",
+        "startedInWindow": true,
+        "parentPid": 10840,
+        "startCmd": "C:\\WINDOWS\\system32\\MpSigStub.exe /stub 1.1.24010.2001 /payload 1.1.26100.4 /MpWUStub /program C:\\WINDOWS\\SoftwareDistri..."
+      },
+      {
+        "pid": 5916,
+        "name": "AM_Base",
+        "imageLoads": 1,
+        "distinctModules": 1,
+        "firstAt": "2026-11-15T18:53:52.4784603+09:00",
+        "lastAt": "2026-11-15T18:53:52.4784603+09:00",
+        "startedInWindow": true,
+        "parentPid": 10840,
+        "startCmd": "\"C:\\WINDOWS\\SoftwareDistribution\\Download\\Install\\AM_Base.exe\" "
+      },
+      {
+        "pid": 6624,
+        "name": "AM_Delta",
+        "imageLoads": 1,
+        "distinctModules": 1,
+        "firstAt": "2026-11-15T18:53:53.4922316+09:00",
+        "lastAt": "2026-11-15T18:53:53.4922316+09:00",
+        "startedInWindow": true,
+        "parentPid": 10840,
+        "startCmd": "\"C:\\WINDOWS\\SoftwareDistribution\\Download\\Install\\AM_Delta.exe\" WD /q"
+      },
+      {
+        "pid": 3816,
+        "name": "MsMpEng",
+        "imageLoads": 1,
+        "distinctModules": 1,
+        "firstAt": "2026-11-15T18:53:53.4922676+09:00",
+        "lastAt": "2026-11-15T18:53:53.4922676+09:00",
+        "startedInWindow": false,
+        "parentPid": null,
+        "startCmd": null
+      },
+      {
+        "pid": 3628,
+        "name": "svchost",
+        "imageLoads": 1,
+        "distinctModules": 1,
+        "firstAt": "2026-11-15T18:54:09.8528642+09:00",
+        "lastAt": "2026-11-15T18:54:09.8528642+09:00",
+        "startedInWindow": false,
+        "parentPid": null,
+        "startCmd": null
+      }
+    ]
+  },
+  "crashProcessLastModules": {
+    "status": "unavailable",
+    "reason": "버퍼의 모듈 스냅샷에서 크래시 프로세스를 찾지 못함 (프로세스 수명이 스냅샷 주기보다 짧았거나 열거 대상에서 제외됨)",
+    "pid": null,
+    "processName": "LiveKernelEvent 0x193"
+  },
+  "rollup24h": {
+    "retentionHours": 24,
+    "minutes": 1,
+    "approxBytes": 1512,
+    "series": [
+      {
+        "t": "2026-11-15T18:54:15.2354446+09:00",
+        "commitPct": 27.1,
+        "availMB": 5216,
+        "gpuDedMB": 0,
+        "cpuPct": 18.3,
+        "pagesPerSec": 1491.4,
+        "gpuTemp": null,
+        "gpuHotSpot": null,
+        "gpuClock": null,
+        "gpuPower": null,
+        "gpuMemMB": null,
+        "procs": [
+          {
+            "Pid": 3816,
+            "Name": "MsMpEng",
+            "privMB": 253.5,
+            "Handles": 1108,
+            "cpu": 7.6,
+            "fg": null
+          },
+          {
+            "Pid": 10804,
+            "Name": "powershell",
+            "privMB": 196.3,
+            "Handles": 663,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 5864,
+            "Name": "StartMenuExperienceHost",
+            "privMB": 93,
+            "Handles": 1986,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 5484,
+            "Name": "explorer",
+            "privMB": 88.5,
+            "Handles": 3791,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 8124,
+            "Name": "powershell",
+            "privMB": 78.9,
+            "Handles": 622,
+            "cpu": null,
+            "fg": true
+          },
+          {
+            "Pid": 2468,
+            "Name": "svchost",
+            "privMB": 68.5,
+            "Handles": 251,
+            "cpu": 0.2,
+            "fg": null
+          },
+          {
+            "Pid": 600,
+            "Name": "SearchHost",
+            "privMB": 63.4,
+            "Handles": 1872,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 1176,
+            "Name": "dwm",
+            "privMB": 58.5,
+            "Handles": 2068,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 7848,
+            "Name": "msedgewebview2",
+            "privMB": 55.6,
+            "Handles": 349,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 7896,
+            "Name": "OneDrive.Sync.Service",
+            "privMB": 39.5,
+            "Handles": 689,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 7576,
+            "Name": "msedgewebview2",
+            "privMB": 36.6,
+            "Handles": 1235,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 6888,
+            "Name": "msedgewebview2",
+            "privMB": 36.1,
+            "Handles": 1283,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 3824,
+            "Name": "svchost",
+            "privMB": 12.9,
+            "Handles": 438,
+            "cpu": null,
+            "fg": null
+          },
+          {
+            "Pid": 10944,
+            "Name": "BlackBox",
+            "privMB": 30.6,
+            "Handles": 586,
+            "cpu": 0.2,
+            "fg": null
+          },
+          {
+            "Pid": 4,
+            "Name": "system",
+            "privMB": 0,
+            "Handles": 3136,
+            "cpu": 1.9,
+            "fg": null
+          },
+          {
+            "Pid": 3628,
+            "Name": "svchost",
+            "privMB": 30.4,
+            "Handles": 633,
+            "cpu": 1.5,
+            "fg": null
+          },
+          {
+            "Pid": 8248,
+            "Name": "svchost",
+            "privMB": 22.3,
+            "Handles": 970,
+            "cpu": 1.4,
+            "fg": null
+          },
+          {
+            "Pid": 9932,
+            "Name": "svchost",
+            "privMB": 9.1,
+            "Handles": 585,
+            "cpu": 0.4,
+            "fg": null
+          },
+          {
+            "Pid": 1336,
+            "Name": "svchost",
+            "privMB": 15.6,
+            "Handles": 364,
+            "cpu": 0.3,
+            "fg": null
+          },
+          {
+            "Pid": 1044,
+            "Name": "svchost",
+            "privMB": 6.9,
+            "Handles": 1215,
+            "cpu": 0.2,
+            "fg": null
+          },
+          {
+            "Pid": 920,
+            "Name": "services",
+            "privMB": 4.9,
+            "Handles": 702,
+            "cpu": 0.2,
+            "fg": null
+          }
+        ]
+      }
+    ],
+    "trends": {
+      "status": "unavailable",
+      "reason": "최근 60분 롤업 샘플 없음(절전 복귀 직후 등)"
+    }
+  },
+  "significance": {
+    "Score": 90,
+    "Tier": "major",
+    "Tags": [],
+    "Factors": {
+      "base": 90
+    }
+  }
+}

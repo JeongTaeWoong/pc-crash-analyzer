@@ -49,7 +49,7 @@ internal sealed class TrayApp : ApplicationContext
     private static readonly TimeSpan ManualDebounce = TimeSpan.FromSeconds(30);
     private SourceStatus? _hotkeyStatus;
 
-    public static string Version => typeof(TrayApp).Assembly.GetName().Version?.ToString(3) ?? "0.9.0";
+    public static string Version => typeof(TrayApp).Assembly.GetName().Version?.ToString(3) ?? "0.9.1";
 
     public TrayApp(AppOptions opt, StudyConfig study, ParticipantState state)
     {
@@ -92,6 +92,10 @@ internal sealed class TrayApp : ApplicationContext
             Edition = "participant",
             StripCommandLineArgs = true,
             EtwSessionName = "PcBlackBox-Kernel", // 콘솔판과 같이 돌아도 서로 세션을 빼앗지 않게
+            // 0.9.2 (2026-12-04, 정태웅 결정 — docs/handoff.md 7절 18번: 동료 3인 단계, 수집 항목이 늘어도 된다). 동의문 2판에 적었다.
+            WatchHungWindows = true,          // 응답 없는 창이 무엇을 기다리는지(대기 사슬 · 창 스레드 상태). 창 제목은 읽지 않는다
+            WatchBrowserCrashReports = true,  // 프로그램의 크래시 보고서 폴더: 새 파일의 수 · 크기 · 시각만. 파일은 열지 않는다
+            MarkOnCrashExitCodes = true,      // 브라우저 구조 프로세스의 크래시 종료 코드로 자동 기록
         });
         _host.Marks.DumpWritten += OnDumpWritten;
 
@@ -346,6 +350,8 @@ internal sealed class TrayApp : ApplicationContext
         if (!r.Auto) return; // 수동 기록은 대화상자에서 이미 알았다
         // 유의성 낮음(숨김 등급) — 백그라운드 도구 크래시 등은 조용히 기록만
         if (r.Tier == "hidden") return;
+        // 0.9.2: 사용자가 방금 표시한 것과 같은 때의 자동 기록 — 둘 다 보내되, 알림은 사용자의 기록 하나로 둔다(docs/handoff.md 7절 19번)
+        if (r.IncidentRole == "auto_with_user_mark") return;
         PostUi(() => ShowBalloon($"{Texts.KindLabel(r.Kind)} 감지", Texts.AutoDetectedMessage(r.Kind, r.ProcessName), r.Dir));
     }
 

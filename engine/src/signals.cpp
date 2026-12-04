@@ -6,6 +6,7 @@
 #include "ce/signals.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 namespace ce {
@@ -169,19 +170,212 @@ void addUnique(std::vector<std::string>* list, const std::string& value) {
 }
 }  // namespace
 
+bool looksLikeModuleName(const std::string& name) {
+  const std::size_t dot = name.rfind('.');
+  if (dot == std::string::npos || dot == 0) return false;
+  const std::size_t extLen = name.size() - dot - 1;
+  if (extLen < 2 || extLen > 5) return false;
+  bool hasLetter = false;
+  for (std::size_t i = dot + 1; i < name.size(); i++) {
+    const unsigned char c = static_cast<unsigned char>(name[i]);
+    if (!std::isalnum(c)) return false;
+    if (std::isalpha(c)) hasLetter = true;
+  }
+  return hasLetter;
+}
+
 std::vector<std::string> distinctFaultingModules(const Snapshot& s) {
+  // 2026-11-17: 모듈 이름처럼 생긴 값만 센다. 참여자 기록 56건 중 55건에서, 크래시가 아닌 WER 1001 보고의
+  // 다른 칸("506d7054")이 오류 모듈로 섞여 '오류 모듈이 매번 다르다'(하드웨어 근거)로 잘못 읽혔다.
   std::vector<std::string> out;
   for (std::size_t i = 0; i < s.faulting_modules.size(); i++) {
-    addUnique(&out, s.faulting_modules[i]);
+    if (looksLikeModuleName(s.faulting_modules[i])) addUnique(&out, s.faulting_modules[i]);
   }
   for (std::size_t i = 0; i < s.events.size(); i++) {
-    if (isAppCrashEvent(s.events[i])) addUnique(&out, s.events[i].faulting_module);
+    if (isAppCrashEvent(s.events[i]) && looksLikeModuleName(s.events[i].faulting_module)) {
+      addUnique(&out, s.events[i].faulting_module);
+    }
   }
   for (std::size_t i = 0; i < s.minidumps.size(); i++) {
-    addUnique(&out, s.minidumps[i].faulting_module);
+    if (looksLikeModuleName(s.minidumps[i].faulting_module)) addUnique(&out, s.minidumps[i].faulting_module);
   }
   std::sort(out.begin(), out.end());
   return out;
+}
+
+bool isTargetProgram(const Snapshot& s, const std::string& name) {
+  if (s.target_process.empty() || name.empty()) return false;
+  if (equalsNoCase(name, s.target_process)) return true;
+  // 확장자만 다른 표기는 같은 프로그램으로 본다: "godot" / "godot.exe", 그리고 "App.exe" 옆의 "App.dll"
+  // (.NET 프로그램의 본체는 실행 파일과 이름이 같은 DLL 이다 — 2026-11-17 리허설에서 CrashDummy.dll 이
+  // '종료해 볼 의심 프로그램'으로 따로 나왔다). 부분 일치는 쓰지 않는다: "app.exe" 와 "apphelper.dll" 은 다른 것.
+  if (isDriverModuleName(name)) return false;
+  const std::string a = normalizeName(name);
+  return !a.empty() && a == normalizeName(s.target_process);
+}
+
+namespace {
+// 경로의 폴더 부분(소문자, 구분자는 '\'), 끝에 '\' 포함. 구분자가 없으면 "".
+std::string folderOf(const std::string& path) {
+  std::string p = toLower(path);
+  for (std::size_t i = 0; i < p.size(); i++) {
+    if (p[i] == '/') p[i] = '\\';
+  }
+  const std::size_t cut = p.find_last_of('\\');
+  return cut == std::string::npos ? "" : p.substr(0, cut + 1);
+}
+
+// 회사 이름의 첫 낱말(소문자, 글자·숫자만). "Mozilla Corporation" → "mozilla"
+std::string firstWord(const std::string& company) {
+  std::string w;
+  for (std::size_t i = 0; i < company.size(); i++) {
+    const unsigned char c = static_cast<unsigned char>(company[i]);
+    if (std::isalnum(c) || c >= 0x80) {
+      w += static_cast<char>(std::tolower(c));
+    } else if (!w.empty()) {
+      break;
+    }
+  }
+  return w;
+}
+
+// 같은 제작사인가. 이름이 같거나, 첫 낱말이 같다(4글자 이상, 흔한 낱말 제외).
+//   2026-12-03 웹 사례: firefox.exe 는 "Mozilla Corporation", 같은 폴더의 xul.dll·nss3.dll 등 7개는 "Mozilla Foundation" 이라
+//   이름 전체 비교로는 자기 부품으로 묶이지 않았고, 본체와 부품 12개가 8% 씩 나눠 가졌다.
+bool sameVendor(const std::string& a, const std::string& b) {
+  if (equalsNoCase(a, b)) return true;
+  const std::string wa = firstWord(a);
+  if (wa.size() < 4 || wa != firstWord(b)) return false;
+  return wa != "open" && wa != "free" && wa != "software" && wa != "team";
+}
+}  // namespace
+
+bool isOwnComponent(const Snapshot& s, const ModuleInfo& m) {
+  if (s.target_process.empty() || m.path.empty()) return false;
+  if (m.company.empty() && m.signer.empty()) return false;  // 누구 것인지 알려 주는 것이 없다
+  if (!equalsNoCase(m.process, s.target_process)) return false;
+  if (isTargetProgram(s, m.name)) return false;  // 본체 자신은 '부품'이 아니라 대상 그 자체다
+  for (std::size_t i = 0; i < s.modules.size(); i++) {
+    const ModuleInfo& main = s.modules[i];
+    if (!equalsNoCase(main.process, s.target_process) || !isTargetProgram(s, main.name)) continue;
+    if (main.path.empty()) return false;
+    if (!m.company.empty()) {
+      if (main.company.empty() || !sameVendor(main.company, m.company)) return false;
+    } else {
+      // 버전 정보가 없는 DLL (2026-12-03 낮): 제조사 이름 대신 파일에 박힌 서명의 서명자 이름을 본체의 것과 견준다.
+      // 글자 그대로 같을 때만 — 서명자 이름은 제조사 이름처럼 표기가 흔들리지 않는다. 수집기는 서명을 검증하지 않고
+      // 이름만 적으므로(ModuleSigner) 이것은 '같은 곳에서 나온 파일로 보인다'는 단서이지 보증이 아니다.
+      if (main.signer.empty() || !equalsNoCase(main.signer, m.signer)) return false;
+    }
+    const std::string dir = folderOf(main.path);
+    if (dir.empty()) return false;
+    std::string p = toLower(m.path);
+    for (std::size_t k = 0; k < p.size(); k++) {
+      if (p[k] == '/') p[k] = '\\';
+    }
+    return p.size() > dir.size() && p.compare(0, dir.size(), dir) == 0;
+  }
+  return false;
+}
+
+namespace {
+// "5.41.429.8" 처럼 숫자와 점만으로 된 버전인가: 마디 3개 이상, 그중 하나는 두 자리 이상 ("1.0.0" 은 아니다).
+bool distinctiveVersion(const std::string& v) {
+  int parts = 0;
+  int digits = 0;
+  bool longPart = false;
+  for (std::size_t i = 0; i < v.size(); i++) {
+    const char c = v[i];
+    if (c >= '0' && c <= '9') {
+      if (++digits >= 2) longPart = true;
+    } else if (c == '.') {
+      if (digits == 0) return false;
+      parts++;
+      digits = 0;
+    } else {
+      return false;
+    }
+  }
+  if (digits == 0) return false;
+  return parts + 1 >= 3 && longPart;
+}
+}  // namespace
+
+bool isTargetOwnChange(const Snapshot& s, const ChangeItem& ch) {
+  if (s.target_process.empty()) return false;
+  if (sameSubject(ch.subject, s.target_process)) return true;
+  if (!distinctiveVersion(ch.version)) return false;
+  for (std::size_t i = 0; i < s.modules.size(); i++) {
+    const ModuleInfo& main = s.modules[i];
+    if (!equalsNoCase(main.process, s.target_process) || !isTargetProgram(s, main.name)) continue;
+    return main.version == ch.version;
+  }
+  return false;
+}
+
+std::string targetFaultModule(const Snapshot& s) {
+  std::vector<std::string> mods;
+  for (std::size_t i = 0; i < s.faulting_modules.size(); i++) {
+    if (looksLikeModuleName(s.faulting_modules[i])) addUnique(&mods, s.faulting_modules[i]);
+  }
+  if (!s.target_process.empty()) {
+    for (std::size_t i = 0; i < s.events.size(); i++) {
+      const EventItem& e = s.events[i];
+      if (!isAppCrashEvent(e) || !equalsNoCase(e.subject, s.target_process)) continue;
+      if (looksLikeModuleName(e.faulting_module)) addUnique(&mods, e.faulting_module);
+    }
+    for (std::size_t i = 0; i < s.minidumps.size(); i++) {
+      const MiniDumpInfo& d = s.minidumps[i];
+      if (isKernelDump(d) || !equalsNoCase(d.process, s.target_process)) continue;
+      if (looksLikeModuleName(d.faulting_module)) addUnique(&mods, d.faulting_module);
+    }
+  }
+  std::string only;
+  for (std::size_t i = 0; i < mods.size(); i++) {
+    if (isDriverModuleName(mods[i])) continue;
+    if (!only.empty()) return "";  // 두 가지 이상이면 한 모듈을 짚을 수 없다
+    only = mods[i];
+  }
+  return only;
+}
+
+bool targetHasCrashRecord(const Snapshot& s) {
+  if (s.target_process.empty()) return !distinctFaultingModules(s).empty();
+  for (std::size_t i = 0; i < s.faulting_modules.size(); i++) {
+    if (looksLikeModuleName(s.faulting_modules[i])) return true;
+  }
+  for (std::size_t i = 0; i < s.events.size(); i++) {
+    const EventItem& e = s.events[i];
+    if (isAppCrashEvent(e) && equalsNoCase(e.subject, s.target_process) && looksLikeModuleName(e.faulting_module)) {
+      return true;
+    }
+  }
+  for (std::size_t i = 0; i < s.minidumps.size(); i++) {
+    const MiniDumpInfo& d = s.minidumps[i];
+    if (!isKernelDump(d) && equalsNoCase(d.process, s.target_process) && looksLikeModuleName(d.faulting_module)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool isWindowsInboxDriver(const DriverInfo& d) {
+  if (containsNoCase(d.company, "microsoft")) return true;
+  // 이름 목록: 2026-11-17 Windows 11 (빌드 26300) 한 대에서 드라이버 파일의 서명자가 "Microsoft Windows"(운영체제
+  // 구성요소 서명)인 것을 하나씩 확인한 것만 넣었다 — 파일 시스템 필터로 등록된 서비스 전부와, 수집기가 '표준 경로 밖
+  // 드라이버'로 올리는 cdd. 다른 Windows 판에만 있는 기본 드라이버는 여기 없다: 수집기가 드라이버 제조사를 함께
+  // 보내면(위의 company) 목록 없이도 걸러진다. WdFilter 는 Defender 의 필터다: Defender 는 실시간 감시 목록
+  // (security.realtime_av)으로 후보가 되므로, 같은 사실을 드라이버 상주로 한 번 더 세지 않는다.
+  static const char* const kInbox[] = {
+      "applockerfltr", "appvstrm", "appvvemgr", "appvvfs",        "bfs",       "bindflt", "cdd",      "cldflt",
+      "filecrypt",     "fileinfo", "filetrace", "fltmgr",         "fsdepends", "luafv",   "mssecflt", "npsvctrig",
+      "peauth",        "storqosflt", "ucpd",    "uevagentdriver", "unionfs",   "wcifs",   "wdfilter", "wimmount",
+      "wof",           "wtd"};
+  const std::string n = normalizeName(d.name);
+  for (std::size_t i = 0; i < sizeof(kInbox) / sizeof(kInbox[0]); i++) {
+    if (n == kInbox[i]) return true;
+  }
+  return false;
 }
 
 double maxCpuTemp(const Snapshot& s) {

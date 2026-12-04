@@ -1,0 +1,106 @@
+## 사건
+[sym] {"marked_at":"2026-12-04T06:15:30.1793581+09:00","trigger":{"kind":"auto_app_crash","event_id":1001},"symptom":"freeze","scope":"single_app","target_process":"LabelPrintAgent.exe","faulting_modules":[]}
+[host] {"os":"Windows 10.0.26300.0","sensor_support":false,"logical_cpus":2}
+[mrg1] {"merged_into_this_dump":true,"kind":"hang-1002","event_id":1002,"received_at":"2026-12-04T06:15:30.1926695+09:00","process":"LabelPrintAgent.exe","faulting_module":null,"exception_code":null,"wer_event_type":null,"waiting_on":null,"symptom_type":"freeze"}
+
+## 표시한 순간 화면 맨 앞에 있던 프로그램 (10초마다 읽은 맨 앞 창의 프로세스 이름)
+읽는 법: at_mark = 표시 직전 마지막으로 읽었을 때 맨 앞에 있던 프로그램(in_front_sec = 그 프로그램이 그때까지 계속 앞에 있던 시간, ±10초). seen = 구간에서 맨 앞에 있던 프로그램별 횟수(표시에 가까운 순). 사용자가 프로그램을 지목하지 않았을 때 '무엇을 쓰다가 표시했는지'의 단서다 — 앞에 있었다는 것이 그 프로그램이 원인이라는 뜻은 아니다. dwm 이 앞에 있으면 응답 없는 창이 화면에 떠 있었다는 뜻이다(Windows 가 멈춘 창을 대역 창으로 바꿔 보여 준다).
+[front] {"samples":14,"at_mark":{"process":"KakaoTalk","pid":9604,"read_sec_before_mark":0,"in_front_sec":0,"samples":1},"seen":[{"process":"KakaoTalk","samples":1,"last_sec_before_mark":0},{"process":"LabelPrintAgent","samples":3,"last_sec_before_mark":10},{"process":"powershell","samples":10,"last_sec_before_mark":40}]}
+
+## 이벤트 로그 (Windows 이벤트, 덤프 창 안)
+읽는 법: waiting_on = Windows 가 응답 없음 보고서에 적은 '그 프로그램이 기다리던 다른 프로그램'(다른 프로세스를 기다리다 멈춘 경우에만 있다). stale_report = 예전 덤프 파일을 Windows 가 다시 보고한 기록이다 — 지금 일어난 일이 아니다.
+[ev1] {"time":"2026-12-04T06:15:30.1690812+09:00","id":1001,"provider":"Windows Error Reporting","subject":"LabelPrintAgent.exe","waiting_on":"MediaIndexer.exe"}
+[ev2] {"time":"2026-12-04T06:15:30.1938769+09:00","id":1002,"provider":"Application Hang","subject":"LabelPrintAgent.exe"}
+
+## 덤프 구간에서 끝난 프로세스 (종료 코드가 0 이 아닌 것, 이름·코드별 묶음)
+읽는 법: window_stops = 구간에서 끝난 프로세스 전체 수, nonzero_stops = 그중 종료 코드가 0 이 아닌 수. 행 하나 = 같은 이름·같은 코드의 종료 묶음(count = 횟수, last_at = 마지막 종료가 기록된 시각, sec_before_mark = 마킹 몇 초 전인지 — 기록이 1초쯤 늦게 도착하므로 0 근처 음수는 마킹 직전을 뜻한다, lived_sec = 마지막으로 끝난 것이 켜져 있던 시간, 없으면 구간 이전에 켜졌다). is_target = 사용자가 마킹할 때 지목한 프로그램. 0 이 아닌 코드가 곧 오류는 아니다: 평소에도 0 이 아닌 코드로 끝나는 프로그램이 있다.
+[exits] {"window_stops":67,"nonzero_stops":20}
+[exit1] {"name":"LabelPrintAgent.exe","exit_code":3489660927,"exit_hex":"0xCFFFFFFF","count":1,"last_at":"2026-12-04T06:15:29.6609073+09:00","sec_before_mark":0.5,"lived_sec":34.4,"is_target":true}
+[exit2] {"name":"backgroundTaskHost.exe","exit_code":1,"exit_hex":"0x00000001","count":14,"last_at":"2026-12-04T06:15:53.1565202+09:00","sec_before_mark":-23,"lived_sec":64}
+[exit3] {"name":"BackgroundTransferHost.exe","exit_code":1,"exit_hex":"0x00000001","count":5,"last_at":"2026-12-04T06:15:51.1564802+09:00","sec_before_mark":-21,"lived_sec":59.9}
+
+## 마킹 직전 구간의 자원 사용 (10초 표본, CPU 는 30초마다 측정)
+읽는 법: measurements = 그 프로세스가 상위 목록에 잡힌 측정 횟수(전체 측정 횟수는 cpu_measurements). cpu_avg·io_mbps_avg = 구간 전체 평균(잡히지 않은 측정은 0 으로 셈 — 구간 끝에 켜진 프로그램은 낮게 나온다). cpu_avg_active·io_mbps_avg_active = 잡힌 측정만의 평균. cpu_last·io_mbps_last = 마지막 측정(마킹 무렵)의 값, null 이면 그때 상위 목록에 없었다. busy_ge90_samples = 디스크가 90% 이상 바빴던 표본 수(표본 1개 = 10초). busy_pct_recent·latency_ms_recent·mbps_recent = 마지막 표본 6개(약 1분, 마킹 무렵)의 평균.
+프로세스의 CPU % 는 PC 전체(모든 코어)에 대한 몫이다: 이 PC 는 논리 코어가 2개([host] logical_cpus)라 50.0% 가 코어 하나를 다 쓴 것이다. cpu_prev = 마지막 측정 바로 앞 측정의 값(연달아 잡혔을 때만). role = 그 프로세스가 프로그램 안에서 맡은 일(명령줄의 종류 표시: renderer = 브라우저의 탭 하나, renderer+extension = 브라우저 확장 프로그램, gpu-process = 그래픽 처리, utility/… = 보조 프로세스, service/… = 그 서비스를 담은 svchost). 없으면 프로그램의 본체이거나 알 수 없다. parent = 그 프로세스를 띄운 프로세스. started_sec_before_mark = 마킹 몇 초 전에 켜졌는지.
+[res] {"window_seconds":150,"samples":16,"commit_pct_last":50,"commit_pct_min":47.5,"commit_pct_max":52.2,"commit_limit_mb":5503,"avail_mb_last":1136,"avail_mb_min":1032,"pages_per_sec_avg":3517.9,"pages_per_sec_max":39057.8,"cpu_measurements":5,"cpu_total_pct_avg":15.8,"cpu_total_pct_max":30.9,"process_detail":{"processes":11,"from_start_events":1,"from_live_lookup":10,"live_lookup":"ok"}}
+[cpu1] {"list":"top_cpu","pid":3648,"name":"msmpeng","cpu_avg":4.9,"cpu_avg_active":4.9,"cpu_max":12.2,"cpu_last":6.5,"cpu_prev":1.6,"measurements":5,"priv_mb_last":272.3,"parent":"services","started_sec_before_mark":250}
+[cpu2] {"list":"top_cpu","pid":4,"name":"system","cpu_avg":1.2,"cpu_avg_active":1.2,"cpu_max":4.1,"cpu_last":0.6,"cpu_prev":0.4,"measurements":5,"priv_mb_last":0,"started_sec_before_mark":255}
+[cpu3] {"list":"top_cpu","pid":3400,"name":"svchost","cpu_avg":0.6,"cpu_avg_active":3.1,"cpu_max":3.1,"cpu_last":null,"cpu_prev":null,"measurements":1,"priv_mb_last":42.4,"parent":"services","started_sec_before_mark":250}
+[cpu4] {"list":"top_cpu","pid":9928,"name":"runtimebroker","cpu_avg":0.5,"cpu_avg_active":0.7,"cpu_max":1,"cpu_last":0.5,"cpu_prev":1,"measurements":4,"priv_mb_last":10.4,"parent":"svchost","started_sec_before_mark":69}
+[cpu5] {"list":"top_cpu","pid":5136,"name":"sihost","cpu_avg":0.3,"cpu_avg_active":0.5,"cpu_max":1,"cpu_last":0.2,"cpu_prev":0.3,"measurements":3,"priv_mb_last":8.3,"parent":"svchost","started_sec_before_mark":247}
+[io1] {"list":"top_io","pid":3648,"name":"msmpeng","io_mbps_avg":7.22,"io_mbps_avg_active":7.22,"io_mbps_max":35.95,"io_mbps_last":0.01,"measurements":5,"parent":"services","started_sec_before_mark":250}
+[io2] {"list":"top_io","pid":3400,"name":"svchost","io_mbps_avg":1.93,"io_mbps_avg_active":9.63,"io_mbps_max":9.63,"io_mbps_last":null,"measurements":1,"parent":"services","started_sec_before_mark":250}
+[io3] {"list":"top_io","pid":4692,"name":"svchost","io_mbps_avg":1.09,"io_mbps_avg_active":5.45,"io_mbps_max":5.45,"io_mbps_last":null,"measurements":1,"parent":"services","started_sec_before_mark":212}
+[mem1] {"list":"top_memory","pid":3648,"name":"MsMpEng","priv_mb_last":272.3,"priv_mb_first":306.2,"priv_mb_delta":-33.9,"seconds":150,"samples":16,"started_in_window":false,"parent":"services","started_sec_before_mark":250}
+[mem2] {"list":"top_memory","pid":8756,"name":"powershell","priv_mb_last":179,"priv_mb_first":179.3,"priv_mb_delta":-0.3,"seconds":150,"samples":16,"started_in_window":false,"parent":"svchost","started_sec_before_mark":200}
+[mem3] {"list":"top_memory","pid":9604,"name":"KakaoTalk","priv_mb_last":128.6,"priv_mb_first":128.5,"priv_mb_delta":0.1,"seconds":150,"samples":16,"started_in_window":false,"parent":"explorer","started_sec_before_mark":180}
+[mem4] {"list":"top_memory","pid":4148,"name":"powershell","priv_mb_last":82.4,"priv_mb_first":81.9,"priv_mb_delta":0.5,"seconds":150,"samples":16,"started_in_window":false,"parent":"svchost","started_sec_before_mark":135}
+[mem5] {"list":"top_memory","pid":6748,"name":"StartMenuExperienceHost","priv_mb_last":73.7,"priv_mb_first":75.9,"priv_mb_delta":-2.2,"seconds":150,"samples":16,"started_in_window":false,"parent":"svchost","started_sec_before_mark":244}
+[disk1] {"list":"disks","name":"0 C:","samples":15,"busy_pct_avg":6,"busy_pct_max":50.1,"busy_ge90_samples":0,"busy_pct_recent":2.6,"latency_ms_recent":0.34,"mbps_recent":5.43,"queue_avg":0.22,"queue_max":2.64,"latency_ms_avg":0.43,"latency_ms_max":1.78,"iops_avg":219.3,"mbps_avg":21.44}
+
+## 최근 60분 추세 (1분 표본, 프로세스가 10분 이상 있어야 행이 생긴다)
+[trend] {"window_minutes":60,"samples":2,"cpu_samples":2,"commit_pct_now":51.81}
+
+## 대상 프로세스에 올라와 있던 비시스템 모듈
+[mod1] {"process":"LabelPrintAgent.exe","name":"LabelPrintAgent.exe","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\LabelPrintAgent.exe","company":"Seorin Systems","microsoft_signed":false,"version":"1.0.0.0"}
+[mod2] {"process":"LabelPrintAgent.exe","name":"hostfxr.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\hostfxr.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod3] {"process":"LabelPrintAgent.exe","name":"hostpolicy.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\hostpolicy.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod4] {"process":"LabelPrintAgent.exe","name":"coreclr.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\coreclr.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod5] {"process":"LabelPrintAgent.exe","name":"System.Private.CoreLib.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Private.CoreLib.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod6] {"process":"LabelPrintAgent.exe","name":"clrjit.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\clrjit.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod7] {"process":"LabelPrintAgent.exe","name":"LabelPrintAgent.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\LabelPrintAgent.dll","company":"Seorin Systems","microsoft_signed":false,"version":"1.0.0.0"}
+[mod8] {"process":"LabelPrintAgent.exe","name":"System.Runtime.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Runtime.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod9] {"process":"LabelPrintAgent.exe","name":"System.Collections.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Collections.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod10] {"process":"LabelPrintAgent.exe","name":"System.Diagnostics.Process.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Diagnostics.Process.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod11] {"process":"LabelPrintAgent.exe","name":"System.ComponentModel.Primitives.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.ComponentModel.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod12] {"process":"LabelPrintAgent.exe","name":"System.Windows.Forms.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Windows.Forms.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod13] {"process":"LabelPrintAgent.exe","name":"System.Windows.Forms.Primitives.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Windows.Forms.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod14] {"process":"LabelPrintAgent.exe","name":"System.Drawing.Primitives.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Drawing.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod15] {"process":"LabelPrintAgent.exe","name":"System.Collections.Specialized.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Collections.Specialized.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod16] {"process":"LabelPrintAgent.exe","name":"System.Text.Encoding.Extensions.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Text.Encoding.Extensions.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod17] {"process":"LabelPrintAgent.exe","name":"System.Console.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Console.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod18] {"process":"LabelPrintAgent.exe","name":"System.Runtime.InteropServices.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Runtime.InteropServices.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod19] {"process":"LabelPrintAgent.exe","name":"System.Linq.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Linq.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod20] {"process":"LabelPrintAgent.exe","name":"System.Threading.Thread.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Threading.Thread.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod21] {"process":"LabelPrintAgent.exe","name":"System.Threading.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Threading.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod22] {"process":"LabelPrintAgent.exe","name":"System.Memory.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Memory.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod23] {"process":"LabelPrintAgent.exe","name":"Microsoft.Win32.Primitives.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\Microsoft.Win32.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod24] {"process":"LabelPrintAgent.exe","name":"System.Drawing.Common.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Drawing.Common.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod25] {"process":"LabelPrintAgent.exe","name":"System.Diagnostics.TraceSource.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Diagnostics.TraceSource.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod26] {"process":"LabelPrintAgent.exe","name":"System.ComponentModel.EventBasedAsync.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.ComponentModel.EventBasedAsync.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod27] {"process":"LabelPrintAgent.exe","name":"Accessibility.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\Accessibility.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod28] {"process":"LabelPrintAgent.exe","name":"Microsoft.Win32.SystemEvents.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\Microsoft.Win32.SystemEvents.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod29] {"process":"LabelPrintAgent.exe","name":"System.Collections.NonGeneric.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.Collections.NonGeneric.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod30] {"process":"LabelPrintAgent.exe","name":"System.ComponentModel.TypeConverter.dll","path":"C:\\Program Files\\Seorin Systems\\LabelPrinter\\System.ComponentModel.TypeConverter.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+
+## 표준 경로 밖 커널 드라이버·파일 시스템 필터
+[drv1] {"name":"CDD"}
+[drv2] {"name":"bindflt","type":"kernel_filter"}
+[drv3] {"name":"UCPD","type":"kernel_filter"}
+[drv4] {"name":"WdFilter","type":"kernel_filter"}
+[drv5] {"name":"applockerfltr","type":"kernel_filter"}
+[drv6] {"name":"storqosflt","type":"kernel_filter"}
+[drv7] {"name":"wcifs","type":"kernel_filter"}
+[drv8] {"name":"CldFlt","type":"kernel_filter"}
+[drv9] {"name":"bfs","type":"kernel_filter"}
+[drv10] {"name":"FileCrypt","type":"kernel_filter"}
+[drv11] {"name":"luafv","type":"kernel_filter"}
+[drv12] {"name":"UnionFS","type":"kernel_filter"}
+[drv13] {"name":"npsvctrig","type":"kernel_filter"}
+[drv14] {"name":"Wof","type":"kernel_filter"}
+[drv15] {"name":"FileInfo","type":"kernel_filter"}
+[filt] {"keyboard_upper":["kbdclass"],"mouse_upper":["mouclass"]}
+
+## 보안 제품
+[sec] {"realtime_av":["Windows Defender"]}
+
+## 최근 설치·변경 (날짜만 알 수 있다)
+[chg1] {"time":"2026-12-04T00:00:00+09:00","kind":"install","subject":"Google Chrome","version":"158.0.8127.108"}
+[chg2] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029","version":"14.52.37029"}
+[chg3] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"LibreOffice 26.8.2.2","version":"26.8.2.2"}
+[chg4] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029","version":"14.52.37029"}
+[chg5] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Edge","version":"157.0.4341.46"}
+[chg6] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Edge WebView2 런타임","version":"157.0.4341.46"}
+
+## 마킹 시점에 실행 중이던 프로세스 (이름×개수)
+[proc] AggregatorHost, backgroundTaskHost×2, BackgroundTransferHost, BlackBox, CloudNoteSync, cmd, conhost×5, CrossDeviceResume, csrss×2, ctfmon, dwm, explorer, fontdrvhost×2, Idle, KakaoTalk, lsass, MediaIndexer, Memory Compression, MoUsoCoreWorker, MpDefenderCoreService, msedgewebview2×6, MsMpEng, NisSrv, OneDrive, OneDrive.Sync.Service, powershell×2, Registry, RuntimeBroker×4, SearchHost, SearchIndexer, SecurityHealthService, SecurityHealthSystray, services, ShellHost, sihost, smartscreen, smss, spoolsv, StartMenuExperienceHost, svchost×85, System, taskhostw×2, TextInputHost, VSSVC, Widgets, WidgetService, wininit, winlogon, wlms, WmiPrvSE×3

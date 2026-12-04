@@ -1,0 +1,66 @@
+{
+  "note": "Verification of the code written on 12/4 between 05h and 06h, after plan wait-2 was started. Written 05:30, jobs wait3-06 and wait3-07 added 05:40-05:55. DEVELOPMENT runs, Windows 11 root, ONE VM at a time. Needs the payload built after 06:15 on 12/4 (collector: waiting_on from the hang report, old live-kernel reports no longer a trigger, foreground in the snapshot; engine: rules H3 and F1, stale reports skipped; executor: nothing_to_fix, weak_evidence). (1) hang-wait-message-report-only: no window watching - does the collector's own reading of the hang report name the partner. (2) loop-wait-recovered: the window answers again before the executor runs - nothing may be ended. (3) video1 hang-wait-process and design1 hang: on the two GPU-partition guests Windows re-reports one old live kernel dump a few minutes after every boot; with the new collector that report must not open a dump, so the dump of the real hang is of kind 'hang' again. (4) video1 web-edge-ext-cpu: 8 processors, nobody names the program - the snapshot must carry foreground.at_mark = msedge and the engine's first candidate must be the browser (app_busy). (5) loop-weak-no-action: no window watching and the window has recovered - a weak diagnosis and an observation that sees nothing; the executor must refuse (weak_evidence) and end nothing. (6) loop-exec-observe-wait-message: the whole loop by one command of the executor (ce-exec loop) - must end like loop-observe-wait-message.",
+  "jobs": [
+    {
+      "id": "wait3-01",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "hang-wait-message-report-only",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait3-02",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-wait-recovered",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait3-06",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-weak-no-action",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait3-07",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "loop-exec-observe-wait-message",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait3-03",
+      "name": "video1",
+      "from": "bundle-video",
+      "case": "hang-wait-process",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    },
+    {
+      "id": "wait3-04",
+      "name": "video1",
+      "from": "bundle-video",
+      "case": "web-edge-ext-cpu",
+      "repeat": true
+    },
+    {
+      "id": "wait3-05",
+      "name": "design1",
+      "from": "bundle-design",
+      "case": "hang",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    }
+  ]
+}
