@@ -1,0 +1,26 @@
+{
+  "note": "12/4 after the owner's decisions of 08h (docs/handoff.md section 7). DEVELOPMENT runs, Windows 11 root, ONE VM at a time. Needs the payload built after the decision-13 work (collector --list-browser-extensions, executor --allow-observe, engine follow_up observe:browser_extensions). (1) web-chrome-tab-crash: the collector marks the tab crash by itself and the user marks a few seconds later - decision 19: there must be TWO dumps, each naming the other in related_marks, the automatic one with incident_role auto_with_user_mark, the user's with user_mark. (2) web-edge-ext-cpu-ask: decision 13 - the executor loop at level 0 with the user's permission reads the browser's extension list and the second diagnosis names the recently installed extension. (3) web-edge-ext-cpu-noask: the same without permission - the observation ends not_allowed and the collector is not called for it.",
+  "jobs": [
+    {
+      "id": "wait6-01",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-chrome-tab-crash",
+      "repeat": true
+    },
+    {
+      "id": "wait6-02",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-edge-ext-cpu-ask",
+      "repeat": true
+    },
+    {
+      "id": "wait6-03",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-edge-ext-cpu-noask",
+      "repeat": true
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "note": "Web-program study, first session (written 2026-12-03 after the owner asked for tests of Chrome and other web programs: 'what real users run into'). DEVELOPMENT runs on the Windows 11 lab root (F:\\pca-vm). One clone, office1 (slow office PC: 2 CPUs, 4 GB) from checkpoint bundle-office, which has Chrome 158, Edge 157 and Firefox 160 (looked at on 2026-12-03). Scenarios web-* and busy-web-mem-pressure (scenarios.json, same date) with package web-pages: local pages, no network. Ordered by priority - the session stops starting jobs when time runs out. Run with -OnlyPlanVms so that the Windows 10 session on the other root is left alone. Questions: does the collector see a tab that dies (Windows writes no event 1000 for it), does the engine name the browser when a page is the cause, and does it keep from naming the browser when the browser is only the victim or simply open. Engine only at first (free); model calls go to budget phase 'supp'.",
+  "jobs": [
+    { "id": "web-01", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-oom" },
+    { "id": "web-02", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-crash" },
+    { "id": "web-03", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-hang" },
+    { "id": "web-04", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-cpu" },
+    { "id": "web-05", "name": "office1", "from": "bundle-office", "case": "busy-web-mem-pressure", "alias": "auto", "decoys": 1 },
+    { "id": "web-06", "name": "office1", "from": "bundle-office", "case": "web-chrome-many-tabs" },
+    { "id": "web-07", "name": "office1", "from": "bundle-office", "case": "web-chrome-open" },
+    { "id": "web-08", "name": "office1", "from": "bundle-office", "case": "web-chrome-browser-crash" },
+    { "id": "web-09", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-oom" },
+    { "id": "web-10", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-crash" },
+    { "id": "web-11", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-leak" },
+    { "id": "web-12", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-crash" },
+    { "id": "web-13", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-hang" },
+    { "id": "web-14", "name": "office1", "from": "bundle-office", "case": "web-chrome-gpu-crash" },
+    { "id": "web-15", "name": "office1", "from": "bundle-office", "case": "web-firefox-browser-crash" },
+    { "id": "web-16", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-cpu" }
+  ]
+}

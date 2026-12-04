@@ -1,0 +1,13 @@
+{
+  "note": "Post-hoc agent comparison, pilot (written 2026-12-03; answer to the 11/20 question 'how does this compare with an AI agent that just looks at the PC?', mentor deck 2026-11-26). Run with lab\\vm\\agent-session.ps1 - PAID, budget phase 'supp'. One clone, dev1 (4 CPUs, 8 GB, Windows 11) from checkpoint bundle-dev. For each job the incident is made first (the collector records it as usual, so the product's own answer to the same incident can be read from the case folder), then the lab folder is removed from the guest and a model with one read-only tool looks at the PC a few minutes later. Chosen to be fair to the agent: half of the incidents leave a record in Windows itself (a crash event, the Defender log), half do not (a load that is over when the agent arrives). DEVELOPMENT data, a pilot: 8 incidents say what kind of difference to expect, not how large it is.",
+  "jobs": [
+    { "id": "ag-01", "name": "dev1", "from": "bundle-dev", "case": "real-npp-column" },
+    { "id": "ag-02", "name": "dev1", "from": "bundle-dev", "case": "cpu-hog", "alias": "auto", "decoys": 1 },
+    { "id": "ag-03", "name": "dev1", "from": "bundle-dev", "case": "web-edge-tab-oom" },
+    { "id": "ag-04", "name": "dev1", "from": "bundle-dev", "case": "mem-pressure", "alias": "auto", "decoys": 1 },
+    { "id": "ag-05", "name": "dev1", "from": "bundle-dev", "case": "real-node-rmsync" },
+    { "id": "ag-06", "name": "dev1", "from": "bundle-dev", "case": "web-edge-tab-cpu" },
+    { "id": "ag-07", "name": "dev1", "from": "bundle-dev", "case": "sys-defender-scan" },
+    { "id": "ag-08", "name": "dev1", "from": "bundle-dev", "case": "idle" }
+  ]
+}

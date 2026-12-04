@@ -140,7 +140,10 @@ if ($job.pre_collector_sec) {
 $collectorLog = Join-Path $out 'collector.log'
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = "$env:SystemRoot\System32\cmd.exe"
-$psi.Arguments = '/c BlackBox.exe > "' + $collectorLog + '" 2>&1'
+# job.collector_args (2026-12-04): switches for the collector, e.g. '--no-hung-windows' in the scenario that shows the
+# follow-up observation (the record has no wait chain, the executor reads it afterwards). Switches only - nothing else.
+$collectorArgs = if ($job.collector_args -and "$($job.collector_args)" -match '^[-a-z ]+$') { "$($job.collector_args)".Trim() + ' ' } else { '' }
+$psi.Arguments = '/c BlackBox.exe ' + $collectorArgs + '> "' + $collectorLog + '" 2>&1'
 $psi.WorkingDirectory = $collectorDir
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
@@ -148,7 +151,7 @@ $psi.CreateNoWindow = $true
 $collector = $null
 $collectorError = $null
 try { $collector = [System.Diagnostics.Process]::Start($psi) } catch { $collectorError = $_.Exception.Message }
-Note 'collector_start' $(if ($collectorError) { "FAILED: $collectorError" } else { 'BlackBox.exe (console edition, elevated)' })
+Note 'collector_start' $(if ($collectorError) { "FAILED: $collectorError" } else { "BlackBox.exe $collectorArgs(console edition, elevated)" })
 # Commands go to the collector as plain ASCII bytes, after one blank line. When the parent's console input encoding is
 # UTF-8, Windows PowerShell sends a byte-order mark down the pipe the moment the process starts; it would be glued to
 # the first command and the collector would not recognize "m slow" (seen 2026-11-12 on the host - the guests so far
@@ -185,15 +188,19 @@ function Write-TaskCfg([string]$exe, [string[]]$lines) {
     [IO.File]::WriteAllLines((Join-Path (Split-Path $exe -Parent) 'task.cfg'), $lines, (New-Object Text.UTF8Encoding($false)))
 }
 $decoys = @()
+$loop = $null
 foreach ($d in @($job.decoys)) {
     if (-not $d -or -not $d.exe) { continue }
     $row = [ordered]@{ id = $d.id; exe = $d.exe; started = $false; alive_at_end = $null; reason = $null }
     if (-not (Test-Path $d.exe)) { $row.reason = 'not installed in the guest'; $decoys += [pscustomobject]$row; continue }
     try {
-        Write-TaskCfg $d.exe @('run=idle 7200', "title=$($d.title)")
+        # the partner of the fault program (job.partner, 2026-12-04) is started here too, with its own task line
+        $isPartner = [bool]($job.partner -and "$($job.partner.id)" -eq "$($d.id)")
+        $runLine = if ($isPartner) { "$($job.partner.run)" } else { 'idle 7200' }
+        Write-TaskCfg $d.exe @("run=$runLine", "title=$($d.title)")
         $dp = Start-Process -FilePath $d.exe -WorkingDirectory (Split-Path $d.exe -Parent) -PassThru -WindowStyle Hidden -ErrorAction Stop
         $row.started = $true; $row['_pid'] = $dp.Id
-        Note 'decoy' "$($d.id) -> $($d.exe)"
+        if ($isPartner) { Note 'partner' "$($d.id) -> $($d.exe) <- $runLine" } else { Note 'decoy' "$($d.id) -> $($d.exe)" }
     } catch { $row.reason = "could not start: $($_.Exception.Message)" }
     $decoys += [pscustomobject]$row
     Start-Sleep -Seconds (Scale 3)
@@ -240,6 +247,14 @@ function Start-RunSpec($spec, [string]$logName) {
 function Stop-Tree($p) {
     if (-not $p) { return }
     try { if (-not $p.HasExited) { & "$env:SystemRoot\System32\taskkill.exe" /PID $p.Id /T /F 2>&1 | Out-Null } } catch { }
+}
+# What the recipe opened outside its own process tree (recipe.stop_also = process names). 2026-12-03: Edge hands the
+# page to a browser process that was already running, so stopping the driver left the tab working on every core and
+# the rest of this script (collecting the result) did not get to run before the host gave up.
+function Stop-RecipeExtras {
+    foreach ($n in @($job.recipe.stop_also | Where-Object { $_ })) {
+        try { Get-Process -Name "$n" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue } catch { }
+    }
 }
 # A GPU clone writes a LiveKernelEvent of its own about 184 s after boot (0x193, in every run). A crash that comes
 # within a few seconds of it is merged into that event's dump and gets no dump of its own (2 of 9 crash runs on GPU
@@ -293,7 +308,7 @@ if ($job.kind -eq 'launch') {
     if (-not (Test-Path $flExe)) { Note 'fault_start' "FAILED: $flExe is not in the guest" }
     else {
         if ($job.fault_app) {
-            Write-TaskCfg $flExe @(("run=" + ($flArgs -join ' ')), "title=$($job.fault_app.title)", "host=$($job.fault_app.host)", "plugin=$($job.fault_app.plugin)")
+            Write-TaskCfg $flExe @(("run=" + ($flArgs -join ' ')), "title=$($job.fault_app.title)", "host=$($job.fault_app.host)", "plugin=$($job.fault_app.plugin)", "partner=$(if ($job.partner) { $job.partner.exe_name })")
             $fp = Start-Process -FilePath $flExe -WorkingDirectory (Split-Path $flExe -Parent) -RedirectStandardOutput $flLog -PassThru
         } else {
             $fp = Start-Process -FilePath $flExe -ArgumentList $flArgs -WorkingDirectory 'C:\lab\faultlab' -RedirectStandardOutput $flLog -PassThru
@@ -327,6 +342,77 @@ if ($job.kind -eq 'launch') {
                 $ok = Send-Collector ("m " + $job.mark.text).Trim()
                 $markSent = (Get-Date).ToString('o')
                 Note 'manual_mark' "'m $($job.mark.text)' sent: $ok, fault still running: $($fault.alive_at_mark) (what a user would do when the PC feels wrong)"
+                if ($job.loop -and $ok) {
+                    # The whole loop inside the guest (job.loop, 2026-12-04): the record of this mark -> the engine's diagnosis
+                    # -> the executor (C:\lab\exec\ce-exec.exe, a separate program from the collector) does the first step at
+                    # the level the scenario gives, checks whether the window answers again and puts things back if not.
+                    $loop = [ordered]@{ level = [int]$job.loop.level; expect = "$($job.loop.expect)"; snapshot = $null; first = $null; observe = $null; second = $null; executor = $null; error = $null; seconds = $null }
+                    $lt0 = Get-Date
+                    try {
+                        $dump = $null
+                        $until = (Get-Date).AddSeconds((Scale 150))
+                        while (-not $dump -and (Get-Date) -lt $until) {
+                            $dump = Get-Dumps | Where-Object { $_.Name -like '*manual*' -and $_.CreationTime -ge $lt0.AddSeconds(-5) } | Select-Object -First 1
+                            if (-not $dump) { Start-Sleep -Seconds 2 }
+                        }
+                        if (-not $dump) { throw 'no dump of the mark appeared' }
+                        Start-Sleep -Seconds 2
+                        $loopDir = Join-Path $out 'loop'
+                        New-Item -ItemType Directory -Force -Path $loopDir | Out-Null
+                        $snapFile = Join-Path $dump.FullName 'engine-snapshot.json'
+                        $diagFile = Join-Path $loopDir 'diagnosis.json'
+                        if (-not (Test-Path 'C:\lab\engine\crash_engine.exe')) { throw 'C:\lab\engine\crash_engine.exe is not in the payload' }
+                        if ("$($job.loop.driver)" -eq 'exec') {
+                            # job.loop.driver = 'exec' (2026-12-04 06h): the executor's own loop command does the whole sequence
+                            # (ce-exec loop: diagnose -> the observation if the diagnosis asks -> diagnose again -> the step -> check).
+                            # The else branch does the same sequence from this script; both leave the same files in loop\.
+                            $allow = @(); if ("$($job.loop.allow_observe)") { $allow = @('--allow-observe', "$($job.loop.allow_observe)") }
+                            & 'C:\lab\exec\ce-exec.exe' loop --snapshot $snapFile --engine 'C:\lab\engine\crash_engine.exe' --collector (Join-Path $collectorDir 'BlackBox.exe') --level $loop.level --out $loopDir @allow | Out-Null
+                            $lj = Join-Path $loopDir 'loop.json'
+                            if (-not (Test-Path $lj)) { throw "ce-exec loop wrote no loop.json (exit code $LASTEXITCODE)" }
+                            $lr = Get-Content $lj -Raw -Encoding UTF8 | ConvertFrom-Json
+                            $loop.driver = 'ce-exec loop'
+                            $loop.snapshot = $dump.Name
+                            $loop.first = $lr.first; $loop.second = $lr.second; $loop.executor = $lr.executor
+                            if ($lr.observe) { $loop.observe = [ordered]@{ requested = @($lr.first.asked); outcome = "$($lr.observe.outcome)"; reason = "$($lr.observe.reason)"; observations = @($lr.observe.observations) } }
+                            Note 'loop_driver' "ce-exec loop -> $($lr.outcome): first $($lr.first.category) (weak evidence: $($lr.first.weak_evidence)), observation $($lr.observe.outcome), second $($lr.second.category), executor $($lr.executor.outcome) / $($lr.executor.verification)"
+                            if ("$($lr.outcome)" -ne 'done') { throw "ce-exec loop ended with $($lr.outcome): $($lr.reason)" }
+                        } else {
+                        & 'C:\lab\engine\crash_engine.exe' diagnose $snapFile --mode auto --json $diagFile | Out-Null
+                        if (-not (Test-Path $diagFile)) { throw "the engine wrote no diagnosis (exit code $LASTEXITCODE)" }
+                        $diag = Get-Content $diagFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                        $loop.snapshot = $dump.Name
+                        $c0 = @($diag.candidates)[0]; $s0 = @($diag.plan.steps)[0]
+                        $loop.first = [ordered]@{ candidate = $c0.label; category = $c0.category; probability = $c0.probability; weak_evidence = $diag.weak_evidence; check = $s0.check_id; automation = $s0.action.automation; execution = $s0.action.execution }
+                        Note 'loop_diagnosis' "first: $($c0.category) $($c0.subject) -> $($s0.action.automation) ($($s0.action.execution)), weak evidence: $($diag.weak_evidence)"
+                        # Follow-up observation (2026-12-04): when the diagnosis asks for one (follow_up.observe) the executor
+                        # does it - read-only, level 0, by the collector's watch mode - and the engine diagnoses again from a
+                        # copy of the snapshot with the observation added. What the executor then does is the second answer.
+                        $wanted = @($diag.follow_up.observe | Where-Object { $_ } | ForEach-Object { "$($_.automation)" })
+                        if ($wanted.Count -gt 0) {
+                            $loop.first.checked = @($diag.follow_up.checked)
+                            & 'C:\lab\exec\ce-exec.exe' observe --diagnosis $diagFile --snapshot $snapFile --collector (Join-Path $collectorDir 'BlackBox.exe') --out $loopDir | Out-Null
+                            $obs = Get-Content (Join-Path $loopDir 'observe.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+                            $loop.observe = [ordered]@{ requested = $wanted; outcome = "$($obs.outcome)"; reason = "$($obs.reason)"; observations = @($obs.observations) }
+                            Note 'loop_observe' "asked: $($wanted -join ', ') -> $($obs.outcome) $(@($obs.observations | ForEach-Object { "$($_.id) $($_.outcome) rows $($_.rows)" }) -join '; ')"
+                            if ($obs.snapshot -and (Test-Path $obs.snapshot)) {
+                                $snapFile = "$($obs.snapshot)"
+                                $diagFile = Join-Path $loopDir 'diagnosis-2.json'
+                                & 'C:\lab\engine\crash_engine.exe' diagnose $snapFile --mode auto --json $diagFile | Out-Null
+                                if (-not (Test-Path $diagFile)) { throw "the engine wrote no second diagnosis (exit code $LASTEXITCODE)" }
+                                $diag = Get-Content $diagFile -Raw -Encoding UTF8 | ConvertFrom-Json
+                                $c0 = @($diag.candidates)[0]; $s0 = @($diag.plan.steps)[0]
+                                $loop.second = [ordered]@{ candidate = $c0.label; category = $c0.category; probability = $c0.probability; weak_evidence = $diag.weak_evidence; check = $s0.check_id; automation = $s0.action.automation; execution = $s0.action.execution }
+                                Note 'loop_diagnosis_2' "after the observation: $($c0.category) $($c0.subject) -> $($s0.action.automation) ($($s0.action.execution)), weak evidence: $($diag.weak_evidence)"
+                            }
+                        }
+                        & 'C:\lab\exec\ce-exec.exe' run --diagnosis $diagFile --snapshot $snapFile --level $loop.level --out $loopDir | Out-Null
+                        $loop.executor = Get-Content (Join-Path $loopDir 'result.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+                        Note 'loop_executor' "outcome $($loop.executor.outcome), verification $($loop.executor.verification) after $($loop.executor.verified_after_sec) s, restored $($loop.executor.restored), engine result $($loop.executor.engine_result)"
+                        }
+                    } catch { $loop.error = "$($_.Exception.Message)"; Note 'loop' "FAILED: $($loop.error)" }
+                    $loop.seconds = [int]((Get-Date) - $lt0).TotalSeconds
+                }
             }
         }
         if (-not $fp.WaitForExit($flTimeout * 1000)) { $fault.timed_out = $true; try { $fp.Kill() } catch { }; Note 'fault_end' 'timed out, stopped' }
@@ -335,7 +421,8 @@ if ($job.kind -eq 'launch') {
     }
 } elseif ($job.kind -eq 'recipe') {
     # A real program run as a person would run it. With "crash" the program is expected to end badly (a documented
-    # bug); with a mark it is the user's own heavy job and the user marks 'slow' while it runs.
+    # bug); with a mark it is the user's own heavy job and the user marks 'slow' while it runs; with "expect_ok" it
+    # is the fixed version doing the job that used to crash, and it has to end normally (checked at the end).
     $recipeRun = Start-RunSpec $job.recipe 'recipe.log'
     if (-not $recipeRun.started_at) { Note 'recipe_start' "FAILED: $($recipeRun.reason)" }
     else {
@@ -350,15 +437,44 @@ if ($job.kind -eq 'launch') {
             $markSent = (Get-Date).ToString('o')
             $marked = $true
             Note 'manual_mark' "'m $($job.mark.text)' sent: $ok, program still running: $($recipeRun.alive_at_mark) (what a user would do when the PC feels wrong)"
+            if ($job.loop -and $ok -and "$($job.loop.driver)" -eq 'exec') {
+                # 2026-12-04 11h: the executor's loop for a recipe scenario too (a browser with an extension, the user's permission
+                # for reading the extension list = job.loop.allow_observe). Same files in loop\ as the fault branch.
+                $loop = [ordered]@{ level = [int]$job.loop.level; expect = "$($job.loop.expect)"; snapshot = $null; first = $null; observe = $null; second = $null; executor = $null; error = $null; seconds = $null; driver = 'ce-exec loop' }
+                $lt0 = Get-Date
+                try {
+                    $dump = $null
+                    $until = (Get-Date).AddSeconds((Scale 150))
+                    while (-not $dump -and (Get-Date) -lt $until) {
+                        $dump = Get-Dumps | Where-Object { $_.Name -like '*manual*' -and $_.CreationTime -ge $lt0.AddSeconds(-5) } | Select-Object -First 1
+                        if (-not $dump) { Start-Sleep -Seconds 2 }
+                    }
+                    if (-not $dump) { throw 'no dump of the mark appeared' }
+                    Start-Sleep -Seconds 2
+                    $loopDir = Join-Path $out 'loop'
+                    New-Item -ItemType Directory -Force -Path $loopDir | Out-Null
+                    $snapFile = Join-Path $dump.FullName 'engine-snapshot.json'
+                    $allow = @(); if ("$($job.loop.allow_observe)") { $allow = @('--allow-observe', "$($job.loop.allow_observe)") }
+                    & 'C:\lab\exec\ce-exec.exe' loop --snapshot $snapFile --engine 'C:\lab\engine\crash_engine.exe' --collector (Join-Path $collectorDir 'BlackBox.exe') --level $loop.level --out $loopDir @allow | Out-Null
+                    $lj = Join-Path $loopDir 'loop.json'
+                    if (-not (Test-Path $lj)) { throw "ce-exec loop wrote no loop.json (exit code $LASTEXITCODE)" }
+                    $lr = Get-Content $lj -Raw -Encoding UTF8 | ConvertFrom-Json
+                    $loop.snapshot = $dump.Name
+                    $loop.first = $lr.first; $loop.second = $lr.second; $loop.executor = $lr.executor
+                    if ($lr.observe) { $loop.observe = [ordered]@{ requested = @($lr.first.asked); outcome = "$($lr.observe.outcome)"; reason = "$($lr.observe.reason)"; observations = @($lr.observe.observations) } }
+                    Note 'loop_driver' "ce-exec loop (allow: '$($job.loop.allow_observe)') -> $($lr.outcome): first $($lr.first.category), observation $($lr.observe.outcome), second $($lr.second.category), executor $($lr.executor.outcome)"
+                } catch { $loop.error = $_.Exception.Message; Note 'loop_error' $loop.error }
+                $loop.seconds = [math]::Round(((Get-Date) - $lt0).TotalSeconds, 1)
+            }
         }
         if ($marked -and $job.recipe.stop_at_end) {
             # the dump takes what comes up to 30 s after the mark; the job is not needed after that
             Start-Sleep -Seconds 45
-            if (-not $rp.HasExited) { Stop-Tree $rp; $recipeRun.stopped_by_us = $true; Note 'recipe_end' 'stopped after the mark (the job was still running)' }
+            if (-not $rp.HasExited) { Stop-Tree $rp; Stop-RecipeExtras; $recipeRun.stopped_by_us = $true; Note 'recipe_end' 'stopped after the mark (the job was still running)' }
             else { $recipeRun.exit_code = $rp.ExitCode; Note 'recipe_end' ("ended by itself, exit code 0x{0:x}" -f $rp.ExitCode) }
         } else {
             $leftMs = [int][math]::Max(1000, ($deadlineR - (Get-Date)).TotalMilliseconds)
-            if (-not $rp.WaitForExit($leftMs)) { $recipeRun.timed_out = $true; Stop-Tree $rp; $recipeRun.stopped_by_us = $true; Note 'recipe_end' 'still running at the time limit, stopped' }
+            if (-not $rp.WaitForExit($leftMs)) { $recipeRun.timed_out = $true; Stop-Tree $rp; Stop-RecipeExtras; $recipeRun.stopped_by_us = $true; Note 'recipe_end' 'still running at the time limit, stopped' }
             else { $recipeRun.exit_code = $rp.ExitCode; Note 'recipe_end' ("exit code 0x{0:x}" -f $rp.ExitCode) }
         }
     }
@@ -428,6 +544,16 @@ if ($fault) {
     if ($fault.wait_for -and -not $fault.active_at) { $problems += "FaultLab never printed $($fault.wait_for): the load did not start, no mark was sent" }
     if ($fault.active_at -and $fault.alive_at_mark -eq $false) { $problems += 'the fault had already ended when the mark was sent' }
 }
+if ($job.loop) {
+    # what the loop scenario expects of the executor: "recovered" (verification) or an outcome such as "level_too_low"
+    $got = if ($loop -and $loop.executor) { @("$($loop.executor.outcome)", "$($loop.executor.verification)") } else { @() }
+    if (-not $loop) { $problems += 'the loop did not run (no mark was sent)' }
+    elseif ($loop.error) { $problems += "the loop failed: $($loop.error)" }
+    elseif ($loop.expect -and $got -notcontains $loop.expect) { $problems += "the loop ended with $($got -join ' / '), expected $($loop.expect)" }
+    if ($loop -and $job.loop.expect_observe -and "$($loop.observe.outcome)" -ne "$($job.loop.expect_observe)") {
+        $problems += "the follow-up observation ended with '$($loop.observe.outcome)', expected $($job.loop.expect_observe)"
+    }
+}
 if ($job.kind -eq 'recipe') {
     if (-not $recipeRun -or -not $recipeRun.started_at) { $problems += "the program did not start: $($recipeRun.reason)" }
     else {
@@ -437,6 +563,21 @@ if ($job.kind -eq 'recipe') {
             if ($recipeRun.timed_out) { $problems += 'the program was still running at the time limit: the bug did not show' }
             elseif ($failExit -contains [int]$recipeRun.exit_code) { $problems += "the program ended with exit code $($recipeRun.exit_code): the bug did not show (see recipe.log)" }
         }
+        if ($job.recipe.expect_ok) {
+            # The FIXED version of a program with a known bug, doing the same job (scenarios 'fixed-*', added 2026-11-17).
+            # The run is good when the program ends by itself with an ordinary exit code (recipe.ok_exit, default 0)
+            # and Windows records no crash of it. recipe.program = the process to watch when the recipe starts it
+            # through something else (cmd.exe, a driver script).
+            $okExit = @(0)
+            if ($job.recipe.ok_exit) { $okExit = @($job.recipe.ok_exit | ForEach-Object { [int]$_ }) }
+            if ($recipeRun.timed_out) { $problems += 'the program was still running at the time limit: it did not finish the job' }
+            elseif ($okExit -notcontains [int]$recipeRun.exit_code) { $problems += ("the program ended with exit code 0x{0:x}: with the fix it should end normally (see recipe.log)" -f [int]$recipeRun.exit_code) }
+            $watch = $(if ($job.recipe.program) { "$($job.recipe.program)" } else { Split-Path "$($recipeRun.exe)" -Leaf })
+            $own = @(Get-CrashEvents $t0 | Where-Object { "$($_.app)" -eq $watch })
+            if ($own.Count) { $problems += "Windows recorded a crash of ${watch} (event $(@($own | ForEach-Object { $_.id }) -join ', ')): the fix does not hold here" }
+            $bad = @($dumps | Where-Object { "$($_.kind)" -like 'crash*' -or "$($_.kind)" -like 'hang*' })
+            if ($bad.Count -and -not $own.Count) { $warnings += "a crash or hang dump was written during the check ($(@($bad | ForEach-Object { $_.name }) -join ', ')) although no crash of $watch was recorded: look at it by hand" }
+        }
         if ($job.mark -and $recipeRun.alive_at_mark -eq $false) { $problems += 'the program had already ended when the mark was sent' }
     }
 }
@@ -445,7 +586,11 @@ if ($job.workload) {
     elseif ($workload.alive_at_end -eq $false) { $warnings += "the user's job had ended before the case ended (exit code $($workload.exit_code))" }
 }
 foreach ($o in $opened) { if (-not $o.ok) { $warnings += "background program '$($o.id)' was not running: $($o.reason)" } }
-foreach ($d in $decoys) { if (-not $d.started -or $d.alive_at_end -eq $false) { $warnings += "decoy '$($d.id)' was not running through the case: $($d.reason)" } }
+foreach ($d in $decoys) {
+    # the partner that the executor ended (loop cases) is the remedy at work, not a program that failed to stay up
+    if ($job.partner -and "$($job.partner.id)" -eq "$($d.id)" -and $loop -and $loop.executor -and @($loop.executor.stopped).Count) { continue }
+    if (-not $d.started -or $d.alive_at_end -eq $false) { $warnings += "decoy '$($d.id)' was not running through the case: $($d.reason)" }
+}
 $result = [ordered]@{
     schema = 2
     scenario = $job.scenario; kind = $job.kind
@@ -459,7 +604,7 @@ $result = [ordered]@{
         elevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     }
     collector = [ordered]@{ alive_after_warmup = $collectorAliveAfterWarmup; exit_code = $collectorExit; start_error = $collectorError }
-    fault = $fault; manual_mark_at = $markSent
+    fault = $fault; manual_mark_at = $markSent; loop = $loop
     opened = & $strip $opened
     decoys = @($decoys | ForEach-Object { $_ | Select-Object -Property * -ExcludeProperty _pid })
     fault_app = $(if ($job.fault_app) { Split-Path "$($job.fault_app.exe)" -Leaf } else { $null })

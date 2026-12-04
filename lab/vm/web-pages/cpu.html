@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>오늘의 뉴스</title>
+<!-- Lab page (2026-12-03): after ?start= seconds (default 8) this tab starts one worker per CPU core (or ?workers=N) and
+     each worker computes without pause, like a page with a hidden heavy script. The page itself stays usable. No network. -->
+<body style="font-family:sans-serif">
+<h3>오늘의 뉴스</h3><p>기사를 읽는 동안…</p><p id="s">-</p>
+<script>
+const q = new URLSearchParams(location.search);
+const start = +(q.get('start') || 8), workers = +(q.get('workers') || navigator.hardwareConcurrency || 2);
+const src = 'onmessage=()=>{let x=0;for(;;){for(let i=0;i<5e7;i++)x=(x+Math.sqrt(i))%1e9;postMessage(x)}}';
+setTimeout(() => {
+  const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  for (let i = 0; i < workers; i++) { const w = new Worker(url); w.onmessage = () => {}; w.postMessage(1); }
+  document.getElementById('s').textContent = workers + ' workers';
+}, start * 1000);
+</script>

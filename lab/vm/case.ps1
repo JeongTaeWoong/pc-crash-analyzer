@@ -115,13 +115,14 @@ try {
     Write-Host "copying the collector and the test program into the guest..."
     Invoke-Command -Session $session -ScriptBlock {
         New-Item -ItemType Directory -Force -Path 'C:\lab\case' | Out-Null
-        foreach ($d in 'C:\lab\collector', 'C:\lab\faultlab', 'C:\lab\case\out') { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
+        foreach ($d in 'C:\lab\collector', 'C:\lab\faultlab', 'C:\lab\engine', 'C:\lab\exec', 'C:\lab\case\out') { if (Test-Path $d) { Remove-Item -Recurse -Force $d } }
     }
     Copy-Item -ToSession $session -Path $payload -Destination 'C:\lab\case\payload.zip' -Force
     Invoke-Command -Session $session -ScriptBlock { Expand-Archive -Path 'C:\lab\case\payload.zip' -DestinationPath 'C:\lab' -Force; Remove-Item 'C:\lab\case\payload.zip' -Force }
 
     # alias programs: picked at random (recorded in scenario.json), installed under Program Files like any program
     $faultAlias = $null
+    $partnerAlias = $null
     $decoyAliases = @()
     if ($useAlias) {
         $pool = @($aliasPool | Sort-Object { Get-Random })
@@ -129,6 +130,10 @@ try {
             $faultAlias = if ($Alias -eq 'auto') { $pool[0] } else { $aliasPool | Where-Object { $_.id -eq $Alias } | Select-Object -First 1 }
         }
         $decoyAliases = @($pool | Where-Object { -not $faultAlias -or $_.id -ne $faultAlias.id } | Select-Object -First $Decoys)
+        # A scenario with a "partner" (2026-12-04): the program the fault program WAITS FOR. It is the first of the other
+        # alias programs - installed and started like a decoy, but with the scenario's own task line (run=hold ...).
+        # In such a case the program that stops responding is the victim and the partner is the answer.
+        if ($def.partner -and $faultAlias -and $decoyAliases.Count) { $partnerAlias = $decoyAliases[0] }
         foreach ($a in @($faultAlias) + $decoyAliases) {
             if (-not $a) { continue }
             $guestDir = 'C:\Program Files\' + ($a.dir -replace '/', [string][char]92)
@@ -152,6 +157,7 @@ try {
             Remove-Item "C:\lab\case\pkg-$id.zip" -Force
         }
     }
+    if ($def.partner -and -not $partnerAlias) { throw "Scenario '$Scenario' has a partner program: run it with -Alias and -Decoys 1 or more." }
     function Get-AliasJob($a) {
         $guestDir = 'C:\Program Files\' + ($a.dir -replace '/', [string][char]92)
         return [ordered]@{ id = $a.id; exe = (Join-Path $guestDir "$($a.exe).exe"); title = $a.title; host = $a.host; plugin = $a.plugin }
@@ -170,6 +176,9 @@ try {
         launch = @(); fault = $null; mark = $def.mark
         fault_app = $(if ($faultAlias) { Get-AliasJob $faultAlias } else { $null })
         decoys = @($decoyAliases | ForEach-Object { Get-AliasJob $_ })
+        partner = $(if ($partnerAlias) { [ordered]@{ id = $partnerAlias.id; exe_name = $partnerAlias.exe; run = "$($def.partner.run)" } } else { $null })
+        loop = $def.loop
+        collector_args = $(if ($def.collector_args) { "$($def.collector_args)" } else { $null })
     }
     $installed = @()
     $rec = Join-Path (Get-CloneDir $cfg $Name) 'installed.json'
@@ -253,6 +262,7 @@ try {
     if ($faultAlias -and $truth) {
         $truth = $def.truth | ConvertTo-Json -Depth 5 | ConvertFrom-Json
         $map = @{ 'FaultLab.exe' = "$($faultAlias.exe).exe"; 'FaultPlugin.dll' = "$($faultAlias.plugin)"; 'FaultHost.exe' = "$($faultAlias.host)" }
+        if ($partnerAlias) { $map['PartnerApp.exe'] = "$($partnerAlias.exe).exe" }
         foreach ($p in $truth.PSObject.Properties) { if ($p.Value -is [string]) { foreach ($k in $map.Keys) { $p.Value = $p.Value.Replace($k, $map[$k]) } } }
     }
     # the host's own load during the case (shots\host-load.csv, one line every 30 s): a case made while the PC was
@@ -280,7 +290,8 @@ try {
         truth = $truth; confidence = $(if ($def.confidence) { "$($def.confidence)" } else { 'injected' })
         packages = @($def.packages | Where-Object { $_ }); recipe = $def.recipe; workload = $def.workload
         alias = $(if ($faultAlias) { [ordered]@{ id = $faultAlias.id; exe = "$($faultAlias.exe).exe"; vendor = $faultAlias.vendor; product = $faultAlias.product; host = $faultAlias.host; plugin = $faultAlias.plugin } } else { $null })
-        decoys = @($decoyAliases | ForEach-Object { "$($_.exe).exe" })
+        decoys = @($decoyAliases | Where-Object { -not $partnerAlias -or $_.id -ne $partnerAlias.id } | ForEach-Object { "$($_.exe).exe" })
+        partner = $(if ($partnerAlias) { "$($partnerAlias.exe).exe" } else { $null })
         usable = [bool]($result -and $result.ok -and -not $run.TimedOut)
         clone = $Name; checkpoint = $From; profile = $profileName; cpus = $vm.ProcessorCount; memory_gb = [math]::Round($vm.MemoryStartup / 1GB, 1)
         cpu_cap_percent = $cpuCap; disk_iops_limit = $diskIops; slow_factor = $slow

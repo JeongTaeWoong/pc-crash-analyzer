@@ -16,7 +16,8 @@ param(
     [switch]$Status,
     [switch]$Create,
     [string]$Iso,
-    [switch]$Open,                         # start the unsealed base VM (if off) and open its window
+    [string]$AnswerIso,                    # with -Create: a second DVD that holds autounattend.xml (lab\vm\unattend.ps1) - Setup then runs by itself
+    [switch]$Open,                      # start the unsealed base VM (if off) and open its window
     [switch]$EditSession,                  # with -Open: show the connection settings dialog
     [switch]$Prepare,                      # before -Seal: guest settings every clone inherits (needs guest.ps1 -SetCredential)
     [switch]$NoAutoLogon,                  # with -Prepare: do not set automatic logon
@@ -56,6 +57,7 @@ if ($Create) {
     Assert-NoLabSession
     if (-not $Iso) { throw 'Give the Windows ISO: -Iso "path\to\file.iso"' }
     if (-not (Test-Path $Iso)) { throw "ISO not found: $Iso" }
+    if ($AnswerIso -and -not (Test-Path $AnswerIso)) { throw "Answer ISO not found: $AnswerIso" }
     if (Test-Path $disk) { throw "A base disk already exists: $disk  (see -Status; -Discard removes an unsealed base)" }
     if (Get-VM -Name $baseVm -ErrorAction SilentlyContinue) { throw "A VM named $baseVm already exists." }
     if (Test-Path $baseDir) { throw "Folder already exists: $baseDir" }
@@ -64,6 +66,7 @@ if ($Create) {
         New-VHD -Path $disk -SizeBytes ([int64]$cfg.disk_gb * 1GB) -Dynamic | Out-Null
         New-LabVm $cfg $baseVm $disk $baseDir | Out-Null
         $dvd = Add-VMDvdDrive -VMName $baseVm -Path (Resolve-Path $Iso).Path -Passthru
+        if ($AnswerIso) { Add-VMDvdDrive -VMName $baseVm -Path (Resolve-Path $AnswerIso).Path }
         Set-VMFirmware -VMName $baseVm -FirstBootDevice $dvd
         Start-VM -Name $baseVm
     } catch {
@@ -81,7 +84,8 @@ if ($Create) {
     $sent = 0
     try { for ($i = 0; $i -lt 16; $i++) { if ((Send-VmKey $baseVm 13) -eq 0) { $sent++ }; Start-Sleep -Milliseconds 500 } } catch { Write-Host "Could not press the key for you ($($_.Exception.Message))." }
     if ($sent) { Write-Host "Pressed Enter $sent times during the first 8 s so the VM boots from the ISO." }
-    Write-Host 'In the VM window: install Windows (steps in lab\README.md). If it shows a boot failure instead of Windows Setup: menu Action > Reset, then press a key at once.'
+    if ($AnswerIso) { Write-Host 'An answer ISO is attached: Setup should run by itself to the desktop of the lab account (watch it with screen.ps1 or the VM window).' }
+    else { Write-Host 'In the VM window: install Windows (steps in lab\README.md). If it shows a boot failure instead of Windows Setup: menu Action > Reset, then press a key at once.' }
     Write-Host 'When Windows is installed and prepared, run:  lab\vm\base.ps1 -Seal'
     if (-not $NoConnect) { Start-Process vmconnect.exe -ArgumentList 'localhost', $baseVm }
     exit 0

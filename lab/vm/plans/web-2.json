@@ -1,0 +1,19 @@
+{
+  "note": "Web-program study, second session (written 2026-12-03 noon, after reading web-1). DEVELOPMENT runs, Windows 11 root, clone office1 from bundle-office. What changed since web-1 and is tried here: (1) the lab job now runs at Normal priority (VmLib Invoke-GuestDesktop -Priority 4; until then everything the lab started ran BELOW normal); (2) the collector raises its own priority class to AboveNormal, writes top_memory_by_name and host.logical_cpus (payload rebuilt 12/3); (3) the driver opens the problem tab last, counts only exception-class exit codes, and accepts Firefox's terms with a policy file so that the address bar can be typed into. First the four web cases that failed in web-1 (chrome-tab-oom: tab order; firefox-tab-crash and firefox-browser-crash: welcome box; edge-tab-cpu: the collector starved), then three web cases whose record should now carry the new fields (many-tabs, tab-hang, firefox-tab-hang), then five ordinary cases as a check that the priority change did not break what worked (cpu-hog, mem-pressure, hang, crash-plugin with alias, idle). Engine only at first; model calls go to budget phase 'supp'.",
+  "jobs": [
+    { "id": "web2-01", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-cpu" },
+    { "id": "web2-02", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-oom" },
+    { "id": "web2-03", "name": "office1", "from": "bundle-office", "case": "web-chrome-many-tabs" },
+    { "id": "web2-04", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-hang" },
+    { "id": "web2-05", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-crash" },
+    { "id": "web2-06", "name": "office1", "from": "bundle-office", "case": "web-firefox-browser-crash" },
+    { "id": "web2-07", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-hang" },
+    { "id": "web2-08", "name": "office1", "from": "bundle-office", "case": "cpu-hog", "alias": "auto", "decoys": 1 },
+    { "id": "web2-09", "name": "office1", "from": "bundle-office", "case": "mem-pressure", "alias": "auto", "decoys": 1 },
+    { "id": "web2-10", "name": "office1", "from": "bundle-office", "case": "hang", "alias": "auto", "decoys": 1 },
+    { "id": "web2-11", "name": "office1", "from": "bundle-office", "case": "crash-plugin", "alias": "auto", "decoys": 1 },
+    { "id": "web2-12", "name": "office1", "from": "bundle-office", "case": "idle" },
+    { "id": "web2-13", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-cpu" },
+    { "id": "web2-14", "name": "office1", "from": "bundle-office", "case": "web-chrome-open" }
+  ]
+}

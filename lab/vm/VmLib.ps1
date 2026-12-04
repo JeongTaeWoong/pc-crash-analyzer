@@ -205,10 +205,18 @@ function Remove-LabVmGpu([string]$vmName) {
 # session of the logged-on user: this registers a one-off scheduled task for that user (interactive, highest privileges =
 # elevated without a UAC prompt, because the lab account is an administrator), starts it and waits for it to finish.
 # Returns an object: ExitCode (null = timed out), Log (text the script wrote), TimedOut.
-function Invoke-GuestDesktop($session, [string]$scriptText, [int]$timeoutSec = 900) {
+#
+# $taskPriority (added 2026-12-03): a scheduled task runs at task priority 7 unless told otherwise, and Windows gives such
+# a process the priority class BELOW_NORMAL - which its children inherit. So until 2026-12-03 everything the lab started
+# in a guest (the collector, the fault program, the programs of -Open) ran BELOW normal, while a browser's renderer sets
+# its own class (Normal). Found with the web cases: a tab that computed on every core starved the collector for minutes
+# and no dump was written (Edge, two runs), which would not happen like that on a person's PC, where the collector is
+# started from a shortcut at Normal. 4 = Normal (task priorities 4-6 map to NORMAL_PRIORITY_CLASS). Pass 7 to repeat a
+# case under the old condition.
+function Invoke-GuestDesktop($session, [string]$scriptText, [int]$timeoutSec = 900, [int]$taskPriority = 4) {
     $id = [Guid]::NewGuid().ToString('N').Substring(0, 12)
-    Invoke-Command -Session $session -ArgumentList $id, $scriptText -ScriptBlock {
-        param($id, $scriptText)
+    Invoke-Command -Session $session -ArgumentList $id, $scriptText, $taskPriority -ScriptBlock {
+        param($id, $scriptText, $taskPriority)
         $dir = 'C:\lab\jobs'
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
         $job = Join-Path $dir "$id.ps1"; $wrap = Join-Path $dir "$id.wrap.ps1"; $log = Join-Path $dir "$id.log"; $done = Join-Path $dir "$id.done"
@@ -223,7 +231,7 @@ catch { "ERROR: `$(`$_.Exception.Message)" | Out-File -FilePath '$log' -Encoding
         [IO.File]::WriteAllText($wrap, $w, (New-Object Text.UTF8Encoding($true)))
         $a = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$wrap`""
         $p = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
-        $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 6)
+        $s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 6) -Priority $taskPriority
         Register-ScheduledTask -TaskName "pca-job-$id" -Action $a -Principal $p -Settings $s -Force | Out-Null
         Start-ScheduledTask -TaskName "pca-job-$id"
     }

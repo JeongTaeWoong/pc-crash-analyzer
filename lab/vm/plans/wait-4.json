@@ -1,0 +1,42 @@
+{
+  "note": "Verification of the collector's third automatic sign for browser crashes, written 12/4 06:15-06:20 (CrashExitCodes: a process of a measured browser ends with a crash exit code). DEVELOPMENT runs, Windows 11 root, ONE VM at a time. Needs the payload built after 06:20 on 12/4. (1) web-chrome-tab-crash-auto and (3) web-firefox-tab-crash-auto again: the exit code and the report file are two signs of one crash - there must be ONE dump with the other sign joined to it, not two (written before the run as 'the exit code comes first'; the run showed either may come first: Chrome report first by 13 ms, Edge out-of-memory tab report first by 5 s, Firefox exit code first by 1 s). (2) web-edge-tab-oom-auto: a tab that dies of memory exhaustion, nobody marks - is there an automatic dump at all (whether such a tab leaves a report file was never measured). (4) web-chrome-open again, the control: Chrome is used and closed normally and the user marks 'slow' - there must be no automatic dump next to the manual one. The Whale cases (web-whale-tab-crash-auto, web-whale-tab-oom-auto) are not in this plan: Whale is in no checkpoint and is installed into clone try1 for the run (lab/README.md). (5) hang-wait-message-report-only again (added 06:46): the snapshot's event rows now carry the type name of the Windows report (events[].wer_event_type, e.g. AppHangXProcB1) - a record made by the collector itself is needed to ask the small model again (it read waiting_on and still ranked the hung program first, 0 of 3). RESULT 07:00-07:20: jobs 1-4 done, job 5 FAILED before the guest started - the job had no alias/decoys and this scenario has a partner program (added below afterwards; the case was run in plans/wait-5.json).",
+  "jobs": [
+    {
+      "id": "wait4-01",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-chrome-tab-crash-auto",
+      "repeat": true
+    },
+    {
+      "id": "wait4-02",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-edge-tab-oom-auto",
+      "repeat": true
+    },
+    {
+      "id": "wait4-03",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-firefox-tab-crash-auto",
+      "repeat": true
+    },
+    {
+      "id": "wait4-04",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "web-chrome-open",
+      "repeat": true
+    },
+    {
+      "id": "wait4-05",
+      "name": "office1",
+      "from": "bundle-office",
+      "case": "hang-wait-message-report-only",
+      "alias": "auto",
+      "decoys": 2,
+      "repeat": true
+    }
+  ]
+}

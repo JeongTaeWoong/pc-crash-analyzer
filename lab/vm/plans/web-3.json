@@ -1,0 +1,9 @@
+{
+  "note": "Web-program study, third (short) session, written 2026-12-03 13:15 while web-2 was running. DEVELOPMENT runs, Windows 11 root, clone office1 from bundle-office, one VM. Purpose: (1) the collector now writes modules[].signer (the signer name of the embedded Authenticode signature; ModuleSigner.cs) - check in real records that Edge's ffmpeg.dll, which has no version information, carries the same signer as msedge.exe, and see what Firefox's vendor-less DLLs (marshal.dll, Microsoft.UI.*.dll) carry; (2) web-edge-tab-cpu once more: in web-2 the record was written (collector at AboveNormal) but the lab could not fetch it because the tab kept every core busy after the driver stopped - the scenario now has stop_also. Rebuild the payload first (payload.ps1 -Force). Engine only; model calls, if any, go to budget phase 'supp'.",
+  "jobs": [
+    { "id": "web3-01", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-oom" },
+    { "id": "web3-02", "name": "office1", "from": "bundle-office", "case": "web-firefox-tab-crash" },
+    { "id": "web3-03", "name": "office1", "from": "bundle-office", "case": "web-chrome-tab-crash" },
+    { "id": "web3-04", "name": "office1", "from": "bundle-office", "case": "web-edge-tab-cpu" }
+  ]
+}

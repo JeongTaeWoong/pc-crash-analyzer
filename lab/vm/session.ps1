@@ -24,6 +24,8 @@ param(
     [double]$Hours = 0,
     [int]$MinMinutes = 25,
     [switch]$DryRun,
+    [switch]$OnlyPlanVms,                  # at the end turn off only the clones this plan names (added 2026-12-03: two sessions on two
+                                           # VM roots ran side by side - without this, the one that ends first turns the other's clone off mid-case)
     [string]$Root
 )
 . (Join-Path $PSScriptRoot 'VmLib.ps1')
@@ -224,8 +226,10 @@ try {
         }
     }
 } finally {
-    # leave nothing running, whatever happened
+    # leave nothing running, whatever happened (with -OnlyPlanVms: nothing of this plan)
+    $planVms = @($jobs | ForEach-Object { try { Get-CloneVmName $cfg $_.name } catch { } } | Select-Object -Unique)
     foreach ($v in Get-LabVms $cfg) {
+        if ($OnlyPlanVms -and $planVms -notcontains $v.Name) { continue }
         $s = Get-FreshState $v.Name
         if ($s -and $s -ne 'Off') {
             try { Stop-VM -Name $v.Name -Force -ErrorAction Stop } catch { }

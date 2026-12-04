@@ -1,0 +1,20 @@
+{
+  "note": "Windows 10 re-run, first session (written 2026-12-03; answer to 'is the result independent of the environment?' - mentor deck 2026-11-26, slide 5). DEVELOPMENT runs. Run with -Root F:\\pca-vm10 (base: Windows 10 Enterprise 22H2 evaluation, build 19045, installed with lab\\vm\\unattend.ps1). One clone 'w10a' (standard: 4 CPUs, 8 GB), made by hand with clone.ps1 -New w10a, which takes the checkpoint 'clean'. No bundle: the bundles install with winget, and whether this Windows 10 image has winget was not checked when this was written - so no program is left open (-Open) in these runs, unlike most Windows 11 runs. Scenarios are a subset that needs no installed program: injected faults, real-program bugs from packages, one idle run and one fixed version. Ordered by priority: the session stops starting jobs when time runs out. Compare with the Windows 11 development runs of the same scenarios using the engine only (free); model calls need a quote and approval first.",
+  "jobs": [
+    { "id": "w10-01", "name": "w10a", "from": "clean", "case": "idle" },
+    { "id": "w10-02", "name": "w10a", "from": "clean", "case": "crash-plugin" },
+    { "id": "w10-03", "name": "w10a", "from": "clean", "case": "real-godot-obj" },
+    { "id": "w10-04", "name": "w10a", "from": "clean", "case": "real-godot-svg" },
+    { "id": "w10-05", "name": "w10a", "from": "clean", "case": "hang" },
+    { "id": "w10-06", "name": "w10a", "from": "clean", "case": "mem-pressure" },
+    { "id": "w10-07", "name": "w10a", "from": "clean", "case": "real-node-rmsync" },
+    { "id": "w10-08", "name": "w10a", "from": "clean", "case": "real-python-setlocale" },
+    { "id": "w10-09", "name": "w10a", "from": "clean", "case": "cpu-hog" },
+    { "id": "w10-10", "name": "w10a", "from": "clean", "case": "disk-hog" },
+    { "id": "w10-11", "name": "w10a", "from": "clean", "case": "real-npp-column" },
+    { "id": "w10-12", "name": "w10a", "from": "clean", "case": "crash-dotnet" },
+    { "id": "w10-13", "name": "w10a", "from": "clean", "case": "real-ahk-alttab" },
+    { "id": "w10-14", "name": "w10a", "from": "clean", "case": "real-git-maintenance" },
+    { "id": "w10-15", "name": "w10a", "from": "clean", "case": "fixed-godot-svg" }
+  ]
+}

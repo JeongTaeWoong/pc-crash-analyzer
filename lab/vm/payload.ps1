@@ -16,7 +16,7 @@ $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $dir = Join-Path $cfg.root 'payload'
 $zip = Join-Path $dir 'case-payload.zip'
 $info = Join-Path $dir 'payload.json'
-$srcDirs = @((Join-Path $repo 'collector\BlackBox'), (Join-Path $repo 'collector\experiments\FaultLab'))
+$srcDirs = @((Join-Path $repo 'collector\BlackBox'), (Join-Path $repo 'collector\experiments\FaultLab'), (Join-Path $repo 'executor\CeExec'))
 $newest = (@(Get-ChildItem $srcDirs -Recurse -File -Include *.cs, *.csproj, *.c | Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' }) + @(Get-Item (Join-Path $PSScriptRoot 'aliases.json')) | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
 $aliasIds = @((Get-Content (Join-Path $PSScriptRoot 'aliases.json') -Raw -Encoding UTF8 | ConvertFrom-Json).aliases | ForEach-Object { $_.id })
 $aliasesReady = -not @($aliasIds | Where-Object { $z = Join-Path (Join-Path $dir 'aliases') "$_.zip"; -not (Test-Path $z) -or (Get-Item $z).LastWriteTime -le $newest }).Count
@@ -32,6 +32,23 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish (collector) failed: $LASTEXITCO
 Write-Host 'publishing FaultLab...'
 & dotnet publish (Join-Path $repo 'collector\experiments\FaultLab\FaultLab.csproj') -c Release -r win-x64 --self-contained true -o (Join-Path $stage 'faultlab') -p:PublishSingleFile=false -p:DebugType=none --nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish (FaultLab) failed: $LASTEXITCODE" }
+# The engine and the executor, for scenarios that run the whole loop inside the guest (scenarios.json "loop", 2026-12-04):
+#   engine\  crash_engine.exe from engine\build-static (statically linked - a guest has no VC++ runtime). Build it with
+#            cmake -S engine -B engine\build-static -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded ; cmake --build engine\build-static --config Release --target crash_engine
+#            It is NOT rebuilt here: after an engine change build it again before the payload.
+#   exec\    executor\CeExec (ce-exec), self-contained. It is a separate program from the collector: the collector only reads.
+$engStatic = Join-Path $repo 'engine\build-static\Release\crash_engine.exe'
+$engineInfo = $null
+if (Test-Path $engStatic) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $stage 'engine') | Out-Null
+    Copy-Item $engStatic (Join-Path $stage 'engine')
+    $engineInfo = "static build of $((Get-Item $engStatic).LastWriteTime.ToString('yyyy-MM-dd HH:mm'))"
+    $newestEngineSrc = (Get-ChildItem (Join-Path $repo 'engine\src'), (Join-Path $repo 'engine\include') -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+    if ($newestEngineSrc -gt (Get-Item $engStatic).LastWriteTime) { Write-Host 'WARNING: engine\build-static is OLDER than the engine sources - loop scenarios would run an old engine. Rebuild it first.'; $engineInfo += ' (OLDER than the sources)' }
+} else { Write-Host 'engine\build-static\Release\crash_engine.exe is not built: loop scenarios will report that.' }
+Write-Host 'publishing the executor (ce-exec)...'
+& dotnet publish (Join-Path $repo 'executor\CeExec\CeExec.csproj') -c Release -r win-x64 --self-contained true -o (Join-Path $stage 'exec') -p:PublishSingleFile=false -p:DebugType=none --nologo -v q
+if ($LASTEXITCODE -ne 0) { throw "dotnet publish (executor) failed: $LASTEXITCODE" }
 $plugin = Join-Path $repo 'collector\experiments\FaultLab\plugin\build\Release'
 $hasPlugin = $false
 $pluginRuntime = $null
