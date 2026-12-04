@@ -39,7 +39,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", required=True)
     ap.add_argument("--replay", default=None, help="folder with rebuilt snapshots for dumps made before resource_recent existed")
-    ap.add_argument("--condition", required=True, choices=["A0", "A2", "A3", "A4"])
+    ap.add_argument("--condition", required=True, choices=["A0", "A2", "A2c", "A3", "A4"])   # A2c: 2026-12-04, eval/raw_compact.py
     ap.add_argument("--model", required=True, choices=sorted(PRICES))
     ap.add_argument("--effort", default=None, choices=["low", "medium", "high", "xhigh", "max"], help="omit = the model's default")
     ap.add_argument("--reps", type=int, default=1)

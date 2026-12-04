@@ -123,6 +123,8 @@ def user_message(condition: str, case, bundle: str = "b3") -> tuple[str, set[str
         return case.input_a0(), None
     if condition == "A2":
         return "이 PC에서 수집한 원시 기록입니다. 원인을 찾아 주세요.\n\n" + case.input_a2(), None
+    if condition == "A2c":   # 2026-12-04, after the test run (not pre-registered): the same raw dump, written losslessly shorter
+        return "이 PC에서 수집한 원시 기록입니다. 원인을 찾아 주세요.\n\n" + case.input_a2c(), None
     if condition in ("A3", "A4"):
         text, ids = case.bundle(with_engine=(condition == "A4"), version=bundle)
         return "이 PC에서 수집해 정리한 자료입니다. 원인을 찾아 주세요.\n\n" + text, ids

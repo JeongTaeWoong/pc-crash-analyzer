@@ -78,6 +78,14 @@ SCENARIOS = json.loads((REPO / "lab" / "vm" / "scenarios.json").read_text(encodi
 
 # What a user would type into a chat today. One fixed sentence per symptom; it names no program
 # (a user who cannot read logs does not know which program is the cause).
+# A2c (2026-12-04): how to read the lossless short form of the raw dump (eval/raw_compact.py). Nothing in it judges the data.
+A2C_GUIDE = """아래는 수집기가 마킹 전 5분~후 30초 동안 모은 원시 기록(events.json)과 마킹 시점의 상태 조회(snapshot.json)를, 값을 하나도 빼지 않고 짧게 다시 적은 것입니다. 읽는 법:
+- {"~cols":[열 이름…],"~rows":[[값…],…]} 은 표입니다. 각 행은 열 순서대로 값을 적었고, "~-" 는 그 행에 그 칸이 없다는 뜻입니다.
+- "@-35.2" 같은 시각은 마킹 시각(~mark)으로부터의 초입니다(음수 = 마킹 전).
+- "$3\\파일.dll" 의 "$3" 은 ~folders 사전에 적힌 폴더입니다.
+- events 는 "출처:이벤트 이름" 별로 묶었습니다. "~flat" 은 그 묶음의 행들이고, "~flat_by":["pid","proc"] 와 "~sets":[[pid, 이름, 행들],…] 는 한 프로세스의 행들을 그 프로세스 아래에 모은 것입니다.
+- processes 출처의 둘째 표본부터는 "~delta" 로 바로 앞 표본에서 달라진 것만 적었습니다: "~same" = 그대로인 칸, "~changed" = 바뀐 행(pid 와 바뀐 칸만), "~new" = 새 프로세스, "~gone" = 사라진 pid, "~x" = 없어진 칸, "~order":"kept" = 순서 그대로, "~keys" = 그 표본의 칸 이름."""
+
 SYMPTOM_SENTENCES = {
     "slow": "컴퓨터가 갑자기 많이 느려졌어요. 프로그램 몇 개를 켜 놓고 평소처럼 쓰고 있었는데 클릭해도 한참 있다가 반응해요. 원인이 뭔지, 어떻게 해야 하는지 알려 주세요.",
     "app_crash": "쓰고 있던 프로그램 창이 갑자기 꺼졌어요. 오류 창도 제대로 못 봤습니다. 원인이 뭔지, 어떻게 해야 하는지 알려 주세요.",
@@ -114,6 +122,14 @@ class Case:
     def input_a2(self) -> str:
         return ("events.json (수집기가 마킹 전 5분~후 30초 동안 모은 원시 기록):\n" + (self.dump_dir / "events.json").read_text(encoding="utf-8-sig")
                 + "\n\nsnapshot.json (마킹 시점의 상태 조회):\n" + (self.dump_dir / "snapshot.json").read_text(encoding="utf-8-sig"))
+
+    def input_a2c(self) -> str:
+        """A2 written losslessly shorter (eval/raw_compact.py, 2026-12-04 - added after the test run, not pre-registered):
+        the same events.json + snapshot.json, every value kept, with a reading guide for the notation."""
+        import raw_compact
+        ev = json.loads((self.dump_dir / "events.json").read_text(encoding="utf-8-sig"))
+        sn = json.loads((self.dump_dir / "snapshot.json").read_text(encoding="utf-8-sig"))
+        return A2C_GUIDE + "\n\n" + raw_compact.text(raw_compact.compact(ev, sn))
 
     def bundle(self, with_engine: bool, version: str = "b3") -> tuple[str, set[str]]:
         return build_bundle(self.snapshot(), engine_output(self) if with_engine else None, version)
