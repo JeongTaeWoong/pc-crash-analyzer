@@ -41,10 +41,13 @@ SAMPLED = ("processes",)   # sources whose payload is a full sample each time
 
 # ---------------------------------------------------------------- 2. times
 def _ticks(s: str):
-    m = ISO.match(s)
+    m = ISO.match(s) if isinstance(s, str) else None
     if not m:
         return None
-    base = datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")
+    try:
+        base = datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S")
+    except ValueError:                               # looks like a time but is not one (month 13): leave it as written
+        return None
     frac = (m.group(2) or ".")[1:].ljust(7, "0")
     return int((base - datetime(1, 1, 1)).total_seconds()) * 10_000_000 + int(frac), m.group(3)
 
@@ -64,11 +67,15 @@ class Times:
         t = _ticks(s)
         if t is None or not self.mark or t[1] != self.tz:
             return s
-        out = "@" + format(Decimal(t[0] - self.mark) / Decimal(10_000_000), "f").rstrip("0").rstrip(".")
+        num = format(Decimal(t[0] - self.mark) / Decimal(10_000_000), "f")
+        if "." in num:   # 2026-12-04 evening: before, "-300" lost its zeros too ("-3"), failed the check and stayed an ISO time
+            num = num.rstrip("0").rstrip(".")
+        out = "@" + num
         return out if self.dec(out) == s else s
 
     def dec(self, s):
-        if isinstance(s, str) and len(s) > 1 and s[0] == "@" and re.match(r"^@-?\d+(\.\d+)?$", s):
+        # no mark = times were left as written (the data had strings like "@12.5" of its own): decode nothing (2026-12-04 evening)
+        if self.mark and isinstance(s, str) and len(s) > 1 and s[0] == "@" and re.match(r"^@-?\d+(\.\d+)?$", s):
             return _iso(self.mark + int(Decimal(s[1:]) * 10_000_000), self.tz)
         return s
 
@@ -239,11 +246,15 @@ def compact(events: dict, snapshot: dict) -> dict:
             prev[src] = p
         groups[f"{src}:{name}" if name else str(src)].append(row)
     body = {"events_head": {k: v for k, v in events.items() if k != "events"}, "events": {g: _flatten(g, rows) for g, rows in groups.items()}, "snapshot": snapshot}
-    # markers must not already occur in the data, or decode() could not tell them apart
+    # markers must not already occur in the data, or decode() could not tell them apart. MISSING / GONE are looked for in the
+    # dump as written (2026-12-04 evening: the check ran on the transformed body, where a sample delta puts GONE itself)
+    original: list[str] = []
+    _all_str(events, original)
+    _all_str(snapshot, original)
+    if any(s in (MISSING, GONE) for s in original):
+        raise ValueError(f"the dump contains the string {MISSING!r} or {GONE!r}: not compacted")
     strs: list[str] = []
     _all_str(body, strs)
-    if any(s in (MISSING, GONE) for s in strs):
-        raise ValueError(f"the dump contains the string {MISSING!r} or {GONE!r}: not compacted")
     mark = events.get("markTime", "")
     if any(re.match(r"^@-?\d+(\.\d+)?$", s) for s in strs):
         mark = ""                                   # times stay as written
@@ -294,7 +305,10 @@ def text(c: dict) -> str:
 
 
 def check(events: dict, snapshot: dict, c: dict) -> bool:
-    ev2, sn2 = decode(json.loads(text(c)))
+    try:
+        ev2, sn2 = decode(json.loads(text(c)))
+    except (KeyError, TypeError, ValueError, IndexError):   # a shape decode() does not know (an event without a time): not lossless
+        return False
     canon = lambda evs: sorted(json.dumps(e, ensure_ascii=False, sort_keys=True) for e in evs)
     head = lambda ev: {k: v for k, v in ev.items() if k != "events"}
     return sn2 == snapshot and head(ev2) == head(events) and canon(ev2["events"]) == canon(events["events"])

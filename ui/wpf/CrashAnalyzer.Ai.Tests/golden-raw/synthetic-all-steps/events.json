@@ -1,0 +1,462 @@
+{
+ "markTime": "2026-12-04T10:00:00.1234567+09:00",
+ "from": "2026-12-04T09:55:00.1234567+09:00",
+ "to": "2026-12-04T10:00:30.1234567+09:00",
+ "count": 33,
+ "events": [
+  {
+   "t": "2026-12-04T09:55:50.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "id": 1000,
+    "provider": "Application Error",
+    "msg": "줄 바꿈\n탭\t제어\u0001 역슬래시 \\ 끝",
+    "big": 123456789012345678901234567890
+   }
+  },
+  {
+   "t": "2026-12-04T09:55:50.6234567+09:00",
+   "source": "resources",
+   "payload": {
+    "cpu": 12.5,
+    "tiny": 1e-05,
+    "whole": 100.0,
+    "neg": -0.5,
+    "exp": 1.5e+300,
+    "flag": true,
+    "none": null,
+    "list": [
+     1,
+     2.0,
+     "x"
+    ]
+   }
+  },
+  {
+   "t": "2026-12-04T09:55:51.1234567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "processStart",
+    "pid": 102,
+    "ppid": 4,
+    "name": "new.exe",
+    "cmd": "\"C:\\Program Files\\Some App\\bin\\new.exe\" --flag"
+   }
+  },
+  {
+   "t": "2026-12-04T09:55:52.1234567+09:00",
+   "source": "sensors",
+   "payload": {
+    "temps": []
+   },
+   "extra": "a field next to the payload"
+  },
+  {
+   "t": "2026-12-04T09:56:40.1234567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib0.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:40.4934567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib1.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:40.8634567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib2.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:41.2334567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib3.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:41.6034567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib4.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:41.9734567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib5.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:42.3434567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib6.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:42.7134567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib7.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:43.0834567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib8.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:43.4534567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib9.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:43.8234567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib10.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:44.1934567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib11.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:44.5634567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib12.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:44.9334567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib13.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:45.3034567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib14.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:45.6734567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib15.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:46.0434567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib16.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:46.4134567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib17.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:46.7834567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib18.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:47.1534567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib19.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:47.5234567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib20.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:47.8934567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib21.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:48.2634567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 100,
+    "proc": "svc",
+    "path": "C:\\Program Files\\Some App\\bin\\lib22.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:48.6334567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 101,
+    "proc": "app",
+    "path": "C:\\Program Files\\Some App\\bin\\lib23.dll"
+   }
+  },
+  {
+   "t": "2026-12-04T09:59:30.1234567+09:00",
+   "source": "processes",
+   "payload": {
+    "count": 3,
+    "strategy": "full",
+    "processes": [
+     {
+      "pid": 4,
+      "name": "System",
+      "wsMB": 0.1,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 100,
+      "name": "svc",
+      "wsMB": 20,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 101,
+      "name": "app",
+      "wsMB": 30,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false,
+      "title": "a \"quoted\" title"
+     }
+    ],
+    "modules": [
+     {
+      "pid": 101,
+      "name": "app",
+      "mods": [
+       "C:\\Program Files\\Some App\\bin\\lib1.dll",
+       "C:\\Windows\\System32\\ntdll.dll"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "2026-12-04T09:59:40.1234567+09:00",
+   "source": "processes",
+   "payload": {
+    "count": 3,
+    "strategy": "full",
+    "processes": [
+     {
+      "pid": 4,
+      "name": "System",
+      "wsMB": 0.1,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 101,
+      "name": "app",
+      "wsMB": 31,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 102,
+      "name": "new.exe",
+      "wsMB": 5,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     }
+    ],
+    "modules": [
+     {
+      "pid": 101,
+      "name": "app",
+      "mods": [
+       "C:\\Program Files\\Some App\\bin\\lib1.dll",
+       "C:\\Windows\\System32\\ntdll.dll"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "2026-12-04T09:59:50.1234567+09:00",
+   "source": "processes",
+   "payload": {
+    "count": 3,
+    "strategy": "full",
+    "processes": [
+     {
+      "pid": 102,
+      "name": "new.exe",
+      "wsMB": 5,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 4,
+      "name": "System",
+      "wsMB": 0.1,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 101,
+      "name": "app",
+      "wsMB": 31,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     }
+    ],
+    "modules": []
+   }
+  },
+  {
+   "t": "2026-12-04T10:00:00.1234567+09:00",
+   "source": "processes",
+   "payload": {
+    "count": 4,
+    "strategy": "full",
+    "processes": [
+     {
+      "pid": 102,
+      "name": "new.exe",
+      "wsMB": 6,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 4,
+      "name": "System",
+      "wsMB": 0.1,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 101,
+      "name": "app",
+      "wsMB": 32,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": true
+     }
+    ]
+   }
+  },
+  {
+   "t": "not a time",
+   "source": "sensors",
+   "payload": [
+    1,
+    2,
+    3
+   ]
+  }
+ ]
+}

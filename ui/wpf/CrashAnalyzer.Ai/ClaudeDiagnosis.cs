@@ -7,7 +7,7 @@ namespace CrashAnalyzer.Ai;
 
 /// <summary>한 번의 AI 진단 결과. Status 가 "ok" 가 아니면 Answer 는 없다 — 틀린 답이 아니라 "받지 못한 답"이다.</summary>
 public sealed record AiResult(
-    string Status,                 // ok | no_key | bad_key | refused | truncated | unparseable | rate_limited | network | api_error
+    string Status,                 // ok | no_key | bad_key | refused | truncated | unparseable | rate_limited | network | api_error | too_large
     AiAnswer? Answer,
     IReadOnlyList<AdviceCheck.Finding> Findings,
     string Model,
@@ -50,6 +50,10 @@ public static class ClaudeDiagnosis
     public static async Task<AiResult> RunAsync(string? apiKey, string model, string userText, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(apiKey)) return Fail("no_key", model);
+        // 보내기 전 크기 재기(2026-12-04): 모델이 받을 수 없는 크기면 요금이 드는 요청을 하지 않는다. 세기가 실패하면(연결 등) 요청이 같은 까닭으로 실패한다.
+        var (countStatus, tokens, _) = await CountAsync(apiKey, model, userText, ct);
+        if (countStatus == "ok" && InputSize.Assess(model, tokens, measured: true).Status == "too_large")
+            return Fail("too_large", model, detail: $"{tokens:N0} tokens");
         AnthropicClient client = new() { ApiKey = apiKey };
         var request = new MessageCreateParams
         {
@@ -109,6 +113,7 @@ public static class ClaudeDiagnosis
         "unparseable" => "답의 형식이 맞지 않아 쓸 수 없습니다. 다시 시도해 주세요.",
         "rate_limited" => "요청이 너무 잦습니다. 잠시 뒤에 다시 시도해 주세요.",
         "network" => "인터넷 연결을 확인해 주세요.",
+        "too_large" => "보낼 내용이 이 모델이 한 번에 받을 수 있는 크기를 넘어 보내지 않았습니다. 원본 기록을 빼고 다시 시도해 주세요.",
         _ => "AI 서비스에서 오류가 났습니다. 잠시 뒤에 다시 시도해 주세요.",
     };
 }

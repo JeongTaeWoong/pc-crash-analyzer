@@ -23,10 +23,14 @@ namespace CrashAnalyzer.UI;
 public partial class AiWindow : Window
 {
     private readonly string _snapshotPath;
-    private readonly string _userText;
+    private readonly string _baseText;          // 증거 묶음(+ 엔진의 진단) — 늘 보낸다
+    private string? _rawSection;                // 원본의 짧은 표기 — 사용자가 고를 때만 (2026-12-04)
+    private readonly string _withEngine;
     private readonly int _itemCount;
     private readonly IReadOnlySet<string> _ids;
     private CancellationTokenSource? _cts;
+
+    private string UserText => _baseText + (_rawSection ?? "");
 
     public AiWindow(string snapshotPath)
     {
@@ -36,19 +40,68 @@ public partial class AiWindow : Window
         string? engineNote = null;
         using var diag = AiPrompt.Input == "A4" ? EngineDiagnosis(snapshotPath, out engineNote) : null;
         var bundle = EvidenceBundle.ForProduct(doc.RootElement, diag?.RootElement);
-        _userText = EvidenceBundle.UserMessage(bundle.Text);
+        _baseText = EvidenceBundle.UserMessage(bundle.Text);
         _itemCount = bundle.Ids.Count;
         _ids = bundle.Ids;
-        txtBundle.Text = _userText;
-        string withEngine = AiPrompt.Input != "A4" ? ""
+        _withEngine = AiPrompt.Input != "A4" ? ""
             : diag != null ? " 규칙 엔진의 진단을 참고 자료로 함께 보냅니다(AI 는 엔진도 틀릴 수 있다고 듣고, 기록과 맞춰 봅니다)."
             : " 규칙 엔진의 진단은 붙이지 못해 기록 요약만 보냅니다(" + engineNote + ").";
-        txtSend.Text = $"이 기록에서 정리한 증거 {_itemCount}개 항목(약 {_userText.Length:N0}자)만 보냅니다.{withEngine} 원본 기록, 파일 내용, 키 입력, 화면은 보내지 않습니다.";
+        string? dumpDir = Path.GetDirectoryName(Path.GetFullPath(snapshotPath));
+        if (dumpDir is null || !File.Exists(Path.Combine(dumpDir, "events.json")) || !File.Exists(Path.Combine(dumpDir, "snapshot.json")))
+        {
+            chkRaw.IsEnabled = false;
+            chkRaw.ToolTip = "이 기록에는 원본(events.json · snapshot.json)이 없습니다.";
+        }
+        ShowSendText();
 
         foreach (var m in Pricing.Models) cboModel.Items.Add(new ComboBoxItem { Content = m.Label, Tag = m.Id, ToolTip = m.Note });
         cboModel.SelectedIndex = 0;
         Loaded += async (_, _) => { RefreshKey(); await RefreshCostAsync(); };
         Closed += (_, _) => _cts?.Cancel();
+    }
+
+    private void ShowSendText()
+    {
+        txtSend.Text = $"이 기록에서 정리한 증거 {_itemCount}개 항목(약 {_baseText.Length:N0}자)을 보냅니다.{_withEngine} "
+                       + (_rawSection is null ? "원본 기록, 파일 내용, 키 입력, 화면은 보내지 않습니다."
+                                              : $"원본 기록도 값을 빼지 않고 짧게 적어 함께 보냅니다(약 {_rawSection.Length:N0}자). 파일 내용, 키 입력, 화면은 보내지 않습니다.");
+        const int Preview = 30_000;
+        txtBundle.Text = _rawSection is null || _rawSection.Length <= Preview
+            ? UserText
+            : _baseText + _rawSection[..Preview] + $"\n… (이하 {_rawSection.Length - Preview:N0}자는 여기서 줄였습니다 — 보낼 때는 전부 보냅니다)";
+    }
+
+    /// <summary>원본까지 보내기: 짧게 적고 되돌려 확인한 뒤에만 붙인다. 크기와 요금은 RefreshCostAsync 가 다시 잰다.</summary>
+    private async void OnRawToggled(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        if (chkRaw.IsChecked != true)
+        {
+            _rawSection = null;
+            txtRaw.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            chkRaw.IsEnabled = false;
+            txtRaw.Visibility = Visibility.Visible;
+            txtRaw.Text = "원본을 짧게 적고 되돌려 확인하는 중…";
+            string dumpDir = Path.GetDirectoryName(Path.GetFullPath(_snapshotPath))!;
+            var r = await Task.Run(() => RawCompact.FromDumpFolder(dumpDir));
+            chkRaw.IsEnabled = true;
+            if (!r.Lossless)
+            {
+                _rawSection = null;
+                chkRaw.IsChecked = false;
+                txtRaw.Visibility = Visibility.Visible;
+                txtRaw.Text = "원본은 보내지 않습니다 — " + r.Note;
+                return;
+            }
+            _rawSection = RawCompact.UserSection(r.Text);
+            txtRaw.Text = $"원본 {r.RawChars:N0}자 → 짧게 {r.Text.Length:N0}자 (약 {(double)r.RawChars / Math.Max(1, r.Text.Length):0.0}분의 1, 값은 그대로 — 되돌려 원본과 같은지 확인함). "
+                          + "시험(66건)에서 원본만 준 쪽은 정리한 자료를 준 쪽보다 덜 맞혔습니다. 둘을 같이 주는 조합은 재지 않았습니다.";
+        }
+        ShowSendText();
+        await RefreshCostAsync();
     }
 
     private string Model => (cboModel.SelectedItem as ComboBoxItem)?.Tag as string ?? Pricing.Models[0].Id;
@@ -90,18 +143,25 @@ public partial class AiWindow : Window
         btnAsk.IsEnabled = has;
     }
 
+    /// <summary>보내기 전 크기 재기(2026-12-04): 키가 있으면 무료 토큰 세기로, 없으면 글자 수로 어림해 모델의 한도 · 요금 구간과 견준다.
+    /// 한도를 넘으면 [AI 에게 묻기]를 끈다(요청 쪽에서도 한 번 더 막는다 — ClaudeDiagnosis.RunAsync).</summary>
     private async Task RefreshCostAsync()
     {
-        string model = Model;
+        string model = Model, text = UserText;
         string? key = KeyStore.Load();
-        if (string.IsNullOrEmpty(key)) { txtCost.Text = "키를 등록하면 보내기 전에 입력 크기와 예상 요금을 보여 줍니다."; return; }
+        if (string.IsNullOrEmpty(key))
+        {
+            var est = InputSize.Assess(model, InputSize.Estimate(text), measured: false);
+            txtCost.Text = est.Text + " 키를 등록하면 정확히 세고 보낼 수 있습니다.";
+            return;
+        }
         txtCost.Text = "입력 크기를 세는 중…";
-        var (status, tokens, _) = await ClaudeDiagnosis.CountAsync(key, model, _userText);
-        if (model != Model) return;                                   // 그사이 모델을 바꿨다
-        txtCost.Text = status == "ok"
-            ? $"입력 {tokens:N0} 토큰 · 예상 요금 약 {Pricing.EstimateUsd(model, tokens):0.000} 달러 ({Pricing.Of(model).Note})"
-            : ClaudeDiagnosis.StatusText(status);
-        btnAsk.IsEnabled = status == "ok";
+        var (status, tokens, _) = await ClaudeDiagnosis.CountAsync(key, model, text);
+        if (model != Model || text != UserText) return;               // 그사이 모델이나 보낼 내용이 바뀌었다
+        if (status != "ok") { txtCost.Text = ClaudeDiagnosis.StatusText(status); btnAsk.IsEnabled = false; return; }
+        var a = InputSize.Assess(model, tokens, measured: true);
+        txtCost.Text = a.Text + (a.Status == "ok" ? $" ({Pricing.Of(model).Note})" : "");
+        btnAsk.IsEnabled = a.Status != "too_large";
     }
 
     private async void OnModelChanged(object sender, SelectionChangedEventArgs e) { if (IsLoaded) await RefreshCostAsync(); }
@@ -131,7 +191,7 @@ public partial class AiWindow : Window
         txtUsage.Text = "";
         _cts = new CancellationTokenSource();
         AiResult r;
-        try { r = await ClaudeDiagnosis.RunAsync(KeyStore.Load(), Model, _userText, _cts.Token); }
+        try { r = await ClaudeDiagnosis.RunAsync(KeyStore.Load(), Model, UserText, _cts.Token); }
         finally { btnAsk.IsEnabled = KeyStore.Exists(); }
         Show(r);
     }
@@ -141,7 +201,7 @@ public partial class AiWindow : Window
     {
         txtUsage.Text = r.InputTokens > 0
             ? $"실제 사용: 입력 {r.InputTokens:N0} · 출력 {r.OutputTokens:N0} 토큰 · {r.CostUsd:0.0000} 달러 · {Pricing.Of(r.Model).Label}" + (r.Attempts > 1 ? $" · {r.Attempts}번 물음(첫 답이 잘림)" : "")
-              + $" · 지시문 {AiPrompt.PromptVersion} · 묶음 {AiPrompt.BundleVersion} · 방법 {AiPrompt.Input}"
+              + $" · 지시문 {AiPrompt.PromptVersion} · 묶음 {AiPrompt.BundleVersion} · 방법 {AiPrompt.Input}" + (_rawSection is null ? "" : " + 원본(짧게)")
             : "";
         if (r.Answer is null)
         {

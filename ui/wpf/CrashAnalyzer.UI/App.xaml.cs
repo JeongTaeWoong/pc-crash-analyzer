@@ -55,6 +55,8 @@ public partial class App : Application
                 };
                 w.Loaded += async (_, _) =>
                 {
+                    // --raw (2026-12-04): 원본까지 보내기를 켠 모양 — 짧게 적고 되돌려 확인하는 시간을 기다린다
+                    if (Array.IndexOf(e.Args, "--raw") >= 0) { w.chkRaw.IsChecked = true; await Task.Delay(6000); }
                     if (ai >= 0 && ai + 1 < e.Args.Length)
                     {
                         using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(e.Args[ai + 1]));

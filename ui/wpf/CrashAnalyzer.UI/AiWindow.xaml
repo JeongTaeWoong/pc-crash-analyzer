@@ -30,6 +30,11 @@
                         <TextBlock Text="보내기 전 확인" Style="{StaticResource SectionTitle}"/>
                         <TextBlock x:Name="txtSend" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="txtCost" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <!-- 2026-12-04: 원본까지 보내기 (기본은 끔). 무손실로 짧게 적고, 보내기 전에 크기를 재 한도를 넘으면 보내지 않는다 -->
+                        <CheckBox x:Name="chkRaw" Margin="0,8,0,0" Checked="OnRawToggled" Unchecked="OnRawToggled"
+                                  Content="원본 기록도 함께 보내기 — 값을 빼지 않고 짧게 적어서"
+                                  ToolTip="수집기의 원본 기록(events.json · snapshot.json)을 그대로의 값으로 짧게 다시 적어 함께 보냅니다. 요금이 크게 늘고, 시험(66건)에서는 원본만 준 쪽이 정리한 자료를 준 쪽보다 덜 맞혔습니다(둘을 같이 주는 조합은 재지 않았습니다). 엔진과 AI 설명이 모두 놓친 것을 직접 보게 할 때만 쓰세요."/>
+                        <TextBlock x:Name="txtRaw" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="22,2,0,0" FontSize="12" Visibility="Collapsed"/>
                     </StackPanel>
                 </DockPanel>
                 <Expander Header="보낼 내용 전부 보기" Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource TextDim}">

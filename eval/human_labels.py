@@ -2,6 +2,7 @@
 
     make     draw a stratified sample of stored answers and write a self-contained page the person fills in a browser
              eval\\.venv\\Scripts\\python.exe eval\\human_labels.py make --round round-1
+             eval\\.venv\\Scripts\\python.exe eval\\human_labels.py make --round test-1 --test --seed 20261204   (the test run, 12/4)
     compare  put the person's labels next to the judge's scores for the same answers
              eval\\.venv\\Scripts\\python.exe eval\\human_labels.py compare --round round-1 --labels <saved json> --judgements <dir> [<dir> ...]
     sheet    the page for colleagues: a survey (what should the tool say?) + the same answers as the round, same order
@@ -43,6 +44,30 @@ ROUND1_RUNS = ["20261114-110722-A3-haiku-5-5", "20261114-111004-A3-sonnet-5-5", 
 QUOTA = {"hard: program bug with a crash record": 6, "hard: program closed without a crash record": 2, "hard: the user's own job": 4,
          "hard: Windows' own work": 2, "hard: fault while the user's job runs": 4,
          "injected: CPU": 3, "injected: memory": 3, "injected: crash or hang": 3, "no fault": 3}
+
+
+# test-1 (2026-12-04): the answers the AI judge scored in the single test run after the freeze (eval/judgements/20261204-155053-*):
+# A3 and A4, repetition 1, three models. This is the round whose agreement is reported (section 5).
+TEST_RUNS = ["20261204-151444-A3-haiku-5-5-b4", "20261204-151444-A4-haiku-5-5-b4", "20261204-151444-A3-sonnet-5-5-b4",
+             "20261204-151444-A4-sonnet-5-5-b4", "20261204-151444-A3-opus-5-5-b4", "20261204-151444-A4-opus-5-5-b4"]
+TEST_QUOTA = {"real program bug": 7, "injected: CPU": 4, "injected: memory": 4, "injected: crash": 4, "injected: hang": 3,
+              "injected: disk": 1, "Windows' own work": 2, "the user's own job": 1, "no fault": 4}
+
+
+def stratum_test(a: dict) -> str | None:
+    sc = scenario_of(a["case"])
+    if sc.startswith("real-"):
+        return "real program bug"
+    if sc.startswith("work-"):
+        return "the user's own job"
+    if sc.startswith(("sys-", "bg-")):
+        return "Windows' own work"
+    if not a["truth"].get("culprit"):
+        return "no fault"
+    for prefix, name in (("cpu-", "injected: CPU"), ("mem-", "injected: memory"), ("crash-", "injected: crash"), ("hang", "injected: hang"), ("disk-", "injected: disk")):
+        if sc.startswith(prefix):
+            return name
+    return None
 
 
 def stratum(a: dict) -> str | None:
@@ -161,32 +186,35 @@ def sheet(sheet_id: str, round_id: str, out_dir: str | None, situations: str | N
     return 0
 
 
-def make(round_id: str, seed: int) -> int:
+def make(round_id: str, seed: int, test: bool = False) -> int:
     out = HERE / "human" / round_id
     if (out / "label.html").exists():
         print(f"{out} already has a page - a round is drawn once (delete the folder to draw again; labels already made would no longer match)")
         return 1
-    pool = load_answers([RUNS / r for r in ROUND1_RUNS], 1, None)
+    runs, quota, strat = (TEST_RUNS, TEST_QUOTA, stratum_test) if test else (ROUND1_RUNS, QUOTA, stratum)
+    pool = load_answers([RUNS / r for r in runs], 1, None)
     by = defaultdict(list)
     for a in pool:
-        s = stratum(a)
+        s = strat(a)
         if s:
             by[s].append(a)
     rng = random.Random(seed)
-    cell = Counter()                                                   # (model, prompt) -> picked so far
+    cell = Counter()                                                   # (model, prompt) -> picked so far; test: (model, method)
     picked = []
-    for s, n in QUOTA.items():
+    # every answer of the test run has the same prompt: there, models and methods (A3 / A4) are balanced instead
+    bal = (lambda a: (a["answer_model"], a["condition"])) if test else (lambda a: (a["answer_model"], a["prompt"]))
+    for s, n in quota.items():
         cands = by[s][:]
         rng.shuffle(cands)
         used_cases = set()
         for _ in range(n):
             # keep models and prompt versions balanced over the whole sample; a case is used once per stratum when possible
             fresh = [a for a in cands if a["case"] not in used_cases] or cands
-            fresh.sort(key=lambda a: cell[(a["answer_model"], a["prompt"])])
+            fresh.sort(key=lambda a: cell[bal(a)])
             a = fresh[0]
             cands.remove(a)
             used_cases.add(a["case"])
-            cell[(a["answer_model"], a["prompt"])] += 1
+            cell[bal(a)] += 1
             picked.append((s, a))
     rng.shuffle(picked)
     items, key = [], []
@@ -199,7 +227,7 @@ def make(round_id: str, seed: int) -> int:
     (out / "label.html").write_text(render(round_id, "권고 채점 (가림)", f"human-labels-{round_id}", items, []), encoding="utf-8")
     print(f"{len(items)} answers -> {out / 'label.html'}")
     print("strata:", dict(Counter(k["stratum"] for k in key)))
-    print("models x prompts (hidden from the page):", {f"{m[7:]} {p[:2]}": c for (m, p), c in sorted(cell.items())})
+    print(("models x methods" if test else "models x prompts") + " (hidden from the page):", {f"{m[7:]} {p[:2]}": c for (m, p), c in sorted(cell.items())})
     return 0
 
 
@@ -755,9 +783,10 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261116)
     ap.add_argument("--labels", nargs="+", help="compare: one saved file; raters: one file per person, the first rater's file first")
     ap.add_argument("--judgements", nargs="*", default=[])
+    ap.add_argument("--test", action="store_true", help="make: draw from the test run's judged answers (TEST_RUNS, TEST_QUOTA) - the round whose agreement is reported")
     args = ap.parse_args()
     if args.command == "make":
-        return make(args.round, args.seed)
+        return make(args.round, args.seed, args.test)
     if args.command == "sheet":
         return sheet(args.sheet, args.round, args.out, args.situations)
     if args.command == "raters":

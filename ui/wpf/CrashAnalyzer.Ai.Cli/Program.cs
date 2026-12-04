@@ -3,6 +3,7 @@
 //   ce-ai count   <engine-snapshot.json> [--model ID]          입력 토큰 수와 예상 요금(무료 호출). 키 확인용이기도 하다.
 //   ce-ai ask     <engine-snapshot.json> [--model ID] [--json 파일]   한 번 묻는다(요금 발생). 답과 실제 사용량을 출력한다.
 //   ce-ai key set | key show | key delete                      자기 API 키 등록(입력은 화면에 보이지 않는다) · 끝 네 글자 확인 · 삭제
+//   bundle · count · ask 에 --raw: 원본 기록도 값을 빼지 않고 짧게 적어 붙인다(RawCompact). count 는 모델의 한도를 넘으면 종료 코드 3.
 // 키는 등록한 것(KeyStore)을 쓰고, 없으면 환경 변수 ANTHROPIC_API_KEY 를 쓴다(개발용). 키는 어디에도 출력하지 않는다.
 using System.Text;
 using System.Text.Json;
@@ -48,6 +49,14 @@ if (AiPrompt.Input == "A4" && diag is null) Console.Error.WriteLine("참고: --e
 var bundle = EvidenceBundle.ForProduct(doc.RootElement, diag?.RootElement);
 string user = EvidenceBundle.UserMessage(bundle.Text);
 string model = Arg("--model", "claude-haiku-5-5");
+// 2026-12-04: --raw — 원본(스냅샷 옆의 events.json · snapshot.json)도 값을 빼지 않고 짧게 적어 붙인다. 되돌려 같지 않으면 붙이지 않는다.
+if (Array.IndexOf(args, "--raw") >= 0)
+{
+    var raw = RawCompact.FromDumpFolder(Path.GetDirectoryName(Path.GetFullPath(args[1]))!);
+    if (!raw.Lossless) { Console.Error.WriteLine("원본은 붙이지 않습니다: " + raw.Note); return 1; }
+    user += RawCompact.UserSection(raw.Text);
+    Console.Error.WriteLine($"원본 {raw.RawChars:N0}자 → 짧게 {raw.Text.Length:N0}자 (되돌려 확인함)");
+}
 
 switch (args[0])
 {
@@ -58,8 +67,9 @@ switch (args[0])
     {
         var (status, tokens, detail) = await ClaudeDiagnosis.CountAsync(Key(), model, user);
         if (status != "ok") { Console.Error.WriteLine($"{status}: {ClaudeDiagnosis.StatusText(status)} {detail}"); return 1; }
-        Console.WriteLine($"모델 {model} · 증거 항목 {bundle.Ids.Count}개 · 입력 {tokens:N0} 토큰 · 예상 요금 약 {Pricing.EstimateUsd(model, tokens):0.0000} 달러 (지시문 {AiPrompt.PromptVersion}, 묶음 {AiPrompt.BundleVersion})");
-        return 0;
+        var size = InputSize.Assess(model, tokens, measured: true);
+        Console.WriteLine($"모델 {model} · 증거 항목 {bundle.Ids.Count}개 · {size.Text} (지시문 {AiPrompt.PromptVersion}, 묶음 {AiPrompt.BundleVersion}) [{size.Status}]");
+        return size.Status == "too_large" ? 3 : 0;
     }
     case "ask":
     {
