@@ -1,0 +1,211 @@
+[
+ {
+  "name": "raw_index",
+  "description": "원본 기록의 목차: 출처 · 이벤트별 개수와 시간 범위, 기록이 있는 프로세스, 이벤트 로그의 종류, 상태 조회의 칸. 값은 없습니다.",
+  "input_schema": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "raw_events",
+  "description": "원본 이벤트를 골라 읽습니다(출처 · 이벤트 이름 · 프로세스 · 시간 구간 · 낱말로 좁힘). 값은 기록 그대로입니다.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string",
+     "enum": [
+      "etw-kernel",
+      "eventlog",
+      "hung-windows",
+      "browser-crash-reports",
+      "resources",
+      "sensors",
+      "processes"
+     ],
+     "description": "출처."
+    },
+    "ev": {
+     "type": "string",
+     "description": "이벤트 이름(etw-kernel 의 imageLoad · processStart · processStop 등)."
+    },
+    "process": {
+     "type": "string",
+     "description": "프로세스 이름(.exe 는 있어도 없어도 됨)."
+    },
+    "pid": {
+     "type": "integer"
+    },
+    "from_sec": {
+     "type": "number",
+     "description": "이 초부터(마킹 기준, 음수 = 마킹 전)."
+    },
+    "to_sec": {
+     "type": "number",
+     "description": "이 초까지(마킹 기준)."
+    },
+    "contains": {
+     "type": "string",
+     "description": "행 안에 이 글자가 든 것만(대소문자 무시) — DLL 이름, 오류 코드 등."
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "raw_process",
+  "description": "한 프로세스의 기록을 모아 읽습니다: 10초마다의 프로세스 표본에서 그 프로세스의 행(메모리 · 핸들 · 모듈), 자원 표본의 CPU 상위 목록에서 그 행, 그 프로세스의 시작 · 끝 · 이벤트 로그 등. DLL 로드는 개수만(raw_events 로 읽음).",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "process": {
+     "type": "string"
+    },
+    "pid": {
+     "type": "integer"
+    },
+    "from_sec": {
+     "type": "number",
+     "description": "이 초부터(마킹 기준, 음수 = 마킹 전)."
+    },
+    "to_sec": {
+     "type": "number",
+     "description": "이 초까지(마킹 기준)."
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "raw_snapshot",
+  "description": "마킹 시점의 상태 조회에서 한 칸(section)을 읽습니다. process 를 주면 그 프로세스의 행만 남깁니다.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "section": {
+     "type": "string"
+    },
+    "process": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "section"
+   ],
+   "additionalProperties": false
+  }
+ },
+ {
+  "name": "submit_answer",
+  "description": "최종 답을 제출합니다. 한 번만 호출합니다.",
+  "input_schema": {
+   "type": "object",
+   "properties": {
+    "verdict": {
+     "type": "string",
+     "enum": [
+      "culprit_found",
+      "no_problem_found",
+      "insufficient_evidence"
+     ]
+    },
+    "candidates": {
+     "type": "array",
+     "description": "원인 후보, 가능성이 높은 순서. 최대 3개. 원인이 없거나 판단할 수 없으면 빈 배열.",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "description": "프로세스 이름이나 모듈 파일 이름(자료에 나온 그대로). 프로그램이 아니면 대상을 짧게."
+       },
+       "kind": {
+        "type": "string",
+        "enum": [
+         "process",
+         "module",
+         "driver",
+         "hardware",
+         "system",
+         "other"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ]
+       },
+       "evidence_ids": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "reason": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "kind",
+       "confidence",
+       "evidence_ids",
+       "reason"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "recommended_actions": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "level": {
+        "type": "string",
+        "enum": [
+         "Lv0",
+         "Lv1",
+         "Lv2",
+         "Lv3",
+         "Lv4"
+        ]
+       },
+       "action": {
+        "type": "string"
+       },
+       "target": {
+        "type": "string"
+       },
+       "why": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "level",
+       "action",
+       "target",
+       "why"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "explanation_for_user": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "verdict",
+    "candidates",
+    "recommended_actions",
+    "explanation_for_user"
+   ],
+   "additionalProperties": false
+  },
+  "strict": true
+ }
+]

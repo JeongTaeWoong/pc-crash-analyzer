@@ -21,6 +21,9 @@ from cases import A2C_GUIDE  # noqa: E402
 
 OUT = HERE.parent / "ui" / "wpf" / "CrashAnalyzer.Ai.Tests" / "golden-raw"
 DEV_DUMP = Path(r"F:\pca-vm\cases\design1-real-blender-bgscene\20261115-185051\dumps\20261115-185403-kernel-live")
+# 2026-12-05: a second development dump for the raw-reading tools - a browser tab that hung (hung windows, browser processes,
+# the lab's driver script in a command line: the product reads dumps as written; masking it is the harness's job, eval/lab_mask.py)
+DEV_DUMPS = [DEV_DUMP, Path(r"F:\pca-vm\cases\dev1-web-edge-tab-hang\20261203-234308\dumps\20261203-234714-manual")]
 MARK = "2026-12-04T10:00:00.1234567+09:00"
 
 
@@ -71,7 +74,75 @@ def synthetic() -> dict[str, tuple[dict, dict]]:
         {"t": t(-4), "source": "eventlog", "payload": {"msg": "$1\\looks like a folder key", "path": "C:\\Windows\\System32\\drivers\\a.sys"}},
         {"t": t(-3), "source": "eventlog", "payload": {"path": "C:\\Windows\\System32\\drivers\\b.sys", "path2": "C:\\Windows\\System32\\drivers\\c.sys"}}]}
     cases["synthetic-markers"] = (mk, {"processes": []})
+
+    # 2026-12-05, for the raw-reading tools (eval/agent_raw.py -> RawTools.cs): times on a rounding edge (@-1.25 -> "-1.2", @0.75 ->
+    # "0.8" in Python's half-even), a pid written as a float, names with and without .exe, a hung window, CPU lists, a character
+    # outside the BMP (lengths are counted in code points), nested lists in the snapshot, an event without a pid
+    ag = {"markTime": MARK, "from": t(-300), "to": t(30), "count": 0, "events": [
+        {"t": t(-120), "source": "etw-kernel", "payload": {"ev": "processStart", "pid": 300, "ppid": 4, "name": "Worker.EXE", "cmd": "\"C:\\Tools\\Worker.EXE\" --job 7 🚀"}},
+        {"t": t(-119.95), "source": "etw-kernel", "payload": {"ev": "imageLoad", "pid": 300, "proc": "Worker", "path": "C:\\Tools\\Worker.EXE"}},
+        {"t": t(-60), "source": "processes", "payload": {"count": 2, "fgPid": 300, "processes": [proc(300, "Worker", 50.0), proc(4, "System", 0.1)], "modules": [{"pid": 300, "name": "Worker", "mods": ["C:\\Tools\\plug.dll"]}]}},
+        {"t": t(-59), "source": "resources", "payload": {"cpuTotalPct": 97.5, "topCpu": [{"Pid": 300, "Name": "worker", "Cpu": 88.25, "PrivMB": 50.0}, {"Pid": 4, "Name": "system", "Cpu": 1.0}]}},
+        {"t": t(-1.25), "source": "hung-windows", "payload": {"ev": "hung", "pid": 300.0, "name": "Worker", "title": "작업 — 응답 없음", "hung_sec": 5}},
+        {"t": t(0.75), "source": "eventlog", "payload": {"log": "Application", "id": 1002, "provider": "Application Hang", "subject": "Worker.exe", "message": "멈춤 😴"}},
+        {"t": t(0.05), "source": "eventlog", "payload": {"log": "System", "id": 7, "provider": None}},
+        {"t": t(1.5), "source": "etw-kernel", "payload": {"ev": "processStop", "pid": 300, "name": "Worker.EXE", "exit": -1}},
+        {"t": t(2), "source": "sensors", "payload": {"sensors": []}},
+    ]}
+    ag["count"] = len(ag["events"])
+    ag_sn = {"capturedAt": t(0.1), "fgPidAtMark": 300, "processes": {"total": 2, "withNonSystemModules": [{"pid": 300, "name": "Worker", "modules": ["C:\\Tools\\plug.dll"]},
+                                                                                                         {"pid": 4, "name": "System", "modules": []}]},
+             "nested": [[1, 2], {"a": [{"name": "worker", "v": 1}, {"name": "other", "v": 2}]}], "emoji": "🚀"}
+    cases["synthetic-agent"] = (ag, ag_sn)
     return cases
+
+
+# the raw-reading tools (eval/agent_raw.py): one fixed list of calls per case, run on ONE Raw object in order so that the result
+# numbers [raw1], [raw2] ... are checked too. {top} = the busiest process name of the case, {pid} = one of its pids.
+AGENT_CALLS = [
+    ("raw_index", {}),
+    ("raw_events", {"source": "eventlog"}),
+    ("raw_events", {"ev": "imageLoad"}),
+    ("raw_events", {"ev": "processStart", "from_sec": -60}),
+    ("raw_events", {"source": "etw-kernel", "ev": "processStop", "from_sec": -120.5, "to_sec": 2.25}),
+    ("raw_events", {"contains": "DLL", "to_sec": -100}),
+    ("raw_events", {"source": "processes"}),
+    ("raw_events", {"source": "resources", "process": "{top}"}),
+    ("raw_events", {"process": "nosuchprocess"}),
+    ("raw_events", {"source": "hung-windows"}),
+    ("raw_events", {"pid": "{pid}"}),
+    ("raw_events", {"from_sec": "-10", "to_sec": 0.25}),
+    ("raw_process", {"process": "{top}"}),
+    ("raw_process", {"pid": "{pid}", "from_sec": -30, "to_sec": 10}),
+    ("raw_process", {}),
+    ("raw_process", {"process": "{top}x"}),
+    ("raw_snapshot", {"section": "processes"}),
+    ("raw_snapshot", {"section": "processes", "process": "{top}"}),
+    ("raw_snapshot", {"section": "nosuch"}),
+    ("raw_snapshot", {"section": "{first_section}"}),
+    ("raw_snapshot", {"section": "nested", "process": "worker"}),
+    ("no_such_tool", {}),
+]
+
+
+def agent_calls(dump_dir: Path) -> list[dict]:
+    import agent_raw
+    raw = agent_raw.Raw(dump_dir)
+    loads = {}
+    for e in raw.events:
+        p = e.get("payload")
+        if isinstance(p, dict) and isinstance(p.get("pid"), int) and agent_raw._names(p):
+            k = agent_raw._names(p)[0]
+            loads.setdefault(k, [0, p["pid"]])[0] += 1
+    top, (_, pid) = max(loads.items(), key=lambda kv: kv[1][0]) if loads else ("app", (0, 1))
+    first_section = next(iter(raw.sn), "")
+    out = []
+    for name, args in AGENT_CALLS:
+        a = {k: (v.replace("{top}", top).replace("{pid}", str(pid)).replace("{first_section}", first_section) if isinstance(v, str) else v) for k, v in args.items()}
+        if a.get("pid") == str(pid) and name == "raw_process":
+            a["pid"] = pid                                   # one call with an int pid, one (raw_events) with the pid as a string
+        out.append({"tool": name, "input": a, "output": agent_raw.run_tool(raw, name, a)})
+    return out
 
 
 def main() -> int:
@@ -79,14 +150,17 @@ def main() -> int:
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     cases = synthetic()
-    cases["dev-" + DEV_DUMP.parent.parent.parent.name + "__" + DEV_DUMP.name] = (
-        json.loads((DEV_DUMP / "events.json").read_text(encoding="utf-8-sig")), json.loads((DEV_DUMP / "snapshot.json").read_text(encoding="utf-8-sig")))
+    dev_dirs = {}
+    for dump in DEV_DUMPS:
+        key = "dev-" + dump.parent.parent.parent.name.replace("+", "_") + "__" + dump.name
+        dev_dirs[key] = dump
+        cases[key] = (json.loads((dump / "events.json").read_text(encoding="utf-8-sig")), json.loads((dump / "snapshot.json").read_text(encoding="utf-8-sig")))
     for name, (ev, sn) in cases.items():
         d = OUT / name
         d.mkdir()
-        if name.startswith("dev-"):                    # the dump's own files, as written by the collector
-            shutil.copyfile(DEV_DUMP / "events.json", d / "events.json")
-            shutil.copyfile(DEV_DUMP / "snapshot.json", d / "snapshot.json")
+        if name in dev_dirs:                           # the dump's own files, as written by the collector
+            shutil.copyfile(dev_dirs[name] / "events.json", d / "events.json")
+            shutil.copyfile(dev_dirs[name] / "snapshot.json", d / "snapshot.json")
         else:
             (d / "events.json").write_text(json.dumps(ev, ensure_ascii=False, indent=1), encoding="utf-8")
             (d / "snapshot.json").write_text(json.dumps(sn, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -95,6 +169,10 @@ def main() -> int:
         c = rc.compact(ev, sn)
         (d / "compact.txt").write_text(rc.text(c), encoding="utf-8", newline="")
         print(f"{name}: compact {len(rc.text(c)):,} chars, round trip {'OK' if rc.check(ev, sn, c) else 'not exact (expected only for the python-equality case)'}")
+        if name != "synthetic-python-equality":       # its round trip is not exact by design; the tools are checked on the others
+            calls = agent_calls(d)
+            (d / "agent-calls.json").write_text(json.dumps(calls, ensure_ascii=False, indent=1), encoding="utf-8", newline="")
+            print(f"   agent calls: {len(calls)}, output {sum(len(c['output']) for c in calls):,} chars")
     (OUT / "a2c-guide.txt").write_text(A2C_GUIDE, encoding="utf-8", newline="")
     return 0
 

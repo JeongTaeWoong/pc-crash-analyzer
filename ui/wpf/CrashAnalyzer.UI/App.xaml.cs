@@ -64,9 +64,15 @@ public partial class App : Application
                         var answer = CrashAnalyzer.Ai.AiAnswer.Parse(root.GetProperty("answer").GetRawText());
                         string model = root.GetProperty("Model").GetString() ?? "";
                         long inTok = root.GetProperty("InputTokens").GetInt64(), outTok = root.GetProperty("OutputTokens").GetInt64();
+                        // 2026-12-05: 원본을 골라 읽은 답(ce-ai ask 의 reads)이면 읽은 것과 실제 요금(요청 여러 번의 합)을 그대로 보인다
+                        List<CrashAnalyzer.Ai.AiRead>? reads = root.TryGetProperty("reads", out var rd) && rd.ValueKind == System.Text.Json.JsonValueKind.Array
+                            ? rd.EnumerateArray().Select(x => new CrashAnalyzer.Ai.AiRead(x.GetProperty("Tool").GetString() ?? "", x.GetProperty("input").GetString() ?? "",
+                                                                                          x.GetProperty("Chars").GetInt32(), x.GetProperty("What").GetString() ?? "", "")).ToList()
+                            : null;
+                        double cost = root.TryGetProperty("CostUsd", out var cu) ? cu.GetDouble() : CrashAnalyzer.Ai.Pricing.CostUsd(model, inTok, outTok);
                         w.Show(new CrashAnalyzer.Ai.AiResult(answer is null ? "unparseable" : "ok", answer,
                             answer is null ? [] : CrashAnalyzer.Ai.AdviceCheck.Check(answer), model, inTok, outTok,
-                            CrashAnalyzer.Ai.Pricing.CostUsd(model, inTok, outTok), root.GetProperty("Attempts").GetInt32()));
+                            cost, root.GetProperty("Attempts").GetInt32(), null, reads));
                     }
                     await Task.Delay(1500);
                     w.SavePng(png);

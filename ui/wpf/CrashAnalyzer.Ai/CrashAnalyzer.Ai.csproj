@@ -13,6 +13,10 @@
     <EmbeddedResource Include="Resources\system-prompt.txt" />
     <EmbeddedResource Include="Resources\answer-schema.json" />
     <EmbeddedResource Include="Resources\versions.json" />
+    <EmbeddedResource Include="Resources\agent-note.txt" />
+    <EmbeddedResource Include="Resources\agent-tools.json" />
+    <!-- 2026-12-05: 원본 읽기 도구의 Python 표기(PyFormat · PyDifflib)를 시험에서 직접 본다 -->
+    <InternalsVisibleTo Include="CrashAnalyzer.Ai.Tests" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Anthropic" Version="13.8.0" />

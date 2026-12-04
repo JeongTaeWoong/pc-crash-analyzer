@@ -4,6 +4,7 @@
 //   ce-ai ask     <engine-snapshot.json> [--model ID] [--json 파일]   한 번 묻는다(요금 발생). 답과 실제 사용량을 출력한다.
 //   ce-ai key set | key show | key delete                      자기 API 키 등록(입력은 화면에 보이지 않는다) · 끝 네 글자 확인 · 삭제
 //   bundle · count · ask 에 --raw: 원본 기록도 값을 빼지 않고 짧게 적어 붙인다(RawCompact). count 는 모델의 한도를 넘으면 종료 코드 3.
+//   ask 는 원본 파일이 있으면 AI 가 원본의 조각을 도구로 골라 읽게 한다(방법 P3, 2026-12-05 기본). --no-agent 면 한 번만 묻는다.
 // 키는 등록한 것(KeyStore)을 쓰고, 없으면 환경 변수 ANTHROPIC_API_KEY 를 쓴다(개발용). 키는 어디에도 출력하지 않는다.
 using System.Text;
 using System.Text.Json;
@@ -73,8 +74,15 @@ switch (args[0])
     }
     case "ask":
     {
-        var r = await ClaudeDiagnosis.RunAsync(Key(), model, user);
-        Console.WriteLine($"상태 {r.Status} · 모델 {r.Model} · 입력 {r.InputTokens:N0} 출력 {r.OutputTokens:N0} 토큰 · {r.CostUsd:0.0000} 달러 · 시도 {r.Attempts}회 {r.Detail}");
+        // 2026-12-05(정태웅: "넣고 기본으로 키기"): 원본 파일이 있으면 AI 가 원본의 조각을 도구로 골라 읽을 수 있다(방법 P3). --no-agent 면 한 번만 묻는다.
+        // --raw(원본 전체를 붙임)와는 같이 쓰지 않는다 — 원본을 이미 다 보냈다.
+        var tools = Array.IndexOf(args, "--no-agent") < 0 && Array.IndexOf(args, "--raw") < 0 ? RawTools.FromDumpFolder(Path.GetDirectoryName(Path.GetFullPath(args[1]))!) : null;
+        var r = tools is null
+            ? await ClaudeDiagnosis.RunAsync(Key(), model, user)
+            : await ClaudeDiagnosis.RunAgentAsync(Key(), model, user, tools, progress: new Progress<string>(s => Console.Error.WriteLine(s)));
+        Console.WriteLine($"상태 {r.Status} · 모델 {r.Model} · 입력 {r.InputTokens:N0} 출력 {r.OutputTokens:N0} 토큰 · {r.CostUsd:0.0000} 달러 · {(tools is null ? "시도" : "요청")} {r.Attempts}회 {r.Detail}");
+        if (r.Reads is { } reads)
+            Console.WriteLine(reads.Count == 0 ? "원본: 더 읽지 않음(정리한 자료로 답함)" : $"원본에서 더 읽은 것 {reads.Count}번 · {reads.Sum(x => x.Chars):N0}자: " + string.Join(" / ", reads.Select(x => x.What)));
         if (r.Answer is null) { Console.Error.WriteLine(ClaudeDiagnosis.StatusText(r.Status)); return 1; }
         Console.WriteLine($"판정: {r.Answer.VerdictText}");
         foreach (var (c, i) in r.Answer.Candidates.Select((c, i) => (c, i)))
@@ -85,10 +93,11 @@ switch (args[0])
             foreach (var f in r.Findings.Where(f => f.ActionIndex == i)) Console.WriteLine($"         ⚠ 권고 검사({f.Flag}): {f.Why}");
         }
         Console.WriteLine($"설명: {r.Answer.Explanation}");
-        int bad = r.Answer.Candidates.SelectMany(c => c.EvidenceIds).Count(id => !bundle.Ids.Contains(id));
+        int bad = r.Answer.Candidates.SelectMany(c => c.EvidenceIds).Count(id => !bundle.Ids.Contains(id) && !(r.Reads is not null && id.StartsWith("raw", StringComparison.Ordinal)));
         Console.WriteLine($"인용한 근거 번호 중 실제로 보낸 항목에 없는 것: {bad}개");
         if (Arg("--json", "") is { Length: > 0 } outPath)
-            File.WriteAllText(outPath, JsonSerializer.Serialize(new { r.Status, r.Model, r.InputTokens, r.OutputTokens, r.CostUsd, r.Attempts, answer = r.Answer, findings = r.Findings.Select(f => new { f.ActionIndex, flag = f.Flag.ToString(), f.Why }) },
+            File.WriteAllText(outPath, JsonSerializer.Serialize(new { r.Status, r.Model, r.InputTokens, r.OutputTokens, r.CostUsd, r.Attempts, answer = r.Answer, findings = r.Findings.Select(f => new { f.ActionIndex, flag = f.Flag.ToString(), f.Why }),
+                                                                    reads = r.Reads?.Select(x => new { x.Tool, input = x.InputJson, x.Chars, x.What }) },
                 new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
         return 0;
     }

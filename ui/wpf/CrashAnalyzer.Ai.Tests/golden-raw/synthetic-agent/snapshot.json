@@ -1,0 +1,40 @@
+{
+ "capturedAt": "2026-12-04T10:00:00.2234567+09:00",
+ "fgPidAtMark": 300,
+ "processes": {
+  "total": 2,
+  "withNonSystemModules": [
+   {
+    "pid": 300,
+    "name": "Worker",
+    "modules": [
+     "C:\\Tools\\plug.dll"
+    ]
+   },
+   {
+    "pid": 4,
+    "name": "System",
+    "modules": []
+   }
+  ]
+ },
+ "nested": [
+  [
+   1,
+   2
+  ],
+  {
+   "a": [
+    {
+     "name": "worker",
+     "v": 1
+    },
+    {
+     "name": "other",
+     "v": 2
+    }
+   ]
+  }
+ ],
+ "emoji": "🚀"
+}

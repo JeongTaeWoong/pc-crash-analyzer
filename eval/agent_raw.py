@@ -85,9 +85,13 @@ def _match(row: dict, q: str | None, pid: int | None) -> bool:
 class Raw:
     """One dump: the raw events and the snapshot as the collector wrote them."""
 
-    def __init__(self, dump_dir: Path):
+    def __init__(self, dump_dir: Path, lab_mask: bool = False):
         self.ev = json.loads((dump_dir / "events.json").read_text(encoding="utf-8-sig"))
         self.sn = json.loads((dump_dir / "snapshot.json").read_text(encoding="utf-8-sig"))
+        self.mask_report = None
+        if lab_mask:                              # eval only: the lab's stand-in for a person (eval/lab_mask.py)
+            import lab_mask as lm
+            self.ev, self.sn, self.mask_report = lm.mask(self.ev, self.sn)
         self.mark = self.ev.get("markTime") or ""
         m = raw_compact._ticks(self.mark)
         self.mark_ticks = m[0] if m else None
@@ -406,16 +410,18 @@ def main() -> int:
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--bundle", default="b4")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-lab-mask", action="store_true", help="read the dumps with the lab's stand-in processes left in (eval/lab_mask.py); runs before 2026-12-05 had no mask")
     ap.add_argument("--show", default=None, help="print the table of contents of one dump folder and exit")
+    ap.add_argument("--test", action="store_true", help="the single post-hoc run of P3 on the frozen test set (2026-12-05, owner: the product now uses P3 by default) - recorded in the run config")
     args = ap.parse_args()
 
     if args.show:
-        print(Raw(Path(args.show)).index())
+        print(Raw(Path(args.show), lab_mask=not args.no_lab_mask).index())
         return 0
     if not (args.cases and args.condition and args.model and args.phase):
         ap.error("--cases, --condition, --model and --phase are required")
-    if "cases-test" in str(args.cases).replace("\\", "/"):
-        print("refused: development cases only (the test set is used once, after the freeze)")
+    if "cases-test" in str(args.cases).replace("\\", "/") and not args.test:
+        print("refused: development cases only (the test set is used once, after the freeze; --test is for the one post-hoc run)")
         return 2
 
     import anthropic
@@ -452,7 +458,7 @@ def main() -> int:
             text, ids = user_message("A4", c, args.bundle)
             ids = set(ids or ())
         else:
-            text = c.input_a0() + "\n\n이 PC 의 수집기가 남긴 원본 기록의 목차입니다. 값은 도구로 읽으세요.\n\n" + Raw(c.dump_dir).index()
+            text = c.input_a0() + "\n\n이 PC 의 수집기가 남긴 원본 기록의 목차입니다. 값은 도구로 읽으세요.\n\n" + Raw(c.dump_dir, lab_mask=not args.no_lab_mask).index()
             ids = {"idx"}
         ids |= {f"raw{i}" for i in range(1, MAX_CALLS + 2)}
         plan.append((c, text, ids))
@@ -469,13 +475,13 @@ def main() -> int:
     (out_dir / "transcripts").mkdir(parents=True)
     config = {"run_id": run_id, "condition": args.condition, "agent_version": AGENT_VERSION, "model": args.model, "effort": None, "phase": args.phase,
               "prompt_version": PROMPT_VERSION, "bundle_version": BUNDLE_VERSIONS.get(args.bundle), "case_set": args.case_set, "max_tokens": MAX_TOKENS,
-              "max_calls": MAX_CALLS, "piece_chars": PIECE_CHARS, "total_chars": TOTAL_CHARS, "reps": args.reps, "cases": [c.id for c, _, _ in plan]}
+              "max_calls": MAX_CALLS, "piece_chars": PIECE_CHARS, "total_chars": TOTAL_CHARS, "lab_mask": None if args.no_lab_mask else __import__("lab_mask").MASK_VERSION, "test_set": bool(args.test), "reps": args.reps, "cases": [c.id for c, _, _ in plan]}
     (out_dir / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"run {run_id}: {len(plan)} cases x {args.reps} rep(s) (phase '{args.phase}')")
 
     for c, text, ids in plan:
         for rep in range(1, args.reps + 1):
-            raw = Raw(c.dump_dir)
+            raw = Raw(c.dump_dir, lab_mask=not args.no_lab_mask)
             messages: list = [{"role": "user", "content": text}]
             log: list = []
             reads: list = []
@@ -560,7 +566,7 @@ def main() -> int:
             first = (answer or {}).get("candidates", [{}])[0].get("name") if (answer or {}).get("candidates") else None
             row = {"case": c.id, "family": c.family, "clone": c.clone, "rep": rep, "leaky": c.leaky, "truth": c.truth.get("culprit"), "condition": args.condition,
                    "model": args.model, "effort": None, "status": status, "stop_reason": stop_reason, "grade": g, "first": first,
-                   "reads": [{"tool": r["tool"], "input": r["input"], "chars": r["chars"]} for r in reads], "read_chars": served_chars,
+                   "reads": [{"tool": r["tool"], "input": r["input"], "chars": r["chars"]} for r in reads], "read_chars": served_chars, "lab_mask": raw.mask_report,
                    "usage": usage_sum, "usd": round(usd_total, 6), "seconds": seconds, "turns": turns}
             with (out_dir / "results.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")

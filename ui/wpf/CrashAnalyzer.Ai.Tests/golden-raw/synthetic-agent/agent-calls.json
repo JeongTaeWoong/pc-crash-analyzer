@@ -1,0 +1,161 @@
+[
+ {
+  "tool": "raw_index",
+  "input": {},
+  "output": "[idx] 원본 기록의 목차 — 마킹 2026-12-04T10:00:00.1234567+09:00. 기록된 이벤트 9개(@-120.0 ~ @2.0초, 마킹 기준). 값은 도구로 읽습니다.\n출처:이벤트 — 개수 (처음 ~ 마지막, 마킹으로부터의 초)\n  eventlog — 2 (@0.8 ~ @0.1)\n  etw-kernel:processStart — 1 (@-120.0 ~ @-120.0)\n  etw-kernel:imageLoad — 1 (@-120.0 ~ @-120.0)\n  processes — 1 (@-60.0 ~ @-60.0)\n  resources — 1 (@-59.0 ~ @-59.0)\n  hung-windows:hung — 1 (@-1.2 ~ @-1.2)\n  etw-kernel:processStop — 1 (@1.5 ~ @1.5)\n  sensors — 1 (@2.0 ~ @2.0)\n프로세스(이름별) — pid · 시작 횟수(때) · 끝 횟수(때) · DLL 로드 수 · 프로세스 표본에 든 횟수(표본 1개) · 자원 표본의 CPU 상위 목록에 든 횟수(표본 1개) · 그 밖의 이벤트 수\n  worker | pid 300 | 시작 1(@-120.0) | 끝 1(@1.5) | DLL 1 | 표본 1 | CPU 상위 1 | hung-windows:hung×1 eventlog×1\n  system | pid 4 | 시작 0 | 끝 0 | DLL 0 | 표본 1 | CPU 상위 1\n이벤트 로그 — 로그 · ID · 제공자 · 개수\n  Application · 1002 · Application Hang · 1\n  System · 7 · None · 1\n마킹 시점의 상태 조회(raw_snapshot 의 section) — capturedAt(35자), fgPidAtMark(3자), processes(151자), nested(72자), emoji(3자)"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "eventlog"
+  },
+  "output": "[raw1] 원본 이벤트(eventlog) — 2행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"eventlog\":{\"~flat\":[{\"t\":\"@0.75\",\"log\":\"Application\",\"id\":1002,\"provider\":\"Application Hang\",\"subject\":\"Worker.exe\",\"message\":\"멈춤 😴\"},{\"t\":\"@0.05\",\"log\":\"System\",\"id\":7,\"provider\":null}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "ev": "imageLoad"
+  },
+  "output": "[raw2] 원본 이벤트(모든 출처 · imageLoad) — 1행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:imageLoad\":{\"~flat\":[{\"t\":\"@-119.95\",\"pid\":300,\"proc\":\"Worker\",\"path\":\"C:\\\\Tools\\\\Worker.EXE\"}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "ev": "processStart",
+   "from_sec": -60
+  },
+  "output": "[raw3] 원본 이벤트(모든 출처 · processStart · @-60~초)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "etw-kernel",
+   "ev": "processStop",
+   "from_sec": -120.5,
+   "to_sec": 2.25
+  },
+  "output": "[raw4] 원본 이벤트(etw-kernel · processStop · @-120.5~@2.25초) — 1행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:processStop\":{\"~flat\":[{\"t\":\"@1.5\",\"pid\":300,\"name\":\"Worker.EXE\",\"exit\":-1}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "contains": "DLL",
+   "to_sec": -100
+  },
+  "output": "[raw5] 원본 이벤트(모든 출처 · @~@-100초 · 'dll' 포함)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "processes"
+  },
+  "output": "[raw6] processes 표본은 한 번에 수만 자입니다. raw_process 로 프로세스를 정해 읽거나 contains 로 좁히세요."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "resources",
+   "process": "worker"
+  },
+  "output": "[raw7] worker 의 기록 — 프로세스 표본 1개 · CPU 상위 표본 1개 · 그 밖의 이벤트 4개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 1개는 raw_events(ev=imageLoad, process=…) 로 읽습니다 — 6행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:processStart\":{\"~flat\":[{\"t\":\"@-120\",\"pid\":300,\"ppid\":4,\"name\":\"Worker.EXE\",\"cmd\":\"\\\"C:\\\\Tools\\\\Worker.EXE\\\" --job 7 🚀\"}]},\"processes\":[{\"t\":\"@-60\",\"payload\":{\"processes\":[{\"pid\":300,\"name\":\"Worker\",\"wsMB\":50.0,\"privMB\":1.5,\"handles\":10,\"win\":false}],\"modules\":[{\"pid\":300,\"name\":\"Worker\",\"mods\":[\"C:\\\\Tools\\\\plug.dll\"]}],\"fgPid\":300}}],\"resources\":{\"~flat\":[{\"t\":\"@-59\",\"topCpu\":[{\"Pid\":300,\"Name\":\"worker\",\"Cpu\":88.25,\"PrivMB\":50.0}],\"cpuTotalPct\":97.5}]},\"hung-windows:hung\":{\"~flat\":[{\"t\":\"@-1.25\",\"pid\":300.0,\"name\":\"Worker\",\"title\":\"작업 — 응답 없음\",\"hung_sec\":5}]},\"eventlog\":{\"~flat\":[{\"t\":\"@0.75\",\"log\":\"Application\",\"id\":1002,\"provider\":\"Application Hang\",\"subject\":\"Worker.exe\",\"message\":\"멈춤 😴\"}]},\"etw-kernel:processStop\":{\"~flat\":[{\"t\":\"@1.5\",\"pid\":300,\"name\":\"Worker.EXE\",\"exit\":-1}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "process": "nosuchprocess"
+  },
+  "output": "[raw8] 원본 이벤트(모든 출처 · 프로세스 nosuchprocess).\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "hung-windows"
+  },
+  "output": "[raw9] 원본 이벤트(hung-windows) — 1행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"hung-windows:hung\":{\"~flat\":[{\"t\":\"@-1.25\",\"pid\":300.0,\"name\":\"Worker\",\"title\":\"작업 — 응답 없음\",\"hung_sec\":5}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "pid": "300"
+  },
+  "output": "[raw10] 원본 이벤트(모든 출처 · pid 300) — 4행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:processStart\":{\"~flat\":[{\"t\":\"@-120\",\"pid\":300,\"ppid\":4,\"name\":\"Worker.EXE\",\"cmd\":\"\\\"C:\\\\Tools\\\\Worker.EXE\\\" --job 7 🚀\"}]},\"etw-kernel:imageLoad\":{\"~flat\":[{\"t\":\"@-119.95\",\"pid\":300,\"proc\":\"Worker\",\"path\":\"C:\\\\Tools\\\\Worker.EXE\"}]},\"hung-windows:hung\":{\"~flat\":[{\"t\":\"@-1.25\",\"pid\":300.0,\"name\":\"Worker\",\"title\":\"작업 — 응답 없음\",\"hung_sec\":5}]},\"etw-kernel:processStop\":{\"~flat\":[{\"t\":\"@1.5\",\"pid\":300,\"name\":\"Worker.EXE\",\"exit\":-1}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "from_sec": "-10",
+   "to_sec": 0.25
+  },
+  "output": "[raw11] 원본 이벤트(모든 출처 · @-10~@0.25초) — 2행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"hung-windows:hung\":{\"~flat\":[{\"t\":\"@-1.25\",\"pid\":300.0,\"name\":\"Worker\",\"title\":\"작업 — 응답 없음\",\"hung_sec\":5}]},\"eventlog\":{\"~flat\":[{\"t\":\"@0.05\",\"log\":\"System\",\"id\":7,\"provider\":null}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "process": "worker"
+  },
+  "output": "[raw12] worker 의 기록 — 프로세스 표본 1개 · CPU 상위 표본 1개 · 그 밖의 이벤트 4개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 1개는 raw_events(ev=imageLoad, process=…) 로 읽습니다 — 6행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:processStart\":{\"~flat\":[{\"t\":\"@-120\",\"pid\":300,\"ppid\":4,\"name\":\"Worker.EXE\",\"cmd\":\"\\\"C:\\\\Tools\\\\Worker.EXE\\\" --job 7 🚀\"}]},\"processes\":[{\"t\":\"@-60\",\"payload\":{\"processes\":[{\"pid\":300,\"name\":\"Worker\",\"wsMB\":50.0,\"privMB\":1.5,\"handles\":10,\"win\":false}],\"modules\":[{\"pid\":300,\"name\":\"Worker\",\"mods\":[\"C:\\\\Tools\\\\plug.dll\"]}],\"fgPid\":300}}],\"resources\":{\"~flat\":[{\"t\":\"@-59\",\"topCpu\":[{\"Pid\":300,\"Name\":\"worker\",\"Cpu\":88.25,\"PrivMB\":50.0}],\"cpuTotalPct\":97.5}]},\"hung-windows:hung\":{\"~flat\":[{\"t\":\"@-1.25\",\"pid\":300.0,\"name\":\"Worker\",\"title\":\"작업 — 응답 없음\",\"hung_sec\":5}]},\"eventlog\":{\"~flat\":[{\"t\":\"@0.75\",\"log\":\"Application\",\"id\":1002,\"provider\":\"Application Hang\",\"subject\":\"Worker.exe\",\"message\":\"멈춤 😴\"}]},\"etw-kernel:processStop\":{\"~flat\":[{\"t\":\"@1.5\",\"pid\":300,\"name\":\"Worker.EXE\",\"exit\":-1}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "pid": 300,
+   "from_sec": -30,
+   "to_sec": 10
+  },
+  "output": "[raw13] pid 300 의 기록 — 프로세스 표본 0개 · CPU 상위 표본 0개 · 그 밖의 이벤트 2개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다 — 2행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"hung-windows:hung\":{\"~flat\":[{\"t\":\"@-1.25\",\"pid\":300.0,\"name\":\"Worker\",\"title\":\"작업 — 응답 없음\",\"hung_sec\":5}]},\"etw-kernel:processStop\":{\"~flat\":[{\"t\":\"@1.5\",\"pid\":300,\"name\":\"Worker.EXE\",\"exit\":-1}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_process",
+  "input": {},
+  "output": "[raw14] process(이름) 나 pid 를 주세요."
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "process": "workerx"
+  },
+  "output": "[raw15] workerx 의 기록 — 프로세스 표본 0개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다. 비슷한 이름: worker\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes"
+  },
+  "output": "[raw16] 마킹 시점의 상태 조회 'processes'\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":{\"total\":2,\"withNonSystemModules\":[{\"pid\":300,\"name\":\"Worker\",\"modules\":[\"C:\\\\Tools\\\\plug.dll\"]},{\"pid\":4,\"name\":\"System\",\"modules\":[]}]}}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes",
+   "process": "worker"
+  },
+  "output": "[raw17] 마킹 시점의 상태 조회 'processes'(프로세스 worker 의 행만)\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":{\"total\":2,\"withNonSystemModules\":[{\"pid\":300,\"name\":\"Worker\",\"modules\":[\"C:\\\\Tools\\\\plug.dll\"]}]}}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "nosuch"
+  },
+  "output": "[raw18] 상태 조회에 'nosuch' 칸이 없습니다. 있는 칸: capturedAt, fgPidAtMark, processes, nested, emoji"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "capturedAt"
+  },
+  "output": "[raw19] 마킹 시점의 상태 조회 'capturedAt'\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"capturedAt\":\"@0.1\"}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "nested",
+   "process": "worker"
+  },
+  "output": "[raw20] 마킹 시점의 상태 조회 'nested'(프로세스 worker 의 행만)\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"nested\":[[1,2],{\"a\":[{\"name\":\"worker\",\"v\":1},{\"name\":\"other\",\"v\":2}]}]}}"
+ },
+ {
+  "tool": "no_such_tool",
+  "input": {},
+  "output": "알 수 없는 도구: no_such_tool"
+ }
+]

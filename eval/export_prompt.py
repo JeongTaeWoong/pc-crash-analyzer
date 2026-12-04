@@ -51,11 +51,25 @@ GOLDEN_B4_CASES = ["office1-hang-wait-message+alias/20261204-025647", "office1-h
                    "office1-hang-wait-message-report-only+alias/20261204-072825"]   # the only one whose event rows carry wer_event_type
 
 
+def agent_tools() -> list[dict]:
+    """The tools the product gives the model when it may read the raw record (method P3, eval/agent_raw.py) - the same list
+    and the same answer tool the harness sends. Owner's decision 2026-12-05: in the product and on by default."""
+    import agent_raw
+    return agent_raw.READ_TOOLS + [{"name": "submit_answer", "description": "최종 답을 제출합니다. 한 번만 호출합니다.", "input_schema": ANSWER_SCHEMA, "strict": True}]
+
+
 def outputs() -> dict[Path, str]:
+    import agent_raw
     out = {
         RES / "system-prompt.txt": SYSTEM,
         RES / "answer-schema.json": json.dumps(ANSWER_SCHEMA, ensure_ascii=False, indent=1),
-        RES / "versions.json": json.dumps({"prompt": PROMPT_VERSION, "bundle": BUNDLE_VERSIONS[PRODUCT_BUNDLE], "input": PRODUCT_INPUT}, indent=1),
+        RES / "versions.json": json.dumps({"prompt": PROMPT_VERSION, "bundle": BUNDLE_VERSIONS[PRODUCT_BUNDLE], "input": PRODUCT_INPUT,
+                                           "agent": agent_raw.AGENT_VERSION,
+                                           "agent_limits": {"max_calls": agent_raw.MAX_CALLS, "max_turns": agent_raw.MAX_TURNS, "piece_chars": agent_raw.PIECE_CHARS,
+                                                            "total_chars": agent_raw.TOTAL_CHARS, "max_tokens": agent_raw.MAX_TOKENS}}, indent=1),
+        # method P3 (2026-12-05): the note added to the instruction and the tools (eval/agent_raw.py NOTE_P3, READ_TOOLS + submit_answer)
+        RES / "agent-note.txt": agent_raw.NOTE_P3,
+        RES / "agent-tools.json": json.dumps(agent_tools(), ensure_ascii=False, indent=1),
     }
     cases = {c.id: c for c in load_cases(r"F:\pca-vm\cases")}
     for cid in GOLDEN_CASES:

@@ -16,12 +16,25 @@ public static class AiPrompt
     /// <summary>방법: "A3"(수집기 요약만) 또는 "A4"(수집기 요약 + 엔진의 진단). versions.json 에 없으면 A3(11월에 내보낸 파일).</summary>
     public static string Input { get; }
 
+    /// <summary>방법 P3(2026-12-05 — 정태웅: "넣고 기본으로 키기"): AI 가 원본 기록을 도구로 골라 읽을 때 지시문 끝에 붙이는 글,
+    /// 도구 정의(원본 읽기 넷 + 답 제출), 판, 한도. 모두 eval/agent_raw.py 에서 내보낸 그대로(eval/export_prompt.py).</summary>
+    public static string AgentNote { get; } = Read("agent-note.txt");
+    public static string AgentToolsJson { get; } = Read("agent-tools.json");
+    public static string AgentVersion { get; }
+    public static AgentLimitSet AgentLimits { get; }
+
+    public sealed record AgentLimitSet(int MaxCalls, int MaxTurns, int PieceChars, int TotalChars, int MaxTokens);
+
     static AiPrompt()
     {
         using var doc = JsonDocument.Parse(Read("versions.json"));
         PromptVersion = doc.RootElement.GetProperty("prompt").GetString() ?? "";
         BundleVersion = doc.RootElement.GetProperty("bundle").GetString() ?? "";
         Input = doc.RootElement.TryGetProperty("input", out var i) && i.GetString() is { Length: > 0 } x ? x : "A3";
+        AgentVersion = doc.RootElement.TryGetProperty("agent", out var av) ? av.GetString() ?? "" : "";
+        var l = doc.RootElement.GetProperty("agent_limits");
+        AgentLimits = new AgentLimitSet(l.GetProperty("max_calls").GetInt32(), l.GetProperty("max_turns").GetInt32(), l.GetProperty("piece_chars").GetInt32(),
+                                        l.GetProperty("total_chars").GetInt32(), l.GetProperty("max_tokens").GetInt32());
     }
 
     /// <summary>답 형식(JSON Schema)을 SDK 가 받는 모양으로.</summary>

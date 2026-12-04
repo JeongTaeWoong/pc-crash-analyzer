@@ -30,6 +30,12 @@
                         <TextBlock Text="보내기 전 확인" Style="{StaticResource SectionTitle}"/>
                         <TextBlock x:Name="txtSend" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="txtCost" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <!-- 2026-12-05(정태웅: "넣고 기본으로 키기"): AI 가 필요하면 원본의 조각을 도구로 골라 읽는다(방법 P3) — 기본 켬 -->
+                        <CheckBox x:Name="chkAgent" Margin="0,8,0,0" IsChecked="True" Checked="OnAgentToggled" Unchecked="OnAgentToggled"
+                                  Content="AI 가 필요하면 원본 기록을 더 골라 읽게 하기 — 읽은 것은 답 아래에 보입니다"
+                                  ToolTip="정리한 자료로 원인이 가려지지 않을 때, AI 가 수집기의 원본 기록(프로세스 · DLL · 이벤트 로그 · 표본)에서 필요한 조각만 청해 읽습니다. 이미 남은 기록을 읽기만 하고 PC 에는 아무것도 하지 않습니다. 한 번에 8번 · 9만 자까지. 조각에는 프로그램 이름 · 명령줄 · 파일 경로가 들어 있습니다(사용자 폴더 이름은 수집할 때 가렸습니다)."/>
+                        <TextBlock x:Name="txtAgent" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="22,2,0,0" FontSize="12"
+                                   Text="개발용 23건에서 답은 정리한 자료만 보낼 때와 같았고, 원본은 애매할 때만 읽었습니다(23번 중 10번). 읽으면 요청이 몇 번 더 나가 요금이 약 2배입니다(Haiku 답 1개 약 0.004달러)."/>
                         <!-- 2026-12-04: 원본까지 보내기 (기본은 끔). 무손실로 짧게 적고, 보내기 전에 크기를 재 한도를 넘으면 보내지 않는다 -->
                         <CheckBox x:Name="chkRaw" Margin="0,8,0,0" Checked="OnRawToggled" Unchecked="OnRawToggled"
                                   Content="원본 기록도 함께 보내기 — 값을 빼지 않고 짧게 적어서"
@@ -59,6 +65,8 @@
                         <Border Background="{StaticResource AccentSoft}" CornerRadius="8" Padding="12,9" Margin="0,0,0,12">
                             <TextBlock x:Name="txtExplain" TextWrapping="Wrap" LineHeight="21" Foreground="{StaticResource TextStrong}"/>
                         </Border>
+                        <!-- 2026-12-05: AI 가 원본에서 더 읽은 것 — 무엇을 보냈는지 사용자가 볼 수 있게(설명 바로 아래) -->
+                        <TextBlock x:Name="txtReads" Style="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="2,-4,0,12" Visibility="Collapsed"/>
 
                         <TextBlock Text="원인 후보" Style="{StaticResource SectionTitle}"/>
                         <TextBlock x:Name="txtNoCand" Style="{StaticResource Dim}" Text="지목한 후보가 없습니다." Visibility="Collapsed" Margin="0,2,0,0"/>
