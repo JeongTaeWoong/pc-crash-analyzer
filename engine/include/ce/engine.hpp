@@ -32,6 +32,28 @@
 
 namespace ce {
 
+// 1순위 후보에도 이번 일을 가리키는 기록이 없을 때(weak_evidence) 진단이 함께 내는 것 (2026-12-04).
+// "모르겠다"로 끝내지 않는다: 이번 기록에서 무엇을 확인했고 어땠는지(checked), 그리고 원인을 가리려면 무엇을 더 읽어야
+// 하는지(observe)를 값으로 낸다. observe 의 automation 은 실행기 약속(tool_api.md "실행기 약속")의 문법이고 전부 읽기 전용,
+// 조치 수준 0 이다 — 실행기가 그 관찰을 하고 결과를 스냅샷에 더해 다시 진단을 청한다.
+struct Observation {
+  std::string id;          // "hung_window_waits"
+  std::string automation;  // "observe:hung_windows"
+  int level = 0;           // 필요한 조치 수준 (관찰은 0)
+  std::string label;
+  std::string why;
+  // 사용자의 허락을 받고 읽는 관찰인가 (2026-12-04 — 브라우저 확장 목록). 실행기는 이 표시가 없어도 제 목록으로 다시 막는다.
+  bool needs_permission = false;
+  json::Value toJson() const;
+};
+
+struct FollowUp {
+  std::vector<std::string> checked;  // 이번 기록에서 확인한 것과 그 값 (이상이 없던 것 포함)
+  std::vector<Observation> observe;  // 더 읽으면 원인을 가릴 수 있는 것
+  bool empty() const { return checked.empty() && observe.empty(); }
+  json::Value toJson() const;
+};
+
 struct Diagnosis {
   std::string snapshot_id;
   std::string symptom;
@@ -47,6 +69,12 @@ struct Diagnosis {
   std::vector<Layer> skipped_layers;
   std::vector<std::string> notes;     // 핀포인트 범위 안내 등
   std::vector<std::string> warnings;  // 수집 누락 등 '확인 불가' 안내
+  // 1순위 후보에도 이번 일을 가리키는 관측이 없다 (2026-12-03 낮). warnings 의 "근거 부족" 문장과 같은 조건이고,
+  // 화면이 문장을 뒤지지 않고도 "가장 의심되는 원인" 대신 "근거 부족"으로 말할 수 있게 값으로도 내보낸다.
+  // 순위와 확률은 바꾸지 않는다.
+  bool weak_evidence = false;
+  // weak_evidence 일 때 채운다. 그 밖에 확장 프로그램 사례의 "확장 목록 읽기(허락 필요)"는 약한 진단이 아니어도 붙는다(2026-12-04).
+  FollowUp follow_up;
 
   const Candidate* top() const { return candidates.empty() ? nullptr : &candidates[0]; }
   json::Value toJson() const;

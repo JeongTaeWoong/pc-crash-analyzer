@@ -65,20 +65,22 @@ const char* const kDefaultRulesParts[] = {
     "w_coexist": 1.0,
     "w_case": 0.6,
     "w_layer": 1.1,
+    "w_direct": 1.0,
+    "circumstantial_factor": 0.5,
     "time_window_minutes": 4320,
     "time_full_credit_minutes": 120
   },
 
   "priors": {
-    "app_crash":         {"anticheat": 0.22, "overlay": 0.22, "antivirus": 0.15, "fin_security": 0.08, "security_firewall": 0.03, "other_sw": 0.05, "gpu_driver": 0.12, "os_update": 0.05, "thermal": 0.06, "power": 0.05, "memory": 0.05},
-    "freeze":            {"antivirus": 0.18, "anticheat": 0.12, "fin_security": 0.10, "overlay": 0.08, "other_sw": 0.08, "app_memory": 0.05, "gpu_driver": 0.15, "thermal": 0.12, "power": 0.10, "storage": 0.13, "memory": 0.08},
+    "app_crash":         {"anticheat": 0.22, "overlay": 0.22, "antivirus": 0.15, "fin_security": 0.08, "security_firewall": 0.03, "other_sw": 0.05, "app_self": 0.05, "gpu_driver": 0.12, "os_update": 0.05, "thermal": 0.06, "power": 0.05, "memory": 0.05},
+    "freeze":            {"antivirus": 0.18, "anticheat": 0.12, "fin_security": 0.10, "overlay": 0.08, "other_sw": 0.08, "app_self": 0.08, "app_memory": 0.05, "app_busy": 0.08, "wait_other": 0.08, "gpu_driver": 0.15, "thermal": 0.12, "power": 0.10, "storage": 0.13, "memory": 0.08},
     "fps_drop":          {"thermal": 0.30, "power": 0.15, "overlay": 0.15, "antivirus": 0.12, "gpu_driver": 0.13, "storage": 0.08, "other_sw": 0.05},
     "flicker":           {"gpu_driver": 0.30, "display_util": 0.30, "connection": 0.20, "peripheral_driver": 0.08, "power": 0.10, "overlay": 0.05},
     "input_loss":        {"input_util": 0.30, "antivirus": 0.18, "fin_security": 0.15, "connection": 0.15, "overlay": 0.08, "peripheral_driver": 0.10},
-    "launch_fail":       {"antivirus": 0.30, "anticheat": 0.20, "fin_security": 0.18, "security_firewall": 0.12, "other_sw": 0.12, "os_update": 0.05},
+    "launch_fail":       {"antivirus": 0.30, "anticheat": 0.20, "fin_security": 0.18, "security_firewall": 0.12, "other_sw": 0.12, "app_self": 0.12, "os_update": 0.05},
     "network_fail":      {"security_firewall": 0.33, "antivirus": 0.24, "fin_security": 0.20, "network_driver": 0.12, "connection": 0.08, "other_sw": 0.03},
     "unexpected_reboot": {"power": 0.35, "thermal": 0.25, "memory": 0.15, "storage": 0.10, "gpu_driver": 0.08, "other_driver": 0.04, "antivirus": 0.03},
-    "slow":              {"app_memory": 0.20, "other_sw": 0.10, "antivirus": 0.15, "fin_security": 0.13, "thermal": 0.14, "storage": 0.09, "memory": 0.06, "overlay": 0.04, "anticheat": 0.03, "gpu_driver": 0.04, "power": 0.02}
+    "slow":              {"app_memory": 0.20, "app_busy": 0.10, "wait_other": 0.08, "other_sw": 0.10, "antivirus": 0.15, "fin_security": 0.13, "thermal": 0.14, "storage": 0.09, "memory": 0.06, "overlay": 0.04, "anticheat": 0.03, "gpu_driver": 0.04, "power": 0.02}
   },
 
   "hints": [
@@ -165,11 +167,21 @@ const char* const kDefaultRulesParts[] = {
     {"id": "a_app_restart", "label": "저장 후 프로그램 재시작", "kind": "stop_process",
      "steps": ["작업을 저장합니다.", "프로그램을 완전히 종료합니다 (트레이·백그라운드 프로세스 포함).", "다시 열어 같은 작업을 이어서 하며 체감 속도가 회복되는지 확인합니다."],
      "rollback": "되돌릴 것이 없습니다 (저장 후 재시작).", "reversible": true, "requires_reboot": false, "risk": "low",
+)JSON",
+    R"JSON(     "automation": "", "auto_default": false},
+
+    {"id": "a_app_busy_inspect", "label": "프로그램 안에서 CPU 를 쓰는 것 찾아 그것만 끄기", "kind": "toggle_setting",
+     "steps": ["브라우저(Chrome·Edge·Whale)라면 그 창에서 Shift+Esc 를 눌러 브라우저 작업 관리자를 엽니다. Firefox 는 주소창에 about:processes 를 입력합니다.", "CPU 가 가장 높은 줄을 찾습니다. 근거에 적힌 프로세스 ID(pid)와 같은 줄입니다. 줄의 이름이 탭이면 그 페이지, '확장 프로그램: …'이면 그 확장 프로그램입니다.", "그 줄만 끝냅니다(프로세스 종료). 확장 프로그램이면 확장 관리 화면에서 그 확장을 끕니다.", "다른 프로그램이라면 그 프로그램의 플러그인·애드온·백그라운드 작업 목록에서 방금 켠 것을 끕니다.", "같은 작업을 다시 하며 느려짐·멈춤이 풀렸는지 확인합니다."],
+     "rollback": "끈 확장 프로그램·플러그인을 다시 켜거나 닫은 페이지를 다시 엽니다.", "reversible": true, "requires_reboot": false, "risk": "low",
      "automation": "", "auto_default": false},
 
+    {"id": "a_wait_partner_end", "label": "멈춘 프로그램이 기다리던 상대 프로그램 끝내기", "kind": "stop_process",
+     "steps": ["근거에 적힌 상대 프로그램(이름·pid)을 작업 관리자의 '세부 정보' 탭에서 찾습니다.", "그 프로그램에 창이 있고 저장할 것이 있으면 먼저 저장을 시도한 뒤, 그 프로그램만 끝냅니다(작업 끝내기). 멈춘 프로그램은 건드리지 않습니다.", "멈췄던 프로그램이 바로 다시 응답하는지 봅니다. 돌아오면 하던 작업을 저장합니다."],
+     "rollback": "끝낸 상대 프로그램을 다시 실행합니다.", "reversible": true, "requires_reboot": false, "risk": "low",
+     "automation": "stop_process:{subject}", "auto_default": true},
+
     {"id": "a_app_memory_hygiene", "label": "프로그램 메모리 위생 (캐시·실행 취소 이력·플러그인)", "kind": "toggle_setting",
-)JSON",
-    R"JSON(     "steps": ["작업을 저장합니다.", "프로그램의 캐시·미리보기 메모리를 비웁니다 (예: After Effects Edit > Purge > All Memory & Disk Cache, Premiere 미디어 캐시 정리, Blender 환경설정 > System > Undo Steps 축소).", "최근 추가한 플러그인·애드온을 하나씩 꺼 보며 메모리 증가가 멈추는지 확인합니다.", "GPU 메모리가 가득 찼다면 뷰포트·미리보기 해상도와 텍스처 크기를 낮추고, GPU 를 함께 쓰는 다른 프로그램(브라우저 하드웨어 가속·오버레이)을 닫습니다.", "장시간 작업은 1~2시간마다 저장 후 재시작하는 습관을 둡니다."],
+     "steps": ["작업을 저장합니다.", "프로그램의 캐시·미리보기 메모리를 비웁니다 (예: After Effects Edit > Purge > All Memory & Disk Cache, Premiere 미디어 캐시 정리, Blender 환경설정 > System > Undo Steps 축소).", "최근 추가한 플러그인·애드온을 하나씩 꺼 보며 메모리 증가가 멈추는지 확인합니다.", "GPU 메모리가 가득 찼다면 뷰포트·미리보기 해상도와 텍스처 크기를 낮추고, GPU 를 함께 쓰는 다른 프로그램(브라우저 하드웨어 가속·오버레이)을 닫습니다.", "장시간 작업은 1~2시간마다 저장 후 재시작하는 습관을 둡니다."],
      "rollback": "바꾼 설정을 원래 값으로 되돌립니다.", "reversible": true, "requires_reboot": false, "risk": "low",
      "automation": "", "auto_default": false},
 
@@ -267,7 +279,8 @@ const char* const kDefaultRulesParts[] = {
      "steps": ["먼지 청소와 팬 커브 조정을 합니다.", "온도가 임계에 닿지 않는 상태에서 재현해 봅니다."],
      "rollback": "", "reversible": true, "requires_reboot": false, "risk": "low", "automation": "", "auto_default": false},
 
-    {"id": "a_power", "label": "전원 점검(케이블·파워·전력 제한)", "kind": "physical",
+)JSON",
+    R"JSON(    {"id": "a_power", "label": "전원 점검(케이블·파워·전력 제한)", "kind": "physical",
      "steps": ["보조전원 케이블을 다시 연결합니다.", "가능하면 다른 파워로 바꾸거나 전력 제한을 낮춰 재현해 봅니다."],
      "rollback": "", "reversible": true, "requires_reboot": false, "risk": "low", "automation": "", "auto_default": false},
 
@@ -289,8 +302,7 @@ const char* const kDefaultRulesParts[] = {
 
     {"id": "a_driver_update_block", "label": "이 드라이버의 자동 업데이트 일시 보류", "kind": "toggle_setting",
      "steps": ["Windows 업데이트가 같은 드라이버를 다시 설치하지 않도록 'show or hide updates' 도구나 그룹 정책으로 이 드라이버 업데이트를 숨깁니다."],
-)JSON",
-    R"JSON(     "rollback": "숨긴 업데이트를 다시 표시합니다.", "reversible": true, "requires_reboot": false, "risk": "low",
+     "rollback": "숨긴 업데이트를 다시 표시합니다.", "reversible": true, "requires_reboot": false, "risk": "low",
      "automation": "wu_hide_driver:{subject}", "auto_default": false},
 
     {"id": "a_update_pause", "label": "Windows 업데이트 7일 일시 중지", "kind": "toggle_setting",
@@ -349,8 +361,16 @@ const char* const kDefaultRulesParts[] = {
      "advice": "보안 제품의 방화벽에서 해당 프로그램을 허용 목록에 추가하고 재현해 보세요."},
     {"id": "pause_other_sw", "label": "의심 프로그램 종료", "action": "a_stop_process", "cost_seconds": 60, "reliability": 0.8, "categories": ["other_sw"],
      "advice": "해당 프로그램을 종료한 상태로 재현해 보세요."},
+    {"id": "app_update_test", "label": "프로그램 업데이트 후 재현", "action": "a_program_update", "cost_seconds": 420, "reliability": 0.6, "categories": ["app_self"],
+     "advice": "꺼진 프로그램을 최신 버전으로 올린 뒤 같은 작업을 다시 해 보세요. 더 꺼지지 않으면 그 버전에서 고쳐진 프로그램 자체의 오류입니다. 이미 최신 버전이면 '할 수 없어요'를 고르세요."},
     {"id": "app_memory_restart_test", "label": "저장 후 프로그램 재시작", "action": "a_app_restart", "cost_seconds": 120, "reliability": 0.85, "categories": ["app_memory"], "symptoms": ["slow", "freeze"],
      "advice": "작업을 저장하고 프로그램을 완전히 종료한 뒤 다시 열어 보세요. 체감 속도가 바로 회복되면 프로그램 안에 쌓인 메모리(실행 취소 이력·캐시·플러그인)가 원인입니다."},
+    {"id": "app_hang_retry", "label": "프로그램을 끝내고 같은 작업 다시 해 보기", "action": "a_app_restart", "cost_seconds": 90, "reliability": 0.7, "categories": ["app_self"], "symptoms": ["freeze"],
+     "advice": "멈춘 프로그램을 끝내고 다시 열어, 멈추기 직전에 하던 작업(같은 파일 열기·같은 메뉴)을 그대로 해 보세요. 같은 자리에서 또 멈추면 그 프로그램이나 그 작업이 여는 파일·장치의 문제이고, 다시 멈추지 않으면 한 번의 일시적 대기였습니다."},
+    {"id": "wait_partner_release", "label": "기다리던 상대 프로그램을 끝내고 풀리는지 보기", "action": "a_wait_partner_end", "cost_seconds": 30, "reliability": 0.9, "categories": ["wait_other"], "symptoms": ["freeze", "slow"],
+     "advice": "멈춘 프로그램은 근거에 적힌 상대 프로그램의 응답(또는 종료·잠금 해제)을 기다리고 있었습니다. 멈춘 프로그램을 강제로 끄기 전에 상대 쪽을 먼저 끝내 보세요. 멈춘 프로그램이 바로 돌아오면 원인은 상대 프로그램이고, 하던 작업도 잃지 않습니다."},
+    {"id": "app_busy_inspect", "label": "프로그램 안에서 CPU 를 쓰는 것 찾아 끄기", "action": "a_app_busy_inspect", "cost_seconds": 60, "reliability": 0.85, "categories": ["app_busy"], "symptoms": ["slow", "freeze"],
+     "advice": "프로그램 전체를 끄기 전에, 그 안에서 무엇이 CPU 를 쓰는지 봅니다. 브라우저는 Shift+Esc(브라우저 작업 관리자)에서 CPU 가 가장 높은 줄 — 탭 또는 확장 프로그램 — 을 찾아 그 줄만 끝내 보세요. 바로 풀리면 그 탭·확장 프로그램이 원인입니다."},
     {"id": "clean_boot", "label": "클린 부트(서드파티 전체 중지)", "action": "a_clean_boot", "cost_seconds": 480, "reliability": 0.92, "group": true, "categories": ["anticheat", "antivirus", "fin_security", "security_firewall", "overlay", "input_util", "other_sw"],
      "advice": "Microsoft 서비스를 제외한 모든 서비스와 시작 프로그램을 끄고 재부팅해 재현해 보세요. 소프트웨어 충돌 전체를 한 번에 가릅니다."},
     {"id": "rollback_gpu_driver_quick", "label": "GPU 드라이버 롤백(장치 관리자)", "action": "a_driver_rollback", "cost_seconds": 420, "reliability": 0.75, "categories": ["gpu_driver"],
@@ -358,7 +378,8 @@ const char* const kDefaultRulesParts[] = {
     {"id": "rollback_gpu_driver", "label": "GPU 드라이버 롤백/재설치", "action": "a_gpu_rollback", "cost_seconds": 1800, "reliability": 0.85, "categories": ["gpu_driver"],
      "advice": "현재 드라이버를 제거(DDU)하고 이전 정식 버전으로 되돌린 뒤 재현해 보세요."},
     {"id": "remove_display_util", "label": "모니터 유틸 제거", "action": "a_uninstall", "cost_seconds": 300, "reliability": 0.9, "categories": ["display_util"],
-     "advice": "모니터 제조사 유틸리티를 종료하거나 제거하고 재현해 보세요."},
+)JSON",
+    R"JSON(     "advice": "모니터 제조사 유틸리티를 종료하거나 제거하고 재현해 보세요."},
     {"id": "rollback_peripheral_driver", "label": "주변기기 드라이버 롤백", "action": "a_driver_rollback", "cost_seconds": 900, "reliability": 0.82, "categories": ["peripheral_driver", "network_driver"],
      "advice": "장치 관리자에서 해당 장치 드라이버를 이전 버전으로 되돌리고 재현해 보세요."},
     {"id": "uninstall_os_update", "label": "최근 Windows 업데이트 제거", "action": "a_os_update_remove", "cost_seconds": 2400, "reliability": 0.78, "categories": ["os_update", "other_driver"],
@@ -386,9 +407,14 @@ const char* const kDefaultRulesParts[] = {
   ],
 
   "remedies": [
+    {"id": "r_wait_partner_fix", "label": "기다리게 만든 상대 프로그램을 업데이트하거나 둘의 연동을 끄기", "categories": ["wait_other"], "symptoms": ["freeze", "slow"],
+     "description": "멈춘 프로그램 자체는 고장이 아니고, 그것이 답을 기다리던 다른 프로그램이 응답하지 않은 경우입니다. 상대 프로그램을 끝내면 그때는 풀리지만 같은 일이 되풀이될 수 있으므로, 상대 프로그램을 최신 버전으로 올리고, 그래도 같으면 두 프로그램 사이의 연동(플러그인·공유 확장·자동 실행 도우미)을 끄거나 상대 프로그램을 쓰지 않을 때는 꺼 둡니다.",
+     "actions": ["a_wait_partner_end"], "success_seed": 0.7},
+    {"id": "r_app_busy_disable", "label": "원인이 된 탭·확장 프로그램·플러그인을 끄거나 업데이트", "categories": ["app_busy"], "symptoms": ["slow", "freeze"],
+     "description": "프로그램 안에서 도는 작업 하나(페이지의 스크립트, 확장 프로그램, 플러그인)가 끝나지 않고 CPU 를 계속 쓰는 경우입니다. 다른 프로그램과의 충돌이 아니므로 프로그램을 지울 필요가 없고, 그 작업만 끄면 됩니다. 확장 프로그램·플러그인이면 최신 버전으로 올리고, 그래도 같으면 꺼 둔 채로 씁니다.",
+     "actions": ["a_app_busy_inspect"], "success_seed": 0.7},
     {"id": "r_app_memory_hygiene", "label": "프로그램 메모리 위생: 캐시 비우기·실행 취소 한도·플러그인 점검", "categories": ["app_memory"], "symptoms": ["slow", "freeze"],
-)JSON",
-    R"JSON(     "description": "장시간 작업 중 프로그램 자체가 실행 취소 이력·미리보기 캐시·플러그인 누수로 메모리를 계속 쌓는 경우입니다. 다른 프로그램과의 충돌이 아니므로 종료할 상대가 없고, 캐시를 비우고 한도를 낮추는 것이 해결입니다 (Adobe·Blender 공식 매뉴얼의 1차 조치).",
+     "description": "장시간 작업 중 프로그램 자체가 실행 취소 이력·미리보기 캐시·플러그인 누수로 메모리를 계속 쌓는 경우입니다. 다른 프로그램과의 충돌이 아니므로 종료할 상대가 없고, 캐시를 비우고 한도를 낮추는 것이 해결입니다 (Adobe·Blender 공식 매뉴얼의 1차 조치).",
      "actions": ["a_app_memory_hygiene"], "success_seed": 0.6},
     {"id": "r_anticheat_autostart_off", "label": "안티치트를 해당 게임을 할 때만 켜기", "categories": ["anticheat"], "symptoms": ["app_crash", "freeze", "fps_drop", "slow"],
      "description": "다른 게임용 커널 안티치트가 상시 상주하면서 무관한 프로그램에 간섭하는 경우입니다. 상시 실행을 끄면 원래 게임은 그대로 쓰면서 충돌을 없앨 수 있습니다.",
@@ -442,6 +468,14 @@ const char* const kDefaultRulesParts[] = {
      "description": "최신 버전에서 호환 문제가 고쳐졌는지 확인합니다.", "actions": ["a_program_update"], "success_seed": 0.45},
     {"id": "r_other_remove", "label": "해당 프로그램 제거", "categories": ["other_sw"],
      "description": "필요 없는 프로그램이면 제거합니다.", "actions": ["a_uninstall"], "success_seed": 0.6},
+
+    {"id": "r_app_update", "label": "프로그램을 고쳐진 버전으로 업데이트", "categories": ["app_self"],
+     "description": "오류가 그 프로그램 자체에서 났습니다. 다른 프로그램과의 충돌이 아니므로 끌 상대가 없고, 제작사가 고친 버전으로 올리는 것이 해결입니다. 제작사의 변경 기록이나 알려진 문제 목록에 같은 증상이 있는지도 확인해 보세요.",
+     "actions": ["a_program_update"], "success_seed": 0.6},
+    {"id": "r_app_reinstall", "label": "프로그램 복구·재설치", "categories": ["app_self"],
+)JSON",
+    R"JSON(     "description": "이미 최신 버전이거나 업데이트로 고쳐지지 않으면 설치 파일이 손상됐을 수 있습니다. 복구 기능이 있으면 먼저 쓰고, 없으면 다시 설치합니다.",
+     "actions": ["a_reinstall"], "success_seed": 0.4},
 
     {"id": "r_gpu_rollback", "label": "GPU 드라이버 이전 버전 유지", "categories": ["gpu_driver"],
      "description": "증상이 사라진 이전 버전을 유지하고, Windows 업데이트가 문제 버전을 다시 깔지 않도록 막아 둡니다. 다음 정식 버전에서 고쳐졌는지 확인합니다. 장치 관리자의 롤백 버튼이 꺼져 있으면 2번(클린 설치)으로 이전 버전을 설치합니다.", "actions": ["a_driver_rollback", "a_driver_update_block"], "success_seed": 0.6},
@@ -502,8 +536,7 @@ const char* const kDefaultRulesParts[] = {
     {"symptom": "input_loss",   "category": "input_util",        "subject": "",        "weight": 0.6,  "solved": 0, "rejected": 0},
     {"symptom": "network_fail", "category": "security_firewall", "subject": "",        "weight": 0.7,  "solved": 0, "rejected": 0},
     {"symptom": "launch_fail",  "category": "antivirus",         "subject": "",        "weight": 0.6,  "solved": 0, "rejected": 0},
-)JSON",
-    R"JSON(    {"symptom": "flicker",      "category": "display_util",      "subject": "",        "weight": 0.55, "solved": 0, "rejected": 0},
+    {"symptom": "flicker",      "category": "display_util",      "subject": "",        "weight": 0.55, "solved": 0, "rejected": 0},
     {"symptom": "fps_drop",     "category": "thermal",           "subject": "",        "weight": 0.6,  "solved": 0, "rejected": 0},
     {"symptom": "unexpected_reboot", "category": "power",        "subject": "",        "weight": 0.6,  "solved": 0, "rejected": 0},
     {"symptom": "slow",         "category": "app_memory",        "subject": "",        "weight": 0.55, "solved": 0, "rejected": 0},

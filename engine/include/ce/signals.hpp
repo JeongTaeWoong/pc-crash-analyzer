@@ -47,7 +47,45 @@ bool diskHasWarning(const DiskHealth& d);
 int causeSignalsSince(const Snapshot& s, const std::string& category, long long since);
 
 // 여러 크래시에서 모인 오류 모듈(소문자, 중복 제거). 매번 다르면 HW 가설의 근거가 된다.
+// 모듈 이름처럼 생기지 않은 값("0", "506d7054" 등 — 크래시가 아닌 WER 1001 보고의 다른 칸)은 세지 않는다.
 std::vector<std::string> distinctFaultingModules(const Snapshot& s);
+
+// 파일 이름처럼 생겼는가: 마지막 '.' 뒤에 글자가 든 2~5자 확장자가 있다 (foo.exe, python313.dll, x.node).
+bool looksLikeModuleName(const std::string& name);
+
+// '이번 일'의 오류 모듈(소문자). 지목된 프로그램 자신의 크래시 기록만 본다: 증상에 적힌 오류 모듈과, 대상 프로그램의
+// 크래시 이벤트·앱 덤프. 같은 시간대에 다른 프로그램이 남긴 기록은 섞지 않는다. 한 가지로 정해지지 않으면 "".
+// (.sys 는 제외 — 블루스크린 쪽에서 따로 다룬다)
+std::string targetFaultModule(const Snapshot& s);
+
+// 지목된 프로그램의 크래시가 오류 모듈과 함께 기록되어 있는가 (증상의 오류 모듈, 또는 그 프로그램의 크래시 이벤트).
+// 대상이 없으면 창 안의 아무 크래시 기록이나 센다.
+bool targetHasCrashRecord(const Snapshot& s);
+
+// 이름이 증상이 난 프로그램 자신인가: 실행 파일("Godot.exe" == target "godot.exe") 또는 그와 이름이 같은 DLL
+// (.NET 프로그램의 본체 "App.dll"). 대상이 없으면 false.
+bool isTargetProgram(const Snapshot& s, const std::string& name);
+
+// 증상이 난 프로그램의 '자기 부품'인가 (2026-12-03): 그 프로그램에 로드된 모듈 가운데
+//   - 제조사 표기가 본체 실행 파일과 같고(둘 다 비어 있지 않음. 이름 전체가 같거나 첫 낱말이 같으면 같은 제조사로 본다 —
+//     firefox.exe "Mozilla Corporation" 과 xul.dll "Mozilla Foundation")
+//   - 본체 실행 파일이 있는 폴더 아래에 놓인 것.
+// 예) Chrome 의 chrome.dll·chrome_elf.dll (Application\<버전>\ 아래, Google LLC). 다른 회사가 만든 플러그인,
+// 폴더 밖에서 끼어든 모듈은 해당하지 않는다. 대상·경로를 모르면 false.
+// 제조사 표기가 없는 모듈(버전 정보가 없는 DLL)은 2026-12-03 낮부터 **서명자 이름**(수집기의 modules[].signer)이 본체의
+// 서명자와 글자 그대로 같으면 자기 부품으로 본다. 제조사도 서명자도 없으면 예전처럼 해당하지 않는다.
+bool isOwnComponent(const Snapshot& s, const ModuleInfo& m);
+
+// 설치·변경 이력의 항목이 증상이 난 프로그램 자신인가 (2026-12-03 낮). 대상이 없으면 false.
+//   (가) 이름이 맞는다: "Google Chrome" 과 chrome.exe (sameSubject — 전부터 쓰던 조건).
+//   (나) 버전이 본체 실행 파일(모듈 목록의 대상)의 버전과 글자 그대로 같다: 설치 목록의 표시 이름은 실행 파일 이름과
+//        다를 수 있다 — "네이버 웨일 5.41.429.8" 과 whale.exe 5.41.429.8, "Microsoft Edge" 와 msedge.exe.
+//        우연히 같을 수 있는 짧은 버전은 쓰지 않는다: 숫자 마디가 3개 이상이고 그중 하나는 두 자리 이상이어야 한다.
+bool isTargetOwnChange(const Snapshot& s, const ChangeItem& ch);
+
+// Windows 에 들어 있는 필터·기본 드라이버인가. 어느 PC 에나 있으므로 '상주 중'이라는 것만으로는 후보가 아니다.
+// 제조사가 Microsoft 로 온 드라이버, 또는 이름이 확인된 목록(signals.cpp)에 있는 드라이버.
+bool isWindowsInboxDriver(const DriverInfo& d);
 
 double maxCpuTemp(const Snapshot& s);  // 값이 없으면 -1
 double maxGpuTemp(const Snapshot& s);

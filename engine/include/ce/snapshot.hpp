@@ -76,6 +76,7 @@ struct EventItem {  // Windows 이벤트 로그 항목
   std::string subject;   // 대상 프로세스/장치 (BugCheck 이벤트면 버그체크 코드)
   std::string faulting_module;
   std::string component;  // WHEA 오류가 난 부품: memory | cpu | pcie | cache (WHEA 이벤트만)
+  std::string waiting_on;  // 응답 없음 보고서(AppHangXProc…)가 적은 '기다리던 상대'의 실행 파일 이름 (수집기 2026-12-04~)
 };
 
 struct SensorSample {
@@ -175,6 +176,8 @@ struct RecentProc {
   std::string name;
   double cpu_avg = -1;       // 창 안 CPU 측정 전체의 평균 %(상위 목록에 없던 측정은 0 으로 센다)
   double cpu_max = -1;
+  double cpu_last = -1;      // 창의 마지막 측정(마킹 무렵)에 상위 목록에 있었으면 그 값, 없었으면 -1 (수집기 2026-11-14~)
+  double cpu_prev = -1;      // 그 바로 앞 측정에도 연달아 있었으면 그 값, 아니면 -1 (수집기 2026-12-03 오후~)
   int measurements = 0;      // 상위 목록에 든 측정 횟수 (측정 간격 30초)
   double io_mbps_avg = -1;   // 프로세스 I/O (MB/s)
   double io_mbps_max = -1;
@@ -183,6 +186,21 @@ struct RecentProc {
   double priv_mb_delta = 0;
   int seconds = 0;           // 처음 본 때부터 마지막까지
   bool started_in_window = false;  // 창 안에서 새로 켜진 프로세스
+  // 이 프로세스가 무엇인가 (수집기 2026-12-04~, 모르면 비어 있다)
+  std::string role;                  // 프로그램 안에서 맡은 일: "renderer", "renderer+extension", "gpu-process", "service/WSearch" ...
+  std::string parent;                // 이 프로세스를 띄운 프로세스의 이름
+  int started_sec_before_mark = -1;  // 마킹 몇 초 전에 켜졌나 (-1 = 모름)
+};
+
+// 같은 이름의 프로세스를 더한 메모리 (수집기 top_memory_by_name, 2026-12-03). 프로세스가 2개 이상인 이름만 온다.
+// 브라우저처럼 프로세스 여럿으로 나뉜 프로그램은 프로세스별 목록(top_memory)으로는 보이지 않는다.
+struct RecentProcGroup {
+  std::string name;
+  int processes = 0;
+  double priv_mb_sum_last = -1;   // 창의 마지막 목록에서 그 이름의 Private Bytes 합계
+  double priv_mb_sum_first = -1;  // 창의 첫 목록에서의 합계 (그때 없던 이름이면 0)
+  double priv_mb_sum_delta = 0;
+  double priv_mb_largest = -1;    // 그 이름의 프로세스 가운데 가장 큰 하나
 };
 
 // 디스크 하나의 덤프 창 요약 (PhysicalDisk 카운터). busy = 100 - 쉬는 시간 비율
@@ -215,6 +233,7 @@ struct ResourceRecent {
   std::vector<RecentProc> top_io;
   std::vector<RecentProc> top_memory;         // 크기순
   std::vector<RecentProc> top_memory_growth;  // 창 안 증가량순 (50MB 이상만)
+  std::vector<RecentProcGroup> top_memory_by_name;  // 이름별 합계순 (수집기 2026-12-03 추가 — 그 전 기록에는 없다)
   std::vector<RecentDisk> disks;              // 바쁜 순
 };
 
@@ -228,6 +247,50 @@ struct ProcessExit {
   double sec_before_mark = 0;  // 마지막 종료가 마킹 몇 초 전에 기록됐는지 (기록이 1초쯤 늦게 도착해 0 근처 음수가 흔하다)
   double lived_sec = -1;       // 마지막으로 끝난 것이 켜져 있던 시간. -1 = 덤프 창 이전에 켜졌다
   bool is_target = false;      // 사용자가 마킹할 때 지목한 프로그램
+};
+
+// 브라우저에 설치된 확장 프로그램 하나 (스냅샷 browser_extensions.browsers[].profiles[].extensions[], 2026-12-04).
+// 사용자가 허락했을 때 실행기가 수집기의 읽기 전용 모드로 읽어 더한다. 내장 확장은 수집기가 뺀다.
+struct BrowserExtension {
+  std::string browser;            // "edge"
+  std::string profile;            // "Default"
+  std::string id;
+  std::string name;
+  std::string location;           // store | unpacked | command_line | policy | external | other
+  int enabled = -1;               // 1 켬 · 0 끔 · -1 모름
+  double days_before_mark = -1e9; // 표시 며칠 전에 설치·갱신됐나(음수 = 표시 뒤). 모르면 -1e9
+};
+
+// 응답 없는 창과 그 창 스레드의 대기 사슬 (수집기 HungWindowSource · HangWaits, 2026-12-04).
+// "멈췄다"는 사실만으로는 원인을 가릴 수 없다 — 계산하다 멈춘 것은 CPU 기록에 보이지만, 기다리며 선 것은 어디에도 흔적이 없다.
+// 사슬은 Windows 의 Wait Chain Traversal 이 읽어 준 그대로다: 첫 칸은 창의 스레드, 그 뒤로 잠금·대기 대상과 그것을 쥔 스레드가
+// 번갈아 온다. 칸이 하나뿐이면 무엇을 기다리는지 Windows 가 알려 주지 못한 것이다(.NET 대기, 파일·네트워크 응답 등).
+struct WaitNode {
+  std::string kind;     // "thread" | "mutex" | "process-wait" | "send-message" | "critical-section" | "alpc" | "com" | ...
+  std::string status;   // "blocked" | "running" | "owned" | "pid-only" | "no-access" | ...
+  int pid = 0;          // kind == thread 일 때
+  std::string process;  // kind == thread 일 때 그 프로세스의 이름 (확장자 없음)
+  std::string object;   // 잠금의 이름 (있을 때만)
+};
+
+struct HungWindow {
+  std::string process;
+  int pid = 0;
+  int first_seen_sec_before_mark = 0;  // 응답 없음을 처음 본 때 (실제 멈춤은 그보다 5~7초 앞)
+  int last_seen_sec_before_mark = 0;   // 마지막으로 본 때 (음수 = 마킹 뒤)
+  int hung_sec = 0;
+  int observations = 0;                // 응답 없음으로 읽은 횟수
+  int chains_seen = 1;                 // 서로 다른 사슬의 수 (바뀌지 않았으면 1)
+  std::string state;                   // "hung"(창 끝까지 멈춤) | "recovered" | "gone"(프로세스가 사라짐)
+  bool has_chain = false;              // 사슬을 읽었는가 (권한 등으로 못 읽으면 false)
+  bool cycle = false;                  // 서로 기다리는 고리(교착)
+  std::vector<WaitNode> chain;
+  // 창 스레드의 상태를 읽은 횟수 (수집기 thread_seen, 2026-12-04 — 없던 기록은 전부 0).
+  // 대기 사슬이 칸 하나뿐일 때 "스스로 잠든 것 / 계산 중인 것 / 그 밖의 대기"를 가른다.
+  int thread_samples = 0;   // 읽은 횟수 전체
+  int thread_running = 0;   // 실행 중이던 횟수 (Running · Ready · Standby)
+  int thread_sleeping = 0;  // 스스로 잠들어 있던 횟수 (Wait / ExecutionDelay — Sleep)
+  std::string thread_other; // 그 밖의 대기 이유 가운데 가장 많이 본 것 ("UserRequest" 등, 없으면 빈 문자열)
 };
 
 struct BaselineDiff {  // 베이스라인 스냅샷 대비 변화 (제안서 5.1)
@@ -264,6 +327,7 @@ struct Snapshot {
   int tz_offset_minutes = 0;  // 수집 시각 표기에 쓰인 시간대(한국이면 540)
   std::string trigger_kind;   // hotkey | auto_app_crash | auto_frametime | auto_system | verify
   std::string os_version;
+  int logical_cpus = 0;  // 논리 프로세서 수 (수집기 host.logical_cpus, 2026-12-03 추가). 0 = 모름(그 전 기록)
   long long observed_from = 0;  // 이 스냅샷이 관찰한 구간의 시작(검증용 사후 스냅샷에서 사용)
 
   Symptom symptom = Symptom::Unknown;
@@ -281,6 +345,8 @@ struct Snapshot {
   std::vector<SecurityDetection> detections;
   std::vector<ChangeItem> changes;
   std::vector<EventItem> events;
+  // 예전 보고서를 Windows 가 다시 보낸 기록(events[].stale_report, 수집기 2026-12-04~)의 수. 이번 일이 아니므로 events 에 넣지 않고 수만 센다.
+  int stale_reports = 0;
   std::vector<SensorSample> sensors;
   std::vector<FrameSample> frames;
   std::vector<MiniDumpInfo> minidumps;
@@ -289,6 +355,15 @@ struct Snapshot {
   ResourceTrends trends;
   ResourceRecent recent;
   std::vector<ProcessExit> process_exits;  // 0 이 아닌 코드로 끝난 것 + 지목된 프로그램 (선택 필드)
+  std::vector<HungWindow> hang_waits;      // 덤프 창에서 응답이 없던 창, 마킹에 가까운 순 (선택 필드)
+  // 표시한 순간 화면 맨 앞에 있던 프로그램 (수집기 foreground.at_mark, 2026-12-04~). 프로세스 이름(확장자 없음). 없으면 빈 문자열 · -1.
+  std::string foreground_process;
+  int foreground_sec = -1;       // 표시 전 그 프로그램이 계속 앞에 있던 시간(초 — 측정이 10초 간격이라 ±10초)
+  int foreground_read_sec = -1;  // 마지막으로 읽은 때가 표시 몇 초 전인가
+  // 브라우저에 설치된 확장 프로그램 (실행기 ce-exec 의 관찰 browser_extensions, 2026-12-04~). 수집기가 상시 적는 값이 아니다 —
+  // 사용자가 허락했을 때만 실행기가 읽어 스냅샷 사본에 더한다. 있으면 has_browser_extensions = true(목록이 비어 있어도).
+  bool has_browser_extensions = false;
+  std::vector<BrowserExtension> browser_extensions;
   Availability available;
 
   // 벤치마크 전용. 실측 스냅샷에는 없고 실험용 시나리오 파일에만 들어간다.
