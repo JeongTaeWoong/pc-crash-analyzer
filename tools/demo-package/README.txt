@@ -10,6 +10,9 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
     기록이 이 폴더 안(collector\BlackBox\dumps)에 저장되므로, Program Files 처럼 쓰기가 막힌 곳은 안 됩니다.
   - Check.bat 을 실행합니다. 두 줄 모두 OK 가 나와야 합니다.
     FAIL 이 나오면 화면의 글을 그대로 이 묶음을 만든 사람에게 보내 주세요.
+  - (선택) Install.bat 을 실행하면 이 폴더를 %LOCALAPPDATA%\Programs\PcCrashAnalyzer 로 복사하고
+    시작 메뉴와 바탕 화면에 바로 가기를 만듭니다. 관리자 권한이 필요 없고, 레지스트리·시작 프로그램을 건드리지 않습니다.
+    새 묶음을 그 위에 다시 설치해도 그동안의 기록(dumps)은 남습니다. 지울 때는 Uninstall.bat 입니다.
 
 
 2. 실행
@@ -36,7 +39,8 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
 4. 시연이 끝난 뒤
 
   - 키를 지웁니다: AI 설명 창의 [키 지우기], 또는 tools\ce-ai\ce-ai.exe key delete
-  - 이 폴더를 지웁니다. 그 밖에 남는 것은 %TEMP%\pc_crash_analyzer (검진 세션 파일) 뿐입니다.
+  - 이 폴더를 지웁니다 (Install.bat 으로 설치했다면 Uninstall.bat). 그 밖에 남는 것은 %TEMP%\pc_crash_analyzer (검진 세션 파일) 과
+    %LOCALAPPDATA%\PcCrashAnalyzer (키, 조치 실행 기록, 설정) 입니다.
   - 이 묶음은 시작 프로그램 등록, 서비스 설치, 레지스트리 변경을 하지 않습니다.
 {DEMO_SECTION}
 
@@ -44,6 +48,9 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
 
   app\                          앱 (CrashAnalyzerUI.exe)
   collector\BlackBox\bin\...    수집기 (BlackBox.exe). 읽기만 하고, 기록 전에는 디스크에 쓰지 않습니다.
+  collector\experiments\FaultLab\bin\...   시험 프로그램 (FaultLab.exe). 앱의 [시연: 문제 일으키기] 가 씁니다.
+                                자기 프로세스 안에서만 문제를 일으키고 PC 설정을 바꾸지 않습니다.
+  Install.bat, Uninstall.bat    이 Windows 사용자용 설치·제거 (Install.ps1)
   engine\build\Release\         규칙 엔진 (crash_engine.exe) 과 Microsoft Visual C++ 런타임 DLL
   engine\data\samples\          예시 기록
   tools\ce-ai\                  AI 설명의 명령 줄 판 (창이 안 될 때 쓰는 예비)

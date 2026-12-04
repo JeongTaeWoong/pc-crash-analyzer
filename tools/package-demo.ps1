@@ -19,6 +19,9 @@
 # -DemoKit copies Godot 4.3 (MIT licence, official build, signature checked) and the sample of lab scenario
 # real-godot-svg from the lab's package sources (<vm root>\payload\packages\src). Nothing is downloaded here.
 # -FixedGodot adds a Godot build that has the fix (run it in a lab guest first: lab\vm\plans\fix-1.json).
+# 2026-12-03: the package also holds FaultLab (the app's demo menu starts it), the demo kit moved to demo-godot\ where the
+# app finds it, and Install.bat / Uninstall.bat copy the folder to %LOCALAPPDATA%\Programs\PcCrashAnalyzer with shortcuts
+# (per user, no administrator rights, no registry, no autostart).
 param(
     [string]$Version = (Get-Date).ToString('yyyy.MM.dd'),
     [switch]$Rehearse,
@@ -61,7 +64,9 @@ $appDir = Join-Path $out 'app'
 $engDir = Join-Path $out 'engine\build\Release'
 $colDir = Join-Path $out 'collector\BlackBox\bin\Release\net8.0-windows'
 $cliDir = Join-Path $out 'tools\ce-ai'
-New-Item -ItemType Directory -Force -Path $appDir, $engDir, $colDir, $cliDir, (Join-Path $out 'engine\data\samples') | Out-Null
+# The app's menu [Demo: cause a problem] looks for the test program at this repository path (ui/wpf/CrashAnalyzer.UI/Services/DemoFaults.cs).
+$fltDir = Join-Path $out 'collector\experiments\FaultLab\bin\Release\net8.0-windows'
+New-Item -ItemType Directory -Force -Path $appDir, $engDir, $colDir, $cliDir, $fltDir, (Join-Path $out 'engine\data\samples') | Out-Null
 
 # ---- engine (C++) and the Visual C++ runtime DLLs it imports --------------------------------------------------------
 $engineExe = Join-Path $root 'engine\build\Release\crash_engine.exe'
@@ -107,6 +112,9 @@ Step 'publishing the collector'
 Publish-Project 'collector\BlackBox\BlackBox.csproj' $colDir
 Step 'publishing ce-ai'
 Publish-Project 'ui\wpf\CrashAnalyzer.Ai.Cli\CrashAnalyzer.Ai.Cli.csproj' $cliDir
+Step 'publishing the test program (FaultLab) for the demo menu'
+Publish-Project 'collector\experiments\FaultLab\FaultLab.csproj' $fltDir
+if (-not (Test-Path (Join-Path $fltDir 'FaultLab.exe'))) { throw 'FaultLab.exe was not published: the demo menu of the app would not work' }
 
 # ---- demo kit (optional) --------------------------------------------------------------------------------------------
 $demoInfo = $null
@@ -120,7 +128,9 @@ if ($DemoKit) {
     if (-not (Test-Path (Join-Path $godotSrc $godotExe)) -or -not (Test-Path (Join-Path $sampleSrc 'project.godot'))) { throw "demo sources missing under $DemoSource (godot-4.3, godot-sample)" }
     $sig = Get-AuthenticodeSignature (Join-Path $godotSrc $godotExe)
     if ($sig.Status -ne 'Valid') { throw "Godot 4.3: signature is $($sig.Status)" }
-    $demo = Join-Path $out 'demo'
+    # 'demo-godot' inside the package root is one of the places the app looks for its Godot demo (DemoFaults.GodotRoot),
+    # so the same files serve the app's demo menu and the two .bat files. (Until 2026-12-03 the folder was called 'demo'.)
+    $demo = Join-Path $out 'demo-godot'
     New-Item -ItemType Directory -Force -Path (Join-Path $demo 'godot'), (Join-Path $demo 'project-original') | Out-Null
     Copy-Item (Join-Path $godotSrc '*') (Join-Path $demo 'godot') -Recurse
     Copy-Item (Join-Path $sampleSrc '*') (Join-Path $demo 'project-original') -Recurse
@@ -148,7 +158,7 @@ if ($DemoKit) {
 }
 
 # ---- launchers, guide -----------------------------------------------------------------------------------------------
-Copy-Item (Join-Path $tpl 'Start.bat'), (Join-Path $tpl 'Start-Admin.bat'), (Join-Path $tpl 'Check.bat') $out
+Copy-Item (Join-Path $tpl 'Start.bat'), (Join-Path $tpl 'Start-Admin.bat'), (Join-Path $tpl 'Check.bat'), (Join-Path $tpl 'Install.bat'), (Join-Path $tpl 'Uninstall.bat'), (Join-Path $tpl 'Install.ps1') $out
 $commit = (& git -c safe.directory=* -C $root rev-parse --short HEAD | Out-String).Trim()
 $dirty = [bool](& git -c safe.directory=* -C $root status --porcelain -- collector engine ui | Out-String).Trim()
 $builtAt = Get-Date
