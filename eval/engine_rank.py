@@ -9,7 +9,7 @@ were merely present). For every case the engine's candidate list is compared wit
   cases without one (healthy PC, the user's own heavy job, a hardware limit): the engine always lists candidates, so the
                     only thing reported is how large the share of the first one is - a high share is a false alarm
 The test set is never read: the folder cases-test is refused, and test-set runs still sitting in the development folder
-are skipped by eval/cases.py.
+are skipped by eval/cases.py. The one exception is --test, for the single test run after the freeze (method A1).
 """
 from __future__ import annotations
 
@@ -130,8 +130,10 @@ def main() -> int:
         print(__doc__)
         return 1
     root = Path(args[0])
-    if root.name.lower() == "cases-test":
-        print("cases-test is the test set: the engine is not measured or tuned on it")
+    # --test: the single test run after the freeze (2026-12-04, tag freeze-20261204) - method A1, the engine alone.
+    # Like judge.py --test. Nothing may be tuned on what it prints.
+    if root.name.lower() == "cases-test" and "--test" not in argv:
+        print("cases-test is the test set: the engine is not measured or tuned on it (--test only for the run after the freeze)")
         return 2
     engine = Path(opt.get("--engine") or cases_mod.ENGINE)
     rows = measure(root, engine, "-v" in argv)
