@@ -629,6 +629,9 @@ public partial class MainWindow : Window
     /// <summary>--open 인자용: 창이 뜬 직후 스냅샷 자동 진단.</summary>
     public void OpenSnapshotOnStartup(string path) => LoadSnapshot(path);
 
+    /// <summary>--shot --page 인자용 (2026-12-04): 그리기 전에 페이지를 바꾼다(main · bb · progress).</summary>
+    public void ShowPageForShot(string page) => ShowPage(page);
+
     /// <summary>AI 설명 창 (2026-11-16). 화면은 열기만 한다 — 무엇을 보내고 어떻게 묻는지는 CrashAnalyzer.Ai 의 몫.</summary>
     private void OnAiExplain(object sender, RoutedEventArgs e)
     {

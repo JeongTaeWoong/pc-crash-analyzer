@@ -80,6 +80,38 @@ public partial class App : Application
             return;
         }
 
+        // --shot-trace <png> --open <스냅샷> --loop <ce-exec 기록 폴더> [--preview] [--allow-ext] (2026-12-04): 원인 추적 · 조치 창을
+        // 화면 밖에서 그려 PNG 로 저장하고 종료. 실행기를 부르지 않는다 — 이미 돈 한 바퀴의 loop.json 을 창이 그리는 그대로 보인다.
+        int trIdx = Array.IndexOf(e.Args, "--shot-trace");
+        if (trIdx >= 0 && trIdx + 1 < e.Args.Length)
+        {
+            int oi = Array.IndexOf(e.Args, "--open"), li = Array.IndexOf(e.Args, "--loop");
+            string png = e.Args[trIdx + 1];
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            try
+            {
+                var w = new TraceFixWindow(Path.GetFullPath(e.Args[oi + 1]))
+                {
+                    WindowStartupLocation = WindowStartupLocation.Manual, Left = -16000, Top = 0, ShowActivated = false, ShowInTaskbar = false,
+                };
+                w.Loaded += async (_, _) =>
+                {
+                    w.ShowSaved(Path.GetFullPath(e.Args[li + 1]), preview: Array.IndexOf(e.Args, "--preview") >= 0,
+                                allowExt: Array.IndexOf(e.Args, "--allow-ext") >= 0);
+                    await Task.Delay(1200);
+                    w.SavePng(png);
+                    Shutdown(0);
+                };
+                w.Show();
+            }
+            catch (Exception ex)
+            {
+                File.WriteAllText(png + ".error.txt", ex.ToString());
+                Shutdown(1);
+            }
+            return;
+        }
+
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         var win = new MainWindow();
         MainWindow = win;
@@ -132,10 +164,14 @@ public partial class App : Application
 
         if (openPath != null)
             win.Loaded += (_, _) => win.OpenSnapshotOnStartup(openPath);
+        // --page <main|bb|progress> (2026-12-04): --shot 과 같이 — 그 페이지를 띄운 뒤 그린다
+        int pageIdx = Array.IndexOf(e.Args, "--page");
+        string? shotPage = pageIdx >= 0 && pageIdx + 1 < e.Args.Length ? e.Args[pageIdx + 1] : null;
         if (shotPath != null)
             win.Loaded += async (_, _) =>
             {
                 await Task.Delay(3500); // 진단·레이아웃 완료 대기
+                if (shotPage != null) { win.ShowPageForShot(shotPage); await Task.Delay(800); }
                 win.SaveWindowPng(shotPath);
                 Shutdown(0);
             };

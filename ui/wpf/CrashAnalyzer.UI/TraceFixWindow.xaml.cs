@@ -106,6 +106,36 @@ public partial class TraceFixWindow : Window
         }
     }
 
+    /// <summary>--shot-trace 용 (2026-12-04): 이미 돈 한 바퀴(loop.json 이 든 폴더)를 실행기를 부르지 않고 그대로 그린다.</summary>
+    public void ShowSaved(string outDir, bool preview, bool allowExt)
+    {
+        chkAllowExt.IsChecked = allowExt;
+        if (allowExt) pnlAsk.Visibility = Visibility.Visible;
+        _lastOut = outDir;
+        txtFolder.Text = outDir;
+        btnFolder.IsEnabled = Directory.Exists(outDir);
+        // 실행한 한 바퀴면 사용자가 그때 고른 수준을 먼저 맞춘다(상태 글이 그 수준으로 나오게)
+        using (var saved = JsonDocument.Parse(File.ReadAllText(Path.Combine(outDir, "loop.json"))))
+        {
+            int chosen = Int(saved.RootElement, "level");
+            if (!preview && chosen > 0) { rbLv1.IsChecked = chosen == 1; rbLv2.IsChecked = chosen == 2; }
+        }
+        Show(outDir, preview, 0, "");
+        if (allowExt && string.IsNullOrEmpty(txtAsk.Text))
+            txtAsk.Text = "엔진이 '어느 확장 프로그램인지'를 가리려면 브라우저의 확장 목록을 읽어야 한다고 합니다. 확장 목록은 허락을 받고 읽습니다.";
+    }
+
+    /// <summary>--shot-trace 용: 창 내용을 PNG 로 (사용자 화면을 캡처하지 않는다).</summary>
+    public void SavePng(string outPath)
+    {
+        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(this);
+        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+        using var fs = File.Create(outPath);
+        enc.Save(fs);
+    }
+
     private static (int Exit, string Err) Exec(string exe, List<string> args, int timeoutSec)
     {
         var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -142,24 +172,38 @@ public partial class TraceFixWindow : Window
                 if (auto.Contains("browser_extensions") && outcome == "not_allowed") askedExt = true;
                 lines.Add($"{ObsName(auto)}: {OutcomeName(outcome)} — {Str(o, "reason")}".TrimEnd(' ', '—'));
             }
+            lines.AddRange(ObservedExtensions(outDir));                    // 무엇을 읽었는지 (2026-12-04)
             string oc = Str(obs, "outcome") ?? "";
             rows.Add(new StepRow("2", oc == "observed" ? ok : dim, "추가 관찰 (읽기만)",
                 lines.Count > 0 ? string.Join("\n", lines) : (Str(obs, "reason") ?? OutcomeName(oc))));
         }
         else rows.Add(new StepRow("2", dim, "추가 관찰 (읽기만)", "엔진이 더 읽자고 한 것이 없습니다."));
 
-        if (Obj(r, "second") is { } second) rows.Add(DiagRow("3", "다시 진단 (관찰을 더한 기록으로)", second, ok, warn));
+        if (Obj(r, "second") is { } second)
+        {
+            var row = DiagRow("3", "다시 진단 (관찰을 더한 기록으로)", second, ok, warn);
+            // 관찰로 엔진이 새로 적은 말(2026-12-04): 첫 진단의 notes 에 없던 줄만 — 화면은 고르지 않고 엔진의 글을 옮긴다
+            var added = NewNotes(outDir, first: Obj(r, "first") is { } f1 ? Str(f1, "file") : null, second: Str(second, "file"));
+            if (added.Count > 0) row = row with { Detail = row.Detail + "\n엔진이 관찰로 새로 적은 것: " + string.Join("\n", added) };
+            rows.Add(row);
+        }
         else rows.Add(new StepRow("3", dim, "다시 진단", "관찰로 더한 것이 없어 첫 진단 그대로입니다."));
 
         _plannedStep = null;
         if (Obj(r, "executor") is { } ex)
         {
             string outcome = Str(ex, "outcome") ?? "";
-            string step = $"{Str(ex, "automation") ?? Str(ex, "check_id") ?? "(없음)"}";
+            // 할 일의 이름은 엔진의 점검 계획에 적힌 글 그대로(2026-12-04) — 없으면 자동화 문자열 · 점검 id
+            string automation = Str(ex, "automation") ?? "";
+            var (label, target, advice) = PlanStep(outDir, Obj(r, "second") is { } s2 ? Str(s2, "file") : Obj(r, "first") is { } f2 ? Str(f2, "file") : null,
+                                                   Str(ex, "check_id"));
+            string step = label is not null ? label + (target is not null ? $" — {target}" : "") : automation.Length > 0 ? automation : Str(ex, "check_id") ?? "(없음)";
             int need = Int(ex, "required_level");
             _plannedStep = step + (need > 0 ? $" — 필요한 수준 Lv{need}" : "");
             var stopped = Arr(ex, "stopped").Select(x => x.GetString()).Where(x => x != null).ToList();
-            string detail = $"할 일: {step}" + (need > 0 ? $" (Lv{need} 필요)" : "") + $"\n결과: {ExecName(outcome)} — {Str(ex, "reason")}";
+            string detail = $"할 일: {step}" + (need > 0 ? $" (Lv{need} 필요)" : "") + (label is not null && automation.Length > 0 ? $"\n실행기가 하는 일: {automation}" : "")
+                            + (outcome == "guide" && advice is not null ? $"\n방법: {advice}" : "")
+                            + $"\n결과: {ExecName(outcome)} — {Str(ex, "reason")}";
             if (stopped.Count > 0) detail += "\n끝낸 것: " + string.Join(", ", stopped);
             if (Str(ex, "verification") is { } v) detail += $"\n확인: {VerifyName(v)}" + (Num(ex, "verified_after_sec") is { } s ? $" ({s:0.#}초 뒤)" : "");
             if (Bool(ex, "restored")) detail += "\n나아지지 않아 원래대로 되돌렸습니다.";
@@ -181,6 +225,76 @@ public partial class TraceFixWindow : Window
 
         icSteps.ItemsSource = rows;
         txtNone.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>실행기가 허락을 받고 읽어 온 확장 목록(snapshot-observed.json 의 browser_extensions) — 이름 · 켜짐 · 어디서 왔나. 없으면 빈 목록.</summary>
+    private static List<string> ObservedExtensions(string outDir)
+    {
+        var lines = new List<string>();
+        string p = Path.Combine(outDir, "snapshot-observed.json");
+        if (!File.Exists(p)) return lines;
+        try
+        {
+            using var d = JsonDocument.Parse(File.ReadAllText(p));
+            if (!d.RootElement.TryGetProperty("browser_extensions", out var be)) return lines;
+            foreach (var b in Arr(be, "browsers"))
+                foreach (var prof in Arr(b, "profiles"))
+                {
+                    var items = Arr(prof, "extensions").Select(x =>
+                        $"{Str(x, "name") ?? Str(x, "id")} — {(Bool(x, "enabled") ? "켜짐" : "꺼짐")} · {Origin(Str(x, "location") ?? "")}"
+                        + (Num(x, "days_before_mark") is { } days ? $" · {days:0}일 전 설치·갱신" : "")).ToList();
+                    int builtin = Int(prof, "skipped_builtin");
+                    lines.Add($"읽은 확장({Str(b, "browser")} · {Str(prof, "profile")}): " + (items.Count > 0 ? string.Join(" / ", items) : "없음")
+                              + (builtin > 0 ? $"  (브라우저 내장 {builtin}개는 셈만)" : ""));
+                }
+        }
+        catch (Exception) { }
+        return lines;
+    }
+
+    private static string Origin(string location) => location switch
+    {
+        "store" => "스토어", "command_line" => "명령줄로 올림", "unpacked" => "압축 풀린 폴더에서(개발자 모드)", "external" => "다른 프로그램이 설치",
+        "policy" => "정책(관리자)", "other" => "기타", _ => location,
+    };
+
+    /// <summary>진단 파일의 점검 계획에서 그 점검(check_id)의 조치 이름 · 대상 · 안내. 없으면 셋 다 null.</summary>
+    private static (string? Label, string? Target, string? Advice) PlanStep(string outDir, string? diagFile, string? checkId)
+    {
+        if (diagFile is null || checkId is null) return (null, null, null);
+        string p = Path.Combine(outDir, diagFile);
+        if (!File.Exists(p)) return (null, null, null);
+        try
+        {
+            using var d = JsonDocument.Parse(File.ReadAllText(p));
+            if (Obj(d.RootElement, "plan") is not { } plan) return (null, null, null);
+            foreach (var st in Arr(plan, "steps"))
+                if (Str(st, "check_id") == checkId)
+                    return (Obj(st, "action") is { } a ? Str(a, "label") ?? Str(st, "label") : Str(st, "label"), Str(st, "target"), Str(st, "advice"));
+        }
+        catch (Exception) { }
+        return (null, null, null);
+    }
+
+    /// <summary>두 번째 진단의 notes 가운데 첫 진단에 없던 줄.</summary>
+    private static List<string> NewNotes(string outDir, string? first, string? second)
+    {
+        var added = new List<string>();
+        if (first is null || second is null) return added;
+        try
+        {
+            static List<string> Notes(string path)
+            {
+                using var d = JsonDocument.Parse(File.ReadAllText(path));
+                return Arr(d.RootElement, "notes").Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToList();
+            }
+            string p1 = Path.Combine(outDir, first), p2 = Path.Combine(outDir, second);
+            if (!File.Exists(p1) || !File.Exists(p2)) return added;
+            var n1 = Notes(p1);
+            added.AddRange(Notes(p2).Where(x => !n1.Contains(x)));
+        }
+        catch (Exception) { }
+        return added;
     }
 
     private static StepRow DiagRow(string mark, string title, JsonElement d, Brush ok, Brush warn)

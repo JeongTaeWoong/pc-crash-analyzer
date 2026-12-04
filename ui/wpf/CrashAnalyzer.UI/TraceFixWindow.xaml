@@ -14,6 +14,9 @@
                 <TextBlock Text="원인 추적 · 조치" Style="{StaticResource SectionTitle}"/>
                 <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap"
                            Text="엔진이 진단하고, 기록만으로 모자라면 지금 PC 에서 더 읽어 온 뒤(읽기만) 다시 진단합니다. 조치는 고른 수준 안에서만 하고, 하기 전에 원복 지점을 남기며, 나아지지 않으면 스스로 되돌립니다. 모든 단계는 기록 폴더에 남습니다."/>
+                <!-- 2026-12-04 정태웅 결정 "옵션별로 둘다 운영": 메인 창의 점검 진행(직접 할게요 / 자동으로 해 주세요)과 이 창은 서로 다른 선택지다 -->
+                <TextBlock Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12"
+                           Text="다른 방식: 메인 창 위쪽의 [직접 할게요 / 자동으로 해 주세요]는 엔진의 점검 순서를 한 단계씩 진행합니다(점검 진행 탭). 이 창은 더 읽고 · 다시 진단하고 · 고른 수준만 조치하고 · 확인까지 한 번에 합니다."/>
                 <WrapPanel Margin="0,10,0,0">
                     <TextBlock Text="조치 수준:" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <RadioButton x:Name="rbLv0" Content="Lv0 관찰만" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center"
