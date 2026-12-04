@@ -1,0 +1,238 @@
+diff --git a/tools/demo-package/Install.bat b/tools/demo-package/Install.bat
+new file mode 100644
+index 0000000..f2f5abd
+--- /dev/null
++++ b/tools/demo-package/Install.bat
+@@ -0,0 +1,7 @@
++@echo off
++rem PC Crash Analyzer - install for this Windows user: copies this folder to %LOCALAPPDATA%\Programs\PcCrashAnalyzer
++rem and makes Start menu and desktop shortcuts. No administrator rights, no registry, no autostart (see Install.ps1).
++cd /d "%~dp0"
++powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1" %*
++echo.
++pause
+diff --git a/tools/demo-package/Install.ps1 b/tools/demo-package/Install.ps1
+new file mode 100644
+index 0000000..7e7bd87
+--- /dev/null
++++ b/tools/demo-package/Install.ps1
+@@ -0,0 +1,82 @@
++# PC Crash Analyzer - per-user install of this package folder. ASCII only.
++#
++#   Install.bat                     copies this folder to %LOCALAPPDATA%\Programs\PcCrashAnalyzer and makes shortcuts
++#   Uninstall.bat                   removes the shortcuts and that folder (records included)
++#   powershell -ExecutionPolicy Bypass -File Install.ps1 [-Target <folder>] [-NoDesktop] [-Uninstall] [-RemoveUserData]
++#
++# What it does NOT do: no administrator rights, no registry entry, no service, no autostart, no download.
++# Records the collector wrote (collector\BlackBox\dumps, logs) are kept when a newer package is installed over an old one.
++# Settings made in the app live elsewhere and are left alone unless -RemoveUserData is given:
++#   %LOCALAPPDATA%\PcCrashAnalyzer   (the encrypted API key ai-key.bin, the executor journal, settings)
++param(
++    [string]$Target = (Join-Path $env:LOCALAPPDATA 'Programs\PcCrashAnalyzer'),
++    [switch]$NoDesktop,
++    [switch]$Uninstall,
++    [switch]$RemoveUserData
++)
++$ErrorActionPreference = 'Stop'
++$src = $PSScriptRoot
++$menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'PC Crash Analyzer'
++$desk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'PC Crash Analyzer.lnk'
++$exeNames = 'CrashAnalyzerUI', 'BlackBox', 'FaultLab', 'ce-ai'
++
++function Get-RunningFrom([string]$dir) {
++    $full = [IO.Path]::GetFullPath($dir).TrimEnd('\') + '\'
++    @(Get-Process -Name $exeNames -ErrorAction SilentlyContinue | Where-Object { "$($_.Path)" -like "$full*" })
++}
++function New-Shortcut([string]$lnk, [string]$exe, [string]$workDir, [string]$description, [switch]$AsAdmin) {
++    $sh = New-Object -ComObject WScript.Shell
++    $s = $sh.CreateShortcut($lnk)
++    $s.TargetPath = $exe
++    $s.WorkingDirectory = $workDir
++    $s.Description = $description
++    $s.Save()
++    if ($AsAdmin) {
++        # documented layout of a .lnk file: byte 0x15 of the header, bit 0x20 = "run as administrator" (Windows still asks: UAC)
++        $b = [IO.File]::ReadAllBytes($lnk)
++        $b[0x15] = $b[0x15] -bor 0x20
++        [IO.File]::WriteAllBytes($lnk, $b)
++    }
++}
++
++if ($Uninstall) {
++    $busy = Get-RunningFrom $Target
++    if ($busy.Count) { Write-Host "Close the app first: $(@($busy | ForEach-Object { $_.Name }) -join ', ') is running from $Target"; exit 2 }
++    if (Test-Path $menu) { Remove-Item -Recurse -Force $menu }
++    if (Test-Path $desk) { Remove-Item -Force $desk }
++    if (Test-Path $Target) {
++        if (-not (Test-Path (Join-Path $Target 'app\CrashAnalyzerUI.exe'))) { Write-Host "Not removed: $Target does not look like an installed PC Crash Analyzer."; exit 3 }
++        Remove-Item -Recurse -Force $Target
++        Write-Host "Removed $Target (program and its records)."
++    } else { Write-Host "Nothing installed at $Target." }
++    $data = Join-Path $env:LOCALAPPDATA 'PcCrashAnalyzer'
++    if ($RemoveUserData) {
++        if (Test-Path $data) { Remove-Item -Recurse -Force $data; Write-Host "Removed $data (API key, executor journal, settings)." }
++    } elseif (Test-Path $data) { Write-Host "Kept: $data (API key, executor journal, settings). Run Install.ps1 -Uninstall -RemoveUserData to delete it too." }
++    exit 0
++}
++
++if (-not (Test-Path (Join-Path $src 'app\CrashAnalyzerUI.exe'))) { Write-Host "Run this from the unpacked package folder (app\CrashAnalyzerUI.exe is missing next to Install.ps1)."; exit 1 }
++if ([IO.Path]::GetFullPath($src).TrimEnd('\') -ieq [IO.Path]::GetFullPath($Target).TrimEnd('\')) { Write-Host 'This folder is already the installed copy.'; exit 0 }
++$busy = Get-RunningFrom $Target
++if ($busy.Count) { Write-Host "Close the app first: $(@($busy | ForEach-Object { $_.Name }) -join ', ') is running from $Target"; exit 2 }
++
++New-Item -ItemType Directory -Force -Path $Target | Out-Null
++# /MIR removes files of an older version; the folders named dumps and logs (the user's records) are left as they are.
++& robocopy.exe $src $Target /MIR /XD dumps logs game-project /XF installed.txt install.json /R:2 /W:2 /NJH /NJS /NFL /NDL /NP | Out-Null
++if ($LASTEXITCODE -ge 8) { Write-Host "Copy failed (robocopy $LASTEXITCODE)."; exit 4 }
++
++$exe = Join-Path $Target 'app\CrashAnalyzerUI.exe'
++New-Item -ItemType Directory -Force -Path $menu | Out-Null
++New-Shortcut (Join-Path $menu 'PC Crash Analyzer.lnk') $exe $Target 'PC Crash Analyzer'
++New-Shortcut (Join-Path $menu 'PC Crash Analyzer (Administrator).lnk') $exe $Target 'PC Crash Analyzer - the collector also records process starts and module loads' -AsAdmin
++if (-not $NoDesktop) { New-Shortcut $desk $exe $Target 'PC Crash Analyzer' }
++
++$pkg = $null
++try { $pkg = Get-Content (Join-Path $src 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json } catch { }
++[ordered]@{ installed_at = (Get-Date).ToString('o'); version = $(if ($pkg) { $pkg.version } else { $null }); commit = $(if ($pkg) { $pkg.commit } else { $null }); target = '%LOCALAPPDATA%\Programs\PcCrashAnalyzer' } |
++    ConvertTo-Json | Set-Content -Path (Join-Path $Target 'install.json') -Encoding UTF8
++Write-Host "Installed $(if ($pkg) { $pkg.version }) to $Target"
++Write-Host 'Start menu: PC Crash Analyzer  /  PC Crash Analyzer (Administrator)'
++Write-Host 'Nothing starts by itself: open the app and press the collector start button when you want it to record.'
++exit 0
+diff --git a/tools/demo-package/README-demo-section.txt b/tools/demo-package/README-demo-section.txt
+index 0eb3fc3..bd78834 100644
+--- a/tools/demo-package/README-demo-section.txt
++++ b/tools/demo-package/README-demo-section.txt
+@@ -1,18 +1,25 @@
+ 
+ 
+-5. 시연용 실제 버그 (demo 폴더)
++5. 시연용 실제 버그 (demo-godot 폴더)
+ 
+   Godot 4.3 은 JPEG 이 들어 있는 SVG 파일을 가져오다가 꺼집니다 (godotengine/godot 이슈 98341, 4.5 에서 고쳐짐).
+   실험실 가상 머신에서 재현한 것과 같은 명령입니다.
+ 
++  가. 앱 안에서 (권장)
++  1) 앱 머리글의 [시연: 문제 일으키기] 를 엽니다. 수집기가 꺼져 있으면 앱이 켭니다.
++  2) 위쪽 다섯 가지(튕김, 응답 없음, 메모리 누수, CPU 과부하, 디스크 과부하)는 시험 프로그램 FaultLab 이 일으킵니다.
++  3) 아래쪽 "실제 프로그램: Godot" 은 Godot 4.3 이 꺼지는 것부터 기록, 검진, 시연용 업데이트(4.3 -> 4.5), 다시 확인까지 차례로 진행합니다.
++     시연용 업데이트는 이 폴더의 demo-godot\installed.txt 만 바꿉니다. PC 에 설치된 프로그램은 건드리지 않습니다.
++     처음 상태로 돌리려면 같은 메뉴의 [Godot 를 4.3 으로 되돌리기] 를 누릅니다.
++
++  나. 앱 밖에서 (예비)
+   1) 앱을 켜고 [수집 시작] 을 누른 뒤 1분쯤 둡니다 (수집기가 평소 상태를 기록할 시간).
+-  2) demo\1-Crash.bat 을 실행합니다. Godot 이 프로젝트를 열다가 꺼집니다.
++  2) demo-godot\1-Crash.bat 을 실행합니다. Godot 이 프로젝트를 열다가 꺼집니다.
+   3) 앱이 새 기록을 잡아 검진 결과를 보여 줍니다. 이어서 [AI 설명...] 을 누릅니다.
+-{FIXED_YES}  4) demo\2-Fixed.bat 을 실행합니다. 같은 일을 고쳐진 Godot ({FIXED_EXE}) 으로 합니다.
++{FIXED_YES}  4) demo-godot\2-Fixed.bat 을 실행합니다. 같은 일을 고쳐진 Godot ({FIXED_EXE}) 으로 합니다.
+      이번에는 정상으로 끝나고 새 기록이 생기지 않습니다. "업데이트" 조치가 듣는다는 확인입니다.
+-     (고쳐진 Godot 으로 정상 종료를 확인한 곳은 실험실 가상 머신 두 대입니다. 시연할 PC 에서는 처음 돌리는 것입니다.)
+ {/FIXED_YES}{FIXED_NO}  4) 고쳐진 Godot 은 아직 이 묶음에 없습니다 (가상 머신에서 먼저 돌려 본 뒤 넣습니다).
+ {/FIXED_NO}
+   두 파일은 실행할 때마다 프로젝트를 처음 상태(project-original)로 되돌리므로 몇 번이든 다시 할 수 있습니다.
+-  Godot 은 설치되지 않습니다. demo 폴더를 지우면 끝입니다.
+-  시연할 PC 에서 미리 한 번 돌려 보세요. 지금까지 이 버그를 재현한 곳은 개발 PC 한 대와 실험실 가상 머신 두 대입니다.
++  Godot 은 설치되지 않습니다. demo-godot 폴더를 지우면 끝입니다.
++  시연할 PC 에서 미리 한 번 돌려 보세요.
+diff --git a/tools/demo-package/README.txt b/tools/demo-package/README.txt
+index 109bba8..9d1e62d 100644
+--- a/tools/demo-package/README.txt
++++ b/tools/demo-package/README.txt
+@@ -10,6 +10,9 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
+     기록이 이 폴더 안(collector\BlackBox\dumps)에 저장되므로, Program Files 처럼 쓰기가 막힌 곳은 안 됩니다.
+   - Check.bat 을 실행합니다. 두 줄 모두 OK 가 나와야 합니다.
+     FAIL 이 나오면 화면의 글을 그대로 이 묶음을 만든 사람에게 보내 주세요.
++  - (선택) Install.bat 을 실행하면 이 폴더를 %LOCALAPPDATA%\Programs\PcCrashAnalyzer 로 복사하고
++    시작 메뉴와 바탕 화면에 바로 가기를 만듭니다. 관리자 권한이 필요 없고, 레지스트리·시작 프로그램을 건드리지 않습니다.
++    새 묶음을 그 위에 다시 설치해도 그동안의 기록(dumps)은 남습니다. 지울 때는 Uninstall.bat 입니다.
+ 
+ 
+ 2. 실행
+@@ -36,7 +39,8 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
+ 4. 시연이 끝난 뒤
+ 
+   - 키를 지웁니다: AI 설명 창의 [키 지우기], 또는 tools\ce-ai\ce-ai.exe key delete
+-  - 이 폴더를 지웁니다. 그 밖에 남는 것은 %TEMP%\pc_crash_analyzer (검진 세션 파일) 뿐입니다.
++  - 이 폴더를 지웁니다 (Install.bat 으로 설치했다면 Uninstall.bat). 그 밖에 남는 것은 %TEMP%\pc_crash_analyzer (검진 세션 파일) 과
++    %LOCALAPPDATA%\PcCrashAnalyzer (키, 조치 실행 기록, 설정) 입니다.
+   - 이 묶음은 시작 프로그램 등록, 서비스 설치, 레지스트리 변경을 하지 않습니다.
+ {DEMO_SECTION}
+ 
+@@ -44,6 +48,9 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
+ 
+   app\                          앱 (CrashAnalyzerUI.exe)
+   collector\BlackBox\bin\...    수집기 (BlackBox.exe). 읽기만 하고, 기록 전에는 디스크에 쓰지 않습니다.
++  collector\experiments\FaultLab\bin\...   시험 프로그램 (FaultLab.exe). 앱의 [시연: 문제 일으키기] 가 씁니다.
++                                자기 프로세스 안에서만 문제를 일으키고 PC 설정을 바꾸지 않습니다.
++  Install.bat, Uninstall.bat    이 Windows 사용자용 설치·제거 (Install.ps1)
+   engine\build\Release\         규칙 엔진 (crash_engine.exe) 과 Microsoft Visual C++ 런타임 DLL
+   engine\data\samples\          예시 기록
+   tools\ce-ai\                  AI 설명의 명령 줄 판 (창이 안 될 때 쓰는 예비)
+diff --git a/tools/demo-package/Uninstall.bat b/tools/demo-package/Uninstall.bat
+new file mode 100644
+index 0000000..d976d38
+--- /dev/null
++++ b/tools/demo-package/Uninstall.bat
+@@ -0,0 +1,6 @@
++@echo off
++rem PC Crash Analyzer - remove the installed copy (%LOCALAPPDATA%\Programs\PcCrashAnalyzer, records included) and its shortcuts.
++rem The API key and settings under %LOCALAPPDATA%\PcCrashAnalyzer stay; add -RemoveUserData to delete them too.
++powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0Install.ps1" -Uninstall %*
++echo.
++pause
+diff --git a/tools/package-demo.ps1 b/tools/package-demo.ps1
+index 4035849..bbbf26f 100644
+--- a/tools/package-demo.ps1
++++ b/tools/package-demo.ps1
+@@ -19,6 +19,9 @@
+ # -DemoKit copies Godot 4.3 (MIT licence, official build, signature checked) and the sample of lab scenario
+ # real-godot-svg from the lab's package sources (<vm root>\payload\packages\src). Nothing is downloaded here.
+ # -FixedGodot adds a Godot build that has the fix (run it in a lab guest first: lab\vm\plans\fix-1.json).
++# 2026-12-03: the package also holds FaultLab (the app's demo menu starts it), the demo kit moved to demo-godot\ where the
++# app finds it, and Install.bat / Uninstall.bat copy the folder to %LOCALAPPDATA%\Programs\PcCrashAnalyzer with shortcuts
++# (per user, no administrator rights, no registry, no autostart).
+ param(
+     [string]$Version = (Get-Date).ToString('yyyy.MM.dd'),
+     [switch]$Rehearse,
+@@ -61,7 +64,9 @@ $appDir = Join-Path $out 'app'
+ $engDir = Join-Path $out 'engine\build\Release'
+ $colDir = Join-Path $out 'collector\BlackBox\bin\Release\net8.0-windows'
+ $cliDir = Join-Path $out 'tools\ce-ai'
+-New-Item -ItemType Directory -Force -Path $appDir, $engDir, $colDir, $cliDir, (Join-Path $out 'engine\data\samples') | Out-Null
++# The app's menu [Demo: cause a problem] looks for the test program at this repository path (ui/wpf/CrashAnalyzer.UI/Services/DemoFaults.cs).
++$fltDir = Join-Path $out 'collector\experiments\FaultLab\bin\Release\net8.0-windows'
++New-Item -ItemType Directory -Force -Path $appDir, $engDir, $colDir, $cliDir, $fltDir, (Join-Path $out 'engine\data\samples') | Out-Null
+ 
+ # ---- engine (C++) and the Visual C++ runtime DLLs it imports --------------------------------------------------------
+ $engineExe = Join-Path $root 'engine\build\Release\crash_engine.exe'
+@@ -107,6 +112,9 @@ Step 'publishing the collector'
+ Publish-Project 'collector\BlackBox\BlackBox.csproj' $colDir
+ Step 'publishing ce-ai'
+ Publish-Project 'ui\wpf\CrashAnalyzer.Ai.Cli\CrashAnalyzer.Ai.Cli.csproj' $cliDir
++Step 'publishing the test program (FaultLab) for the demo menu'
++Publish-Project 'collector\experiments\FaultLab\FaultLab.csproj' $fltDir
++if (-not (Test-Path (Join-Path $fltDir 'FaultLab.exe'))) { throw 'FaultLab.exe was not published: the demo menu of the app would not work' }
+ 
+ # ---- demo kit (optional) --------------------------------------------------------------------------------------------
+ $demoInfo = $null
+@@ -120,7 +128,9 @@ if ($DemoKit) {
+     if (-not (Test-Path (Join-Path $godotSrc $godotExe)) -or -not (Test-Path (Join-Path $sampleSrc 'project.godot'))) { throw "demo sources missing under $DemoSource (godot-4.3, godot-sample)" }
+     $sig = Get-AuthenticodeSignature (Join-Path $godotSrc $godotExe)
+     if ($sig.Status -ne 'Valid') { throw "Godot 4.3: signature is $($sig.Status)" }
+-    $demo = Join-Path $out 'demo'
++    # 'demo-godot' inside the package root is one of the places the app looks for its Godot demo (DemoFaults.GodotRoot),
++    # so the same files serve the app's demo menu and the two .bat files. (Until 2026-12-03 the folder was called 'demo'.)
++    $demo = Join-Path $out 'demo-godot'
+     New-Item -ItemType Directory -Force -Path (Join-Path $demo 'godot'), (Join-Path $demo 'project-original') | Out-Null
+     Copy-Item (Join-Path $godotSrc '*') (Join-Path $demo 'godot') -Recurse
+     Copy-Item (Join-Path $sampleSrc '*') (Join-Path $demo 'project-original') -Recurse
+@@ -148,7 +158,7 @@ if ($DemoKit) {
+ }
+ 
+ # ---- launchers, guide -----------------------------------------------------------------------------------------------
+-Copy-Item (Join-Path $tpl 'Start.bat'), (Join-Path $tpl 'Start-Admin.bat'), (Join-Path $tpl 'Check.bat') $out
++Copy-Item (Join-Path $tpl 'Start.bat'), (Join-Path $tpl 'Start-Admin.bat'), (Join-Path $tpl 'Check.bat'), (Join-Path $tpl 'Install.bat'), (Join-Path $tpl 'Uninstall.bat'), (Join-Path $tpl 'Install.ps1') $out
+ $commit = (& git -c safe.directory=* -C $root rev-parse --short HEAD | Out-String).Trim()
+ $dirty = [bool](& git -c safe.directory=* -C $root status --porcelain -- collector engine ui | Out-String).Trim()
+ $builtAt = Get-Date

@@ -73,7 +73,7 @@
 | VS Code 1.97.0 / 1.125.0 | 멈춤 / 확장 호스트 응답 없음 | [이슈 239838](https://github.com/microsoft/vscode/issues/239838), [이슈 321901](https://github.com/microsoft/vscode/issues/321901) (B) |
 | Git for Windows 2.50.0 | SSH 복제가 멈춤 | [이슈 5688](https://github.com/git-for-windows/git/issues/5688) (B) |
 | WSL2 `vmmem`, Docker, Android 에뮬레이터 | 메모리 사용, 백신 검사 중 멈춤 | [WSL 설정](https://learn.microsoft.com/en-us/windows/wsl/wsl-config), [Docker 백신 안내](https://docs.docker.com/engine/security/antivirus/) (A) — 중첩 가상화가 필요해 사례로는 못 쓴다 |
-| **Defender × WinRing0 드라이버**(2025-03 부터) | Fan Control·OpenRGB·**LibreHardwareMonitorLib** 등의 드라이버를 `HackTool:Win32/Winring0` 로 차단 | [Fan Control 논의](https://github.com/Rem0o/FanControl.Releases/discussions/3017) (C) — **우리 수집기도 LibreHardwareMonitorLib 를 쓴다. 고정한 버전이 어느 드라이버를 싣는지 확인해야 한다(미확인)** |
+| **Defender × WinRing0 드라이버**(2025-03 부터) | Fan Control·OpenRGB·**LibreHardwareMonitorLib** 등의 드라이버를 `HackTool:Win32/Winring0` 로 차단 | [Fan Control 논의](https://github.com/Rem0o/FanControl.Releases/discussions/3017) (C) — 우리 수집기도 LibreHardwareMonitorLib 를 쓴다. 고정한 0.9.7-pre749 는 WinRing0 을 싣지 않는다(11/18 시연용 묶음의 DLL 검사: WinRing0 문자열 0건, PawnIO 만 참조). PawnIO 는 따로 설치해야 하는 드라이버이고 우리는 설치하지 않는다 → 수집기가 올리는 커널 드라이버는 없고, 그 대신 CPU 센서 값이 없다(`collector/NOTES.md` "CPU 센서 0개 원인 확정") |
 
 ## 4. 찾았지만 없던 것
 
