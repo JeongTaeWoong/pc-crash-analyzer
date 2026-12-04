@@ -1,0 +1,8 @@
+# Development cases the rule engine does not put first as of 2026-12-04 01:05 (eval/engine_rank.py, 156 cases: 119 of 123
+# first, these are the 4 that are not). Used to ask three models the same question with the record as it is, before the
+# collector and the harness are extended (owner's direction of 12/4: a case no model solves is a gap in what is collected).
+# For development only - never a reported number. family / culprit are comments; the loader reads the id only.
+office1-web-edge-ext-cpu/20261204-001048                   # msedge.exe (an extension's worker takes one core; "slow", no program named)
+office1-web-edge-ext-cpu-named/20261204-001635             # msedge.exe (same; user named msedge)
+office1-hang/20261112-125713                               # FaultLab.exe hang; engine puts LibreOffice first (25 % vs 21 %)
+video1-cpu-hog/20261112-132726                             # FaultLab.exe CPU hog on the GPU clone; engine does not list it

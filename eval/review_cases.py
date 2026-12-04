@@ -108,6 +108,8 @@ def review_run(case_dir: Path, run: Path, verbose: bool, with_engine: bool = Tru
     truth, alias = scn.get("truth") or {}, scn.get("alias") or {}
     culprit = truth.get("culprit")
     names = [n for n in (culprit, alias.get("exe"), alias.get("host"), alias.get("plugin")) if n]
+    if truth.get("victim"):                                           # the alias program is the victim, not the answer (hang-wait-*, 12/4)
+        names = [culprit]
     kind = scn.get("kind", "fault")
     names += list(truth.get("also") or [])
     if culprit and not alias and kind == "fault":

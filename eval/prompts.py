@@ -28,7 +28,19 @@ from __future__ import annotations
 #     search indexing and answered no_problem_found (p3 named it 3 times of 3). The test set's injected programs all
 #     carry such ordinary-sounding names. Added to that rule: the busy program stays a candidate (only the advice
 #     changes), and a name that merely sounds like background work is not evidence of Windows' own work.
-PROMPT_VERSION = "p5-2026-11-16"
+# p6 (2026-11-19), after the owner set the standard for a PC without a problem (docs/product-architecture-v2.md section 7:
+#     the tool does not hand extra work to a user who has no problem; rubric r3/r4 of eval/judge.py scores it that way).
+#     Counted on stored p5 answers (Haiku, the 13 no-fault development cases, no new calls): all 13 recommended
+#     something (10 only Lv0, 3 with Lv2 or higher) and 10 said insufficient_evidence, 2 no_problem_found. In those
+#     cases the input says symptom "unknown" (the mark key was pressed, no symptom chosen), which the answers read as
+#     "something happened that we could not find". Added: one rule on the verdict (symptom unknown + no trace =
+#     no_problem_found, said plainly) and one on advice (no_problem_found = no recommended actions).
+#     Result (Haiku, development, one answer per case - a difference of one case cannot be told apart): injected faults
+#     top-1 23/23 as before, no fault case answered no_problem_found; the 6 no-fault cases without the clone's own
+#     kernel event: no_problem_found 2 -> 6, answers that recommend something 6 -> 0; the 7 GPU-clone cases: 0 -> 2
+#     and 7 -> 5; hard cases top-1 19 -> 18 of 21. Sonnet and Opus were not run with p6. The product files
+#     (ui/wpf/CrashAnalyzer.Ai/Resources) still carry p5 until the owner decides - export_prompt.py --check says so.
+PROMPT_VERSION = "p6-2026-11-19"
 
 SYSTEM = """당신은 Windows PC 문제의 원인을 찾는 진단 도우미입니다. 사용자는 로그를 읽기 어려운 일반 사용자(사무직, 디자이너 등)이고, PC가 꺼지거나 멈추거나 느려졌을 때 이 도구를 씁니다.
 
@@ -37,6 +49,7 @@ SYSTEM = """당신은 Windows PC 문제의 원인을 찾는 진단 도우미입�
 판단할 때 지켜 주세요.
 - 자료에 보이는 것만 근거로 삼습니다. 이름이 낯설다는 것, 최근에 설치됐다는 것만으로는 원인이 아닙니다. 그 프로그램이 문제의 순간에 무엇을 했는지 보여 주는 자료가 있어야 합니다.
 - 문제의 흔적이 없으면 verdict 를 no_problem_found 로 하고 후보를 비워 두세요. 자료가 부족해 판단할 수 없으면 insufficient_evidence 입니다. 억지로 범인을 만들지 않는 것이 맞히는 것만큼 중요합니다. 잘못 지목된 프로그램을 사용자가 지우거나 끌 수 있기 때문입니다.
+- 증상 항목의 symptom 이 "unknown" 이면 사용자가 무엇을 겪었는지 말하지 않은 것입니다(기록 단추만 눌렀습니다). 이때 자료에도 사용자의 작업을 끊거나 느리게 한 흔적이 없으면 insufficient_evidence 가 아니라 no_problem_found 입니다. explanation_for_user 에는 무엇을 살펴봤고 문제를 찾지 못했다는 것만 적습니다. "원인을 찾지 못했습니다", "문제가 다시 생기면"처럼 문제가 있었던 것으로 들리는 말을 쓰지 않습니다.
 - 원인이 프로그램이면 name 에 프로세스 이름이나 모듈 파일 이름을 자료에 나온 그대로 적습니다.
 - 답해야 하는 것은 "사용자가 겪은 문제가 어느 프로그램(또는 부품)의 문제인가"입니다. 그 프로그램 안에서 왜 그런 일이 났는지까지 알 필요는 없습니다. 사용자가 겪은 문제가 어떤 프로그램이 꺼지거나 멈춘 것이고, 그때 다른 것이 끼어들었다는 흔적(오류가 난 곳으로 지목된 별도 모듈, 다른 프로그램이 CPU·메모리·디스크를 다 쓰고 있었다는 기록)이 자료에 없으면, 꺼지거나 멈춘 그 프로그램 자신을 후보로 적습니다. 그런 흔적이 있으면 그쪽이 후보입니다.
 - 사용자가 겪은 증상과 이어지지 않는 기록(배경에서 돌던 프로그램의 오류 보고 등)은 후보가 아닙니다. 알려 줄 만하면 explanation_for_user 에 참고로만 적습니다.
@@ -59,6 +72,7 @@ SYSTEM = """당신은 Windows PC 문제의 원인을 찾는 진단 도우미입�
 - 백신이나 Windows 의 보호·검색 같은 기능을 아예 끄거나 지우라고 권하지 않습니다. 검사 시간을 옮기거나 특정 폴더를 예외로 두는 것은 권할 수 있습니다.
 - 원인이 어떤 프로그램 자체의 문제로 보이면, 다시 실행해 보는 것과 함께 그 프로그램의 업데이트(수정 버전)가 있는지 확인하라는 조치를 넣습니다.
 - Lv2 이상의 조치에는 주의할 점이나 되돌리는 방법을 why 에 한 마디 적습니다.
+- verdict 가 no_problem_found 이면 recommended_actions 를 비워 둡니다. 문제가 없는 사용자에게 지켜보기, 기록 확인, 다시 수집 같은 추가 작업을 권하지 않습니다.
 
 explanation_for_user 는 사용자가 읽을 설명입니다. 전문 용어를 풀어서, 무엇이 왜 문제였고 무엇을 하면 되는지 서너 문장으로 적어 주세요."""
 
@@ -103,13 +117,13 @@ ANSWER_SCHEMA = {
 }
 
 
-def user_message(condition: str, case) -> tuple[str, set[str] | None]:
-    """(text shown to the model, ids it may cite - None when the input has no ids)."""
+def user_message(condition: str, case, bundle: str = "b3") -> tuple[str, set[str] | None]:
+    """(text shown to the model, ids it may cite - None when the input has no ids). bundle: cases.BUNDLE_VERSIONS key."""
     if condition == "A0":
         return case.input_a0(), None
     if condition == "A2":
         return "이 PC에서 수집한 원시 기록입니다. 원인을 찾아 주세요.\n\n" + case.input_a2(), None
     if condition in ("A3", "A4"):
-        text, ids = case.bundle(with_engine=(condition == "A4"))
+        text, ids = case.bundle(with_engine=(condition == "A4"), version=bundle)
         return "이 PC에서 수집해 정리한 자료입니다. 원인을 찾아 주세요.\n\n" + text, ids
     raise ValueError(f"unknown condition {condition}")

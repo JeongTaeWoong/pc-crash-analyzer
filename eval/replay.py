@@ -42,7 +42,10 @@ def collector() -> Path:
 
 def summarize(exe: Path, events: Path) -> dict | None:
     env = dict(os.environ)
-    env.setdefault("DOTNET_ROLL_FORWARD", "Major")  # the host has no .NET 8 runtime since the reinstall (NOTES 11/10)
+    # The host has no .NET 8 runtime since the reinstall (NOTES 11/10). Set, not setdefault (2026-12-04): with LatestMajor in
+    # the caller's environment the summary ran on .NET 11 instead of 10 and 75 of 156 cases came out with another last digit
+    # (the two runtimes add a list of doubles in a different order). One runtime for every replay.
+    env["DOTNET_ROLL_FORWARD"] = "Major"
     r = subprocess.run([str(exe), "--resource-recent", str(events)], capture_output=True, env=env)
     if r.returncode != 0:
         raise RuntimeError(f"collector exit {r.returncode} on {events}: {r.stderr.decode('utf-8', 'replace')[:300]}")
@@ -61,6 +64,35 @@ def process_exits(exe: Path, events: Path, target: str) -> dict | None:
     return json.loads(text) if text and text != "null" else None
 
 
+PROC_LISTS = ("top_cpu", "top_io", "top_memory", "top_memory_growth")
+PROC_DETAIL = ("role", "parent", "started_sec_before_mark")
+
+
+def keep_live_details(stored: dict | None, rebuilt: dict) -> None:
+    """What the collector asked the running PC at dump time cannot be computed again from events.json.
+
+    Since 2026-12-04 the collector writes, for each process row, what the process is (role), who started it (parent) and
+    when (started_sec_before_mark). For a process started inside the dump window these come from its start record, which
+    is in events.json - the replay computes them again. For a process older than the window the collector asked the PC
+    when it wrote the dump (process_detail.from_live_lookup); that answer exists only in the stored snapshot. Here the
+    stored answer is copied onto the same (pid, name) row of the rebuilt summary when the rebuilt row has none, and the
+    stored process_detail is kept. Nothing is invented: a dump made before 12/4 has no stored answer and gets only what
+    its start records give."""
+    if not isinstance(stored, dict) or not (stored.get("process_detail") or {}).get("from_live_lookup"):
+        return
+    known = {}
+    for key in PROC_LISTS:
+        for row in stored.get(key) or []:
+            got = {k: row[k] for k in PROC_DETAIL if k in row}
+            if got:
+                known.setdefault((row.get("pid"), str(row.get("name", "")).lower()), {}).update(got)
+    for key in PROC_LISTS:
+        for row in rebuilt.get(key) or []:
+            for k, v in known.get((row.get("pid"), str(row.get("name", "")).lower()), {}).items():
+                row.setdefault(k, v)
+    rebuilt["process_detail"] = stored["process_detail"]
+
+
 def merged_from_meta(meta_path: Path) -> list:
     """meta.json trigger.mergedWithinCooldown -> the engine snapshot's merged_triggers (EngineSnapshotBuilder)."""
     if not meta_path.exists():
@@ -70,6 +102,14 @@ def merged_from_meta(meta_path: Path) -> list:
     return [{"kind": m.get("Kind"), "event_id": m.get("EventId"), "received_at": m.get("ReceivedAt"), "process": m.get("ProcessName"),
              "faulting_module": m.get("FaultingModule"), "exception_code": m.get("ExceptionCode"), "wer_event_type": m.get("WerEventType"),
              "symptom_type": (m.get("Class") or {}).get("SymptomType")} for m in rows or []]
+
+
+def scenario_cpus(run: Path) -> int | None:
+    """The clone's CPU count as the lab wrote it into the run's scenario.json (None when unknown)."""
+    try:
+        return int(json.loads((run / "scenario.json").read_text(encoding="utf-8-sig")).get("cpus") or 0) or None
+    except Exception:
+        return None
 
 
 def main() -> int:
@@ -107,6 +147,7 @@ def main() -> int:
                 if rr is None:
                     s.pop("resource_recent", None)
                 else:
+                    keep_live_details(s.get("resource_recent"), rr)
                     s["resource_recent"] = rr
                 # merged_triggers (collector field since 2026-11-15): other automatic triggers that arrived within the
                 # cooldown and were folded into this dump. Older dumps have them in meta.json only - same field, same
@@ -123,6 +164,16 @@ def main() -> int:
                     s.pop("process_exits", None)
                 else:
                     s["process_exits"] = px
+                # host.logical_cpus (collector field since 2026-12-03): the number of logical processors. Without it a
+                # process's CPU share cannot be read as "one core" (engine rule E3). Older dumps do not carry it, but
+                # the lab knows it: the clone's CPU count is in the run's scenario.json. Filled in only when the dump
+                # has none, and marked so.
+                host = s.get("host") if isinstance(s.get("host"), dict) else None
+                if host is not None and not host.get("logical_cpus"):
+                    cpus = scenario_cpus(run)
+                    if cpus:
+                        host["logical_cpus"] = cpus
+                        host["logical_cpus_from"] = "scenario.json"
                 out_dir.mkdir(exist_ok=True)
                 target.write_text(json.dumps(s, ensure_ascii=False, indent=2), encoding="utf-8")
                 made += 1

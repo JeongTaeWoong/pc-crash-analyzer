@@ -57,8 +57,10 @@ def check(phase: str, estimate_usd: float = 0.0) -> None:
 
 
 def near_limit(phase: str) -> bool:
-    lim = limits()["phases"][phase]["limit_usd"]
-    return spent(phase) >= WARN_AT * lim
+    """Runs stop here and the owner is told. When the owner then agrees to go on, the sum up to which the phase may run
+    is written into budget.json by hand ('past_80_until_usd') - the limit itself stays, and a run still stops there."""
+    p = limits()["phases"][phase]
+    return spent(phase) >= max(WARN_AT * p["limit_usd"], p.get("past_80_until_usd", 0.0))
 
 
 def record(phase: str, model: str, usd: float, usage: dict, run_id: str, note: str = "") -> None:

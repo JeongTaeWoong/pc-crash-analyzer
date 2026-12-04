@@ -22,7 +22,7 @@ import anthropic
 
 sys.path.insert(0, str(Path(__file__).parent))
 import ledger  # noqa: E402
-from cases import BUNDLE_VERSION, load_cases  # noqa: E402
+from cases import BUNDLE_VERSIONS, load_cases  # noqa: E402
 from count_tokens import api_key  # noqa: E402
 from grade import grade  # noqa: E402
 from pricing import PRICES, cost_usd, usage_cost  # noqa: E402
@@ -49,6 +49,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--include-leaky", action="store_true", help="also run cases whose culprit name gives the answer away (plumbing and cost only)")
     ap.add_argument("--dry-run", action="store_true", help="count tokens and estimate the cost, make no paid call")
+    ap.add_argument("--bundle", default="b3", choices=sorted(BUNDLE_VERSIONS), help="evidence bundle version for A3/A4 (cases.py); b3 = the product's bundle")
     args = ap.parse_args()
 
     cases = load_cases(args.cases, args.replay)
@@ -72,13 +73,14 @@ def main() -> int:
         return 1
 
     client = anthropic.Anthropic(api_key=api_key(), max_retries=3)
-    run_id = time.strftime("%Y%m%d-%H%M%S") + f"-{args.condition}-{args.model.replace('claude-', '')}" + (f"-{args.effort}" if args.effort else "")
+    run_id = (time.strftime("%Y%m%d-%H%M%S") + f"-{args.condition}-{args.model.replace('claude-', '')}" + (f"-{args.effort}" if args.effort else "")
+              + (f"-{args.bundle}" if args.bundle != "b3" else ""))
     out_dir = Path(__file__).parent / "runs" / run_id
 
     # what each request will be, and what the run is expected to cost
     plan = []
     for c in cases:
-        text, ids = user_message(args.condition, c)
+        text, ids = user_message(args.condition, c, args.bundle)
         n_in = client.messages.count_tokens(model=args.model, system=SYSTEM, messages=[{"role": "user", "content": text}]).input_tokens
         plan.append((c, text, ids, n_in))
     est = sum(cost_usd(args.model, n_in, ASSUMED_OUTPUT_TOKENS) for _, _, _, n_in in plan) * args.reps
@@ -92,7 +94,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "transcripts").mkdir()
     config = {"run_id": run_id, "condition": args.condition, "model": args.model, "effort": args.effort, "reps": args.reps, "phase": args.phase, "case_set": args.case_set,
-              "prompt_version": PROMPT_VERSION, "bundle_version": BUNDLE_VERSION, "max_tokens": MAX_TOKENS, "cases": [c.id for c in cases], "estimate_usd": round(est, 4)}
+              "prompt_version": PROMPT_VERSION, "bundle_version": BUNDLE_VERSIONS[args.bundle], "max_tokens": MAX_TOKENS, "cases": [c.id for c in cases], "estimate_usd": round(est, 4)}
     (out_dir / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
 
     output_config: dict = {"format": {"type": "json_schema", "schema": ANSWER_SCHEMA}}

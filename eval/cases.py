@@ -30,7 +30,50 @@ ENGINE = REPO / "engine" / "build" / "Release" / "crash_engine.exe"
 #   b2-2026-11-15  + [mrgN] triggers merged into the dump, + [exits] / [exitN] processes that ended in the dump window
 #   b3-2026-11-15  a case whose event was merged into another event's dump is asked from that event's side (event_view):
 #                  [sym] is the merged event, [prev] the event that opened the dump. Every other case reads as in b2.
+#   b4-2026-12-04  + what the collector records since 2026-12-03/04 and b3 holds back (HELD_BACK below): the number of
+#                  logical processors, the measurement before the last one, and for each process row what the process
+#                  is (role), who started it (parent) and when (started_sec_before_mark). One sentence is added to the
+#                  reading note: a process's CPU % is a share of the whole PC, so 100/N % is one full core.
+#                  Asked for with --bundle b4 (run_single.py); b3 stays the default and the product's bundle until
+#                  someone decides otherwise. On a record that has none of these fields b4 differs from b3 only by
+#                  that sentence. Also in b4 (added the same day, after the first b4 runs - those records had no such
+#                  field, so their input is unchanged): [hangN] = windows that did not respond and the wait chain of
+#                  their thread (collector field hang_waits). Added on 12/4 (05h), again only on records that
+#                  carry the field: [front] = the program in front at the mark (collector field foreground), and on
+#                  event rows waiting_on / stale_report (what a hang report names; a report of an old dump file).
 BUNDLE_VERSION = "b3-2026-11-15"
+BUNDLE_VERSIONS = {"b3": "b3-2026-11-15", "b4": "b4-2026-12-04"}
+# Fields the collector started to write AFTER the model input was measured. They are for the engine. Rows of the snapshot
+# are copied into the bundle whole, so without this list a new collector field would silently change what the model reads
+# - and the product would send something the experiment never measured. Held back until someone decides to add them and
+# measures again (docs/handoff.md §7). The product's builder (CrashAnalyzer.Ai/EvidenceBundle.cs) holds back the same.
+#   host.logical_cpus  2026-12-03  number of logical processors (engine: busy-hang rule E3). logical_cpus_from is the note
+#                                  eval/replay.py leaves when it fills the number in from the lab's scenario.json.
+#                                  The A3 runs of 2026-12-03 12:19-12:40 were made BEFORE this list existed and had this
+#                                  one field in [host] (docs/evaluation-design-v3.md says so). Held back since 14:10.
+#   modules[].signer   2026-12-03  name on the file's Authenticode certificate (engine: is this DLL the program's own part)
+#   top_cpu[].cpu_prev 2026-12-03  the measurement just before the last one (engine: busy-hang rule E3)
+# With these held back the bundle of an old record is, character for character, the text of 2026-11-15 (the reference
+# bundles in ui/wpf/CrashAnalyzer.Ai.Tests/golden did not change when the snapshots under them gained the new fields).
+#   role / parent / started_sec_before_mark on process rows, and resource_recent.process_detail  2026-12-04
+#                                  what the process is, read from its command line (collector ProcessRole: fixed words
+#                                  only), who started it, how long before the mark. Engine rule E4 and the app_busy
+#                                  candidate use them. Bundle b4 gives them to the model; b3 does not.
+#   events[].waiting_on · stale_report, merged_triggers[].waiting_on  2026-12-04 (05h)
+#                                  the other program a hang report names ("waited for"), and the mark on a report of an
+#                                  old dump file that Windows sent again. Engine rule H3 uses the first and skips the
+#                                  rows with the second. Bundle b4 gives both to the model; b3 does not.
+#   events[].wer_event_type        2026-12-04 (06:45)  the type name of a Windows error report (APPCRASH, AppHangB1,
+#                                  AppHangXProcB1 ...). merged_triggers[] has carried it since 2026-11-15; the event rows did
+#                                  not. b4 only.
+#   foreground (top level)         2026-12-04 (05h)  the program in front at the mark. b4 only ([front]).
+_PROC = ("role", "parent", "started_sec_before_mark")
+HELD_BACK = {"host": ("logical_cpus", "logical_cpus_from"), "modules": ("signer",), "top_cpu": ("cpu_prev",) + _PROC,
+             "top_io": _PROC, "top_memory": _PROC, "top_memory_growth": _PROC, "res": ("process_detail",),
+             "events": ("waiting_on", "stale_report", "wer_event_type"), "merged": ("waiting_on",)}
+# b4 holds back only what is not evidence: the note replay.py leaves, and the signer name (the engine's own-component
+# test; a model given 60 signer names has more to read and nothing to conclude from them - not measured, so not added).
+HELD_BACK_B4 = {"host": ("logical_cpus_from",), "modules": ("signer",)}
 SCENARIOS = json.loads((REPO / "lab" / "vm" / "scenarios.json").read_text(encoding="utf-8"))["scenarios"]
 
 # What a user would type into a chat today. One fixed sentence per symptom; it names no program
@@ -40,6 +83,8 @@ SYMPTOM_SENTENCES = {
     "app_crash": "쓰고 있던 프로그램 창이 갑자기 꺼졌어요. 오류 창도 제대로 못 봤습니다. 원인이 뭔지, 어떻게 해야 하는지 알려 주세요.",
     "freeze": "프로그램 창이 하얗게 되면서 '응답 없음'이 뜨고 멈췄어요. 원인이 뭔지, 어떻게 해야 하는지 알려 주세요.",
     "none": "컴퓨터 상태가 괜찮은지 한번 봐 주세요. 특별히 이상한 건 못 느꼈습니다.",
+    # added 2026-12-03 with the web scenarios (a browser's GPU process ends and is started again); no earlier case uses it
+    "flicker": "쓰고 있던 프로그램 화면이 잠깐 깜빡이면서 검게 됐다가 돌아왔어요. 프로그램은 그대로 켜져 있습니다. 원인이 뭔지, 어떻게 해야 하는지 알려 주세요.",
 }
 
 
@@ -70,8 +115,8 @@ class Case:
         return ("events.json (수집기가 마킹 전 5분~후 30초 동안 모은 원시 기록):\n" + (self.dump_dir / "events.json").read_text(encoding="utf-8-sig")
                 + "\n\nsnapshot.json (마킹 시점의 상태 조회):\n" + (self.dump_dir / "snapshot.json").read_text(encoding="utf-8-sig"))
 
-    def bundle(self, with_engine: bool) -> tuple[str, set[str]]:
-        return build_bundle(self.snapshot(), engine_output(self) if with_engine else None)
+    def bundle(self, with_engine: bool, version: str = "b3") -> tuple[str, set[str]]:
+        return build_bundle(self.snapshot(), engine_output(self) if with_engine else None, version)
 
 
 def event_view(s: dict, n: int) -> dict:
@@ -128,8 +173,11 @@ def _c(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
-def build_bundle(s: dict, engine: dict | None) -> tuple[str, set[str]]:
+def build_bundle(s: dict, engine: dict | None, version: str = "b3") -> tuple[str, set[str]]:
     """Flatten an engine snapshot into numbered evidence items. Returns (text, set of ids)."""
+    if version not in BUNDLE_VERSIONS:
+        raise ValueError(f"unknown bundle version {version!r}")
+    held = HELD_BACK if version == "b3" else HELD_BACK_B4
     lines: list[str] = []
     ids: set[str] = set()
 
@@ -144,19 +192,37 @@ def build_bundle(s: dict, engine: dict | None) -> tuple[str, set[str]]:
     head("사건")
     add("sym", {"marked_at": s.get("marked_at"), "trigger": s.get("trigger"), "symptom": sym.get("type"), "scope": sym.get("scope"),
                 "target_process": sym.get("target_process") or None, "faulting_modules": sym.get("faulting_modules") or []})
-    add("host", s.get("host", {}))
+    host = s.get("host", {})
+    add("host", {k: v for k, v in host.items() if k not in held.get("host", ())} if isinstance(host, dict) else host)
     # other automatic triggers that arrived within 10 s of the one above and were folded into this dump (collector field
     # merged_triggers, 2026-11-15): the symptom above belongs to the first trigger only
     for n, m in enumerate(s.get("merged_triggers") or [], 1):
-        add(f"mrg{n}", {"merged_into_this_dump": True, **m})
+        add(f"mrg{n}", {"merged_into_this_dump": True, **{k: v for k, v in m.items() if k not in held.get("merged", ())}})
     # the other way round (event_view): the event above was merged into the dump of this earlier event
     if s.get("earlier_event_in_dump"):
         add("prev", {"earlier_event_in_this_dump": True, **s["earlier_event_in_dump"]})
 
+    # the program in front at the mark (collector field foreground, 2026-12-04 05h; bundle b4 only): names and counts,
+    # no window title
+    fg = s.get("foreground")
+    if fg and version != "b3":
+        head("표시한 순간 화면 맨 앞에 있던 프로그램 (10초마다 읽은 맨 앞 창의 프로세스 이름)")
+        lines.append("읽는 법: at_mark = 표시 직전 마지막으로 읽었을 때 맨 앞에 있던 프로그램(in_front_sec = 그 프로그램이 그때까지 계속 앞에 있던 시간, ±10초). "
+                     "seen = 구간에서 맨 앞에 있던 프로그램별 횟수(표시에 가까운 순). 사용자가 프로그램을 지목하지 않았을 때 '무엇을 쓰다가 표시했는지'의 단서다 — "
+                     "앞에 있었다는 것이 그 프로그램이 원인이라는 뜻은 아니다. dwm 이 앞에 있으면 응답 없는 창이 화면에 떠 있었다는 뜻이다(Windows 가 멈춘 창을 대역 창으로 바꿔 보여 준다).")
+        add("front", fg)
+
     if s.get("events"):
         head("이벤트 로그 (Windows 이벤트, 덤프 창 안)")
+        if version != "b3" and any(isinstance(e, dict) and (e.get("waiting_on") or e.get("stale_report")) for e in s["events"]):
+            lines.append("읽는 법: waiting_on = Windows 가 응답 없음 보고서에 적은 '그 프로그램이 기다리던 다른 프로그램'(다른 프로세스를 기다리다 멈춘 경우에만 있다). "
+                         "stale_report = 예전 덤프 파일을 Windows 가 다시 보고한 기록이다 — 지금 일어난 일이 아니다.")
+        # events[].wer_event_type (collector, 2026-12-04 06:45): its own line, and only on records that have the field, so the
+        # b4 text of the records measured before it is unchanged
+        if version != "b3" and any(isinstance(e, dict) and e.get("wer_event_type") for e in s["events"]):
+            lines.append("읽는 법: wer_event_type = Windows 오류 보고(1001)의 유형 이름이다. APPCRASH = 프로그램이 오류로 꺼짐, AppHangB1 = 프로그램이 응답 없음, AppHangXProcB1 = 프로그램이 다른 프로세스를 기다리다 응답 없음(Windows 가 그 창의 스레드가 다른 프로세스를 기다리고 있었다고 판정한 보고 — 상대는 waiting_on). 기다리게 한 쪽은 CPU·디스크·메모리를 쓰지 않고 가만히 있어도 상대를 세워 둔다. LiveKernelEvent = Windows 가 꺼지지 않은 채 남긴 커널 쪽(드라이버·하드웨어) 보고.")
         for n, e in enumerate(s["events"], 1):
-            add(f"ev{n}", e)
+            add(f"ev{n}", {k: v for k, v in e.items() if k not in held.get("events", ())} if isinstance(e, dict) else e)
 
     # processes that ended in the dump window with a non-zero exit code, grouped by name and code (collector field
     # process_exits, 2026-11-15). A program that closed without a Windows crash event is found only here: it is no longer in
@@ -173,6 +239,24 @@ def build_bundle(s: dict, engine: dict | None) -> tuple[str, set[str]]:
         for n, row in enumerate(px.get("rows") or [], 1):
             add(f"exit{n}", row)
 
+    # windows that did not respond in the dump window and what their thread was waiting for (collector field hang_waits,
+    # 2026-12-04; bundle b4 only). Thread numbers are left out: they say nothing a reader can use.
+    hw = s.get("hang_waits")
+    if hw and version != "b3" and hw.get("windows"):
+        head("응답이 없던 창과 그 창의 스레드가 기다리던 것 (Windows 의 대기 사슬)")
+        lines.append("읽는 법: 행 하나 = 응답이 없던 창 하나(마킹에 가까운 순). first_seen_sec_before_mark = 응답 없음을 처음 본 때(실제 멈춤은 그보다 5~7초 앞), "
+                     "hung_sec = 응답이 없던 시간, state = hung(구간 끝까지 멈춤)·recovered(풀림)·gone(프로세스가 끝남). "
+                     "chain = 그 창의 스레드에서 시작한 대기 사슬: 첫 칸이 창의 스레드이고, 그 뒤로 '기다리는 대상(잠금·메시지의 답·프로세스 종료)'과 '그것을 쥔 스레드'가 번갈아 온다. "
+                     "사슬에 다른 프로세스의 스레드가 있으면 멈춘 프로그램은 그 프로세스를 기다리고 있었다. "
+                     "칸이 하나뿐이면 무엇을 기다렸는지 Windows 가 알려 주지 못한 것이다(.NET 대기, 파일·네트워크 응답 등). 그 칸의 status 가 running 이면 기다린 것이 아니라 계산 중이었다. "
+                     "thread_seen = 그 창의 스레드를 읽을 때마다의 상태와 횟수: state Running/Ready 는 실행 중, Wait 는 서 있음이고 wait_reason 이 ExecutionDelay 이면 "
+                     "스스로 잠든 것(Sleep 호출), UserRequest 이면 어떤 대상을 기다린 것이다(무엇인지는 chain 이 말해 준다 — chain 에 없으면 알 수 없다).")
+        for n, row in enumerate(hw["windows"], 1):
+            slim = {k: v for k, v in row.items() if k != "tid"}
+            if isinstance(slim.get("chain"), list):
+                slim["chain"] = [{k: v for k, v in node.items() if k != "tid"} for node in slim["chain"]]
+            add(f"hang{n}", slim)
+
     rr = s.get("resource_recent")
     if rr:
         head("마킹 직전 구간의 자원 사용 (10초 표본, CPU 는 30초마다 측정)")
@@ -181,10 +265,19 @@ def build_bundle(s: dict, engine: dict | None) -> tuple[str, set[str]]:
                      "cpu_avg·io_mbps_avg = 구간 전체 평균(잡히지 않은 측정은 0 으로 셈 — 구간 끝에 켜진 프로그램은 낮게 나온다). "
                      "cpu_avg_active·io_mbps_avg_active = 잡힌 측정만의 평균. cpu_last·io_mbps_last = 마지막 측정(마킹 무렵)의 값, null 이면 그때 상위 목록에 없었다. "
                      "busy_ge90_samples = 디스크가 90% 이상 바빴던 표본 수(표본 1개 = 10초). busy_pct_recent·latency_ms_recent·mbps_recent = 마지막 표본 6개(약 1분, 마킹 무렵)의 평균.")
-        add("res", {k: v for k, v in rr.items() if not isinstance(v, list)})
+        if version != "b3":
+            # b4: the columns b3 holds back need one sentence each, or they are numbers without a scale
+            cpus = host.get("logical_cpus") if isinstance(host, dict) else None
+            lines.append("프로세스의 CPU % 는 PC 전체(모든 코어)에 대한 몫이다"
+                         + (f": 이 PC 는 논리 코어가 {cpus}개([host] logical_cpus)라 {100 / cpus:.1f}% 가 코어 하나를 다 쓴 것이다. " if cpus else ". ")
+                         + "cpu_prev = 마지막 측정 바로 앞 측정의 값(연달아 잡혔을 때만). "
+                         "role = 그 프로세스가 프로그램 안에서 맡은 일(명령줄의 종류 표시: renderer = 브라우저의 탭 하나, renderer+extension = 브라우저 확장 프로그램, "
+                         "gpu-process = 그래픽 처리, utility/… = 보조 프로세스, service/… = 그 서비스를 담은 svchost). 없으면 프로그램의 본체이거나 알 수 없다. "
+                         "parent = 그 프로세스를 띄운 프로세스. started_sec_before_mark = 마킹 몇 초 전에 켜졌는지.")
+        add("res", {k: v for k, v in rr.items() if not isinstance(v, list) and k not in held.get("res", ())})
         for key, prefix in (("top_cpu", "cpu"), ("top_io", "io"), ("top_memory", "mem"), ("top_memory_growth", "grow"), ("disks", "disk")):
             for n, row in enumerate(rr.get(key) or [], 1):
-                add(f"{prefix}{n}", {"list": key, **row})
+                add(f"{prefix}{n}", {"list": key, **{k: v for k, v in row.items() if k not in held.get(key, ())}})
 
     rt = s.get("resource_trends")
     if rt:
@@ -194,7 +287,7 @@ def build_bundle(s: dict, engine: dict | None) -> tuple[str, set[str]]:
     if s.get("modules"):
         head("대상 프로세스에 올라와 있던 비시스템 모듈")
         for n, m in enumerate(s["modules"][:60], 1):
-            add(f"mod{n}", m)
+            add(f"mod{n}", {k: v for k, v in m.items() if k not in held.get("modules", ())})
 
     if s.get("drivers"):
         head("표준 경로 밖 커널 드라이버·파일 시스템 필터")
