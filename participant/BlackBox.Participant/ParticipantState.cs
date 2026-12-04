@@ -12,7 +12,7 @@ namespace BlackBox.Participant;
 public sealed class ParticipantState
 {
     /// <summary>동의 문구가 바뀌면 올린다 → 다음 실행에서 다시 묻는다.</summary>
-    public const int CurrentConsentVersion = 1;
+    public const int CurrentConsentVersion = 2;   // 0.9.2: 기록하는 것이 늘었다(Texts.Consent) — 업데이트한 PC 도 다시 동의를 받는다
 
     [JsonPropertyName("participantId")] public string ParticipantId { get; set; } = "";
     [JsonPropertyName("consentVersion")] public int ConsentVersion { get; set; }
