@@ -11,6 +11,13 @@
 // 표식 줄(ASCII, 실험실 스크립트가 읽는다): CRASH_AT= / HANG_AT= / LOAD_AT=(부하 시작) / LOAD_READY_AT=(leak: 점유 완료)
 // / FAULTHOST_EXIT=. plugin 모드는 FaultHost 가 0xC0000005 로 끝나지 않으면 종료 코드 2.
 //   idle    [초=600]            : 아무 문제도 없이 떠 있기만 한다(가끔 조금 일함) — "곁에 있던 정상 프로그램" 역할
+//   hang-wait process|mutex|message [초=90] [보고까지=0] [상대|-] [풀린뒤=0] : 창 스레드가 '다른 프로그램'을 기다리며 멈춘다 (12/4).
+//       풀린뒤 > 0 이면 대기가 끝난 뒤에도 그 초 동안 창을 띄워 두고 메시지에 답한다(조치 뒤 "다시 응답하는가"를 밖에서 확인하는 용도).
+//       process = 상대 프로세스가 끝나기를, mutex = 상대가 쥔 이름 있는 잠금을, message = 상대 창에 보낸 메시지의 답을 기다린다.
+//       상대는 task.cfg 의 partner=<프로세스 이름> 또는 다섯째 인자. 보고까지 > 0 이면 그 초 뒤에 hang-report 처럼 스스로 보고한다.
+//       멈춘 것은 이 프로그램이지만 원인은 상대다 — 수집기의 대기 사슬(hung-windows)이 그 상대를 적는지 보는 사례.
+//   hold    idle|mutex|window [초=7200] : hang-wait 의 상대 역할. 자기는 멀쩡히 떠 있고, mutex = 잠금을 쥔 채로,
+//       window = 숨은 창을 하나 만들고 메시지에 답하지 않는 채로 있는다. 표식: HOLD_READY_AT=
 //
 // 다른 이름으로 빌드된 경우(실험실 사례 생성기 lab/vm/aliases.json, 11/12): 인자 없이 실행하면 exe 옆의 task.cfg 를 읽는다.
 //   run=leak 3481 100        ← 원래 명령줄 인자
@@ -39,6 +46,7 @@ if (args.Length == 0)
 }
 
 string mode = args.Length > 0 ? args[0].ToLowerInvariant() : "help";
+const string HoldWindowSuffix = " Host Window";   // hold window 가 만드는 숨은 창의 제목 끝 — hang-wait message 가 이것으로 찾는다
 // 출력이 파일로 넘겨질 때(실험실 게스트의 faultlab.log) 한글이 깨지지 않게 UTF-8로 고정. *_AT= 표식 줄은 ASCII다.
 try { Console.OutputEncoding = new System.Text.UTF8Encoding(false); } catch { }
 Console.WriteLine($"FAULTLAB MODE={mode} PID={Environment.ProcessId} START={DateTimeOffset.Now:O}");
@@ -196,8 +204,121 @@ switch (mode)
         break;
     }
 
+    case "hang-wait":
+    {
+        string kind = args.Length > 1 ? args[1].ToLowerInvariant() : "process";
+        int sec = Arg(2, 90), after = Arg(3, 0);
+        string partner = cfg.TryGetValue("partner", out var pn) && pn.Length > 0 ? pn : args.Length > 4 && args[4] != "-" ? args[4] : "";
+        int stay = Arg(5, 0);
+        partner = Path.GetFileNameWithoutExtension(partner);
+        if (partner.Length == 0) { Console.WriteLine("상대 프로그램 이름이 없습니다 (task.cfg 의 partner= 또는 다섯째 인자)"); Environment.ExitCode = 2; return; }
+        // 상대가 준비될 때까지 잠깐 기다린다(실험실에서는 상대가 먼저 켜져 있다)
+        Process? other = null;
+        var until = DateTime.UtcNow.AddSeconds(30);
+        while (other == null && DateTime.UtcNow < until)
+        {
+            other = Process.GetProcessesByName(partner).FirstOrDefault(p => p.Id != Environment.ProcessId);
+            if (other == null) Thread.Sleep(500);
+        }
+        if (other == null) { Console.WriteLine($"상대 프로세스가 없습니다: {partner}"); Environment.ExitCode = 2; return; }
+        Console.WriteLine($"PARTNER={partner} PARTNER_PID={other.Id} KIND={kind}");
+        uint ms = (uint)sec * 1000;
+        var form = new System.Windows.Forms.Form { Text = cfg.TryGetValue("title", out var t3) ? t3 : appName, Width = 420, Height = 160 };
+        form.Shown += (_, _) =>
+        {
+            var hwnd = form.Handle;
+            if (after > 0)
+                new Thread(() =>
+                {
+                    Thread.Sleep(after * 1000);
+                    Mark("WER_REPORT_HANG_AT");
+                    int hr = WerReportHang(hwnd, appName);
+                    Console.WriteLine($"WerReportHang hr=0x{hr:x8}");
+                }) { IsBackground = true }.Start();
+            // 아래 대기는 모두 Win32 를 직접 부른다: .NET 의 WaitOne·WaitForExit 는 여러 개를 함께 기다리는 방식이라
+            // Windows 의 대기 사슬에 대상이 나오지 않는다(12/4 스파이크). 보통의 네이티브 프로그램이 기다리는 꼴을 흉내 낸다.
+            switch (kind)
+            {
+                case "process":
+                {
+                    IntPtr h = OpenProcess(0x00100000 /* SYNCHRONIZE */, false, (uint)other.Id);
+                    if (h == IntPtr.Zero) { Console.WriteLine($"OpenProcess 실패: {Marshal.GetLastWin32Error()}"); Environment.ExitCode = 2; form.Close(); return; }
+                    Mark("HANG_AT");
+                    WaitForSingleObject(h, ms);
+                    CloseHandle(h);
+                    break;
+                }
+                case "mutex":
+                {
+                    IntPtr m = OpenMutexW(0x00100000, false, LockName(partner));
+                    if (m == IntPtr.Zero) { Console.WriteLine($"OpenMutex 실패: {Marshal.GetLastWin32Error()} ({LockName(partner)})"); Environment.ExitCode = 2; form.Close(); return; }
+                    Mark("HANG_AT");
+                    uint r = WaitForSingleObject(m, ms);
+                    if (r == 0 || r == 0x80) ReleaseMutex(m);
+                    CloseHandle(m);
+                    break;
+                }
+                case "message":
+                {
+                    IntPtr target = IntPtr.Zero;
+                    var title = new System.Text.StringBuilder(256);
+                    EnumWindows((w, _) =>
+                    {
+                        GetWindowThreadProcessId(w, out uint wp);
+                        if (wp != (uint)other.Id) return true;
+                        title.Clear();
+                        GetWindowTextW(w, title, title.Capacity);
+                        if (!title.ToString().EndsWith(HoldWindowSuffix, StringComparison.Ordinal)) return true;
+                        target = w;
+                        return false;
+                    }, IntPtr.Zero);
+                    if (target == IntPtr.Zero) { Console.WriteLine("상대의 창을 찾지 못했습니다"); Environment.ExitCode = 2; form.Close(); return; }
+                    Mark("HANG_AT");
+                    // 상대가 메시지를 퍼낼 때까지 돌아오지 않는다. 시간 제한을 둔 꼴(SendMessageTimeout)을 쓴다 — 사례가 스스로 끝나야 한다.
+                    SendMessageTimeoutW(target, 0 /* WM_NULL */, IntPtr.Zero, IntPtr.Zero, 0 /* SMTO_NORMAL */, ms, out _);
+                    break;
+                }
+                default:
+                    Console.WriteLine($"모르는 종류: {kind}"); Environment.ExitCode = 2; form.Close(); return;
+            }
+            Mark("HANG_END_AT");
+            if (stay <= 0) { form.Close(); return; }
+            // 풀린 뒤에도 창을 띄워 둔다: 이 처리기가 돌아가면 창 스레드는 다시 메시지를 퍼낸다
+            var closer = new System.Windows.Forms.Timer { Interval = stay * 1000 };
+            closer.Tick += (_, _) => { closer.Stop(); form.Close(); };
+            closer.Start();
+        };
+        System.Windows.Forms.Application.Run(form);
+        break;
+    }
+
+    case "hold":
+    {
+        string kind = args.Length > 1 ? args[1].ToLowerInvariant() : "idle";
+        int sec = Arg(2, 7200);
+        IntPtr held = IntPtr.Zero;
+        System.Windows.Forms.Form? quiet = null;
+        if (kind == "mutex")
+        {
+            held = CreateMutexW(IntPtr.Zero, true, LockName(appName));   // 이 스레드가 쥔 채로 둔다
+            if (held == IntPtr.Zero) { Console.WriteLine($"CreateMutex 실패: {Marshal.GetLastWin32Error()}"); Environment.ExitCode = 2; return; }
+            Console.WriteLine($"LOCK={LockName(appName)} THREAD={GetCurrentThreadId()}");
+        }
+        else if (kind == "window")
+        {
+            quiet = new System.Windows.Forms.Form { Text = appName + HoldWindowSuffix, ShowInTaskbar = false };
+            _ = quiet.Handle;   // 창은 만들되 보이지 않고, 이 스레드는 메시지를 퍼내지 않는다
+            Console.WriteLine($"WINDOW_THREAD={GetCurrentThreadId()}");
+        }
+        Mark("HOLD_READY_AT");
+        Thread.Sleep(sec * 1000);
+        if (held != IntPtr.Zero) { ReleaseMutex(held); CloseHandle(held); }
+        quiet?.Dispose();
+        break;
+    }
+
     default:
-        Console.WriteLine("usage: FaultLab idle [sec] | crash-a|crash-b|crash-c|plugin [dll]|hang [sec]|hang-report [sec] [after]|cpu [sec] [threads]|disk [sec] [MB]|leak [MB] [holdSec] [stepMs]");
+        Console.WriteLine("usage: FaultLab idle [sec] | crash-a|crash-b|crash-c|plugin [dll]|hang [sec]|hang-report [sec] [after]|hang-wait process|mutex|message [sec] [after] [partner]|hold idle|mutex|window [sec]|cpu [sec] [threads]|disk [sec] [MB]|leak [MB] [holdSec] [stepMs]");
         break;
 }
 
@@ -231,8 +352,25 @@ static string FindPlugin()
     return "FaultPlugin.dll";
 }
 
+// 잠금 이름: 프로그램 이름에서 만든다(하나만 실행되게 하는 잠금의 흔한 꼴). 시험용임을 드러내는 낱말을 쓰지 않는다.
+static string LockName(string program) => $"Local\\{program}.SingleInstance";
+
 [DllImport("faultrep.dll", CharSet = CharSet.Unicode)]
 static extern int WerReportHang(IntPtr hwndHungApp, string? pwzHungApplicationName);
 
+[DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+[DllImport("kernel32.dll", SetLastError = true)] static extern uint WaitForSingleObject(IntPtr h, uint ms);
+[DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr h);
+[DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr CreateMutexW(IntPtr sa, bool initialOwner, string name);
+[DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)] static extern IntPtr OpenMutexW(uint access, bool inherit, string name);
+[DllImport("kernel32.dll")] static extern bool ReleaseMutex(IntPtr h);
+[DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+[DllImport("user32.dll")] static extern bool EnumWindows(EnumWindowsProc cb, IntPtr l);
+[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(IntPtr h, System.Text.StringBuilder text, int max);
+[DllImport("user32.dll")] static extern IntPtr SendMessageTimeoutW(IntPtr h, uint msg, IntPtr w, IntPtr l, uint flags, uint timeoutMs, out IntPtr result);
+
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 delegate void FaultCrash();
+
+delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);

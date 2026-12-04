@@ -22,14 +22,15 @@ public static class EngineSnapshotBuilder
         SignificanceResult? significance,
         object? resourceTrends = null,
         ManualMark? manual = null,
-        IReadOnlyList<EventLogTrigger>? mergedTriggers = null)
+        IReadOnlyList<EventLogTrigger>? mergedTriggers = null,
+        ProcessDetailLookup? processLookup = null)
     {
         // 증상·범위는 TriggerClassifier 결과를 그대로 쓴다. manual은 콘솔 `m slow blender` 또는 UI 증상 대화상자가 채운다.
         string symType = trigger?.Class.SymptomType ?? manual?.Symptom ?? "unknown";
         string symScope = trigger?.Class.Scope ?? (manual?.Target is { Length: > 0 } ? "single_app" : "unknown");
         string triggerKind = trigger is null
             ? "hotkey"
-            : kind is "crash-1000" or "crash-1001" or "hang-1002" or "hang-1001" ? "auto_app_crash" : "auto_system";
+            : kind is "crash-1000" or "crash-1001" or "hang-1002" or "hang-1001" or BlackBox.Sources.BrowserCrashReportSource.TriggerKind or CrashExitCodes.TriggerKind ? "auto_app_crash" : "auto_system";
 
         // 버퍼 이벤트에서 엔진용 events / sensors.samples / processes 추출
         var engineEvents = new List<object>();
@@ -49,6 +50,12 @@ public static class EngineSnapshotBuilder
                         if (root.TryGetProperty("provider", out var pv) && pv.GetString() is { } prov) ev["provider"] = prov;
                         if (root.TryGetProperty("subject", out var su) && su.GetString() is { } subj) ev["subject"] = subj;
                         if (root.TryGetProperty("faultingModule", out var fm) && fm.GetString() is { } mod) ev["faulting_module"] = mod;
+                        // 12/4 06:45: Windows 오류 보고(1001)의 유형 이름 — 이미 이벤트 기록에 있던 값(werEventType)이다. 병합된 트리거 행에는 11/15 부터
+                        // 같은 이름으로 넘겨 왔고 이벤트 행에만 빠져 있었다: 행만 보면 크래시 보고인지 응답 없음 보고인지 알 수 없었다
+                        if (root.TryGetProperty("werEventType", out var wt) && wt.ValueKind == JsonValueKind.String && wt.GetString() is { Length: > 0 } wtype) ev["wer_event_type"] = wtype;
+                        // 12/4: 응답 없음 보고서가 적은 '기다리던 상대', 그리고 '예전 보고서를 다시 보낸 것'이라는 표시 — 읽은 대로 넘기고 판단은 엔진이 한다
+                        if (root.TryGetProperty("waitingOnProcess", out var wo) && wo.ValueKind == JsonValueKind.String && wo.GetString() is { Length: > 0 } waited) ev["waiting_on"] = waited;
+                        if (root.TryGetProperty("staleReport", out var sr) && sr.ValueKind == JsonValueKind.True) ev["stale_report"] = true;
                         engineEvents.Add(ev);
                         break;
                     }
@@ -99,7 +106,9 @@ public static class EngineSnapshotBuilder
             ["trigger"] = trigger != null
                 ? new { kind = triggerKind, event_id = trigger.EventId }
                 : (object)new { kind = triggerKind },
-            ["host"] = new { os = $"Windows {Environment.OSVersion.Version}", sensor_support = sensorSamples.Count > 0 },
+            // logical_cpus (2026-12-03): 프로세스 CPU% 는 전체 코어 대비 값이라, 코어 수를 모르면 "코어 하나를 다 썼다"(멈춘 탭의
+            // 끝나지 않는 스크립트: 2코어에서 42~49%)와 "조금 썼다"를 가릴 수 없다. 이 프로세스에 보이는 논리 프로세서 수.
+            ["host"] = new { os = $"Windows {Environment.OSVersion.Version}", sensor_support = sensorSamples.Count > 0, logical_cpus = Environment.ProcessorCount },
             ["symptom"] = new
             {
                 type = symType,
@@ -121,8 +130,24 @@ public static class EngineSnapshotBuilder
         // 방금 켠 프로그램이 만든 느려짐은 여기에만 남는다. 요약 실패가 덤프를 잃게 하면 안 된다 — 실패하면 필드를 뺀다.
         try
         {
-            if (RecentResources.Summarize(events) is { } recent)
+            if (RecentResources.Summarize(events, markTime, processLookup) is { } recent)
                 snapshot["resource_recent"] = recent;
+        }
+        catch { /* 필드 생략 */ }
+
+        // 확장 필드(12/4): 덤프 창에서 응답이 없던 창과 그 스레드의 대기 사슬. 멈춘 창이 없었으면 필드가 없다.
+        try
+        {
+            if (HangWaits.Summarize(events, markTime) is { } hangs)
+                snapshot["hang_waits"] = hangs;
+        }
+        catch { /* 필드 생략 */ }
+
+        // 확장 필드(12/4): 덤프 창에서 화면 맨 앞에 있던 프로그램(이름과 측정 횟수뿐 — 창 제목은 읽지 않는다).
+        try
+        {
+            if (ForegroundSeen.Summarize(events, markTime) is { } front)
+                snapshot["foreground"] = front;
         }
         catch { /* 필드 생략 */ }
 
@@ -140,6 +165,7 @@ public static class EngineSnapshotBuilder
                 faulting_module = m.FaultingModule,
                 exception_code = m.ExceptionCode,
                 wer_event_type = m.WerEventType,
+                waiting_on = m.WaitingOnProcess,
                 symptom_type = m.Class.SymptomType,
             }).ToList();
 
@@ -166,9 +192,14 @@ public static class EngineSnapshotBuilder
                     version = string.IsNullOrWhiteSpace(vi.FileVersion) ? null : vi.FileVersion;
                 }
                 catch { /* 파일 없음·접근 불가 — 필드 생략 */ }
+                // 확장 필드(12/3 낮): 파일에 박힌 서명의 서명자 이름. 버전 정보가 없는 DLL(Edge 의 ffmpeg.dll)이 누구 것인지 알려 주는
+                // 유일한 단서다. 이름만 적는다 — 서명 검증도, "같은 제조사인가"의 판단도 하지 않는다(ModuleSigner 주석).
+                // microsoft_signed 는 예전처럼 제조사 이름이 있을 때만 적는다. 없으면 엔진이 signer 를 보고 정한다.
+                string? signer = ModuleSigner.TryRead(p);
                 var m = new Dictionary<string, object> { ["process"] = targetProcess, ["name"] = Path.GetFileName(p), ["path"] = p };
                 if (company != null) { m["company"] = company; m["microsoft_signed"] = company.Contains("Microsoft", StringComparison.OrdinalIgnoreCase); }
                 if (version != null) m["version"] = version;
+                if (signer != null) m["signer"] = signer;
                 return m;
             }).ToList();
 

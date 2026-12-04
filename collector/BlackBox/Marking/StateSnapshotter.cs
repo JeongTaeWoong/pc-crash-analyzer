@@ -207,18 +207,23 @@ public sealed class StateSnapshotter
         // fltmc 미니필터 — 비관리자는 보통 거부되고, 그 사실을 기록한다
         try
         {
+            // CreateNoWindow: 참여자판(창 프로그램)은 콘솔이 없어서, 이 값이 없으면 기록할 때마다 fltmc 의 콘솔 창이 잠깐 떴다 사라진다.
+            // 그 창이 전경을 가져가면 전체 화면 게임이 바탕화면으로 내려간다(11/20 참여자 제보). 콘솔판은 자기 콘솔을 물려줘서 드러나지 않았다.
             var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "fltmc.exe"), "filters")
-            { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+            { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
             using var p = Process.Start(psi)!;
-            string stdout = p.StandardOutput.ReadToEnd();
-            string stderr = p.StandardError.ReadToEnd();
+            // 바이트로 받아 직접 읽는다: 한글 Windows 의 fltmc 는 CP949 로 쓰는데 이 프로세스의 콘솔 출력은 UTF-8 이라,
+            // 글로 받으면 제목 줄이 깨져 필터 하나로 기록됐다(12/3, FltmcOutput.cs 머리말). 오류 글은 작아서 파이프가 막히지 않는다.
+            using var outBytes = new MemoryStream();
+            var errTask = Task.Run(() => { using var e = new MemoryStream(); p.StandardError.BaseStream.CopyTo(e); return e.ToArray(); });
+            p.StandardOutput.BaseStream.CopyTo(outBytes);
             p.WaitForExit(5000);
+            string stdout = FltmcOutput.Decode(outBytes.ToArray());
+            string stderr = FltmcOutput.Decode(errTask.Wait(2000) ? errTask.Result : Array.Empty<byte>());
             if (p.ExitCode == 0)
             {
-                // 헤더 줄 수가 가변적이라 내용으로 거른다: 구분선(---)과 제목 줄 제외
-                var filters = stdout.Split('\n').Select(l => l.Trim())
-                    .Where(l => l.Length > 0 && !l.StartsWith("-") && !l.StartsWith("필터") && !l.StartsWith("Filter"))
-                    .Select(l => l.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0]).ToList();
+                // 제목은 모양으로 건너뛴다: 구분선(---) 다음 줄부터가 필터다
+                var filters = FltmcOutput.ParseFilterNames(stdout);
                 facts.Minifilters.AddRange(filters);
                 result["minifilters"] = new { status = "ok", filters };
             }

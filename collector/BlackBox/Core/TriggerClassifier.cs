@@ -14,9 +14,11 @@ public sealed record TriggerClass(
 /// <summary>
 /// 분류에 필요한 이벤트별 부가 정보 (속성에서 뽑은 값). 모르면 null.
 /// - Kernel-Power 41: BugcheckCode / SleepInProgress / PowerButtonTimestamp(0이 아니면 전원 버튼 4초 이상 누름)
-/// - WER 1001 LiveKernelEvent: P1 = 라이브 덤프 코드(16진 문자열, 예 "141")
+/// - WER 1001 LiveKernelEvent: P1 = 라이브 덤프 코드(16진 문자열, 예 "141").
+///   ReportFileTime = 보고서에 붙은 덤프 파일 이름의 날짜, ReportAgeHours = 이벤트 기록 시각 − 그 날짜(시간). 이름에 날짜가 없으면 null.
 /// </summary>
-public sealed record EventDetail(long? BugcheckCode = null, int? SleepInProgress = null, bool PowerButtonHeld = false, string? LiveKernelCode = null);
+public sealed record EventDetail(long? BugcheckCode = null, int? SleepInProgress = null, bool PowerButtonHeld = false, string? LiveKernelCode = null,
+    DateTime? ReportFileTime = null, double? ReportAgeHours = null);
 
 /// <summary>
 /// 트리거 1단계 분류 (규칙, 비용 0). 2026-10-28 30일 재분류 + 10/29 전체 로그(2025-12~) 재검증에서 확인된 사실을 반영한다:
@@ -88,7 +90,7 @@ public static class TriggerClassifier
             case ("Application", 1001):
                 if (provider != null && !provider.Equals(WerProvider, StringComparison.OrdinalIgnoreCase))
                     return new(null, "unknown", "unknown", 0, $"ID 1001 이지만 공급자가 {provider} — 버퍼만");
-                return ClassifyWer(werEventType, detail?.LiveKernelCode);
+                return ClassifyWer(werEventType, detail?.LiveKernelCode, detail?.ReportAgeHours);
             case ("System", 41):
                 return ClassifyKernelPower41(detail);
             case ("System", 1001) when provider == BugCheckProvider:
@@ -117,11 +119,52 @@ public static class TriggerClassifier
         return new("power-41", "unexpected_reboot", "system_wide", 90, "블루스크린 코드 없이 갑자기 꺼짐(전원·하드웨어 의심)");
     }
 
-    private static TriggerClass ClassifyWer(string? werEventType, string? liveKernelCode)
+    /// <summary>
+    /// 붙은 덤프 파일이 이벤트 기록보다 이만큼(시간) 넘게 앞서면 "예전 보고서를 다시 보낸 것"으로 본다.
+    /// 파일 이름의 시각이 현지 시각인지 UTC 인지는 미확인이라, 시간대 차이(최대 14시간)로는 넘지 못하는 값으로 잡았다.
+    /// </summary>
+    public const double StaleReportHours = 24;
+
+    /// <summary>
+    /// WER 1001 중 "다른 프로세스를 기다리다 멈췄다"는 응답 없음 보고(AppHangXProc…)인가. 이 유형은 문제 서명 P6 에 기다리던 상대의
+    /// 실행 파일 이름이, P7 에 그 버전이 온다. 12/4 실험실 기록의 응답 없음 보고 19건을 다시 읽어 확인했다:
+    ///   AppHangXProcB1 5건(메시지 답 · 잠금 · 프로세스 종료 대기 / 게스트 3대) — P6 이 다섯 번 모두 실제로 기다리게 한 프로그램이었다.
+    ///   AppHangB1 14건(혼자 멈춘 프로그램) — P6 이 비어 있었다.
+    /// 다른 이름(MoAppHangXProc 등)은 본 적이 없다(미확인) — 같은 머리말이면 같은 칸으로 읽되, 비어 있으면 아무것도 적지 않는다.
+    /// </summary>
+    public static bool WerNamesWaitedProcess(string? werEventType)
+    {
+        string t = werEventType ?? "";
+        return t.StartsWith("AppHangXProc", StringComparison.OrdinalIgnoreCase) || t.StartsWith("MoAppHangXProc", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex LiveReportFile = new(
+        @"LiveKernelReports[^\s]*?-(\d{8})-(\d{4})\.dmp", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>
+    /// 라이브 덤프 보고(WER 1001 LiveKernelEvent)의 메시지에 붙은 덤프 파일 이름에서 날짜를 읽는다
+    /// (…\LiveKernelReports\WATCHDOG\WATCHDOG-20261112-0356.dmp → 2026-11-12 03:56). 이름에 날짜가 없으면 null.
+    /// 왜 읽는가(12/4): 실험실의 GPU 게스트 두 대에서 11/12~12/4 의 44회 실행에 라이브 덤프 보고가 55건 있었는데, 전부 게스트마다
+    /// 하나뿐인 11/12 의 덤프 파일을 Windows 가 부팅 몇 분 뒤마다 다시 보고한 것이었다(같은 보고서 ID). 수집기는 그때마다
+    /// "방금 시스템이 멈췄다"로 자동 표시했고, 30초 안에 온 진짜 사건(프로그램 멈춤)이 그 표시에 합쳐져 증상이 뒤바뀌었다.
+    /// </summary>
+    public static DateTime? LiveReportFileTime(string? message)
+    {
+        if (string.IsNullOrEmpty(message)) return null;
+        var m = LiveReportFile.Match(message);
+        if (!m.Success) return null;
+        return DateTime.TryParseExact(m.Groups[1].Value + m.Groups[2].Value, "yyyyMMddHHmm", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var at) ? at : null;
+    }
+
+    private static TriggerClass ClassifyWer(string? werEventType, string? liveKernelCode, double? reportAgeHours = null)
     {
         string t = werEventType ?? "";
         if (t.StartsWith("LiveKernelEvent", StringComparison.OrdinalIgnoreCase))
         {
+            // 예전 덤프 파일을 다시 보고한 것은 지금 일어난 일이 아니다 — 버퍼에는 남기고 자동 표시는 하지 않는다
+            if (reportAgeHours is > StaleReportHours)
+                return new(null, "unknown", "unknown", 0, $"예전 라이브 덤프(코드 {liveKernelCode ?? "미상"})를 다시 보고한 것 — 붙은 덤프 파일이 {reportAgeHours.Value / 24:0}일 전 것(버퍼에만 기록)");
             if (liveKernelCode != null && GpuLiveCodes.Contains(liveKernelCode))
                 return new("kernel-live", "flicker", "system_wide", 80, $"GPU 엔진 응답 없음(라이브 덤프 0x{liveKernelCode.Replace("0x", "")}, TDR 계열)");
             if (liveKernelCode != null && Usb3LiveCodes.Contains(liveKernelCode))

@@ -172,4 +172,55 @@ public class TriggerClassifierTests
         Assert.Equal(symptom, c.SymptomType);
         Assert.Equal(baseScore, c.BaseScore);
     }
+
+    // 12/4 실험실 video1 의 실제 기록(보고서 ID 는 줄였다): 12/4 04:16 에 기록됐지만 붙은 덤프 파일은 11/12 03:56 의 것이다
+    private const string StaleLiveMessage =
+        "오류 버킷 , 유형 0 이벤트 이름: LiveKernelEvent 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: 193 P2: aaaaaaaaaaaaaaaa P3: aaaaaaaaaaaaaaaa " +
+        "P4: aaaaaaaaaaaaaaaa P5: aaaaaaaaaaaaaaaa P6: 10_0_26300 P7: 0_0 P8: 256_1 P9:  P10:   첨부 파일: " +
+        @"\\?\C:\WINDOWS\LiveKernelReports\WATCHDOG\WATCHDOG-20261112-0356.dmp \\?\C:\WINDOWS\SystemTemp\WER-3343-0.sysdata.xml";
+
+    [Fact]
+    public void The_date_in_a_live_dump_file_name_is_read()
+    {
+        Assert.Equal(new DateTime(2026, 11, 12, 3, 56, 0), TriggerClassifier.LiveReportFileTime(StaleLiveMessage));
+        Assert.Null(TriggerClassifier.LiveReportFileTime("이벤트 이름: LiveKernelEvent 문제 서명: P1: 141 첨부 파일: 없음"));
+        Assert.Null(TriggerClassifier.LiveReportFileTime(@"C:\WINDOWS\LiveKernelReports\WATCHDOG\report.dmp"));   // 이름에 날짜가 없는 파일
+        Assert.Null(TriggerClassifier.LiveReportFileTime(@"C:\WINDOWS\LiveKernelReports\X-20269999-9999.dmp"));    // 날짜가 아닌 숫자
+        Assert.Null(TriggerClassifier.LiveReportFileTime(null));
+    }
+
+    [Fact]
+    public void A_live_dump_report_of_an_old_file_is_buffered_but_not_a_trigger()
+    {
+        // 22일 전 파일을 다시 보고한 것: 지금 일어난 일이 아니다
+        var old = TriggerClassifier.Classify("Application", 1001, "Windows Error Reporting", "LiveKernelEvent",
+            new EventDetail(LiveKernelCode: "193", ReportFileTime: new DateTime(2026, 11, 12, 3, 56, 0), ReportAgeHours: 22 * 24 + 0.3));
+        Assert.False(old.IsTrigger);
+        Assert.Contains("다시 보고", old.Note);
+
+        // GPU 코드(141)라도 예전 파일이면 같다 — 화면 문제로 자동 표시하지 않는다
+        Assert.False(TriggerClassifier.Classify("Application", 1001, "Windows Error Reporting", "LiveKernelEvent",
+            new EventDetail(LiveKernelCode: "141", ReportAgeHours: 30)).IsTrigger);
+
+        // 방금 생긴 파일(시간대 차이 9시간 포함) · 날짜를 모르는 보고는 전과 같이 트리거다
+        foreach (double? age in new double?[] { 0.01, 9.0, -9.0, 23.9, null })
+        {
+            var fresh = TriggerClassifier.Classify("Application", 1001, "Windows Error Reporting", "LiveKernelEvent",
+                new EventDetail(LiveKernelCode: "193", ReportAgeHours: age));
+            Assert.Equal("kernel-live", fresh.Kind);
+        }
+    }
+
+    [Theory]
+    [InlineData("AppHangXProcB1", true)]
+    [InlineData("MoAppHangXProc", true)]
+    [InlineData("AppHangB1", false)]
+    [InlineData("APPCRASH", false)]
+    [InlineData(null, false)]
+    public void Only_the_cross_process_hang_report_names_a_waited_process(string? werType, bool expected)
+    {
+        Assert.Equal(expected, TriggerClassifier.WerNamesWaitedProcess(werType));
+        // 유형이 무엇이든 응답 없음 보고는 여전히 hang-1001 이다
+        if (expected) Assert.Equal("hang-1001", TriggerClassifier.Classify("Application", 1001, "Windows Error Reporting", werType).Kind);
+    }
 }

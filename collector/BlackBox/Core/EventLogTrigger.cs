@@ -16,4 +16,5 @@ public sealed record EventLogTrigger(
     string? ExceptionCode,       // 1000 [6]: c0000005 등
     string? FaultingModulePath,  // 1000 [11]: 오류 모듈 전체 경로 (서드파티 판정 근거)
     string? ReportId,            // 1000 [12] / 1002 [6]
-    TriggerClass Class, long? RecordId = null);
+    TriggerClass Class, long? RecordId = null,
+    string? WaitingOnProcess = null);   // 1001 AppHangXProc…: Windows 가 보고서에 적은 '기다리던 상대'의 실행 파일 이름 (12/4)

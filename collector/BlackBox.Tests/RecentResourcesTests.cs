@@ -115,6 +115,36 @@ public class RecentResourcesTests
     }
 
     [Fact]
+    public void The_reading_before_the_last_is_given_when_both_were_caught_in_a_row()
+    {
+        // 12/3 13:06 실험실 Firefox 탭 멈춤: 전부터 켜져 있던 탭 프로세스가 끝의 두 측정에서 코어 하나(2코어의 50%)를 썼다.
+        // 잡힌 동안 평균은 30.0 으로 묽다 — "방금 전에도 그랬나"는 앞 측정 값이 말한다.
+        object[] At(double tab) => new[] { Top(9396, "firefox", tab, 300, 0), Top(11, "other", 2, 50, 0) };
+        var r = Run(Res(0, 50, 1000, 0, 5, "t1", At(0.4)), Res(30, 50, 1000, 0, 20, "t2", At(22.2)),
+                    Res(60, 50, 1000, 0, 50, "t3", At(48.5)), Res(90, 50, 1000, 0, 50, "t4", At(48.9)));
+        var tab = r.GetProperty("top_cpu")[0];
+        Assert.Equal("firefox", tab.GetProperty("name").GetString());
+        Assert.Equal(30, tab.GetProperty("cpu_avg_active").GetDouble());
+        Assert.Equal(48.9, tab.GetProperty("cpu_last").GetDouble());
+        Assert.Equal(48.5, tab.GetProperty("cpu_prev").GetDouble());
+    }
+
+    [Fact]
+    public void There_is_no_previous_reading_when_the_process_skipped_one_or_was_caught_once()
+    {
+        var with = new[] { Top(10, "tab", 48, 300, 0), Top(11, "other", 2, 50, 0) };
+        var without = new[] { Top(11, "other", 2, 50, 0) };
+        var late = new[] { Top(10, "tab", 49, 300, 0), Top(11, "other", 2, 50, 0), Top(12, "fresh", 30, 20, 0) };
+        // tab: 1번째에 잡히고 2번째에는 없었고 3번째에 다시 — 연달아가 아니다. fresh: 마지막 한 번만 잡혔다.
+        var r = Run(Res(0, 50, 1000, 0, 50, "t1", with), Res(30, 50, 1000, 0, 5, "t2", without), Res(60, 50, 1000, 0, 80, "t3", late));
+        var rows = r.GetProperty("top_cpu").EnumerateArray().ToDictionary(x => x.GetProperty("name").GetString()!);
+        Assert.Equal(49, rows["tab"].GetProperty("cpu_last").GetDouble());
+        Assert.Equal(JsonValueKind.Null, rows["tab"].GetProperty("cpu_prev").ValueKind);
+        Assert.Equal(JsonValueKind.Null, rows["fresh"].GetProperty("cpu_prev").ValueKind);
+        Assert.Equal(2, rows["other"].GetProperty("cpu_prev").GetDouble());
+    }
+
+    [Fact]
     public void Commit_is_the_last_raw_sample_not_a_minute_average()
     {
         // 11/12 design1: 마킹 시점 실제 96.4%, 분 단위 롤업은 33.6% 였다
@@ -152,6 +182,26 @@ public class RecentResourcesTests
         var r = Run(Procs(0, (3, "gone", 5000), (1, "chrome", 400)), Procs(60, (1, "chrome", 400)));
         Assert.Equal("chrome", r.GetProperty("top_memory")[0].GetProperty("name").GetString());
         Assert.Equal(1, r.GetProperty("top_memory").GetArrayLength());
+    }
+
+    [Fact]
+    public void Processes_with_the_same_name_are_also_summed()
+    {
+        // 12/3 웹 사례: 탭 20개를 연 Chrome — 프로세스 하나하나는 작고 합계가 크다. 프로세스별 1위는 백신이었다.
+        var r = Run(
+            Procs(0, (1, "chrome", 100), (9, "MsMpEng", 300), (8, "alone", 250)),
+            Procs(60, (1, "chrome", 110), (2, "chrome", 170), (3, "chrome", 180), (4, "Chrome", 175), (9, "MsMpEng", 300), (8, "alone", 250), (20, "svchost", 5), (21, "svchost", 6)));
+        Assert.Equal("MsMpEng", r.GetProperty("top_memory")[0].GetProperty("name").GetString());
+        var byName = r.GetProperty("top_memory_by_name");
+        Assert.Equal(2, byName.GetArrayLength());            // 프로세스가 하나뿐인 이름(MsMpEng·alone)은 싣지 않는다
+        Assert.Equal("chrome", byName[0].GetProperty("name").GetString());
+        Assert.Equal(4, byName[0].GetProperty("processes").GetInt32());   // 이름은 대소문자를 가리지 않고 묶는다
+        Assert.Equal(635, byName[0].GetProperty("priv_mb_sum_last").GetDouble());
+        Assert.Equal(100, byName[0].GetProperty("priv_mb_sum_first").GetDouble());
+        Assert.Equal(535, byName[0].GetProperty("priv_mb_sum_delta").GetDouble());
+        Assert.Equal(180, byName[0].GetProperty("priv_mb_largest").GetDouble());
+        Assert.Equal("svchost", byName[1].GetProperty("name").GetString());
+        Assert.Equal(0, byName[1].GetProperty("priv_mb_sum_first").GetDouble());   // 창의 첫 목록에는 없던 이름
     }
 
     [Fact]

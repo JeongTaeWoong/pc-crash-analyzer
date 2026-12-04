@@ -22,6 +22,7 @@ public static class RecentResources
         public readonly List<double> Io = new();
         public double PrivLast;
         public int LastMeasurement;   // 마지막으로 상위 목록에 잡힌 측정의 순번(1부터)
+        public int PrevMeasurement;   // 그 바로 앞에 잡힌 측정의 순번(없으면 0)
     }
 
     private sealed record MemRow(int Pid, string Name, double Priv, double First, double Delta, int Seconds, int Samples, bool StartedInWindow);
@@ -31,7 +32,9 @@ public static class RecentResources
         public readonly List<double> Busy = new(), Queue = new(), Latency = new(), Iops = new(), Mbps = new();
     }
 
-    public static object? Summarize(IReadOnlyList<SignalEvent> events)
+    /// <param name="markTime">마킹 시각. 주면 프로세스 행에 started_sec_before_mark(마킹 몇 초 전에 켜졌나)를 적는다.</param>
+    /// <param name="live">창 안의 시작 기록에 없는 프로세스(창보다 먼저 켜진 것)를 덤프 시점에 묻는 함수. 없으면 묻지 않는다.</param>
+    public static object? Summarize(IReadOnlyList<SignalEvent> events, DateTimeOffset? markTime = null, ProcessDetailLookup? live = null)
     {
         var memT = new List<DateTimeOffset>();
         var commit = new List<double>(); var avail = new List<double>(); var pages = new List<double>();
@@ -45,17 +48,29 @@ public static class RecentResources
         // processes: (pid, 이름)별 처음·마지막 Private Bytes
         var firstPriv = new Dictionary<(int, string), (DateTimeOffset T, double Priv)>();
         List<(int Pid, string Name, double Priv)>? lastList = null;
+        List<(int Pid, string Name, double Priv)>? firstList = null;
         DateTimeOffset lastListT = default;
         DateTimeOffset? firstListT = null;
         var sampleCount = new Dictionary<(int, string), int>();
+        // 창 안에서 켜진 프로세스의 시작 기록 (etw-kernel processStart): pid → 가장 늦은 시작. 같은 pid 가 다시 쓰이면 뒤의 것이 남는다.
+        var starts = new Dictionary<int, (DateTimeOffset T, string? Name, string? Role, int? Ppid)>();
 
         foreach (var e in events.OrderBy(x => x.Timestamp))
         {
-            if (e.Source != "resources" && e.Source != "processes") continue;
+            if (e.Source != "resources" && e.Source != "processes" && e.Source != "etw-kernel") continue;
             try
             {
                 using var doc = JsonDocument.Parse(e.PayloadJson);
                 var root = doc.RootElement;
+                if (e.Source == "etw-kernel")
+                {
+                    if (!root.TryGetProperty("ev", out var evn) || evn.GetString() != "processStart" || Num(root, "pid") is not { } sp) continue;
+                    string? sname = Str(root, "name");
+                    // role 은 수집기 12/4 판부터 시작 기록에 실린다. 그 전 덤프는 남아 있는 명령줄 앞 200자에서 같은 방법으로 꺼낸다(재생용).
+                    string? srole = Str(root, "role") ?? ProcessRole.FromCommandLine(sname, Str(root, "cmd"));
+                    starts[(int)sp] = (e.Timestamp, sname, srole, Num(root, "ppid") is { } pp ? (int)pp : null);
+                    continue;
+                }
                 if (e.Source == "resources")
                 {
                     if (root.TryGetProperty("memory", out var m) && m.ValueKind == JsonValueKind.Object)
@@ -99,7 +114,7 @@ public static class RecentResources
                         if (!procs.TryGetValue(k, out var pr)) procs[k] = pr = new Proc { Pid = (int)pidD, Name = pname };
                         pr.Cpu.Add(Num(p, "Cpu") ?? 0);
                         pr.Io.Add(Num(p, "io") ?? 0);
-                        pr.LastMeasurement = cpuMeasurements;
+                        if (pr.LastMeasurement != cpuMeasurements) { pr.PrevMeasurement = pr.LastMeasurement; pr.LastMeasurement = cpuMeasurements; }
                         if (Num(p, "PrivMB") is { } pv) pr.PrivLast = pv;
                     }
                 }
@@ -115,7 +130,7 @@ public static class RecentResources
                         sampleCount[k] = sampleCount.GetValueOrDefault(k) + 1;
                         list.Add(((int)pidD, pname, priv));
                     }
-                    if (list.Count > 0) { lastList = list; lastListT = e.Timestamp; firstListT ??= e.Timestamp; }
+                    if (list.Count > 0) { lastList = list; lastListT = e.Timestamp; firstListT ??= e.Timestamp; firstList ??= list; }
                 }
             }
             catch { /* 형식이 다른 이벤트는 건너뛴다 */ }
@@ -144,26 +159,32 @@ public static class RecentResources
             //   모델이 근거 부족으로 읽음). 둘 다 싣는다 — 어느 쪽이 맞는 눈금인지는 읽는 쪽(엔진·모델)이 정한다.
             // 마지막 측정의 값(cpu_last·io_mbps_last, 2026-11-14): 창의 마지막 측정(마킹 무렵)에 상위 목록에 있었으면 그 값, 없었으면 null.
             //   "마킹하던 순간에도 돌고 있었나"를 요약만으로 알 수 있게 한다.
+            // 그 바로 앞 측정의 값(cpu_prev, 2026-12-03): 마지막 측정과 그 앞 측정에 연달아 잡혔으면 앞 측정의 값, 아니면 null.
+            //   오래 켜져 있던 프로세스가 마킹 1분 전부터 코어 하나를 쓰기 시작하면 cpu_avg_active 는 그 전의 조용한 측정에 묽어진다
+            //   (실험실 Firefox 탭 멈춤 12/3 13:06: 0.4 · 22.2 · 48.5 · 48.9 → 평균 30.0). "방금 전에도 그랬나"는 평균이 아니라
+            //   앞 측정 하나가 답한다. 값만 싣는다 — 무엇을 뜻하는지는 엔진이 정한다. AI 입력 묶음에는 넣지 않는다(eval/cases.py HELD_BACK).
             r["top_cpu"] = procs.Values
                 .Select(p => new { p, avg = p.Cpu.Sum() / cpuMeasurements, max = p.Cpu.Max() })
                 .Where(x => x.max >= 1.0)
                 .OrderByDescending(x => x.avg).ThenByDescending(x => x.max).Take(5)
-                .Select(x => (object)new
+                .Select(x => new Dictionary<string, object?>
                 {
-                    pid = x.p.Pid, name = x.p.Name, cpu_avg = R1(x.avg), cpu_avg_active = R1(x.p.Cpu.Average()), cpu_max = R1(x.max),
-                    cpu_last = x.p.LastMeasurement == cpuMeasurements ? R1(x.p.Cpu[^1]) : (double?)null,
-                    measurements = x.p.Cpu.Count, priv_mb_last = R1(x.p.PrivLast),
+                    ["pid"] = x.p.Pid, ["name"] = x.p.Name, ["cpu_avg"] = R1(x.avg), ["cpu_avg_active"] = R1(x.p.Cpu.Average()), ["cpu_max"] = R1(x.max),
+                    ["cpu_last"] = x.p.LastMeasurement == cpuMeasurements ? R1(x.p.Cpu[^1]) : (double?)null,
+                    ["cpu_prev"] = x.p.LastMeasurement == cpuMeasurements && x.p.PrevMeasurement == cpuMeasurements - 1 && x.p.Cpu.Count >= 2
+                        ? R1(x.p.Cpu[^2]) : (double?)null,
+                    ["measurements"] = x.p.Cpu.Count, ["priv_mb_last"] = R1(x.p.PrivLast),
                 })
                 .ToList();
             r["top_io"] = procs.Values
                 .Select(p => new { p, avg = p.Io.Sum() / cpuMeasurements, max = p.Io.Max() })
                 .Where(x => x.max >= 1.0)
                 .OrderByDescending(x => x.avg).ThenByDescending(x => x.max).Take(3)
-                .Select(x => (object)new
+                .Select(x => new Dictionary<string, object?>
                 {
-                    pid = x.p.Pid, name = x.p.Name, io_mbps_avg = R2(x.avg), io_mbps_avg_active = R2(x.p.Io.Average()), io_mbps_max = R2(x.max),
-                    io_mbps_last = x.p.LastMeasurement == cpuMeasurements ? R2(x.p.Io[^1]) : (double?)null,
-                    measurements = x.p.Io.Count,
+                    ["pid"] = x.p.Pid, ["name"] = x.p.Name, ["io_mbps_avg"] = R2(x.avg), ["io_mbps_avg_active"] = R2(x.p.Io.Average()), ["io_mbps_max"] = R2(x.max),
+                    ["io_mbps_last"] = x.p.LastMeasurement == cpuMeasurements ? R2(x.p.Io[^1]) : (double?)null,
+                    ["measurements"] = x.p.Io.Count,
                 })
                 .ToList();
         }
@@ -176,11 +197,35 @@ public static class RecentResources
                 // started_in_window: 창의 첫 목록에는 없던 프로세스 — 창 안에서 새로 켜졌다(처음 값이 0 에서 시작한 셈)
                 return new MemRow(x.Pid, x.Name, x.Priv, p0, x.Priv - p0, (int)Math.Round((lastListT - t0).TotalSeconds), sampleCount[(x.Pid, x.Name)], t0 > firstListT);
             }).ToList();
-            static object Row(MemRow x) => new { pid = x.Pid, name = x.Name, priv_mb_last = R1(x.Priv), priv_mb_first = R1(x.First), priv_mb_delta = R1(x.Delta), seconds = x.Seconds, samples = x.Samples, started_in_window = x.StartedInWindow };
+            static Dictionary<string, object?> Row(MemRow x) => new()
+            {
+                ["pid"] = x.Pid, ["name"] = x.Name, ["priv_mb_last"] = R1(x.Priv), ["priv_mb_first"] = R1(x.First), ["priv_mb_delta"] = R1(x.Delta),
+                ["seconds"] = x.Seconds, ["samples"] = x.Samples, ["started_in_window"] = x.StartedInWindow,
+            };
             r["top_memory"] = rows.OrderByDescending(x => x.Priv).Take(5).Select(Row).ToList();
             // 창 안에서 50MB 이상 늘어난 것만 — 그보다 작은 변화는 평소 흔들림
             r["top_memory_growth"] = rows.Where(x => x.Delta >= 50).OrderByDescending(x => x.Delta).Take(5).Select(Row).ToList();
+
+            // 같은 이름의 프로세스를 더한 값 (2026-12-03). 브라우저처럼 프로세스 여럿으로 나뉜 프로그램은 프로세스별 상위 5개로는
+            // 보이지 않는다. 12/3 웹 사례(탭 20개를 연 Chrome): 커밋 95.5% 인데 top_memory 에는 176MB 짜리 chrome 4개만 실렸고
+            // 합계(약 3.5GB)는 기록 어디에도 없었다 — 엔진은 가장 큰 프로세스 하나(백신 326MB)만 볼 수 있었다.
+            // 이미 수집한 값을 이름별로 더해 옮겨 적을 뿐이다(판단 없음). 프로세스가 2개 이상인 이름만 싣는다 — 1개짜리는
+            // top_memory 와 같은 값이다. priv_mb_sum_first 는 창의 첫 목록에서 그 이름이 쓰던 합계(없었으면 0).
+            var firstByName = (firstList ?? lastList).GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Priv), StringComparer.OrdinalIgnoreCase);
+            r["top_memory_by_name"] = rows.GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+                .Where(g => g.Count() >= 2)
+                .Select(g => new { Name = g.First().Name, N = g.Count(), Sum = g.Sum(x => x.Priv), First = firstByName.GetValueOrDefault(g.Key), Largest = g.Max(x => x.Priv) })
+                .OrderByDescending(x => x.Sum).Take(5)
+                .Select(x => (object)new
+                {
+                    name = x.Name, processes = x.N, priv_mb_sum_last = R1(x.Sum), priv_mb_sum_first = R1(x.First),
+                    priv_mb_sum_delta = R1(x.Sum - x.First), priv_mb_largest = R1(x.Largest),
+                })
+                .ToList();
         }
+
+        AnnotateProcesses(r, starts, firstPriv, firstListT, lastList, markTime, live);
 
         if (disks.Count > 0)
         {
@@ -211,6 +256,89 @@ public static class RecentResources
         }
         return r;
     }
+
+    /// <summary>
+    /// 프로세스 행(top_cpu·top_io·top_memory·top_memory_growth)에 "이 프로세스는 무엇인가"를 덧붙인다 (2026-12-04):
+    ///   role                     그 프로그램 안에서 맡은 일 (ProcessRole — 명령줄의 종류 표시만. 예: renderer+extension, gpu-process, service/WSearch)
+    ///   parent                   이 프로세스를 띄운 프로세스의 이름
+    ///   started_sec_before_mark  마킹 몇 초 전에 켜졌나 (마킹 시각을 받았을 때만)
+    /// 출처는 둘이다: 창 안의 시작 기록(etw-kernel processStart), 그리고 거기 없는 프로세스는 덤프 시점의 조회(live).
+    /// 모르는 칸은 적지 않는다. 얼마나 채웠는지는 process_detail 에 적는다 — 못 채운 것도 기록이다(CLAUDE.md 4).
+    /// 값을 옮겨 적을 뿐이다. 12/4 실험실 사례: 확장 프로그램 프로세스가 2코어 PC 에서 44~48% 를 90초 동안 썼는데 기록에는
+    /// "msedge (pid 10364)"뿐이라, 그것이 탭인지 확장인지 읽는 쪽(엔진·모델)이 알 수 없었다.
+    /// </summary>
+    private static void AnnotateProcesses(
+        Dictionary<string, object?> r,
+        Dictionary<int, (DateTimeOffset T, string? Name, string? Role, int? Ppid)> starts,
+        Dictionary<(int, string), (DateTimeOffset T, double Priv)> firstPriv,
+        DateTimeOffset? firstListT,
+        List<(int Pid, string Name, double Priv)>? lastList,
+        DateTimeOffset? markTime,
+        ProcessDetailLookup? live)
+    {
+        var rows = new List<Dictionary<string, object?>>();
+        foreach (var key in new[] { "top_cpu", "top_io", "top_memory", "top_memory_growth" })
+            if (r.TryGetValue(key, out var v) && v is List<Dictionary<string, object?>> list) rows.AddRange(list);
+        if (rows.Count == 0) return;
+
+        var wanted = rows.Select(x => ((int)x["pid"]!, (string)x["name"]!)).Distinct().ToList();
+        var details = new Dictionary<(int, string), ProcessDetail>();
+        int fromStarts = 0, fromLive = 0;
+
+        // (1) 창 안의 시작 기록. 부모 이름은 프로세스 목록에서 찾되, 부모가 자식보다 먼저 있었을 때만 믿는다(pid 재사용).
+        foreach (var (pid, name) in wanted)
+        {
+            if (!starts.TryGetValue(pid, out var st) || !SameImage(st.Name, name)) continue;
+            string? parent = null;
+            if (st.Ppid is { } ppid)
+            {
+                if (starts.TryGetValue(ppid, out var ps) && ps.T <= st.T) parent = ps.Name;
+                else if (lastList?.FirstOrDefault(x => x.Pid == ppid) is { Name: { Length: > 0 } pn } pl
+                         && firstPriv.TryGetValue((pl.Pid, pl.Name), out var seen) && (seen.T <= st.T || seen.T == firstListT)) parent = pn;
+            }
+            details[(pid, name)] = new ProcessDetail(st.Name, st.Role, st.Ppid, parent, st.T);
+            fromStarts++;
+        }
+
+        // (2) 나머지는 덤프 시점에 묻는다. 그사이 끝난 프로세스는 답이 없다. 이름이 다르면 다른 프로세스다(pid 재사용).
+        string liveStatus = live == null ? "not_asked" : "ok";
+        var missing = wanted.Where(k => !details.ContainsKey(k)).ToList();
+        if (live != null && missing.Count > 0)
+        {
+            try
+            {
+                var got = live(missing.Select(k => k.Item1).Distinct().ToList());
+                foreach (var k in missing)
+                {
+                    if (!got.TryGetValue(k.Item1, out var d) || !SameImage(d.Name, k.Item2)) continue;
+                    details[k] = d;
+                    fromLive++;
+                }
+            }
+            catch (Exception ex)
+            {
+                liveStatus = $"unavailable: {ex.GetType().Name}: {ex.Message}";
+            }
+        }
+
+        foreach (var row in rows)
+        {
+            if (!details.TryGetValue(((int)row["pid"]!, (string)row["name"]!), out var d)) continue;
+            if (d.Role is { Length: > 0 }) row["role"] = d.Role;
+            if (d.ParentName is { Length: > 0 }) row["parent"] = StripExe(d.ParentName);
+            if (d.StartedAt is { } st && markTime is { } mt) row["started_sec_before_mark"] = (int)Math.Round((mt - st).TotalSeconds);
+        }
+        r["process_detail"] = new { processes = wanted.Count, from_start_events = fromStarts, from_live_lookup = fromLive, live_lookup = liveStatus };
+    }
+
+    private static string StripExe(string name) =>
+        name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
+
+    private static bool SameImage(string? a, string? b) =>
+        a is { Length: > 0 } && b is { Length: > 0 } && string.Equals(StripExe(a), StripExe(b), StringComparison.OrdinalIgnoreCase);
+
+    private static string? Str(JsonElement obj, string name) =>
+        obj.ValueKind == JsonValueKind.Object && obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
     private static double? Num(JsonElement obj, string name) =>
         obj.ValueKind == JsonValueKind.Object && obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
