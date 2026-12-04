@@ -47,6 +47,14 @@ public static class RepoPaths
         return File.Exists(p) ? p : null;
     }
 
+    /// <summary>실행기 ce-exec (2026-12-04). 저장소와 묶음이 같은 자리에 둔다: executor/CeExec/bin/Release/net8.0-windows/ce-exec.exe. CE_EXEC 로 바꿀 수 있다.</summary>
+    public static string CeExecPath(string repoRoot)
+    {
+        var env = Environment.GetEnvironmentVariable("CE_EXEC");
+        if (!string.IsNullOrWhiteSpace(env) && File.Exists(env)) return env;
+        return Path.Combine(repoRoot, "executor", "CeExec", "bin", "Release", "net8.0-windows", "ce-exec.exe");
+    }
+
     public static string SessionDir()
     {
         var dir = Path.Combine(Path.GetTempPath(), "pc_crash_analyzer");

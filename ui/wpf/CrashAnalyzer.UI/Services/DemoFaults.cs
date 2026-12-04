@@ -34,6 +34,13 @@ public sealed class DemoFault
     public int MarkDelaySec { get; init; }
     /// <summary>문제가 일어난 뒤 검진 결과가 나올 때까지 대략 걸리는 시간(초) — 안내 문구용</summary>
     public int ExpectSec { get; init; }
+    /// <summary>
+    /// 상대 프로그램(2026-12-04, 사건 6 "다른 프로그램을 기다리다 멈춤"): 이 실행 파일(FaultLab 폴더 안)을 먼저 띄우고
+    /// PartnerReadyLine 이 나오면 본 프로그램을 띄운다. 본 프로그램이 끝나면 상대가 아직 떠 있을 때 끝낸다(우리 시험 프로그램만).
+    /// </summary>
+    public string PartnerExe { get; init; } = "";
+    public string[] PartnerArgs { get; init; } = Array.Empty<string>();
+    public string PartnerReadyLine { get; init; } = "";
 }
 
 public static class DemoFaults
@@ -65,6 +72,18 @@ public static class DemoFaults
             Id = "cpu", Label = "CPU 과부하(느려짐)",
             Description = "40초 동안 CPU 를 모두 써요.",
             Args = new[] { "cpu", "40" }, MarkSymptom = "slow", MarkAfterLine = "LOAD_AT=", MarkDelaySec = 12, ExpectSec = 50,
+        },
+        new()
+        {
+            // 2026-12-04 (정태웅 결정 — docs/handoff.md 7절 11번 "시연에 넣음"): 사건 6. 멈춘 것은 시험 프로그램이지만 원인은 상대다.
+            // Windows 의 응답 없음 보고는 만들지 않는다(보고까지 = 0) — 수집기의 창 감시가 대기 사슬을 적고, 앱이 단축키처럼 기록한다.
+            // 상대(PrintQueueHelper.exe)는 시험 프로그램을 다른 이름으로 만든 것이다(tools/package-demo.ps1). 240초 뒤 스스로 풀리고(시연에서 말할 시간),
+            // 상대를 끝내면 바로 풀린다 — [원인 추적 · 조치]에서 Lv1 로 실행해 "2초 뒤 다시 응답"을 보여 줄 수 있다.
+            Id = "hang-wait", Label = "다른 프로그램을 기다리다 멈춤",
+            Description = "보조 프로그램(PrintQueueHelper)을 먼저 띄운 뒤, 시험 프로그램이 그 프로그램의 답을 기다리며 멈춰요. 멈춘 쪽이 아니라 기다리게 한 쪽이 원인이에요.",
+            PartnerExe = "PrintQueueHelper.exe", PartnerArgs = new[] { "hold", "window", "600" }, PartnerReadyLine = "HOLD_READY_AT=",
+            Args = new[] { "hang-wait", "message", "240", "0", "PrintQueueHelper", "30" },
+            MarkSymptom = "freeze", MarkAfterLine = "HANG_AT=", MarkDelaySec = 10, ExpectSec = 50,
         },
         new()
         {
@@ -268,6 +287,25 @@ public static class DemoFaults
         };
         for (int i = 0; i < fault.Args.Length; i++) psi.ArgumentList.Add(fault.Args[i]);
 
+        // 사건 6: 상대 프로그램을 먼저 띄우고 준비될 때까지 기다린다
+        Process? partner = null;
+        if (fault.PartnerExe.Length > 0)
+        {
+            string pexe = Path.Combine(Path.GetDirectoryName(exe)!, fault.PartnerExe);
+            if (!File.Exists(pexe)) throw new InvalidOperationException("보조 프로그램이 없어요: " + fault.PartnerExe);
+            var ppsi = new ProcessStartInfo(pexe) { WorkingDirectory = Path.GetDirectoryName(exe)!, UseShellExecute = false, RedirectStandardOutput = true,
+                                                    RedirectStandardError = true, CreateNoWindow = true, StandardOutputEncoding = Encoding.UTF8 };
+            foreach (var a in fault.PartnerArgs) ppsi.ArgumentList.Add(a);
+            partner = Process.Start(ppsi) ?? throw new InvalidOperationException("보조 프로그램을 시작하지 못했어요.");
+            var ready = new TaskCompletionSource();
+            partner.OutputDataReceived += (_, e) => { if (e.Data != null && e.Data.StartsWith(fault.PartnerReadyLine, StringComparison.Ordinal)) ready.TrySetResult(); };
+            partner.ErrorDataReceived += (_, _) => { };
+            partner.BeginOutputReadLine();
+            partner.BeginErrorReadLine();
+            progress("보조 프로그램 실행 중: " + fault.PartnerExe);
+            await Task.WhenAny(ready.Task, Task.Delay(20_000, ct)).ConfigureAwait(false);
+        }
+
         using var p = Process.Start(psi) ?? throw new InvalidOperationException("시험 프로그램을 시작하지 못했어요.");
         bool marked = fault.MarkSymptom.Length == 0;
         var markTimer = new TaskCompletionSource();
@@ -296,7 +334,12 @@ public static class DemoFaults
             progress("기록 중… 문제 전후를 모아 저장하는 데 30초쯤 걸려요");
         }
 
-        await p.WaitForExitAsync(ct).ConfigureAwait(false);
+        try { await p.WaitForExitAsync(ct).ConfigureAwait(false); }
+        finally
+        {
+            // 본 프로그램이 끝났는데 상대(우리 시험 프로그램)가 아직 떠 있으면 끝낸다 — 시연 뒤에 남지 않게
+            if (partner != null) { try { if (!partner.HasExited) partner.Kill(); } catch (Exception) { } partner.Dispose(); }
+        }
         return p.ExitCode;
     }
 }

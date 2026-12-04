@@ -235,8 +235,29 @@ public partial class MainWindow : Window
             return; // 지금 세션을 이어 가도록 새 기록은 자동으로 열지 않는다
         }
 
+        // 2026-12-04(정태웅 결정 — docs/handoff.md 7절 19번): 사용자의 표시와 자동 표시가 같은 사건에 같이 오면 둘 다 기록하되
+        // 사용자의 표시를 먼저 처리한다. 수집기는 사용자의 표시 곁에 생긴 자동 기록에 incident_role "auto_with_user_mark" 를 적는다 —
+        // 그 기록은 자동으로 열지 않는다(사용자의 기록이 곧 오거나 이미 열려 있다). 활동 목록과 [최근 기록 열기]·[파일 열기]로 볼 수 있다.
+        if (IncidentRole(path) == "auto_with_user_mark")
+        {
+            Activity($"같은 사건의 자동 기록: {name} — 사용자가 표시한 기록을 먼저 봅니다");
+            SetStatus($"자동 기록 {name} 은 사용자가 표시한 기록과 같은 때의 것이라 자동으로 열지 않았어요. 사용자의 기록을 먼저 봅니다.");
+            return;
+        }
+
         if (chkAutoDiagnose.IsChecked == true)
             LoadSnapshot(path);
+    }
+
+    /// <summary>덤프의 engine-snapshot.json 에 수집기가 적은 incident_role (없으면 null). 읽지 못해도 null — 예전처럼 연다.</summary>
+    private static string? IncidentRole(string snapshotPath)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(snapshotPath));
+            return doc.RootElement.TryGetProperty("incident_role", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.String ? r.GetString() : null;
+        }
+        catch { return null; }
     }
 
     // ═══════════════════════ 시연: 문제 일으키기 (2026-11-18 추가) ═══════════════════════
@@ -618,6 +639,18 @@ public partial class MainWindow : Window
         }
         try { new AiWindow(_snapshotPath) { Owner = this }.Show(); }
         catch (Exception ex) { MessageBox.Show(this, "이 기록을 읽지 못했습니다: " + ex.Message, "AI 설명", MessageBoxButton.OK, MessageBoxImage.Warning); }
+    }
+
+    /// <summary>원인 추적 · 조치 창 (2026-12-04). 화면은 열기만 한다 — 진단은 엔진, 실행 규칙은 실행기(ce-exec)의 것.</summary>
+    private void OnTraceFix(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_snapshotPath) || !System.IO.File.Exists(_snapshotPath))
+        {
+            MessageBox.Show(this, "먼저 기록을 열어 주세요. [최근 기록 열기] 또는 [파일 열기…]", "원인 추적 · 조치", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        try { new TraceFixWindow(_snapshotPath) { Owner = this }.Show(); }
+        catch (Exception ex) { MessageBox.Show(this, "창을 열지 못했습니다: " + ex.Message, "원인 추적 · 조치", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     /// <summary>

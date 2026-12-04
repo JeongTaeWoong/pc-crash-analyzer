@@ -19,6 +19,9 @@
 # -DemoKit copies Godot 4.3 (MIT licence, official build, signature checked) and the sample of lab scenario
 # real-godot-svg from the lab's package sources (<vm root>\payload\packages\src). Nothing is downloaded here.
 # -FixedGodot adds a Godot build that has the fix (run it in a lab guest first: lab\vm\plans\fix-1.json).
+# 2026-12-04: the package also holds the executor ce-exec (the app's window "원인 추적 · 조치" runs it - docs/handoff.md section 7
+# item 16) and the test program under a second name, PrintQueueHelper.exe (demo case 6: a program that hangs while waiting for
+# another program - item 11). Both sit at the repository's paths, so the app finds them the same way in the repo and here.
 # 2026-12-03: the package also holds FaultLab (the app's demo menu starts it), the demo kit moved to demo-godot\ where the
 # app finds it, and Install.bat / Uninstall.bat copy the folder to %LOCALAPPDATA%\Programs\PcCrashAnalyzer with shortcuts
 # (per user, no administrator rights, no registry, no autostart).
@@ -66,7 +69,9 @@ $colDir = Join-Path $out 'collector\BlackBox\bin\Release\net8.0-windows'
 $cliDir = Join-Path $out 'tools\ce-ai'
 # The app's menu [Demo: cause a problem] looks for the test program at this repository path (ui/wpf/CrashAnalyzer.UI/Services/DemoFaults.cs).
 $fltDir = Join-Path $out 'collector\experiments\FaultLab\bin\Release\net8.0-windows'
-New-Item -ItemType Directory -Force -Path $appDir, $engDir, $colDir, $cliDir, $fltDir, (Join-Path $out 'engine\data\samples') | Out-Null
+# The window "원인 추적 · 조치" looks for the executor at this repository path (ui/wpf/CrashAnalyzer.UI/Services/RepoPaths.cs CeExecPath).
+$exeDir = Join-Path $out 'executor\CeExec\bin\Release\net8.0-windows'
+New-Item -ItemType Directory -Force -Path $appDir, $engDir, $colDir, $cliDir, $fltDir, $exeDir, (Join-Path $out 'engine\data\samples') | Out-Null
 
 # ---- engine (C++) and the Visual C++ runtime DLLs it imports --------------------------------------------------------
 $engineExe = Join-Path $root 'engine\build\Release\crash_engine.exe'
@@ -115,6 +120,26 @@ Publish-Project 'ui\wpf\CrashAnalyzer.Ai.Cli\CrashAnalyzer.Ai.Cli.csproj' $cliDi
 Step 'publishing the test program (FaultLab) for the demo menu'
 Publish-Project 'collector\experiments\FaultLab\FaultLab.csproj' $fltDir
 if (-not (Test-Path (Join-Path $fltDir 'FaultLab.exe'))) { throw 'FaultLab.exe was not published: the demo menu of the app would not work' }
+# demo case 6: the same test program under a second assembly name. It is built from a COPY of the project in a temporary
+# folder - built in place it shares obj\ with FaultLab and the SDK's incremental clean then deletes the other build's files from
+# the publish folder (12/4 11:08: PrintQueueHelper.exe vanished from the first 2026.12.04 package). Only its four own files are
+# copied next to FaultLab: the self-contained runtime files are the same.
+Step 'publishing the partner program of demo case 6 (PrintQueueHelper.exe)'
+$pqhSrc = Join-Path ([IO.Path]::GetTempPath()) ('pca-pqh-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$pqhOut = Join-Path $pqhSrc 'out'
+New-Item -ItemType Directory -Force -Path $pqhSrc | Out-Null
+Copy-Item (Join-Path $root 'collector\experiments\FaultLab\FaultLab.csproj'), (Join-Path $root 'collector\experiments\FaultLab\Program.cs') $pqhSrc
+$log = & dotnet publish (Join-Path $pqhSrc 'FaultLab.csproj') -c Release -r win-x64 --self-contained true -o $pqhOut `
+    '-p:AssemblyName=PrintQueueHelper' '-p:Product=Print Queue Helper' -p:PublishSingleFile=false -p:DebugType=none --nologo -v q | Out-String
+if ($LASTEXITCODE -ne 0) { Write-Host $log; throw "dotnet publish (PrintQueueHelper) failed: $LASTEXITCODE" }
+Copy-Item (Join-Path $pqhOut 'PrintQueueHelper.*') $fltDir
+Remove-Item -Recurse -Force $pqhSrc
+foreach ($f in 'PrintQueueHelper.exe', 'PrintQueueHelper.dll', 'FaultLab.exe', 'FaultLab.dll') {
+    if (-not (Test-Path (Join-Path $fltDir $f))) { throw "$f is not in the package: demo case 6 would not work" }
+}
+Step 'publishing the executor (ce-exec)'
+Publish-Project 'executor\CeExec\CeExec.csproj' $exeDir
+if (-not (Test-Path (Join-Path $exeDir 'ce-exec.exe'))) { throw 'ce-exec.exe was not published: the window "원인 추적 · 조치" would not work' }
 
 # ---- demo kit (optional) --------------------------------------------------------------------------------------------
 $demoInfo = $null
@@ -192,6 +217,18 @@ try {
     if ($LASTEXITCODE -ne 0) { Write-Host $log; throw "self-check failed: ce-ai bundle ended with $LASTEXITCODE" }
     $checks.ce_ai = 'builds the evidence bundle of an example record'
     Step '  ce-ai: builds the evidence bundle of an example record (nothing is sent)'
+    # the executor at level 0 on an example record: diagnosis by the packaged engine, no observation needed, nothing executed
+    $exOut = Join-Path ([IO.Path]::GetTempPath()) ("pca-ceexec-check-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $log = & (Join-Path $exeDir 'ce-exec.exe') loop --snapshot (Join-Path $out 'engine\data\samples\s19_silent_exit.json') --engine (Join-Path $engDir 'crash_engine.exe') `
+        --collector (Join-Path $colDir 'BlackBox.exe') --level 0 --out $exOut | Out-String
+    $loopJson = Join-Path $exOut 'loop.json'
+    if (-not (Test-Path $loopJson)) { Write-Host $log; throw 'self-check failed: ce-exec loop at level 0 wrote no loop.json' }
+    $lj = Get-Content $loopJson -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (-not $lj.first) { Write-Host $log; throw 'self-check failed: ce-exec loop got no diagnosis from the packaged engine' }
+    if (@($lj.executor.stopped).Count) { throw 'self-check failed: ce-exec stopped something at level 0' }
+    $checks.ce_exec = "level 0: outcome $($lj.outcome), executor $($lj.executor.outcome)"
+    Remove-Item -Recurse -Force $exOut
+    Step "  ce-exec: diagnosis at level 0 on an example record, nothing executed ($($checks.ce_exec))"
 
     if ($Rehearse) {
         # End to end on this PC: the packaged app starts the packaged collector, our own test program crashes,

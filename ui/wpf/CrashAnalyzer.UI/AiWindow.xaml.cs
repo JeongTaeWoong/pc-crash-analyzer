@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -5,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using CrashAnalyzer.Ai;
 using CrashAnalyzer.UI.Models;
+using CrashAnalyzer.UI.Services;
 
 namespace CrashAnalyzer.UI;
 
@@ -14,6 +16,9 @@ namespace CrashAnalyzer.UI;
 ///  - [AI 에게 묻기]를 누르기 전에는 요금이 드는 요청을 보내지 않는다. 창을 열면 무엇을 보낼지와 예상 요금만 보여 준다
 ///    (입력 토큰 수 세기는 무료 호출이고, 키가 있을 때만 한다).
 ///  - 권고 검사에 걸린 조치는 지우지 않고 경고를 붙여 보여 준다.
+///  - 2026-12-04(정태웅 결정 — docs/handoff.md 7절 17번): 묶음 b4 · 지시문 p6 · 엔진의 진단을 같이 보낸다(방법 A4).
+///    엔진의 진단은 평가 도구와 같은 명령(crash_engine diagnose &lt;스냅샷&gt; --json)으로 이 창이 직접 얻는다 — 화면의 검진(실행 방식 guide/auto)과
+///    따로 돌려야 평가에서 잰 입력과 같다. 엔진이 돌지 못하면 기록 요약만 보내고 그렇다고 알린다.
 /// </summary>
 public partial class AiWindow : Window
 {
@@ -28,12 +33,17 @@ public partial class AiWindow : Window
         InitializeComponent();
         _snapshotPath = snapshotPath;
         using var doc = JsonDocument.Parse(File.ReadAllText(snapshotPath));
-        var bundle = EvidenceBundle.Build(doc.RootElement);
+        string? engineNote = null;
+        using var diag = AiPrompt.Input == "A4" ? EngineDiagnosis(snapshotPath, out engineNote) : null;
+        var bundle = EvidenceBundle.ForProduct(doc.RootElement, diag?.RootElement);
         _userText = EvidenceBundle.UserMessage(bundle.Text);
         _itemCount = bundle.Ids.Count;
         _ids = bundle.Ids;
         txtBundle.Text = _userText;
-        txtSend.Text = $"이 기록에서 정리한 증거 {_itemCount}개 항목(약 {_userText.Length:N0}자)만 보냅니다. 원본 기록, 파일 내용, 키 입력, 화면은 보내지 않습니다.";
+        string withEngine = AiPrompt.Input != "A4" ? ""
+            : diag != null ? " 규칙 엔진의 진단을 참고 자료로 함께 보냅니다(AI 는 엔진도 틀릴 수 있다고 듣고, 기록과 맞춰 봅니다)."
+            : " 규칙 엔진의 진단은 붙이지 못해 기록 요약만 보냅니다(" + engineNote + ").";
+        txtSend.Text = $"이 기록에서 정리한 증거 {_itemCount}개 항목(약 {_userText.Length:N0}자)만 보냅니다.{withEngine} 원본 기록, 파일 내용, 키 입력, 화면은 보내지 않습니다.";
 
         foreach (var m in Pricing.Models) cboModel.Items.Add(new ComboBoxItem { Content = m.Label, Tag = m.Id, ToolTip = m.Note });
         cboModel.SelectedIndex = 0;
@@ -42,6 +52,31 @@ public partial class AiWindow : Window
     }
 
     private string Model => (cboModel.SelectedItem as ComboBoxItem)?.Tag as string ?? Pricing.Models[0].Id;
+
+    /// <summary>평가 도구(eval/cases.py engine_output)와 같은 명령으로 엔진의 진단을 얻는다. 실패하면 null 과 그 까닭.</summary>
+    private static JsonDocument? EngineDiagnosis(string snapshotPath, out string? why)
+    {
+        why = null;
+        try
+        {
+            string? root = RepoPaths.FindRepoRoot();
+            if (root is null) { why = "엔진 폴더를 찾지 못함"; return null; }
+            string exe = RepoPaths.ResolveEnginePath(root);
+            string outPath = Path.Combine(RepoPaths.SessionDir(), $"ai_engine_{DateTime.Now:HHmmssfff}.json");
+            var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (var a in new[] { "diagnose", Path.GetFullPath(snapshotPath), "--json", outPath }) psi.ArgumentList.Add(a);
+            using var p = Process.Start(psi);
+            if (p is null) { why = "엔진을 시작하지 못함"; return null; }
+            p.StandardOutput.ReadToEndAsync();
+            p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(30_000)) { try { p.Kill(true); } catch { } why = "엔진이 30초 안에 끝나지 않음"; return null; }
+            if (p.ExitCode != 0 || !File.Exists(outPath)) { why = $"엔진 종료 코드 {p.ExitCode}"; return null; }
+            var d = JsonDocument.Parse(File.ReadAllText(outPath));
+            try { File.Delete(outPath); } catch { }
+            return d;
+        }
+        catch (Exception ex) { why = ex.Message; return null; }
+    }
 
     private void RefreshKey()
     {
@@ -106,7 +141,7 @@ public partial class AiWindow : Window
     {
         txtUsage.Text = r.InputTokens > 0
             ? $"실제 사용: 입력 {r.InputTokens:N0} · 출력 {r.OutputTokens:N0} 토큰 · {r.CostUsd:0.0000} 달러 · {Pricing.Of(r.Model).Label}" + (r.Attempts > 1 ? $" · {r.Attempts}번 물음(첫 답이 잘림)" : "")
-              + $" · 지시문 {AiPrompt.PromptVersion} · 묶음 {AiPrompt.BundleVersion}"
+              + $" · 지시문 {AiPrompt.PromptVersion} · 묶음 {AiPrompt.BundleVersion} · 방법 {AiPrompt.Input}"
             : "";
         if (r.Answer is null)
         {

@@ -63,6 +63,10 @@
                 <Button x:Name="btnDemoFault" Content="시연: 문제 일으키기 ▾" Style="{StaticResource BtnSecondary}" DockPanel.Dock="Right"
                         FontSize="12" Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center" Click="OnDemoFault"
                         ToolTip="시험 프로그램으로 튕김·멈춤·느려짐을 일부러 일으켜요. 수집기가 기록하면 바로 검진 결과로 넘어가요"/>
+                <!-- 2026-12-04: 실행기 ce-exec — 진단 → (필요하면) 추가 관찰 → 다시 진단 → 고른 수준 안의 조치 → 확인 (docs/handoff.md 7절 16번) -->
+                <Button x:Name="btnTraceFix" Content="원인 추적 · 조치…" Style="{StaticResource BtnSecondary}" DockPanel.Dock="Right" FontSize="12"
+                        Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center" Click="OnTraceFix"
+                        ToolTip="엔진이 모자란 것을 더 읽어 다시 진단하고, 고른 수준 안에서만 조치해요 (원복 지점 · 확인 · 되돌리기 · 로그)"/>
                 <!-- 2026-11-16: 열려 있는 기록을 사용자의 자기 API 키로 AI 에 물어 설명을 받는 창 (CrashAnalyzer.Ai) -->
                 <Button x:Name="btnAiExplain" Content="AI 설명…" Style="{StaticResource BtnDark}" DockPanel.Dock="Right" FontSize="12"
                         Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center" Click="OnAiExplain"
