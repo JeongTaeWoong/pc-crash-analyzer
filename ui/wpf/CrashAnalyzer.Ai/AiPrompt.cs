@@ -13,12 +13,15 @@ public static class AiPrompt
     public static string AnswerSchemaJson { get; } = Read("answer-schema.json");
     public static string PromptVersion { get; }
     public static string BundleVersion { get; }
+    /// <summary>방법: "A3"(수집기 요약만) 또는 "A4"(수집기 요약 + 엔진의 진단). versions.json 에 없으면 A3(11월에 내보낸 파일).</summary>
+    public static string Input { get; }
 
     static AiPrompt()
     {
         using var doc = JsonDocument.Parse(Read("versions.json"));
         PromptVersion = doc.RootElement.GetProperty("prompt").GetString() ?? "";
         BundleVersion = doc.RootElement.GetProperty("bundle").GetString() ?? "";
+        Input = doc.RootElement.TryGetProperty("input", out var i) && i.GetString() is { Length: > 0 } x ? x : "A3";
     }
 
     /// <summary>답 형식(JSON Schema)을 SDK 가 받는 모양으로.</summary>

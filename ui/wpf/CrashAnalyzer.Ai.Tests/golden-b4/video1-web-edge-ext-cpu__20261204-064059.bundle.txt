@@ -1,0 +1,83 @@
+## 사건
+[sym] {"marked_at":"2026-12-04T06:46:23.3593952+09:00","trigger":{"kind":"hotkey"},"symptom":"slow","scope":"unknown","target_process":null,"faulting_modules":[]}
+[host] {"os":"Windows 10.0.26300.0","sensor_support":false,"logical_cpus":8}
+
+## 표시한 순간 화면 맨 앞에 있던 프로그램 (10초마다 읽은 맨 앞 창의 프로세스 이름)
+읽는 법: at_mark = 표시 직전 마지막으로 읽었을 때 맨 앞에 있던 프로그램(in_front_sec = 그 프로그램이 그때까지 계속 앞에 있던 시간, ±10초). seen = 구간에서 맨 앞에 있던 프로그램별 횟수(표시에 가까운 순). 사용자가 프로그램을 지목하지 않았을 때 '무엇을 쓰다가 표시했는지'의 단서다 — 앞에 있었다는 것이 그 프로그램이 원인이라는 뜻은 아니다. dwm 이 앞에 있으면 응답 없는 창이 화면에 떠 있었다는 뜻이다(Windows 가 멈춘 창을 대역 창으로 바꿔 보여 준다).
+[front] {"samples":24,"at_mark":{"process":"msedge","pid":7240,"read_sec_before_mark":7,"in_front_sec":97,"samples":10},"seen":[{"process":"msedge","samples":10,"last_sec_before_mark":7},{"process":"powershell","samples":14,"last_sec_before_mark":107}]}
+
+## 이벤트 로그 (Windows 이벤트, 덤프 창 안)
+읽는 법: waiting_on = Windows 가 응답 없음 보고서에 적은 '그 프로그램이 기다리던 다른 프로그램'(다른 프로세스를 기다리다 멈춘 경우에만 있다). stale_report = 예전 덤프 파일을 Windows 가 다시 보고한 기록이다 — 지금 일어난 일이 아니다.
+[ev1] {"time":"2026-12-04T06:43:08.6153909+09:00","id":1001,"provider":"Windows Error Reporting","subject":"MicrosoftEdgeUpdate.exe"}
+[ev2] {"time":"2026-12-04T06:43:08.6225336+09:00","id":1001,"provider":"Windows Error Reporting","subject":"MicrosoftEdgeUpdate.exe"}
+[ev3] {"time":"2026-12-04T06:44:09.6040332+09:00","id":1001,"provider":"Windows Error Reporting","subject":"LiveKernelEvent 0x193","stale_report":true}
+
+## 덤프 구간에서 끝난 프로세스 (종료 코드가 0 이 아닌 것, 이름·코드별 묶음)
+읽는 법: window_stops = 구간에서 끝난 프로세스 전체 수, nonzero_stops = 그중 종료 코드가 0 이 아닌 수. 행 하나 = 같은 이름·같은 코드의 종료 묶음(count = 횟수, last_at = 마지막 종료가 기록된 시각, sec_before_mark = 마킹 몇 초 전인지 — 기록이 1초쯤 늦게 도착하므로 0 근처 음수는 마킹 직전을 뜻한다, lived_sec = 마지막으로 끝난 것이 켜져 있던 시간, 없으면 구간 이전에 켜졌다). is_target = 사용자가 마킹할 때 지목한 프로그램. 0 이 아닌 코드가 곧 오류는 아니다: 평소에도 0 이 아닌 코드로 끝나는 프로그램이 있다.
+[exits] {"window_stops":126,"nonzero_stops":27}
+[exit1] {"name":"backgroundTaskHost.exe","exit_code":1,"exit_hex":"0x00000001","count":19,"last_at":"2026-12-04T06:46:14.3214485+09:00","sec_before_mark":9,"lived_sec":0}
+[exit2] {"name":"setup.exe","exit_code":61,"exit_hex":"0x0000003D","count":1,"last_at":"2026-12-04T06:44:55.7611498+09:00","sec_before_mark":87.6,"lived_sec":20.2}
+[exit3] {"name":"identity_helper.exe","exit_code":3221226029,"exit_hex":"0xC000022D","count":1,"last_at":"2026-12-04T06:44:47.7227146+09:00","sec_before_mark":95.6,"lived_sec":0}
+[exit4] {"name":"setup.exe","exit_code":73,"exit_hex":"0x00000049","count":1,"last_at":"2026-12-04T06:44:35.600579+09:00","sec_before_mark":107.8,"lived_sec":0}
+[exit5] {"name":"BackgroundTransferHost.exe","exit_code":1,"exit_hex":"0x00000001","count":5,"last_at":"2026-12-04T06:44:03.0120107+09:00","sec_before_mark":140.3,"lived_sec":60.3}
+
+## 마킹 직전 구간의 자원 사용 (10초 표본, CPU 는 30초마다 측정)
+읽는 법: measurements = 그 프로세스가 상위 목록에 잡힌 측정 횟수(전체 측정 횟수는 cpu_measurements). cpu_avg·io_mbps_avg = 구간 전체 평균(잡히지 않은 측정은 0 으로 셈 — 구간 끝에 켜진 프로그램은 낮게 나온다). cpu_avg_active·io_mbps_avg_active = 잡힌 측정만의 평균. cpu_last·io_mbps_last = 마지막 측정(마킹 무렵)의 값, null 이면 그때 상위 목록에 없었다. busy_ge90_samples = 디스크가 90% 이상 바빴던 표본 수(표본 1개 = 10초). busy_pct_recent·latency_ms_recent·mbps_recent = 마지막 표본 6개(약 1분, 마킹 무렵)의 평균.
+프로세스의 CPU % 는 PC 전체(모든 코어)에 대한 몫이다: 이 PC 는 논리 코어가 8개([host] logical_cpus)라 12.5% 가 코어 하나를 다 쓴 것이다. cpu_prev = 마지막 측정 바로 앞 측정의 값(연달아 잡혔을 때만). role = 그 프로세스가 프로그램 안에서 맡은 일(명령줄의 종류 표시: renderer = 브라우저의 탭 하나, renderer+extension = 브라우저 확장 프로그램, gpu-process = 그래픽 처리, utility/… = 보조 프로세스, service/… = 그 서비스를 담은 svchost). 없으면 프로그램의 본체이거나 알 수 없다. parent = 그 프로세스를 띄운 프로세스. started_sec_before_mark = 마킹 몇 초 전에 켜졌는지.
+[res] {"window_seconds":260,"samples":27,"commit_pct_last":20.5,"commit_pct_min":14.6,"commit_pct_max":20.7,"commit_limit_mb":19327,"avail_mb_last":12378,"avail_mb_min":11672,"pages_per_sec_avg":4256,"pages_per_sec_max":55180.9,"cpu_measurements":8,"cpu_total_pct_avg":10,"cpu_total_pct_max":17.5,"process_detail":{"processes":13,"from_start_events":6,"from_live_lookup":7,"live_lookup":"ok"}}
+[cpu1] {"list":"top_cpu","pid":8600,"name":"msedge","cpu_avg":4.2,"cpu_avg_active":11.2,"cpu_max":12.4,"cpu_last":12.3,"cpu_prev":12.4,"measurements":3,"priv_mb_last":24,"role":"renderer+extension","parent":"msedge","started_sec_before_mark":98}
+[cpu2] {"list":"top_cpu","pid":8544,"name":"setup","cpu_avg":1,"cpu_avg_active":8,"cpu_max":8,"cpu_last":null,"cpu_prev":null,"measurements":1,"priv_mb_last":4.7,"parent":"MicrosoftEdge_X64_158.0.4370.45_157.0.4341.46","started_sec_before_mark":136}
+[cpu3] {"list":"top_cpu","pid":4008,"name":"msmpeng","cpu_avg":0.8,"cpu_avg_active":0.8,"cpu_max":2.1,"cpu_last":1.7,"cpu_prev":0.2,"measurements":8,"priv_mb_last":327.1,"parent":"services","started_sec_before_mark":312}
+[cpu4] {"list":"top_cpu","pid":4,"name":"system","cpu_avg":0.5,"cpu_avg_active":0.6,"cpu_max":2.8,"cpu_last":null,"cpu_prev":null,"measurements":7,"priv_mb_last":0,"started_sec_before_mark":318}
+[io1] {"list":"top_io","pid":8428,"name":"microsoftedgeupdate","io_mbps_avg":5.42,"io_mbps_avg_active":21.66,"io_mbps_max":23.66,"io_mbps_last":null,"measurements":2,"parent":"services","started_sec_before_mark":143}
+[io2] {"list":"top_io","pid":10688,"name":"svchost","io_mbps_avg":1,"io_mbps_avg_active":7.98,"io_mbps_max":7.98,"io_mbps_last":null,"measurements":1,"parent":"services","started_sec_before_mark":291}
+[io3] {"list":"top_io","pid":3868,"name":"svchost","io_mbps_avg":0.48,"io_mbps_avg_active":1.9,"io_mbps_max":1.94,"io_mbps_last":null,"measurements":2,"role":"service-group/utcsvc","parent":"services","started_sec_before_mark":312}
+[mem1] {"list":"top_memory","pid":4008,"name":"MsMpEng","priv_mb_last":323.6,"priv_mb_first":535.4,"priv_mb_delta":-211.8,"seconds":260,"samples":27,"started_in_window":false,"parent":"services","started_sec_before_mark":312}
+[mem2] {"list":"top_memory","pid":9708,"name":"powershell","priv_mb_last":190.3,"priv_mb_first":184.5,"priv_mb_delta":5.8,"seconds":260,"samples":27,"started_in_window":false,"parent":"svchost","started_sec_before_mark":260}
+[mem3] {"list":"top_memory","pid":8756,"name":"msedgewebview2","priv_mb_last":127.1,"priv_mb_first":180.9,"priv_mb_delta":-53.8,"seconds":30,"samples":4,"started_in_window":true,"role":"renderer","parent":"msedgewebview2","started_sec_before_mark":8}
+[mem4] {"list":"top_memory","pid":6208,"name":"powershell","priv_mb_last":110.2,"priv_mb_first":71.2,"priv_mb_delta":39,"seconds":120,"samples":13,"started_in_window":true,"parent":"powershell","started_sec_before_mark":100}
+[mem5] {"list":"top_memory","pid":6488,"name":"StartMenuExperienceHost","priv_mb_last":95.3,"priv_mb_first":101.5,"priv_mb_delta":-6.2,"seconds":260,"samples":27,"started_in_window":false,"parent":"svchost","started_sec_before_mark":309}
+[grow1] {"list":"top_memory_growth","pid":9072,"name":"msedge","priv_mb_last":83.5,"priv_mb_first":17.5,"priv_mb_delta":66,"seconds":120,"samples":13,"started_in_window":true,"role":"renderer","parent":"msedge","started_sec_before_mark":98}
+[disk1] {"list":"disks","name":"0 C:","samples":26,"busy_pct_avg":2.7,"busy_pct_max":17.6,"busy_ge90_samples":0,"busy_pct_recent":1,"latency_ms_recent":0.36,"mbps_recent":2.21,"queue_avg":0.1,"queue_max":1.14,"latency_ms_avg":0.69,"latency_ms_max":5.19,"iops_avg":100.6,"mbps_avg":20.93}
+
+## 최근 60분 추세 (1분 표본, 프로세스가 10분 이상 있어야 행이 생긴다)
+[trend] {"window_minutes":60,"samples":3,"cpu_samples":3,"commit_slope_pct_per_hour":91.5,"commit_pct_now":18.74,"avail_mb_slope_per_min":-285.52,"gpu_dedicated_mb_slope_per_min":0}
+
+## 표준 경로 밖 커널 드라이버·파일 시스템 필터
+[drv1] {"name":"CDD"}
+[drv2] {"name":"bindflt","type":"kernel_filter"}
+[drv3] {"name":"UCPD","type":"kernel_filter"}
+[drv4] {"name":"WdFilter","type":"kernel_filter"}
+[drv5] {"name":"applockerfltr","type":"kernel_filter"}
+[drv6] {"name":"storqosflt","type":"kernel_filter"}
+[drv7] {"name":"wcifs","type":"kernel_filter"}
+[drv8] {"name":"CldFlt","type":"kernel_filter"}
+[drv9] {"name":"bfs","type":"kernel_filter"}
+[drv10] {"name":"FileCrypt","type":"kernel_filter"}
+[drv11] {"name":"luafv","type":"kernel_filter"}
+[drv12] {"name":"UnionFS","type":"kernel_filter"}
+[drv13] {"name":"npsvctrig","type":"kernel_filter"}
+[drv14] {"name":"Wof","type":"kernel_filter"}
+[drv15] {"name":"FileInfo","type":"kernel_filter"}
+[filt] {"keyboard_upper":["kbdclass"],"mouse_upper":["mouclass"]}
+
+## 보안 제품
+[sec] {"realtime_av":["Windows Defender"]}
+
+## 최근 설치·변경 (날짜만 알 수 있다)
+[chg1] {"time":"2026-12-04T00:00:00+09:00","kind":"install","subject":"Microsoft Edge","version":"158.0.4370.45"}
+[chg2] {"time":"2026-12-04T00:00:00+09:00","kind":"install","subject":"Microsoft Edge WebView2 런타임","version":"158.0.4370.45"}
+[chg3] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.40664","version":"12.0.40664"}
+[chg4] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.40664","version":"12.0.40664"}
+[chg5] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33810","version":"14.40.33810"}
+[chg6] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"DaVinci Resolve","version":"21.2.00006"}
+[chg7] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Blackmagic RAW Common Components","version":"6.0"}
+[chg8] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33810","version":"14.40.33810"}
+[chg9] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"DaVinci Resolve Control Panels","version":"2.3.5.0"}
+[chg10] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.42.34438","version":"14.42.34438"}
+[chg11] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2013 x86 Minimum Runtime - 12.0.40664","version":"12.0.40664"}
+[chg12] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X86 Additional Runtime - 14.42.34438","version":"14.42.34438"}
+[chg13] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2013 x86 Additional Runtime - 12.0.40664","version":"12.0.40664"}
+
+## 마킹 시점에 실행 중이던 프로세스 (이름×개수)
+[proc] AggregatorHost, BlackBox, cmd, conhost×4, CrossDeviceResume, csrss×2, ctfmon, dwm, explorer, fontdrvhost×2, Idle, lsass, Memory Compression, MicrosoftEdgeUpdate, MpDefenderCoreService, msedge×12, msedgewebview2×12, MsMpEng, NisSrv, OneDrive, OneDrive.Sync.Service, powershell×3, Registry, RuntimeBroker×3, SearchHost, SearchIndexer, SearchProtocolHost×2, SecurityHealthService, SecurityHealthSystray, services, setup, ShellHost, sihost, smartscreen, smss, spoolsv, StartMenuExperienceHost, svchost×85, System, taskhostw×2, TextInputHost, unsecapp, VSSVC, Widgets, WidgetService, wininit, winlogon, wlms, WmiPrvSE×3

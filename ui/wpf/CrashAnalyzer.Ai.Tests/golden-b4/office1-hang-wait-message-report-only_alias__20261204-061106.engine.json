@@ -1,0 +1,562 @@
+{
+ "candidates": [
+  {
+   "category": "wait_other",
+   "confidence": 0.489405,
+   "evidence": [
+    {
+     "contribution": 0.757746,
+     "detail": "LabelPrintAgent.exe 이(가) 응답 없음으로 닫힐 때 Windows 가 남긴 보고서에 '기다리던 상대'로 MediaIndexer.exe 이(가) 적혀 있습니다(보고서 유형: 다른 프로세스를 기다리다 멈춤). 스스로 멈춘 것이 아니라 MediaIndexer 의 답이나 잠금을 기다리며 서 있었다는 Windows 의 판정입니다. 같은 멈춤이 다시 오면, 멈춘 프로그램을 강제로 끄기 전에 상대를 먼저 끝내면 하던 작업을 잃지 않고 풀릴 수 있습니다.",
+     "kind": "fault"
+    },
+    {
+     "contribution": 0.0757746,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.947183,
+     "detail": "층 판정 SW 확률 63% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "wait_other:mediaindexer",
+   "in_focus": false,
+   "label": "MediaIndexer (멈춘 프로그램이 기다리던 상대)",
+   "layer": "SW",
+   "observed": true,
+   "probability": 0.458764,
+   "product": "MediaIndexer",
+   "score": 0.833521,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0.8,
+    "layer_gate": 0.947183,
+    "locality_gate": 1,
+    "prior": 0.08,
+    "time_correlation": 0
+   },
+   "stage": 0,
+   "subject": "MediaIndexer"
+  },
+  {
+   "category": "app_self",
+   "confidence": 0.445093,
+   "evidence": [
+    {
+     "contribution": 0.284155,
+     "detail": "응답이 없던 프로그램 자신입니다.",
+     "kind": "coexist"
+    },
+    {
+     "contribution": 0.189437,
+     "detail": "Windows 가 이 프로그램을 '응답 없음'으로 기록했습니다. 그동안 이 프로그램은 CPU 를 많이 쓴 프로세스 목록에 한 번도 없었습니다 — 계산을 하다 멈춘 것이 아니라 무언가를 기다리며 서 있었다는 뜻입니다.",
+     "kind": "coexist"
+    },
+    {
+     "contribution": 0.0378873,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.947183,
+     "detail": "층 판정 SW 확률 63% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "app_self:labelprintagent.exe",
+   "in_focus": false,
+   "label": "LabelPrintAgent.exe (프로그램 자체의 문제)",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.281515,
+   "product": "LabelPrintAgent.exe",
+   "score": 0.511479,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 1,
+    "direct": 0,
+    "layer_gate": 0.947183,
+    "locality_gate": 0.5,
+    "prior": 0.08,
+    "time_correlation": 0
+   },
+   "stage": 0,
+   "subject": "LabelPrintAgent.exe"
+  },
+  {
+   "category": "antivirus",
+   "confidence": 0.252395,
+   "evidence": [
+    {
+     "contribution": 0.165757,
+     "detail": "실시간 감시가 켜져 있습니다.",
+     "kind": "coexist"
+    },
+    {
+     "contribution": 0.0852465,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.947183,
+     "detail": "층 판정 SW 확률 63% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "antivirus:windows_defender",
+   "in_focus": true,
+   "label": "Microsoft Defender (Windows Defender)",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.138151,
+   "product": "Microsoft Defender",
+   "score": 0.251004,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0.35,
+    "direct": 0,
+    "layer_gate": 0.947183,
+    "locality_gate": 0.5,
+    "prior": 0.18,
+    "time_correlation": 0
+   },
+   "stage": 1,
+   "subject": "Windows Defender"
+  },
+  {
+   "category": "other_sw",
+   "confidence": 0.236415,
+   "evidence": [
+    {
+     "contribution": 0.0969847,
+     "detail": "증상 시작 직전에 설치되었습니다 (2026-12-04T00:00:00+09:00, 158.0.8127.108). 자동 업데이트 프로그램이라 시간 상관 가중을 낮췄습니다.",
+     "kind": "time_corr",
+     "time": "2026-12-04T00:00:00+09:00"
+    },
+    {
+     "contribution": 0.0378873,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.947183,
+     "detail": "층 판정 SW 확률 63% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "other_sw:google_chrome",
+   "in_focus": false,
+   "label": "Google Chrome",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.0742327,
+   "product": "Google Chrome",
+   "score": 0.134872,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.947183,
+    "locality_gate": 0.5,
+    "prior": 0.08,
+    "time_correlation": 0.227539
+   },
+   "stage": 0,
+   "subject": "Google Chrome"
+  },
+  {
+   "category": "storage",
+   "confidence": 0.221202,
+   "evidence": [
+    {
+     "contribution": 0.0243063,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.373944,
+     "detail": "층 판정 HW 확률 11% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "storage:storage",
+   "in_focus": true,
+   "label": "저장장치 이상",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.013378,
+   "product": "저장장치 이상",
+   "score": 0.0243063,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.373944,
+    "locality_gate": 0.5,
+    "prior": 0.13,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "storage"
+  },
+  {
+   "category": "thermal",
+   "confidence": 0.220944,
+   "evidence": [
+    {
+     "contribution": 0,
+     "detail": "센서 값을 읽을 수 없어 온도는 확인 불가입니다.",
+     "kind": "sensor"
+    },
+    {
+     "contribution": 0.0224366,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.373944,
+     "detail": "층 판정 HW 확률 11% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "thermal:thermal",
+   "in_focus": true,
+   "label": "냉각·온도 문제(스로틀링)",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.012349,
+   "product": "냉각·온도 문제(스로틀링)",
+   "score": 0.0224366,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.373944,
+    "locality_gate": 0.5,
+    "prior": 0.12,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "thermal"
+  },
+  {
+   "category": "power",
+   "confidence": 0.22043,
+   "evidence": [
+    {
+     "contribution": 0.0186972,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.373944,
+     "detail": "층 판정 HW 확률 11% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "power:power",
+   "in_focus": true,
+   "label": "전원·전력 공급 문제",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0102908,
+   "product": "전원·전력 공급 문제",
+   "score": 0.0186972,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.373944,
+    "locality_gate": 0.5,
+    "prior": 0.1,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "power"
+  },
+  {
+   "category": "memory",
+   "confidence": 0.219915,
+   "evidence": [
+    {
+     "contribution": 0.0149577,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.373944,
+     "detail": "층 판정 HW 확률 11% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "memory:memory",
+   "in_focus": true,
+   "label": "메모리 이상",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.00823264,
+   "product": "메모리 이상",
+   "score": 0.0149577,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.373944,
+    "locality_gate": 0.5,
+    "prior": 0.08,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "memory"
+  },
+  {
+   "category": "connection",
+   "confidence": 0.218629,
+   "evidence": [
+    {
+     "contribution": 0.00560915,
+     "detail": "증상 'freeze' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.373944,
+     "detail": "층 판정 HW 확률 11% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "connection:connection",
+   "in_focus": true,
+   "label": "케이블·장착 접촉 불량",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.00308724,
+   "product": "케이블·장착 접촉 불량",
+   "score": 0.00560915,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.373944,
+    "locality_gate": 0.5,
+    "prior": 0.03,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "connection"
+  }
+ ],
+ "layer": {
+  "confidence": 0.735805,
+  "evidence": [
+   {
+    "contribution": 0.35,
+    "detail": "[SW] 증상이 특정 프로그램 하나에서만 발생합니다.",
+    "kind": "coexist"
+   },
+   {
+    "contribution": 0.1,
+    "detail": "[DRIVER] 특정 프로그램 전용 증상도 드라이버 경로를 탈 수 있습니다.",
+    "kind": "coexist"
+   }
+  ],
+  "probability": {
+   "DRIVER": 0.253521,
+   "HW": 0.112676,
+   "SW": 0.633803
+  },
+  "top": "SW"
+ },
+ "notes": [
+  "1순위는 멈춘 프로그램이 기다리던 상대 프로그램입니다(Windows 의 응답 없음 보고서에 적힌 이름). 이 보고서는 멈춘 창이 닫힐 때 남습니다 — 같은 일이 다시 생기면 멈춘 프로그램을 끄기 전에 상대를 먼저 끝내 보세요. 바로 풀리면 원인은 상대입니다.",
+  "기록이 멈춘 프로그램이 기다리던 상대를 직접 적었습니다. 그 자리에 있었거나 최근에 설치됐을 뿐인 후보는 점수를 낮춰 표시했습니다."
+ ],
+ "plan": {
+  "engine": "v1",
+  "expected_cost_minutes": 3.52345,
+  "expected_cost_seconds": 211.407,
+  "expected_total_seconds": 1082.27,
+  "expected_trials": 2.39789,
+  "resolved_probability": 0.879047,
+  "steps": [
+   {
+    "action": {
+     "action_id": "a_wait_partner_end",
+     "automation": "stop_process:MediaIndexer",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "멈춘 프로그램이 기다리던 상대 프로그램 끝내기",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "끝낸 상대 프로그램을 다시 실행합니다.",
+     "steps": [
+      "근거에 적힌 상대 프로그램(이름·pid)을 작업 관리자의 '세부 정보' 탭에서 찾습니다.",
+      "그 프로그램에 창이 있고 저장할 것이 있으면 먼저 저장을 시도한 뒤, 그 프로그램만 끝냅니다(작업 끝내기). 멈춘 프로그램은 건드리지 않습니다.",
+      "멈췄던 프로그램이 바로 다시 응답하는지 봅니다. 돌아오면 하던 작업을 저장합니다."
+     ]
+    },
+    "action_id": "a_wait_partner_end",
+    "advice": "멈춘 프로그램은 근거에 적힌 상대 프로그램의 응답(또는 종료·잠금 해제)을 기다리고 있었습니다. 멈춘 프로그램을 강제로 끄기 전에 상대 쪽을 먼저 끝내 보세요. 멈춘 프로그램이 바로 돌아오면 원인은 상대 프로그램이고, 하던 작업도 잃지 않습니다.",
+    "check_id": "wait_partner_release@wait_other:mediaindexer",
+    "cost_seconds": 30,
+    "covered_probability": 0.48156,
+    "covers": [
+     "wait_other:mediaindexer"
+    ],
+    "group": false,
+    "label": "기다리던 상대 프로그램을 끝내고 풀리는지 보기",
+    "reach_probability": 1,
+    "reliability": 0.9,
+    "success_probability": 0.433404,
+    "target": "MediaIndexer (멈춘 프로그램이 기다리던 상대)"
+   },
+   {
+    "action": {
+     "action_id": "a_app_restart",
+     "automation": "",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "저장 후 프로그램 재시작",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "되돌릴 것이 없습니다 (저장 후 재시작).",
+     "steps": [
+      "작업을 저장합니다.",
+      "프로그램을 완전히 종료합니다 (트레이·백그라운드 프로세스 포함).",
+      "다시 열어 같은 작업을 이어서 하며 체감 속도가 회복되는지 확인합니다."
+     ]
+    },
+    "action_id": "a_app_restart",
+    "advice": "멈춘 프로그램을 끝내고 다시 열어, 멈추기 직전에 하던 작업(같은 파일 열기·같은 메뉴)을 그대로 해 보세요. 같은 자리에서 또 멈추면 그 프로그램이나 그 작업이 여는 파일·장치의 문제이고, 다시 멈추지 않으면 한 번의 일시적 대기였습니다.",
+    "check_id": "app_hang_retry@app_self:labelprintagent.exe",
+    "cost_seconds": 90,
+    "covered_probability": 0.295503,
+    "covers": [
+     "app_self:labelprintagent.exe"
+    ],
+    "group": false,
+    "label": "프로그램을 끝내고 같은 작업 다시 해 보기",
+    "reach_probability": 0.566596,
+    "reliability": 0.7,
+    "success_probability": 0.206852,
+    "target": "LabelPrintAgent.exe (프로그램 자체의 문제)"
+   },
+   {
+    "action": {
+     "action_id": "a_stop_process",
+     "automation": "stop_process:Google Chrome",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "의심 프로그램 종료",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "프로그램을 다시 실행합니다.",
+     "steps": [
+      "트레이 아이콘 또는 작업 관리자에서 해당 프로그램을 완전히 종료합니다.",
+      "대상 프로그램을 다시 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_stop_process",
+    "advice": "해당 프로그램을 종료한 상태로 재현해 보세요.",
+    "check_id": "pause_other_sw@other_sw:google_chrome",
+    "cost_seconds": 60,
+    "covered_probability": 0.0779213,
+    "covers": [
+     "other_sw:google_chrome"
+    ],
+    "group": false,
+    "label": "의심 프로그램 종료",
+    "reach_probability": 0.359744,
+    "reliability": 0.8,
+    "success_probability": 0.062337,
+    "target": "Google Chrome"
+   },
+   {
+    "action": {
+     "action_id": "a_av_pause",
+     "automation": "av_realtime:Microsoft Defender:pause:600",
+     "execution": "guide",
+     "kind": "toggle_setting",
+     "label": "백신 실시간 감시 10분 일시 중지",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "medium",
+     "rollback": "10분 뒤 자동으로 다시 켜지며, 직접 다시 켜도 됩니다.",
+     "steps": [
+      "백신 설정에서 실시간 감시를 10분만 일시 중지합니다. 삭제하지 마세요.",
+      "그 사이 대상 프로그램을 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_av_pause",
+    "advice": "백신의 실시간 감시를 10분만 일시 중지하고 재현해 보세요. 삭제하지 마세요.",
+    "check_id": "av_pause@antivirus:windows_defender",
+    "cost_seconds": 120,
+    "covered_probability": 0.145015,
+    "covers": [
+     "antivirus:windows_defender"
+    ],
+    "group": false,
+    "label": "백신 실시간 감시 일시 중지",
+    "reach_probability": 0.297407,
+    "reliability": 0.85,
+    "success_probability": 0.123263,
+    "target": "Microsoft Defender (Windows Defender)"
+   },
+   {
+    "action": {
+     "action_id": "a_program_update",
+     "automation": "update:LabelPrintAgent.exe",
+     "execution": "guide",
+     "kind": "update_program",
+     "label": "해당 프로그램 최신 버전으로 업데이트",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": false,
+     "risk": "low",
+     "rollback": "",
+     "steps": [
+      "제조사 사이트나 프로그램 내 업데이트 기능으로 최신 버전을 설치합니다.",
+      "대상 프로그램을 다시 실행합니다."
+     ]
+    },
+    "action_id": "a_program_update",
+    "advice": "꺼진 프로그램을 최신 버전으로 올린 뒤 같은 작업을 다시 해 보세요. 더 꺼지지 않으면 그 버전에서 고쳐진 프로그램 자체의 오류입니다. 이미 최신 버전이면 '할 수 없어요'를 고르세요.",
+    "check_id": "app_update_test@app_self:labelprintagent.exe",
+    "cost_seconds": 420,
+    "covered_probability": 0.295503,
+    "covers": [
+     "app_self:labelprintagent.exe"
+    ],
+    "group": false,
+    "label": "프로그램 업데이트 후 재현",
+    "reach_probability": 0.174143,
+    "reliability": 0.6,
+    "success_probability": 0.0531905,
+    "target": "LabelPrintAgent.exe (프로그램 자체의 문제)"
+   }
+  ]
+ },
+ "policy": {
+  "allowed_actions": [],
+  "mode": "guide"
+ },
+ "skipped": [
+  "하드웨어 점검은 생략을 권합니다 (HW 확률 11%)."
+ ],
+ "snapshot_id": "20261204-061530-hang-1001",
+ "symptom": "freeze",
+ "target_process": "LabelPrintAgent.exe",
+ "warnings": [
+  "센서 값 확인 불가: 하드웨어 판정 신뢰도를 낮춰 표시했습니다.",
+  "베이스라인 스냅샷 없음: '무엇이 바뀌었는가'는 설치 이력만으로 추정했습니다."
+ ],
+ "weak_evidence": false
+}

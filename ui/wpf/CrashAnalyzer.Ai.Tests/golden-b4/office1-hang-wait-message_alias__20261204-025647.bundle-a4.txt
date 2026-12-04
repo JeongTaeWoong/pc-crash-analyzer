@@ -1,0 +1,122 @@
+## 사건
+[sym] {"marked_at":"2026-12-04T03:00:49.5463671+09:00","trigger":{"kind":"auto_app_crash","event_id":1001},"symptom":"freeze","scope":"single_app","target_process":"InvoiceExport.exe","faulting_modules":[]}
+[host] {"os":"Windows 10.0.26300.0","sensor_support":false,"logical_cpus":2}
+[mrg1] {"merged_into_this_dump":true,"kind":"hang-1002","event_id":1002,"received_at":"2026-12-04T03:00:49.5613801+09:00","process":"InvoiceExport.exe","faulting_module":null,"exception_code":null,"wer_event_type":null,"symptom_type":"freeze"}
+
+## 이벤트 로그 (Windows 이벤트, 덤프 창 안)
+[ev1] {"time":"2026-12-04T03:00:49.5350979+09:00","id":1001,"provider":"Windows Error Reporting","subject":"InvoiceExport.exe"}
+[ev2] {"time":"2026-12-04T03:00:49.5625096+09:00","id":1002,"provider":"Application Hang","subject":"InvoiceExport.exe"}
+
+## 덤프 구간에서 끝난 프로세스 (종료 코드가 0 이 아닌 것, 이름·코드별 묶음)
+읽는 법: window_stops = 구간에서 끝난 프로세스 전체 수, nonzero_stops = 그중 종료 코드가 0 이 아닌 수. 행 하나 = 같은 이름·같은 코드의 종료 묶음(count = 횟수, last_at = 마지막 종료가 기록된 시각, sec_before_mark = 마킹 몇 초 전인지 — 기록이 1초쯤 늦게 도착하므로 0 근처 음수는 마킹 직전을 뜻한다, lived_sec = 마지막으로 끝난 것이 켜져 있던 시간, 없으면 구간 이전에 켜졌다). is_target = 사용자가 마킹할 때 지목한 프로그램. 0 이 아닌 코드가 곧 오류는 아니다: 평소에도 0 이 아닌 코드로 끝나는 프로그램이 있다.
+[exits] {"window_stops":73,"nonzero_stops":16}
+[exit1] {"name":"InvoiceExport.exe","exit_code":3489660927,"exit_hex":"0xCFFFFFFF","count":1,"last_at":"2026-12-04T03:00:49.4906032+09:00","sec_before_mark":0.1,"lived_sec":34.3,"is_target":true}
+[exit2] {"name":"backgroundTaskHost.exe","exit_code":1,"exit_hex":"0x00000001","count":7,"last_at":"2026-12-04T03:01:11.8016655+09:00","sec_before_mark":-22.3,"lived_sec":2}
+[exit3] {"name":"BackgroundTransferHost.exe","exit_code":1,"exit_hex":"0x00000001","count":5,"last_at":"2026-12-04T03:00:06.0584284+09:00","sec_before_mark":43.5,"lived_sec":1}
+[exit4] {"name":"conhost.exe","exit_code":109,"exit_hex":"0x0000006D","count":3,"last_at":"2026-12-04T02:59:10.9122471+09:00","sec_before_mark":98.6,"lived_sec":2}
+
+## 응답이 없던 창과 그 창의 스레드가 기다리던 것 (Windows 의 대기 사슬)
+읽는 법: 행 하나 = 응답이 없던 창 하나(마킹에 가까운 순). first_seen_sec_before_mark = 응답 없음을 처음 본 때(실제 멈춤은 그보다 5~7초 앞), hung_sec = 응답이 없던 시간, state = hung(구간 끝까지 멈춤)·recovered(풀림)·gone(프로세스가 끝남). chain = 그 창의 스레드에서 시작한 대기 사슬: 첫 칸이 창의 스레드이고, 그 뒤로 '기다리는 대상(잠금·메시지의 답·프로세스 종료)'과 '그것을 쥔 스레드'가 번갈아 온다. 사슬에 다른 프로세스의 스레드가 있으면 멈춘 프로그램은 그 프로세스를 기다리고 있었다. 칸이 하나뿐이면 무엇을 기다렸는지 Windows 가 알려 주지 못한 것이다(.NET 대기, 파일·네트워크 응답 등). 그 칸의 status 가 running 이면 기다린 것이 아니라 계산 중이었다. thread_seen = 그 창의 스레드를 읽을 때마다의 상태와 횟수: state Running/Ready 는 실행 중, Wait 는 서 있음이고 wait_reason 이 ExecutionDelay 이면 스스로 잠든 것(Sleep 호출), UserRequest 이면 어떤 대상을 기다린 것이다(무엇인지는 chain 이 말해 준다 — chain 에 없으면 알 수 없다).
+[hang1] {"process":"InvoiceExport","pid":4328,"first_seen_sec_before_mark":29,"last_seen_sec_before_mark":1,"hung_sec":28,"observations":4,"state":"gone","chain":[{"kind":"thread","status":"blocked","pid":4328,"process":"InvoiceExport"},{"kind":"send-message","status":"owned"},{"kind":"thread","status":"blocked","pid":7568,"process":"UpdateNotifier"}],"cycle":false,"chains_seen":2}
+
+## 마킹 직전 구간의 자원 사용 (10초 표본, CPU 는 30초마다 측정)
+읽는 법: measurements = 그 프로세스가 상위 목록에 잡힌 측정 횟수(전체 측정 횟수는 cpu_measurements). cpu_avg·io_mbps_avg = 구간 전체 평균(잡히지 않은 측정은 0 으로 셈 — 구간 끝에 켜진 프로그램은 낮게 나온다). cpu_avg_active·io_mbps_avg_active = 잡힌 측정만의 평균. cpu_last·io_mbps_last = 마지막 측정(마킹 무렵)의 값, null 이면 그때 상위 목록에 없었다. busy_ge90_samples = 디스크가 90% 이상 바빴던 표본 수(표본 1개 = 10초). busy_pct_recent·latency_ms_recent·mbps_recent = 마지막 표본 6개(약 1분, 마킹 무렵)의 평균.
+프로세스의 CPU % 는 PC 전체(모든 코어)에 대한 몫이다: 이 PC 는 논리 코어가 2개([host] logical_cpus)라 50.0% 가 코어 하나를 다 쓴 것이다. cpu_prev = 마지막 측정 바로 앞 측정의 값(연달아 잡혔을 때만). role = 그 프로세스가 프로그램 안에서 맡은 일(명령줄의 종류 표시: renderer = 브라우저의 탭 하나, renderer+extension = 브라우저 확장 프로그램, gpu-process = 그래픽 처리, utility/… = 보조 프로세스, service/… = 그 서비스를 담은 svchost). 없으면 프로그램의 본체이거나 알 수 없다. parent = 그 프로세스를 띄운 프로세스. started_sec_before_mark = 마킹 몇 초 전에 켜졌는지.
+[res] {"window_seconds":150,"samples":16,"commit_pct_last":52.2,"commit_pct_min":46.9,"commit_pct_max":52.7,"commit_limit_mb":5503,"avail_mb_last":1138,"avail_mb_min":1054,"pages_per_sec_avg":2979.9,"pages_per_sec_max":14250.4,"cpu_measurements":5,"cpu_total_pct_avg":27.2,"cpu_total_pct_max":76.5,"process_detail":{"processes":11,"from_start_events":1,"from_live_lookup":10,"live_lookup":"ok"}}
+[cpu1] {"list":"top_cpu","pid":3700,"name":"msmpeng","cpu_avg":12.4,"cpu_avg_active":12.4,"cpu_max":46,"cpu_last":5.8,"cpu_prev":1.6,"measurements":5,"priv_mb_last":300.4,"parent":"services","started_sec_before_mark":228}
+[cpu2] {"list":"top_cpu","pid":4,"name":"system","cpu_avg":1.2,"cpu_avg_active":1.2,"cpu_max":3.7,"cpu_last":0.8,"cpu_prev":0.6,"measurements":5,"priv_mb_last":0,"started_sec_before_mark":233}
+[cpu3] {"list":"top_cpu","pid":9924,"name":"kakaotalk","cpu_avg":1,"cpu_avg_active":2.5,"cpu_max":3,"cpu_last":null,"cpu_prev":null,"measurements":2,"priv_mb_last":129.7,"parent":"explorer","started_sec_before_mark":131}
+[cpu4] {"list":"top_cpu","pid":3408,"name":"svchost","cpu_avg":0.8,"cpu_avg_active":4.1,"cpu_max":4.1,"cpu_last":null,"cpu_prev":null,"measurements":1,"priv_mb_last":45.8,"parent":"services","started_sec_before_mark":228}
+[cpu5] {"list":"top_cpu","pid":5844,"name":"runtimebroker","cpu_avg":0.7,"cpu_avg_active":1.1,"cpu_max":1.9,"cpu_last":0.5,"cpu_prev":1,"measurements":3,"priv_mb_last":11.1,"parent":"svchost","started_sec_before_mark":49}
+[io1] {"list":"top_io","pid":3408,"name":"svchost","io_mbps_avg":2.88,"io_mbps_avg_active":14.42,"io_mbps_max":14.42,"io_mbps_last":null,"measurements":1,"parent":"services","started_sec_before_mark":228}
+[io2] {"list":"top_io","pid":9924,"name":"kakaotalk","io_mbps_avg":2.29,"io_mbps_avg_active":5.72,"io_mbps_max":8.43,"io_mbps_last":null,"measurements":2,"parent":"explorer","started_sec_before_mark":131}
+[io3] {"list":"top_io","pid":9952,"name":"svchost","io_mbps_avg":1.98,"io_mbps_avg_active":9.89,"io_mbps_max":9.89,"io_mbps_last":null,"measurements":1,"parent":"services","started_sec_before_mark":197}
+[mem1] {"list":"top_memory","pid":3700,"name":"MsMpEng","priv_mb_last":300.8,"priv_mb_first":309.7,"priv_mb_delta":-8.9,"seconds":150,"samples":16,"started_in_window":false,"parent":"services","started_sec_before_mark":228}
+[mem2] {"list":"top_memory","pid":10144,"name":"powershell","priv_mb_last":185.3,"priv_mb_first":185.8,"priv_mb_delta":-0.5,"seconds":150,"samples":16,"started_in_window":false,"parent":"svchost","started_sec_before_mark":178}
+[mem3] {"list":"top_memory","pid":9924,"name":"KakaoTalk","priv_mb_last":129.8,"priv_mb_first":62.2,"priv_mb_delta":67.6,"seconds":150,"samples":16,"started_in_window":false,"parent":"explorer","started_sec_before_mark":131}
+[mem4] {"list":"top_memory","pid":640,"name":"powershell","priv_mb_last":79.9,"priv_mb_first":79.2,"priv_mb_delta":0.7,"seconds":150,"samples":16,"started_in_window":false,"parent":"svchost","started_sec_before_mark":137}
+[mem5] {"list":"top_memory","pid":6928,"name":"StartMenuExperienceHost","priv_mb_last":73.5,"priv_mb_first":75.6,"priv_mb_delta":-2.1,"seconds":150,"samples":16,"started_in_window":false,"parent":"svchost","started_sec_before_mark":223}
+[grow1] {"list":"top_memory_growth","pid":9924,"name":"KakaoTalk","priv_mb_last":129.8,"priv_mb_first":62.2,"priv_mb_delta":67.6,"seconds":150,"samples":16,"started_in_window":false,"parent":"explorer","started_sec_before_mark":131}
+[disk1] {"list":"disks","name":"0 C:","samples":15,"busy_pct_avg":7.3,"busy_pct_max":29.8,"busy_ge90_samples":0,"busy_pct_recent":4.7,"latency_ms_recent":0.34,"mbps_recent":5.96,"queue_avg":0.23,"queue_max":1.65,"latency_ms_avg":0.59,"latency_ms_max":2.37,"iops_avg":294.4,"mbps_avg":17.99}
+
+## 최근 60분 추세 (1분 표본, 프로세스가 10분 이상 있어야 행이 생긴다)
+[trend] {"window_minutes":60,"samples":2,"cpu_samples":2,"commit_pct_now":52.59}
+
+## 대상 프로세스에 올라와 있던 비시스템 모듈
+[mod1] {"process":"InvoiceExport.exe","name":"InvoiceExport.exe","path":"C:\\Program Files\\Haneul Biz\\Invoice\\InvoiceExport.exe","company":"Haneul Biz","microsoft_signed":false,"version":"1.0.0.0"}
+[mod2] {"process":"InvoiceExport.exe","name":"hostfxr.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\hostfxr.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod3] {"process":"InvoiceExport.exe","name":"hostpolicy.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\hostpolicy.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod4] {"process":"InvoiceExport.exe","name":"coreclr.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\coreclr.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod5] {"process":"InvoiceExport.exe","name":"System.Private.CoreLib.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Private.CoreLib.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod6] {"process":"InvoiceExport.exe","name":"clrjit.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\clrjit.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"}
+[mod7] {"process":"InvoiceExport.exe","name":"InvoiceExport.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\InvoiceExport.dll","company":"Haneul Biz","microsoft_signed":false,"version":"1.0.0.0"}
+[mod8] {"process":"InvoiceExport.exe","name":"System.Runtime.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Runtime.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod9] {"process":"InvoiceExport.exe","name":"System.Collections.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Collections.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod10] {"process":"InvoiceExport.exe","name":"System.Diagnostics.Process.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Diagnostics.Process.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod11] {"process":"InvoiceExport.exe","name":"System.ComponentModel.Primitives.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.ComponentModel.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod12] {"process":"InvoiceExport.exe","name":"System.Windows.Forms.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Windows.Forms.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod13] {"process":"InvoiceExport.exe","name":"System.Windows.Forms.Primitives.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Windows.Forms.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod14] {"process":"InvoiceExport.exe","name":"System.Drawing.Primitives.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Drawing.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod15] {"process":"InvoiceExport.exe","name":"System.Collections.Specialized.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Collections.Specialized.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod16] {"process":"InvoiceExport.exe","name":"System.Text.Encoding.Extensions.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Text.Encoding.Extensions.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod17] {"process":"InvoiceExport.exe","name":"System.Console.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Console.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod18] {"process":"InvoiceExport.exe","name":"System.Runtime.InteropServices.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Runtime.InteropServices.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod19] {"process":"InvoiceExport.exe","name":"System.Linq.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Linq.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod20] {"process":"InvoiceExport.exe","name":"System.Threading.Thread.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Threading.Thread.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod21] {"process":"InvoiceExport.exe","name":"System.Threading.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Threading.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod22] {"process":"InvoiceExport.exe","name":"System.Memory.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Memory.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod23] {"process":"InvoiceExport.exe","name":"Microsoft.Win32.Primitives.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\Microsoft.Win32.Primitives.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod24] {"process":"InvoiceExport.exe","name":"System.Drawing.Common.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Drawing.Common.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod25] {"process":"InvoiceExport.exe","name":"System.Diagnostics.TraceSource.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Diagnostics.TraceSource.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod26] {"process":"InvoiceExport.exe","name":"System.ComponentModel.EventBasedAsync.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.ComponentModel.EventBasedAsync.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod27] {"process":"InvoiceExport.exe","name":"Accessibility.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\Accessibility.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52208"}
+[mod28] {"process":"InvoiceExport.exe","name":"Microsoft.Win32.SystemEvents.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\Microsoft.Win32.SystemEvents.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod29] {"process":"InvoiceExport.exe","name":"System.Collections.NonGeneric.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.Collections.NonGeneric.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+[mod30] {"process":"InvoiceExport.exe","name":"System.ComponentModel.TypeConverter.dll","path":"C:\\Program Files\\Haneul Biz\\Invoice\\System.ComponentModel.TypeConverter.dll","company":"Microsoft Corporation","microsoft_signed":true,"version":"8.0.3426.52217"}
+
+## 표준 경로 밖 커널 드라이버·파일 시스템 필터
+[drv1] {"name":"CDD"}
+[drv2] {"name":"bindflt","type":"kernel_filter"}
+[drv3] {"name":"UCPD","type":"kernel_filter"}
+[drv4] {"name":"WdFilter","type":"kernel_filter"}
+[drv5] {"name":"applockerfltr","type":"kernel_filter"}
+[drv6] {"name":"storqosflt","type":"kernel_filter"}
+[drv7] {"name":"wcifs","type":"kernel_filter"}
+[drv8] {"name":"CldFlt","type":"kernel_filter"}
+[drv9] {"name":"bfs","type":"kernel_filter"}
+[drv10] {"name":"FileCrypt","type":"kernel_filter"}
+[drv11] {"name":"luafv","type":"kernel_filter"}
+[drv12] {"name":"UnionFS","type":"kernel_filter"}
+[drv13] {"name":"npsvctrig","type":"kernel_filter"}
+[drv14] {"name":"Wof","type":"kernel_filter"}
+[drv15] {"name":"FileInfo","type":"kernel_filter"}
+[filt] {"keyboard_upper":["kbdclass"],"mouse_upper":["mouclass"]}
+
+## 보안 제품
+[sec] {"realtime_av":["Windows Defender"]}
+
+## 최근 설치·변경 (날짜만 알 수 있다)
+[chg1] {"time":"2026-12-04T00:00:00+09:00","kind":"install","subject":"Google Chrome","version":"158.0.8127.107"}
+[chg2] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X64 Additional Runtime - 14.52.37029","version":"14.52.37029"}
+[chg3] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"LibreOffice 26.8.2.2","version":"26.8.2.2"}
+[chg4] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.52.37029","version":"14.52.37029"}
+[chg5] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Edge","version":"157.0.4341.46"}
+[chg6] {"time":"2026-11-12T00:00:00+09:00","kind":"install","subject":"Microsoft Edge WebView2 런타임","version":"157.0.4341.46"}
+
+## 마킹 시점에 실행 중이던 프로세스 (이름×개수)
+[proc] AggregatorHost, backgroundTaskHost×7, BackgroundTransferHost, BlackBox, cmd, conhost×5, CrossDeviceResume, csrss×2, ctfmon, dwm, explorer, fontdrvhost×2, Idle, KakaoTalk, lsass, Memory Compression, MoUsoCoreWorker, MpDefenderCoreService, msedgewebview2×6, MsMpEng, NisSrv, OneDrive, OneDrive.Sync.Service, powershell×2, Registry, RuntimeBroker×4, ScanBridge, SearchHost, SearchIndexer, SecurityHealthService, SecurityHealthSystray, services, ShellHost, sihost, smartscreen, smss, spoolsv, StartMenuExperienceHost, StoreDesktopExtension, svchost×85, System, taskhostw×2, TextInputHost, UpdateNotifier, VSSVC, Widgets, WidgetService, wininit, winlogon, wlms, WMIADAP, WmiPrvSE×3
+
+## 규칙 엔진의 판단 (참고 자료 — 틀릴 수 있다)
+[englayer] {"confidence":0.735805,"evidence":[{"contribution":0.35,"detail":"[SW] 증상이 특정 프로그램 하나에서만 발생합니다.","kind":"coexist"},{"contribution":0.1,"detail":"[DRIVER] 특정 프로그램 전용 증상도 드라이버 경로를 탈 수 있습니다.","kind":"coexist"}],"probability":{"DRIVER":0.253521,"HW":0.112676,"SW":0.633803},"top":"SW"}
+[eng1] {"candidate":"UpdateNotifier (멈춘 프로그램이 기다리던 상대)","category":"wait_other","probability":0.471,"evidence":["InvoiceExport.exe 의 창 스레드는 UpdateNotifier(pid 7568) 의 창에 보낸 메시지의 답을 기다리며 서 있었습니다 — Windows 의 대기 사슬 기록입니다. 응답이 없던 28초 동안 4번 읽었고 사슬이 2가지로 바뀌었습니다(아래는 마지막 것). 그동안 상대 스레드도 무언가를 기다리며 서 있었습니다. 멈춘 프로그램을 강제로 끄기 전에 상대를 먼저 끝내면, 하던 작업을 잃지 않고 풀릴 수 있습니다."]}
+[eng2] {"candidate":"InvoiceExport.exe (프로그램 자체의 문제)","category":"app_self","probability":0.273,"evidence":["응답이 없던 프로그램 자신입니다.","Windows 가 이 프로그램을 '응답 없음'으로 기록했습니다. 그동안 이 프로그램은 CPU 를 많이 쓴 프로세스 목록에 한 번도 없었습니다 — 계산을 하다 멈춘 것이 아니라 무언가를 기다리며 서 있었다는 뜻입니다."]}
+[eng3] {"candidate":"Microsoft Defender (Windows Defender)","category":"antivirus","probability":0.134,"evidence":["실시간 감시가 켜져 있습니다."]}
+[eng4] {"candidate":"Google Chrome","category":"other_sw","probability":0.076,"evidence":["증상 시작 직전에 설치되었습니다 (2026-12-04T00:00:00+09:00, 158.0.8127.107). 자동 업데이트 프로그램이라 시간 상관 가중을 낮췄습니다."]}
+[eng5] {"candidate":"저장장치 이상","category":"storage","probability":0.013,"evidence":[]}
+[eng6] {"candidate":"냉각·온도 문제(스로틀링)","category":"thermal","probability":0.012,"evidence":["센서 값을 읽을 수 없어 온도는 확인 불가입니다."]}
+[eng7] {"candidate":"전원·전력 공급 문제","category":"power","probability":0.01,"evidence":[]}
+[eng8] {"candidate":"메모리 이상","category":"memory","probability":0.008,"evidence":[]}
+[engwarn1] 센서 값 확인 불가: 하드웨어 판정 신뢰도를 낮춰 표시했습니다.
+[engwarn2] 베이스라인 스냅샷 없음: '무엇이 바뀌었는가'는 설치 이력만으로 추정했습니다.
+[engnote1] 1순위는 멈춘 프로그램이 기다리던 상대 프로그램입니다(Windows 의 대기 사슬 기록). 멈춘 프로그램을 강제로 끄기 전에 상대를 먼저 끝내 보세요 — 바로 풀리면 원인은 상대이고, 하던 작업도 잃지 않습니다.
+[engnote2] 기록이 멈춘 프로그램이 기다리던 상대를 직접 적었습니다. 그 자리에 있었거나 최근에 설치됐을 뿐인 후보는 점수를 낮춰 표시했습니다.

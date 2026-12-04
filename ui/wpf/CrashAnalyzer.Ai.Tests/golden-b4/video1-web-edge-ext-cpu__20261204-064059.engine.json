@@ -1,0 +1,522 @@
+{
+ "candidates": [
+  {
+   "category": "app_busy",
+   "confidence": 0.312424,
+   "evidence": [
+    {
+     "contribution": 0.269231,
+     "detail": "프로그램을 지목하지는 않았지만, 표시한 순간 화면 맨 앞에 있던 프로그램입니다(표시 전 약 97초 동안 계속 앞에 있었습니다) — 그때 쓰고 있던 프로그램으로 봅니다.",
+     "kind": "coexist"
+    },
+    {
+     "contribution": 0.251058,
+     "detail": "이 프로그램의 확장 프로그램 프로세스(pid 8600, 마킹 98초 전에 켜짐)가 마킹 무렵 연달아 두 번의 측정(약 1분) 동안 코어 1.0개 분량을 계속 썼습니다(12.4% · 12.3% — 이 PC 는 코어 8개라 하나가 12.5%). 열어 둔 페이지가 아니라 브라우저에 설치된 확장 프로그램이 돌리는 작업입니다.",
+     "kind": "sensor"
+    },
+    {
+     "contribution": 0.0673077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "app_busy:msedge",
+   "in_focus": false,
+   "label": "msedge 의 확장 프로그램 (프로그램 안에서 끝나지 않는 작업)",
+   "layer": "SW",
+   "observed": true,
+   "probability": 0.442554,
+   "product": "msedge 의 확장 프로그램",
+   "score": 0.587596,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0.773,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.1,
+    "time_correlation": 0
+   },
+   "stage": 0,
+   "subject": "msedge"
+  },
+  {
+   "category": "antivirus",
+   "confidence": 0.265153,
+   "evidence": [
+    {
+     "contribution": 0.235577,
+     "detail": "실시간 감시가 켜져 있습니다.",
+     "kind": "coexist"
+    },
+    {
+     "contribution": 0.100962,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "antivirus:windows_defender",
+   "in_focus": true,
+   "label": "Microsoft Defender (Windows Defender)",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.253467,
+   "product": "Microsoft Defender",
+   "score": 0.336538,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0.35,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.15,
+    "time_correlation": 0
+   },
+   "stage": 1,
+   "subject": "Windows Defender"
+  },
+  {
+   "category": "other_sw",
+   "confidence": 0.240108,
+   "evidence": [
+    {
+     "contribution": 0.13622,
+     "detail": "증상 시작 직전에 설치되었습니다 (2026-12-04T00:00:00+09:00, 158.0.4370.45). 자동 업데이트 프로그램이라 시간 상관 가중을 낮췄습니다.",
+     "kind": "time_corr",
+     "time": "2026-12-04T00:00:00+09:00"
+    },
+    {
+     "contribution": 0.0673077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.673077,
+     "detail": "층 판정 SW 확률 38% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "other_sw:microsoft_edge",
+   "in_focus": false,
+   "label": "Microsoft Edge",
+   "layer": "SW",
+   "observed": false,
+   "probability": 0.153289,
+   "product": "Microsoft Edge",
+   "score": 0.203528,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.673077,
+    "locality_gate": 1,
+    "prior": 0.1,
+    "time_correlation": 0.224871
+   },
+   "stage": 0,
+   "subject": "Microsoft Edge"
+  },
+  {
+   "category": "thermal",
+   "confidence": 0.217298,
+   "evidence": [
+    {
+     "contribution": 0,
+     "detail": "센서 값을 읽을 수 없어 온도는 확인 불가입니다.",
+     "kind": "sensor"
+    },
+    {
+     "contribution": 0.0823846,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "thermal:thermal",
+   "in_focus": true,
+   "label": "냉각·온도 문제(스로틀링)",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0620488,
+   "product": "냉각·온도 문제(스로틀링)",
+   "score": 0.0823846,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.14,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "thermal"
+  },
+  {
+   "category": "storage",
+   "confidence": 0.211758,
+   "evidence": [
+    {
+     "contribution": 0.0529615,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "storage:storage",
+   "in_focus": true,
+   "label": "저장장치 이상",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0398885,
+   "product": "저장장치 이상",
+   "score": 0.0529615,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.09,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "storage"
+  },
+  {
+   "category": "memory",
+   "confidence": 0.208434,
+   "evidence": [
+    {
+     "contribution": 0.0353077,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "memory:memory",
+   "in_focus": true,
+   "label": "메모리 이상",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0265923,
+   "product": "메모리 이상",
+   "score": 0.0353077,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.06,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "memory"
+  },
+  {
+   "category": "connection",
+   "confidence": 0.20511,
+   "evidence": [
+    {
+     "contribution": 0.0176538,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "connection:connection",
+   "in_focus": true,
+   "label": "케이블·장착 접촉 불량",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.0132962,
+   "product": "케이블·장착 접촉 불량",
+   "score": 0.0176538,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.03,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "connection"
+  },
+  {
+   "category": "power",
+   "confidence": 0.204002,
+   "evidence": [
+    {
+     "contribution": 0.0117692,
+     "detail": "증상 'slow' 에서 이 유형의 사전 발생 비중.",
+     "kind": "prior"
+    },
+    {
+     "contribution": 0.588462,
+     "detail": "층 판정 HW 확률 31% 를 반영했습니다.",
+     "kind": "layer"
+    }
+   ],
+   "id": "power:power",
+   "in_focus": true,
+   "label": "전원·전력 공급 문제",
+   "layer": "HW",
+   "observed": false,
+   "probability": 0.00886411,
+   "product": "전원·전력 공급 문제",
+   "score": 0.0117692,
+   "score_parts": {
+    "case_db": 0,
+    "coexistence": 0,
+    "direct": 0,
+    "layer_gate": 0.588462,
+    "locality_gate": 1,
+    "prior": 0.02,
+    "time_correlation": 0
+   },
+   "stage": 3,
+   "subject": "power"
+  }
+ ],
+ "follow_up": {
+  "checked": [],
+  "observe": [
+   {
+    "automation": "observe:browser_extensions:edge",
+    "id": "observe_browser_extensions",
+    "label": "브라우저의 확장 목록 읽기(사용자 허락 필요)",
+    "level": 0,
+    "needs_permission": true,
+    "why": "어느 확장인지 — 브라우저의 확장 목록(이름·설치 날짜)을 읽으면 좁힐 수 있습니다. 사용자의 허락을 받고 읽습니다. 읽는 것은 확장의 이름·판·설치(갱신) 시각뿐이고 방문 기록은 읽지 않습니다."
+   }
+  ]
+ },
+ "layer": {
+  "confidence": 0.363214,
+  "evidence": [],
+  "probability": {
+   "DRIVER": 0.307692,
+   "HW": 0.307692,
+   "SW": 0.384615
+  },
+  "top": "SW"
+ },
+ "notes": [
+  "1순위는 그 프로그램 안에서 끝나지 않고 도는 작업입니다. 프로그램 전체를 지우거나 끌 필요 없이, 그 안의 무엇(탭·확장 프로그램·플러그인)인지 찾아 그것만 끄면 됩니다."
+ ],
+ "plan": {
+  "engine": "v1",
+  "expected_cost_minutes": 6.19437,
+  "expected_cost_seconds": 371.662,
+  "expected_total_seconds": 1845.86,
+  "expected_trials": 2.59991,
+  "resolved_probability": 0.795251,
+  "steps": [
+   {
+    "action": {
+     "action_id": "a_app_busy_inspect",
+     "automation": "",
+     "execution": "guide",
+     "kind": "toggle_setting",
+     "label": "프로그램 안에서 CPU 를 쓰는 것 찾아 그것만 끄기",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "끈 확장 프로그램·플러그인을 다시 켜거나 닫은 페이지를 다시 엽니다.",
+     "steps": [
+      "브라우저(Chrome·Edge·Whale)라면 그 창에서 Shift+Esc 를 눌러 브라우저 작업 관리자를 엽니다. Firefox 는 주소창에 about:processes 를 입력합니다.",
+      "CPU 가 가장 높은 줄을 찾습니다. 근거에 적힌 프로세스 ID(pid)와 같은 줄입니다. 줄의 이름이 탭이면 그 페이지, '확장 프로그램: …'이면 그 확장 프로그램입니다.",
+      "그 줄만 끝냅니다(프로세스 종료). 확장 프로그램이면 확장 관리 화면에서 그 확장을 끕니다.",
+      "다른 프로그램이라면 그 프로그램의 플러그인·애드온·백그라운드 작업 목록에서 방금 켠 것을 끕니다.",
+      "같은 작업을 다시 하며 느려짐·멈춤이 풀렸는지 확인합니다."
+     ]
+    },
+    "action_id": "a_app_busy_inspect",
+    "advice": "프로그램 전체를 끄기 전에, 그 안에서 무엇이 CPU 를 쓰는지 봅니다. 브라우저는 Shift+Esc(브라우저 작업 관리자)에서 CPU 가 가장 높은 줄 — 탭 또는 확장 프로그램 — 을 찾아 그 줄만 끝내 보세요. 바로 풀리면 그 탭·확장 프로그램이 원인입니다.",
+    "check_id": "app_busy_inspect@app_busy:msedge",
+    "cost_seconds": 60,
+    "covered_probability": 0.452583,
+    "covers": [
+     "app_busy:msedge"
+    ],
+    "group": false,
+    "label": "프로그램 안에서 CPU 를 쓰는 것 찾아 끄기",
+    "reach_probability": 1,
+    "reliability": 0.85,
+    "success_probability": 0.384696,
+    "target": "msedge 의 확장 프로그램 (프로그램 안에서 끝나지 않는 작업)"
+   },
+   {
+    "action": {
+     "action_id": "a_stop_process",
+     "automation": "stop_process:Microsoft Edge",
+     "execution": "guide",
+     "kind": "stop_process",
+     "label": "의심 프로그램 종료",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "프로그램을 다시 실행합니다.",
+     "steps": [
+      "트레이 아이콘 또는 작업 관리자에서 해당 프로그램을 완전히 종료합니다.",
+      "대상 프로그램을 다시 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_stop_process",
+    "advice": "해당 프로그램을 종료한 상태로 재현해 보세요.",
+    "check_id": "pause_other_sw@other_sw:microsoft_edge",
+    "cost_seconds": 60,
+    "covered_probability": 0.156763,
+    "covers": [
+     "other_sw:microsoft_edge"
+    ],
+    "group": false,
+    "label": "의심 프로그램 종료",
+    "reach_probability": 0.615304,
+    "reliability": 0.8,
+    "success_probability": 0.12541,
+    "target": "Microsoft Edge"
+   },
+   {
+    "action": {
+     "action_id": "a_av_pause",
+     "automation": "av_realtime:Microsoft Defender:pause:600",
+     "execution": "guide",
+     "kind": "toggle_setting",
+     "label": "백신 실시간 감시 10분 일시 중지",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "medium",
+     "rollback": "10분 뒤 자동으로 다시 켜지며, 직접 다시 켜도 됩니다.",
+     "steps": [
+      "백신 설정에서 실시간 감시를 10분만 일시 중지합니다. 삭제하지 마세요.",
+      "그 사이 대상 프로그램을 실행해 증상이 다시 나는지 확인합니다."
+     ]
+    },
+    "action_id": "a_av_pause",
+    "advice": "백신의 실시간 감시를 10분만 일시 중지하고 재현해 보세요. 삭제하지 마세요.",
+    "check_id": "av_pause@antivirus:windows_defender",
+    "cost_seconds": 120,
+    "covered_probability": 0.259211,
+    "covers": [
+     "antivirus:windows_defender"
+    ],
+    "group": false,
+    "label": "백신 실시간 감시 일시 중지",
+    "reach_probability": 0.489894,
+    "reliability": 0.85,
+    "success_probability": 0.22033,
+    "target": "Microsoft Defender (Windows Defender)"
+   },
+   {
+    "action": {
+     "action_id": "a_fan_curve",
+     "automation": "fan_curve:aggressive",
+     "execution": "guide",
+     "kind": "toggle_setting",
+     "label": "팬 속도를 높게 조정",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": false,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "팬 설정을 원래 프로필로 되돌립니다.",
+     "steps": [
+      "메인보드·그래픽카드 유틸에서 팬 커브를 '성능' 또는 더 높은 속도로 바꿉니다.",
+      "같은 작업으로 온도와 증상을 다시 확인합니다."
+     ]
+    },
+    "action_id": "a_fan_curve",
+    "advice": "케이스를 열지 않고 팬 속도만 높여서 같은 작업을 해 보세요. 증상이 줄면 냉각 문제입니다.",
+    "check_id": "fan_curve_test@thermal:thermal",
+    "cost_seconds": 300,
+    "covered_probability": 0.063455,
+    "covers": [
+     "thermal:thermal"
+    ],
+    "group": false,
+    "label": "팬 속도 높여 재현",
+    "reach_probability": 0.269564,
+    "reliability": 0.7,
+    "success_probability": 0.0444185,
+    "target": "냉각·온도 문제(스로틀링)"
+   },
+   {
+    "action": {
+     "action_id": "a_xmp_off",
+     "automation": "",
+     "execution": "guide",
+     "kind": "physical",
+     "label": "BIOS에서 메모리 XMP(오버클럭) 끄기",
+     "reason": "안내 모드: 엔진은 실행하지 않고 단계만 안내합니다.",
+     "requires_reboot": true,
+     "reversible": true,
+     "risk": "low",
+     "rollback": "BIOS에서 XMP 프로필을 다시 켭니다.",
+     "steps": [
+      "재부팅 후 BIOS에 들어가 XMP(또는 EXPO·DOCP) 프로필을 끕니다.",
+      "저장 후 재부팅하고 같은 작업을 해 봅니다."
+     ]
+    },
+    "action_id": "a_xmp_off",
+    "advice": "BIOS에서 XMP를 끄고 같은 작업을 해 보세요. 메모리 테스트보다 빨리 메모리 쪽인지 가를 수 있습니다.",
+    "check_id": "xmp_off_test@memory:memory",
+    "cost_seconds": 600,
+    "covered_probability": 0.027195,
+    "covers": [
+     "memory:memory"
+    ],
+    "group": false,
+    "label": "메모리 XMP 끄고 재현",
+    "reach_probability": 0.225146,
+    "reliability": 0.75,
+    "success_probability": 0.0203962,
+    "target": "메모리 이상"
+   }
+  ]
+ },
+ "policy": {
+  "allowed_actions": [],
+  "mode": "guide"
+ },
+ "skipped": [],
+ "snapshot_id": "20261204-064623-manual",
+ "symptom": "slow",
+ "target_process": "",
+ "warnings": [
+  "센서 값 확인 불가: 하드웨어 판정 신뢰도를 낮춰 표시했습니다.",
+  "베이스라인 스냅샷 없음: '무엇이 바뀌었는가'는 설치 이력만으로 추정했습니다."
+ ],
+ "weak_evidence": false
+}

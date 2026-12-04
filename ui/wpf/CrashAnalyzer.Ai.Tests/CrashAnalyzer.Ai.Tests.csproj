@@ -16,5 +16,7 @@
   <ItemGroup>
     <!-- reference bundles written by eval/export_prompt.py from lab (virtual machine) development cases -->
     <None Update="golden\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 실험용 묶음 b4 의 기준 묶음 (eval/export_prompt.py 의 golden-b4 옵션). 제품이 보내는 것은 위의 b3 다 -->
+    <None Update="golden-b4\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

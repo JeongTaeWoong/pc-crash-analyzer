@@ -18,7 +18,7 @@ public class EvidenceBundleTests
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, file)));
         string expected = File.ReadAllText(Path.Combine(dir, file.Replace(".snapshot.json", ".bundle.txt"))).Replace("\r\n", "\n");
 
-        var bundle = EvidenceBundle.Build(doc.RootElement);
+        var bundle = EvidenceBundle.Build(doc.RootElement, EvidenceBundle.Version);   // 11월에 잰 판(b3)의 기준 묶음
 
         Assert.Equal(expected, bundle.Text);
         Assert.Contains("sym", bundle.Ids);
@@ -27,6 +27,168 @@ public class EvidenceBundleTests
 
     [Fact]
     public void There_are_reference_bundles_to_compare_with() => Assert.True(Golden().Count() >= 4);
+
+    [Fact]
+    public void Fields_added_after_the_measurement_do_not_reach_the_model()
+    {
+        // 2026-12-03 에 수집기가 적기 시작한 필드(host.logical_cpus, modules[].signer, top_cpu[].cpu_prev)는 엔진용이다. 행을 통째로 옮겨 적는
+        // 묶음에 섞여 들어가면 평가에서 재지 않은 입력을 보내게 된다 — 있든 없든 글이 같아야 한다.
+        const string without = """
+            {"schema_version":"1.1","symptom":{"type":"freeze","target_process":"viewer.exe"},"host":{"os":"Windows 10.0.26300.0","sensor_support":false},
+             "resource_recent":{"cpu_measurements":4,"top_cpu":[{"pid":7,"name":"viewer","cpu_avg":30.0,"cpu_last":48.9,"measurements":4}],
+                                "top_io":[{"pid":7,"name":"viewer","io_mbps_avg":1.0,"measurements":4}]},
+             "modules":[{"process":"viewer.exe","name":"codec.dll","path":"C:\\Program Files\\Viewer\\codec.dll"}]}
+            """;
+        string with = without
+            .Replace("\"sensor_support\":false", "\"sensor_support\":false,\"logical_cpus\":2,\"logical_cpus_from\":\"scenario.json\"")
+            .Replace("\"cpu_last\":48.9,", "\"cpu_last\":48.9,\"cpu_prev\":48.5,")
+            .Replace("\"name\":\"codec.dll\",", "\"name\":\"codec.dll\",\"signer\":\"Contoso Ltd\",");
+        Assert.NotEqual(without, with);
+        using var a = JsonDocument.Parse(without);
+        using var b = JsonDocument.Parse(with);
+
+        string textA = EvidenceBundle.Build(a.RootElement, EvidenceBundle.Version).Text, textB = EvidenceBundle.Build(b.RootElement, EvidenceBundle.Version).Text;
+
+        Assert.Equal(textA, textB);
+        Assert.Contains("codec.dll", textB);
+        Assert.Contains("\"cpu_last\":48.9", textB);
+        Assert.DoesNotContain("signer", textB);
+        Assert.DoesNotContain("cpu_prev", textB);
+        Assert.DoesNotContain("logical_cpus", textB);
+        Assert.Contains("\"sensor_support\":false", textB);
+    }
+
+    // ---- 실험용 묶음 b4 (2026-12-04): 제품은 보내지 않는다. 옮기기로 정했을 때 Python 과 글자까지 같다는 것을 미리 봐 둔다 ----
+    public static IEnumerable<object[]> GoldenB4() =>
+        Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "golden-b4"), "*.snapshot.json").Select(p => new object[] { Path.GetFileName(p) });
+
+    [Theory]
+    [MemberData(nameof(GoldenB4))]
+    public void The_experimental_bundle_b4_is_the_same_text_the_evaluation_harness_makes(string file)
+    {
+        string dir = Path.Combine(AppContext.BaseDirectory, "golden-b4");
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, file)));
+        string expected = File.ReadAllText(Path.Combine(dir, file.Replace(".snapshot.json", ".bundle.txt"))).Replace("\r\n", "\n");
+
+        var bundle = EvidenceBundle.Build(doc.RootElement, EvidenceBundle.VersionB4);
+
+        Assert.Equal(expected, bundle.Text);
+    }
+
+    [Fact]
+    public void The_b4_reference_bundles_hold_each_new_field_at_least_once()
+    {
+        // 기준 묶음이 새 칸을 하나도 담지 않으면 위 시험은 b3 와 같은 글만 견준다
+        string dir = Path.Combine(AppContext.BaseDirectory, "golden-b4");
+        string all = string.Join("\n", Directory.GetFiles(dir, "*.bundle.txt").Select(File.ReadAllText));
+        Assert.True(GoldenB4().Count() >= 4);
+        foreach (string mark in new[] { "[hang1]", "\"waiting_on\":", "[front]", "\"role\":", "\"logical_cpus\":", "\"cpu_prev\":", "\"wer_event_type\":\"AppHangXProcB1\"", "읽는 법: wer_event_type = " })
+            Assert.Contains(mark, all);
+    }
+
+    [Theory]
+    [MemberData(nameof(GoldenB4))]
+    public void The_b3_bundle_still_holds_back_the_new_fields(string file)
+    {
+        // 11월에 잰 판(b3)은 그대로 남는다 — 예전 결과와 견줄 때 쓴다
+        string dir = Path.Combine(AppContext.BaseDirectory, "golden-b4");
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, file)));
+
+        string b3 = EvidenceBundle.Build(doc.RootElement, EvidenceBundle.Version).Text;
+
+        foreach (string held in new[] { "[hang1]", "waiting_on", "stale_report", "[front]", "\"role\":", "logical_cpus", "cpu_prev", "process_detail", "읽는 법: wer_event_type" })
+            Assert.DoesNotContain(held, b3);
+        // 보고의 유형 이름: 병합된 트리거 행([mrgN])에는 11월부터 실려 왔다(b3 그대로). 12/4 에 생긴 것은 이벤트 행([evN])의 칸이고 그것만 뺀다
+        Assert.DoesNotContain(b3.Split('\n'), line => line.StartsWith("[ev") && line.Contains("wer_event_type"));
+    }
+
+    // ---- 방법 A4 (2026-12-04 08시 결정): 묶음 끝에 엔진의 진단 ----
+    public static IEnumerable<object[]> GoldenA4() =>
+        Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "golden-b4"), "*.engine.json").Select(p => new object[] { Path.GetFileName(p) });
+
+    [Theory]
+    [MemberData(nameof(GoldenA4))]
+    public void The_product_input_with_the_engine_diagnosis_is_the_same_text_the_harness_makes(string file)
+    {
+        string dir = Path.Combine(AppContext.BaseDirectory, "golden-b4");
+        using var snap = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, file.Replace(".engine.json", ".snapshot.json"))));
+        using var eng = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, file)));
+        string expected = File.ReadAllText(Path.Combine(dir, file.Replace(".engine.json", ".bundle-a4.txt"))).Replace("\r\n", "\n");
+
+        var bundle = EvidenceBundle.Build(snap.RootElement, EvidenceBundle.VersionB4, eng.RootElement);
+
+        Assert.Equal(expected, bundle.Text);
+        Assert.Contains("eng1", bundle.Ids);
+        Assert.Contains("englayer", bundle.Ids);
+        // 제품이 부르는 길: versions.json 이 b4 · A4 라 같은 글이다
+        Assert.Equal(expected, EvidenceBundle.ForProduct(snap.RootElement, eng.RootElement).Text);
+    }
+
+    [Fact]
+    public void There_are_reference_bundles_with_the_engine_diagnosis() => Assert.True(GoldenA4().Count() >= 5);
+
+    [Theory]
+    [MemberData(nameof(GoldenB4))]
+    public void The_product_sends_b4_and_without_a_diagnosis_the_text_of_A3(string file)
+    {
+        string dir = Path.Combine(AppContext.BaseDirectory, "golden-b4");
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, file)));
+        string expected = File.ReadAllText(Path.Combine(dir, file.Replace(".snapshot.json", ".bundle.txt"))).Replace("\r\n", "\n");
+
+        Assert.Equal(expected, EvidenceBundle.Build(doc.RootElement).Text);
+        Assert.Equal(expected, EvidenceBundle.ForProduct(doc.RootElement, null).Text);   // 엔진이 돌지 못했을 때: 진단 없이
+        Assert.DoesNotContain("규칙 엔진의 판단", expected);
+    }
+
+    [Theory]
+    [InlineData(0.787285, "0.787")]
+    [InlineData(0.0625, "0.062")]      // 이진수로 딱 중간 — 짝수 쪽
+    [InlineData(0.4565, "0.457")]      // 글로는 중간이지만 이진수 값은 조금 위
+    [InlineData(0.0005, "0.001")]
+    [InlineData(0.9995, "1.0")]
+    [InlineData(1.0, "1.0")]
+    [InlineData(0.0757746, "0.076")]
+    [InlineData(0.1875, "0.188")]
+    [InlineData(2.675, "2.675")]
+    public void Probabilities_are_rounded_the_way_python_rounds(double x, string python)
+        => Assert.Equal(python, EvidenceBundle.PyRepr(EvidenceBundle.PyRound3(x)));   // 값은 Python 3 의 repr(round(x, 3))
+
+    [Theory]
+    [InlineData(1e-05, "1e-05")]
+    [InlineData(0.0001, "0.0001")]
+    [InlineData(123.0, "123.0")]
+    [InlineData(1.5e20, "1.5e+20")]
+    [InlineData(1e16, "1e+16")]
+    [InlineData(0.1, "0.1")]
+    [InlineData(-0.25, "-0.25")]
+    [InlineData(1234567.125, "1234567.125")]
+    [InlineData(3e-07, "3e-07")]
+    public void Numbers_are_written_the_way_python_writes_them(double x, string python)
+        => Assert.Equal(python, EvidenceBundle.PyRepr(x));
+
+    [Theory]
+    [InlineData(2, "50.0")]
+    [InlineData(8, "12.5")]
+    [InlineData(12, "8.3")]
+    [InlineData(16, "6.2")]     // 6.25: Python 의 f"{x:.1f}" 는 짝수 쪽으로 내린다. .NET 의 "F1" 은 6.3 이다
+    [InlineData(24, "4.2")]
+    public void B4_writes_the_share_of_one_core_the_way_the_harness_does(int cpus, string share)
+    {
+        using var doc = JsonDocument.Parse("""
+            {"schema_version":"1.1","symptom":{"type":"slow","target_process":""},"host":{"os":"Windows 10.0.26300.0","logical_cpus":CPUS},
+             "resource_recent":{"cpu_measurements":4,"top_cpu":[{"pid":7,"name":"viewer","cpu_avg":30.0,"cpu_last":48.9,"measurements":4,"role":"renderer"}]}}
+            """.Replace("CPUS", cpus.ToString()));
+        string text = EvidenceBundle.Build(doc.RootElement, EvidenceBundle.VersionB4).Text;
+        Assert.Contains($"논리 코어가 {cpus}개([host] logical_cpus)라 {share}% 가 코어 하나를 다 쓴 것이다. ", text);
+        Assert.Contains("\"role\":\"renderer\"", text);
+    }
+
+    [Fact]
+    public void An_unknown_bundle_version_is_refused()
+    {
+        using var doc = JsonDocument.Parse("""{"schema_version":"1.1","symptom":{"type":"unknown","target_process":""}}""");
+        Assert.Throws<ArgumentException>(() => EvidenceBundle.Build(doc.RootElement, "b5"));
+    }
 
     [Fact]
     public void A_snapshot_with_almost_nothing_still_gives_a_bundle()
@@ -46,7 +208,9 @@ public class PromptTests
     {
         Assert.StartsWith("당신은 Windows PC 문제의 원인을 찾는 진단 도우미입니다", AiPrompt.System);
         Assert.StartsWith("p", AiPrompt.PromptVersion);
-        Assert.Equal(EvidenceBundle.Version, AiPrompt.BundleVersion);          // 묶음을 만드는 코드와 내보낸 판이 같은 판인가
+        Assert.Equal(EvidenceBundle.VersionB4, AiPrompt.BundleVersion);        // 2026-12-04 08시: 제품은 b4 · p6 · A4
+        Assert.Equal("A4", AiPrompt.Input);
+        Assert.StartsWith("p6-", AiPrompt.PromptVersion);
         var schema = AiPrompt.AnswerSchema();
         Assert.Equal("object", schema["type"].GetString());
         Assert.True(schema["properties"].TryGetProperty("recommended_actions", out _));

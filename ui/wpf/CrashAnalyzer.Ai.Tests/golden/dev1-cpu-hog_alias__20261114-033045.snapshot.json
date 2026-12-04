@@ -7,7 +7,9 @@
  },
  "host": {
   "os": "Windows 10.0.26300.0",
-  "sensor_support": false
+  "sensor_support": false,
+  "logical_cpus": 4,
+  "logical_cpus_from": "scenario.json"
  },
  "symptom": {
   "type": "slow",
@@ -58,8 +60,11 @@
     "cpu_avg_active": 78.8,
     "cpu_max": 99.5,
     "cpu_last": 99.5,
+    "cpu_prev": 58,
     "measurements": 2,
-    "priv_mb_last": 8.1
+    "priv_mb_last": 8.1,
+    "parent": "powershell",
+    "started_sec_before_mark": 47
    },
    {
     "pid": 3592,
@@ -68,6 +73,7 @@
     "cpu_avg_active": 1.7,
     "cpu_max": 4.6,
     "cpu_last": null,
+    "cpu_prev": null,
     "measurements": 5,
     "priv_mb_last": 297.6
    },
@@ -78,8 +84,12 @@
     "cpu_avg_active": 1.5,
     "cpu_max": 2.4,
     "cpu_last": null,
+    "cpu_prev": null,
     "measurements": 2,
-    "priv_mb_last": 237.6
+    "priv_mb_last": 237.6,
+    "role": "renderer",
+    "parent": "Code",
+    "started_sec_before_mark": 89
    },
    {
     "pid": 4,
@@ -88,6 +98,7 @@
     "cpu_avg_active": 0.5,
     "cpu_max": 1,
     "cpu_last": null,
+    "cpu_prev": null,
     "measurements": 5,
     "priv_mb_last": 0
    },
@@ -98,8 +109,11 @@
     "cpu_avg_active": 0.9,
     "cpu_max": 1.7,
     "cpu_last": 0.1,
+    "cpu_prev": null,
     "measurements": 2,
-    "priv_mb_last": 192.3
+    "priv_mb_last": 192.3,
+    "parent": "powershell",
+    "started_sec_before_mark": 77
    }
   ],
   "top_io": [
@@ -128,7 +142,9 @@
     "io_mbps_avg_active": 1.17,
     "io_mbps_max": 1.61,
     "io_mbps_last": null,
-    "measurements": 2
+    "measurements": 2,
+    "parent": "powershell",
+    "started_sec_before_mark": 90
    }
   ],
   "top_memory": [
@@ -150,7 +166,10 @@
     "priv_mb_delta": 171.8,
     "seconds": 110,
     "samples": 12,
-    "started_in_window": true
+    "started_in_window": true,
+    "role": "renderer",
+    "parent": "Code",
+    "started_sec_before_mark": 89
    },
    {
     "pid": 2564,
@@ -160,7 +179,9 @@
     "priv_mb_delta": -0.7,
     "seconds": 90,
     "samples": 10,
-    "started_in_window": true
+    "started_in_window": true,
+    "parent": "powershell",
+    "started_sec_before_mark": 77
    },
    {
     "pid": 11256,
@@ -180,7 +201,10 @@
     "priv_mb_delta": -27.1,
     "seconds": 99,
     "samples": 11,
-    "started_in_window": true
+    "started_in_window": true,
+    "role": "utility/node.mojom.NodeService",
+    "parent": "Code",
+    "started_sec_before_mark": 88
    }
   ],
   "top_memory_growth": [
@@ -192,9 +216,60 @@
     "priv_mb_delta": 171.8,
     "seconds": 110,
     "samples": 12,
-    "started_in_window": true
+    "started_in_window": true,
+    "role": "renderer",
+    "parent": "Code",
+    "started_sec_before_mark": 89
    }
   ],
+  "top_memory_by_name": [
+   {
+    "name": "Code",
+    "processes": 8,
+    "priv_mb_sum_last": 806.3,
+    "priv_mb_sum_first": 0,
+    "priv_mb_sum_delta": 806.3,
+    "priv_mb_largest": 220.1
+   },
+   {
+    "name": "svchost",
+    "processes": 80,
+    "priv_mb_sum_last": 419.6,
+    "priv_mb_sum_first": 434.1,
+    "priv_mb_sum_delta": -14.5,
+    "priv_mb_largest": 62.6
+   },
+   {
+    "name": "powershell",
+    "processes": 2,
+    "priv_mb_sum_last": 291.2,
+    "priv_mb_sum_first": 267.5,
+    "priv_mb_sum_delta": 23.7,
+    "priv_mb_largest": 191
+   },
+   {
+    "name": "msedgewebview2",
+    "processes": 6,
+    "priv_mb_sum_last": 129.7,
+    "priv_mb_sum_first": 130.4,
+    "priv_mb_sum_delta": -0.7,
+    "priv_mb_largest": 56.8
+   },
+   {
+    "name": "msedge",
+    "processes": 5,
+    "priv_mb_sum_last": 67.5,
+    "priv_mb_sum_first": 69,
+    "priv_mb_sum_delta": -1.5,
+    "priv_mb_largest": 36
+   }
+  ],
+  "process_detail": {
+   "processes": 12,
+   "from_start_events": 7,
+   "from_live_lookup": 0,
+   "live_lookup": "not_asked"
+  },
   "disks": [
    {
     "name": "0 C:",

@@ -8,7 +8,9 @@
  },
  "host": {
   "os": "Windows 10.0.26300.0",
-  "sensor_support": false
+  "sensor_support": false,
+  "logical_cpus": 4,
+  "logical_cpus_from": "scenario.json"
  },
  "symptom": {
   "type": "app_crash",
@@ -69,6 +71,7 @@
     "cpu_avg_active": 3.3,
     "cpu_max": 8.6,
     "cpu_last": 0.4,
+    "cpu_prev": 8.6,
     "measurements": 5,
     "priv_mb_last": 310.2
    },
@@ -79,6 +82,7 @@
     "cpu_avg_active": 0.8,
     "cpu_max": 3.2,
     "cpu_last": 0.1,
+    "cpu_prev": 0.4,
     "measurements": 5,
     "priv_mb_last": 0
    },
@@ -89,6 +93,7 @@
     "cpu_avg_active": 3.3,
     "cpu_max": 3.3,
     "cpu_last": null,
+    "cpu_prev": null,
     "measurements": 1,
     "priv_mb_last": 28.3
    },
@@ -99,8 +104,11 @@
     "cpu_avg_active": 1.2,
     "cpu_max": 2.3,
     "cpu_last": null,
+    "cpu_prev": null,
     "measurements": 2,
-    "priv_mb_last": 114.8
+    "priv_mb_last": 114.8,
+    "parent": "powershell",
+    "started_sec_before_mark": 49
    }
   ],
   "top_io": [
@@ -161,7 +169,9 @@
     "priv_mb_delta": 111.8,
     "seconds": 70,
     "samples": 8,
-    "started_in_window": true
+    "started_in_window": true,
+    "parent": "powershell",
+    "started_sec_before_mark": 49
    },
    {
     "pid": 1344,
@@ -193,9 +203,59 @@
     "priv_mb_delta": 111.8,
     "seconds": 70,
     "samples": 8,
-    "started_in_window": true
+    "started_in_window": true,
+    "parent": "powershell",
+    "started_sec_before_mark": 49
    }
   ],
+  "top_memory_by_name": [
+   {
+    "name": "svchost",
+    "processes": 83,
+    "priv_mb_sum_last": 423.5,
+    "priv_mb_sum_first": 431.5,
+    "priv_mb_sum_delta": -8,
+    "priv_mb_largest": 62.2
+   },
+   {
+    "name": "powershell",
+    "processes": 2,
+    "priv_mb_sum_last": 341.8,
+    "priv_mb_sum_first": 320.8,
+    "priv_mb_sum_delta": 21,
+    "priv_mb_largest": 241.3
+   },
+   {
+    "name": "msedgewebview2",
+    "processes": 6,
+    "priv_mb_sum_last": 146.9,
+    "priv_mb_sum_first": 148,
+    "priv_mb_sum_delta": -1.1,
+    "priv_mb_largest": 52.9
+   },
+   {
+    "name": "msedge",
+    "processes": 5,
+    "priv_mb_sum_last": 86.2,
+    "priv_mb_sum_first": 89.7,
+    "priv_mb_sum_delta": -3.5,
+    "priv_mb_largest": 35.7
+   },
+   {
+    "name": "WmiPrvSE",
+    "processes": 3,
+    "priv_mb_sum_last": 11.5,
+    "priv_mb_sum_first": 13.7,
+    "priv_mb_sum_delta": -2.2,
+    "priv_mb_largest": 6.2
+   }
+  ],
+  "process_detail": {
+   "processes": 9,
+   "from_start_events": 1,
+   "from_live_lookup": 0,
+   "live_lookup": "not_asked"
+  },
   "disks": [
    {
     "name": "0 C:",

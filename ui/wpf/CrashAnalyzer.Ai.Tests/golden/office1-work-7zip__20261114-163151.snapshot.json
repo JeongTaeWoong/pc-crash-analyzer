@@ -7,7 +7,9 @@
  },
  "host": {
   "os": "Windows 10.0.26300.0",
-  "sensor_support": false
+  "sensor_support": false,
+  "logical_cpus": 2,
+  "logical_cpus_from": "scenario.json"
  },
  "symptom": {
   "type": "slow",
@@ -58,8 +60,11 @@
     "cpu_avg_active": 24.5,
     "cpu_max": 44.7,
     "cpu_last": 20.2,
+    "cpu_prev": 26.3,
     "measurements": 5,
-    "priv_mb_last": 2747
+    "priv_mb_last": 2747,
+    "parent": "powershell",
+    "started_sec_before_mark": 101
    },
    {
     "pid": 2344,
@@ -68,6 +73,7 @@
     "cpu_avg_active": 15.8,
     "cpu_max": 28.8,
     "cpu_last": 25.9,
+    "cpu_prev": 24,
     "measurements": 6,
     "priv_mb_last": 2.4
    },
@@ -78,6 +84,7 @@
     "cpu_avg_active": 5.3,
     "cpu_max": 9.2,
     "cpu_last": 9.1,
+    "cpu_prev": 8.7,
     "measurements": 8,
     "priv_mb_last": 0
    },
@@ -88,6 +95,7 @@
     "cpu_avg_active": 5.2,
     "cpu_max": 11.6,
     "cpu_last": 7.5,
+    "cpu_prev": 3.7,
     "measurements": 8,
     "priv_mb_last": 294
    },
@@ -98,6 +106,7 @@
     "cpu_avg_active": 8.9,
     "cpu_max": 8.9,
     "cpu_last": null,
+    "cpu_prev": null,
     "measurements": 1,
     "priv_mb_last": 3.8
    }
@@ -140,7 +149,9 @@
     "priv_mb_delta": 2745.9,
     "seconds": 130,
     "samples": 14,
-    "started_in_window": true
+    "started_in_window": true,
+    "parent": "powershell",
+    "started_sec_before_mark": 101
    },
    {
     "pid": 3592,
@@ -170,7 +181,10 @@
     "priv_mb_delta": -2.9,
     "seconds": 17,
     "samples": 3,
-    "started_in_window": true
+    "started_in_window": true,
+    "role": "renderer",
+    "parent": "msedgewebview2",
+    "started_sec_before_mark": -3
    },
    {
     "pid": 4284,
@@ -192,9 +206,59 @@
     "priv_mb_delta": 2745.9,
     "seconds": 130,
     "samples": 14,
-    "started_in_window": true
+    "started_in_window": true,
+    "parent": "powershell",
+    "started_sec_before_mark": 101
    }
   ],
+  "top_memory_by_name": [
+   {
+    "name": "svchost",
+    "processes": 84,
+    "priv_mb_sum_last": 438.6,
+    "priv_mb_sum_first": 446.8,
+    "priv_mb_sum_delta": -8.2,
+    "priv_mb_largest": 66.3
+   },
+   {
+    "name": "msedgewebview2",
+    "processes": 12,
+    "priv_mb_sum_last": 318.3,
+    "priv_mb_sum_first": 129.8,
+    "priv_mb_sum_delta": 188.5,
+    "priv_mb_largest": 107.5
+   },
+   {
+    "name": "powershell",
+    "processes": 2,
+    "priv_mb_sum_last": 188.6,
+    "priv_mb_sum_first": 205.2,
+    "priv_mb_sum_delta": -16.6,
+    "priv_mb_largest": 97.6
+   },
+   {
+    "name": "chrome",
+    "processes": 8,
+    "priv_mb_sum_last": 147.3,
+    "priv_mb_sum_first": 0,
+    "priv_mb_sum_delta": 147.3,
+    "priv_mb_largest": 48.9
+   },
+   {
+    "name": "msedge",
+    "processes": 5,
+    "priv_mb_sum_last": 68.5,
+    "priv_mb_sum_first": 71.8,
+    "priv_mb_sum_delta": -3.3,
+    "priv_mb_largest": 36.9
+   }
+  ],
+  "process_detail": {
+   "processes": 11,
+   "from_start_events": 2,
+   "from_live_lookup": 0,
+   "live_lookup": "not_asked"
+  },
   "disks": [
    {
     "name": "0 C:",

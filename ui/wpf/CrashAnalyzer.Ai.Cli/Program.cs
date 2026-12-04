@@ -41,7 +41,11 @@ if (args[0] == "key")
 
 if (args.Length < 2 || !File.Exists(args[1])) { Console.Error.WriteLine("스냅샷 파일을 찾을 수 없습니다."); return 2; }
 using var doc = JsonDocument.Parse(File.ReadAllText(args[1]));
-var bundle = EvidenceBundle.Build(doc.RootElement);
+// 2026-12-04: 제품은 엔진의 진단을 같이 보낸다(방법 A4). --engine-json <crash_engine diagnose --json 의 출력> 을 주면 화면과 같은 글이 된다.
+string engineJson = Arg("--engine-json", "");
+using var diag = engineJson.Length > 0 && File.Exists(engineJson) ? JsonDocument.Parse(File.ReadAllText(engineJson)) : null;
+if (AiPrompt.Input == "A4" && diag is null) Console.Error.WriteLine("참고: --engine-json 이 없어 엔진의 진단 없이 묶습니다(화면은 엔진의 진단을 같이 보냅니다).");
+var bundle = EvidenceBundle.ForProduct(doc.RootElement, diag?.RootElement);
 string user = EvidenceBundle.UserMessage(bundle.Text);
 string model = Arg("--model", "claude-haiku-5-5");
 
