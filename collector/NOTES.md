@@ -2125,3 +2125,109 @@ Riot 클라이언트 · WebView2(`EBWebView`) · Copilot · nwjs · 게임 하�
 - 동의문 2판(`ParticipantState.CurrentConsentVersion` 1 → 2): "기록하는 것"에 네 줄 — 응답 없는 창이 기다린 프로그램 · 맨 앞 프로그램의 이름(창 제목은 아님) · 프로그램의 종류 표시와 종료 코드 · 크래시 보고서 폴더의 새 파일(수 · 크기 · 시각, 열지 않음). 0.9.1 에서 업데이트한 PC 도 다시 동의를 받는다.
 - 사용자의 표시 곁에 생긴 자동 기록은 알림 풍선을 띄우지 않는다(보내기는 한다 — 10번).
 - fltmc 제목 줄 수정(12/3)은 수집기 쪽에 이미 있어 다시 빌드하면 들어간다.
+
+## 12/5 오후 — 실행기 수준 2 · 3 의 Windows 동작 스파이크(실험실 게스트) · 하드웨어 신호 스파이크(이 PC, 비관리자) (수집기 코드 변경 없음)
+
+정태웅 12/5: "조치, 되돌리기, 원인추적+조치 창, 하드웨어 4가지는 추가 개발. 1. 조치는 3단계까지 가능하게, Lv4는 안내만 2. 되돌리기 테스트 및 검증 …
+3. 사용자 설정에 맞게 잘 뜨는지 … 4. 하드웨어 정보를 불러올 방법 및 추적할 방법 연구". 1~3 은 실행기 · 화면(`executor/README.md` "수준 2 · 3"), 4 는 `docs/hardware-signals-research.md`.
+수집기는 고치지 않았다 — 조치는 실행기만 한다(원칙 3). 아래는 실행기를 만들기 전에 확인한 **Windows 의 동작**(`docs/evaluation-design-v3.md` 6.1절의 "미확인" 항목)과, 하드웨어 신호의 가용성이다.
+
+### 실행기용 Windows 동작 (실험실 게스트 `try1`, 한글 Windows 11 26300, 관리자 — `lab/vm/driver-test/`)
+
+| 항목 | 상태 | 근거 (실측) |
+|---|---|---|
+| 자체 서명 INF 전용 드라이버 꾸러미 설치(시험 서명 모드 없이) | 검증됨 (게스트) | 실험실 시험 인증서를 LocalMachine Root · TrustedPublisher 에 넣으면 `UpdateDriverForPlugAndPlayDevices` 가 묻지 않고 설치(oem2.inf). 인증서가 없으면 바탕 화면에 "설치할까요?" 창이 떠 작업이 멈춘다 — 그래서 시험 스크립트는 인증서를 먼저 확인한다 |
+| 막 부팅한 게스트에서 `Import-Certificate` | 미지원(한 번) → `certutil -addstore` 로 대신 | 관리자인데도 접근 거부 한 번. `certutil -f -addstore` + 확인 재시도로 바꿈 |
+| ROOT 열거 장치를 WMI `Win32_PnPSignedDriver` 로 찾기 | 미지원 | 장치는 정상(Status OK, 문제 코드 0)인데 그 클래스에 나오지 않는다. **실행기는 SetupAPI(SPDRP_*) + 드라이버 키 레지스트리 + `CM_Get_DevNode_Status` 로 읽는다** |
+| `pnputil /export-driver oemN.inf <폴더>` | 검증됨 | 원래 이름(pcatest.inf · .cat)으로 폴더에 바로 내보낸다. 종료 코드 0 |
+| `DiRollbackDriver(ROLLBACK_FLAG_NO_UI)` (장치 관리자의 '드라이버 롤백') | 검증됨 | 2.0 → 1.0, 재부팅 필요 없음, 문제 코드 0. **Windows 가 기억하는 이전 판은 하나**다 — 같은 2.0 을 다시 붙인 뒤에는 되돌릴 것이 없어 바뀌지 않는다(실행기는 바뀌지 않았음을 보고 그렇게 말한다) |
+| `UpdateDriverForPlugAndPlayDevices(INSTALLFLAG_FORCE)` 로 낮은 판 붙이기 | 검증됨 | 내보낸 1.0 사본을 2.0 위에 붙이면 1.0(oem2.inf 다시 씀) |
+| Kernel-PnP/Configuration 400 | 검증됨 (게스트 · 이 PC) | 드라이버를 바꿀 때마다 한 줄(장치 · INF). 속성 순서는 하드웨어 스파이크 쪽에서 확인 — 아래 |
+| 시스템 복원 지점 WMI `SystemRestore.CreateRestorePoint` | 검증됨 (게스트) | 시스템 보호가 꺼져 있으면 실패. 켠 뒤 호출 → **반환 0 인데 그 순간에는 없고 잠시 뒤에 생긴다**. 곧바로 두 번째 호출은 **반환 0 인데 만들지 않는다**(24시간 빈도 제한). 실행기는 새 번호가 생길 때까지 최대 45초 기다리고, 안 생기면 24시간 안의 기존 지점을 쓴다고 적는다 |
+| MSI 제거 · 재설치(`msiexec /x {코드} /qn` · `/i <사본> /qn`) | 검증됨 (게스트, Node.js 22.6.0 공식 MSI) | 원래 설치 폴더의 .msi 를 사본으로 떠 두면 그것으로 다시 설치된다. Windows Installer 가 보관한 사본(LocalPackage)으로의 재설치는 재지 않았다 — **미확인**(포함된 cab 이 빠진 사본일 수 있다) |
+
+### 하드웨어 신호 스파이크 (2026-12-05, 이 PC, 비관리자, 읽기 전용 — `docs/hardware-signals-research.md`, C# 스파이크 `collector/spikes/HW-Probe/`)
+
+| 신호 | 상태 | 근거 (실측) |
+|---|---|---|
+| CPU 성능 카운터 Processor Information(_Total) % Processor Performance · % Processor Utility · % of Maximum Frequency · Processor Frequency | 검증됨 (해석은 미확인) | 유휴 93.19 · 2.85 · 76 · 4700 MHz. 스로틀 판정 기준은 부하 실측 전 |
+| Kernel-Processor-Power 55 (부팅 시 프로세서 정보) | 검증됨 | NominalFrequency 4700 · MaximumPerformancePercent 112 · MinimumThrottlePercent 12 |
+| Kernel-Processor-Power 37 (펌웨어 속도 제한) | 미확인 | 30일 0건 |
+| ACPI 열 영역 (Thermal Zone Information 카운터 · MSAcpi_ThermalZoneTemperature) | 미지원 (이 PC) | 인스턴스 0개 · WMI "지원하지 않음". 노트북은 미확인 |
+| CPU 온도 (PawnIO 기반 LHM) | 미확인 | 조사만 — 별도 드라이버 설치 필요. 설치는 사용자 결정 |
+| NVML 직접 호출 (스로틀 사유 비트 · 온도 · 전력 · 클럭 · PCIe 세대/폭) | 검증됨 | 초기화 14 ms, 읽기 0.25 ms. 유휴 사유 0x1(GpuIdle) |
+| nvidia-smi 같은 값 | 검증됨 | 1회 약 45 ms |
+| LiveKernelReports\WATCHDOG (TDR 라이브 덤프) | 권한 필요 | 폴더 접근 거부 |
+| Win32_PhysicalMemory Speed / ConfiguredClockSpeed | 검증됨 | 4800 / 6000 (DDR5) — EXPO/XMP 해석은 추정 |
+| WHEA-Logger 47 (정정된 메모리 오류) | 미확인 | 지금 구독 필터(17~20) 밖. 90일 WHEA 0건 |
+| MSFT_PhysicalDisk HealthStatus | 검증됨 | 4개 Healthy, CIM 직접 18 ms (Get-PhysicalDisk 는 1.7초) |
+| Get-StorageReliabilityCounter · MSStorageDriver_FailurePredictStatus (SMART) | 권한 필요 | 비관리자 접근 거부 |
+| 이벤트 disk 7 / 51 / 153 / 129 · Ntfs · stornvme · volmgr | 검증됨 (읽기), 수집기 미구독 | 90일 disk 7 ×26 (11/16 한 번에 몰림) · 51 ×2 |
+| Kernel-Power 41 칸 · EventLog 6008 · 전원 계획 | 검증됨 | 41 1건(BugcheckCode 0 · PowerButtonTimestamp 0) · 균형 조정 |
+| Win32_Battery | 미지원 (이 PC) | 데스크톱 0개 |
+| PCIe 링크 DEVPKEY_PciDevice 속성 9~12 (CM_Get_DevNode_PropertyW) | 검증됨 | 6개 장치 1 ms. GPU Gen4 x16, NVMe Gen3 x4 |
+| CM_Register_Notification (장치 인터페이스 · 인스턴스) | 검증됨 (등록) · 미확인 (수신) | 비관리자 CR_SUCCESS, 5초 0건 — 꽂고 뽑는 확인 필요 |
+| Kernel-PnP/Configuration 400 (드라이버 inf · 버전 · 날짜 · 제공자) | 검증됨 | 약 1개월 보존 (11/04~), 비관리자 읽기 |
+| WmiMonitorConnectionParams · WmiMonitorID | 검증됨 | 모니터 2대, 출력 방식 값 5 · 10 (뜻은 미확인) |
+| DriverFrameworks-UserMode/Operational | 미지원 | 기본 꺼짐 — 켜려면 설정 변경(수집기는 안 함) |
+| 프레임 타임 ETW (DxgKrnl · DXGI Present) | 권한 필요 | 관리자 또는 Performance Log Users (StartTrace 문서). 이 사용자는 둘 다 아님 |
+| Win32_BIOS · Win32_BaseBoard · GPU VBIOS | 검증됨 | BIOS 1022 (2025-03-05) |
+| CPU 마이크로코드 Update Revision | 미확인 | 빈 값 |
+
+- 가장 큰 발견(조사 문서 0절): **엔진은 하드웨어 칸(스로틀 · GPU 전력 제한 사유 · CPU 온도 · 디스크 오류 · WHEA 47 · 장치 끊김 · 저장장치 건강 · 드라이버 변경 기록)을 이미 읽을 줄 아는데 수집기가 채우지 않는다.**
+  12/11 전에 넣을 만한 것(조사 문서의 권장): ① 이벤트 구독 넓히기(WHEA 전체 · disk 7/51/153/129 · Ntfs · stornvme · volmgr) ② NVML 사유 비트로 `throttling` · `gpu_power_limit_reason` ③ 표시 순간의 하드웨어 사실 한 묶음(PnP 400 의 드라이버 변경을 `change_history` 의 `driver_update` 로 — 실행기의 드라이버 되돌리기와 이어진다).
+  **어느 것도 넣지 않았다** — 수집기 칸이 늘면 AI 입력 b4 의 `HELD_BACK` 목록(`eval/cases.py` · `EvidenceBundle.cs`)도 같이 고쳐야 하고, 정태웅의 결정이 필요하다(`docs/handoff.md` 7절).
+
+## 12/5 저녁 — 하드웨어 신호 넣기 (수집기 코드 변경 — 전부 읽기 전용, 판단 없음, 콘솔판만)
+
+정태웅 12/5 저녁 "ㅊ. 넣기"(handoff 7절 ㉩). `docs/hardware-signals-research.md` 6절의 "12/11 전에 넣을 만한 것" 셋을 넣었다. 옵션 하나 `CollectorHostOptions.HardwareSignals` —
+콘솔판(제품 묶음 · 실험실 페이로드)은 켜고(`--no-hardware-signals` 로 끈다), **참여자판은 기본 끔**이라 구독 · 표본 · 덤프 모양이 그대로다. 설치하는 것 · 관리자 권한 · 설정 변경은 없다.
+
+1. **이벤트 구독 넓히기**(`Core/HardwareEvents.cs`, `EventLogSource`): WHEA-Logger 전부 + 저장장치 공급자(disk · Ntfs · Microsoft-Windows-Ntfs · stornvme · storahci · volmgr — 이 PC 에 등록된 이름을 확인)의
+   **오류 · 경고 수준만**. 17~20 밖의 WHEA 와 저장장치 오류는 **버퍼만**(자동 표시하지 않음 — `TriggerClassifier`). 부팅 직후 기록 재생에도 같은 조건.
+   WHEA 행에는 부품 칸 `component`(엔진 `wheaComponent` 가 먼저 본다): 17 = pcie, 18 · 19 · 20 = cpu, 46 · 47 = memory — **이 PC 에 등록된 WHEA-Logger 의 이벤트 정의**(메시지 틀 "구성 요소: 메모리" ·
+   "프로세서 코어" · PCIe 칸들)로 정했다. 저장장치 행의 subject 는 첫 칸이 장치 경로(`\Device\Harddisk2\DR2`)일 때 그것. 엔진 스냅샷에는 (공급자, id) 묶음마다 **가장 최근 20행만**
+   넘기고 버린 수는 `events_capped` 에 적는다(이번에 더한 하드웨어 계열만 — 앱 크래시 등 예전 행은 그대로).
+2. **NVML 클럭 사유 비트**(`Sources/NvmlReader.cs`, `SensorSource`): 2초 센서 표본마다 주 GPU 가 NVIDIA 면 `nvmlDeviceGetCurrentClocksEventReasons`(옛 드라이버는 …ThrottleReasons) 하나를 더 부른다.
+   엔진 스냅샷 `sensors.samples[]` 에 `throttling` = 0x8 | 0x20 | 0x40 중 하나라도, `gpu_power_limit_reason` = thermal(0x20 | 0x40) | power(0x4 | 0x80) | none. 전력 한도(0x4)는 고부하의 정상이라 throttling 이 아니다.
+   못 읽으면(AMD · Intel · nvml.dll 없음) 표본에 까닭만 적고 엔진 칸은 뺀다. LHM 의 GPU 읽기는 그대로 — 부담은 호출 하나(스파이크 0.25 ms).
+3. **표시 순간의 하드웨어 사실**(`Marking/HardwareFacts.cs`, `StateSnapshotter`): ① PnP 설정 기록 400 의 최근 30일 → 장치마다 **지금 드라이버가 처음 붙은 때**와 그 앞의 판(같은 드라이버를 다시 설정한 기록은 변경이 아니다),
+   Windows 기본 포함 드라이버 · 드라이버 없는 기록 제외, 가장 최근 20행 → 엔진의 `change_history` 에 `kind: "driver_update"`(칸은 예전 행과 같다: time · kind · subject · version, version = "이전 → 지금").
+   **subject = 장치 이름**(구성 관리자의 FriendlyName, 없으면 DeviceDesc) — 실행기 `ce-exec` 가 `driver_rollback:{subject}` 로 장치를 찾는 이름(SetupAPI SPDRP_FRIENDLYNAME ?? SPDRP_DEVICEDESC)과 같다.
+   인스턴스 id(USB 일련번호가 들어갈 수 있다)는 엔진 스냅샷에 넣지 않고 원본 `snapshot.json` 의 `hardware` 에만. ② 디스크 건강(MSFT_PhysicalDisk) → 엔진의 `storage.disks[]`(name · health good/warning/bad — 모르면 칸을 뺀다 · media · bus, 시리얼 없음).
+   ③ PCIe 링크 현재/최대 속도 · 폭(그래픽 · 저장장치 제어기 · 네트워크)과 ④ 메모리 정격/설정 속도 → 엔진이 아직 읽지 않는 칸이라 엔진 스냅샷의 새 칸 `hardware` 에만.
+
+| 신호 | 상태 | 근거 (실측, 이 PC — 관리자 아님) |
+|---|---|---|
+| WHEA 전부 구독(17~20 밖은 버퍼만) | 검증됨(구독 · 분류) · 실제 사건 미확인 | 90일 WHEA 0건. 부품은 공급자 정의(`Get-WinEvent -ListProvider Microsoft-Windows-WHEA-Logger`)로 확인 — 실제 기록으로 본 것은 아니다 |
+| 저장장치 오류 · 경고 구독(버퍼만) | 검증됨 | `BlackBox --verify-eventlog 90`: System/7/disk 26건 · System/51/disk 2건이 자동 표시 아님으로 잡힘. Ntfs 98(정보 141건)은 들어오지 않음 |
+| 이벤트 행 상한(묶음마다 20) | 검증됨(시험) | 26건 → 20건 + `events_capped {"disk/7": 6}`, 앱 크래시 25건은 그대로 |
+| NVML 사유 → throttling · gpu_power_limit_reason | 검증됨(유휴) · 부하 아래 미확인 | 수집기 75초 실행: 표본 34개 모두 `throttling: false`, `none`(유휴 사유 0x1). 온도 · 전력 사유가 실제로 켜진 것은 못 봄 |
+| PnP 400 → change_history driver_update | 검증됨 | 20행(상한), 28 ms. 예: "Generic Monitor (LG HDR WQHD) 10.0.26100.9278 → 1.1.2024.1203"(11/25). 장치 이름: 이 PC 의 장치 240개 모두 실행기의 이름과 같음(스크래치패드 `NameCheck.cs`) |
+| 엔진이 driver_update 행을 드라이버 되돌리기 단계로 잇는가 | 검증됨(사본) | 실제 덤프에서 한 행(Wacom Tablet)의 시각만 표시 30분 전으로 옮긴 사본 → 엔진 점검 5단계 `rollback_peripheral_driver@other_driver:wacom_tablet` · 조치 `driver_rollback:Wacom Tablet`. 이 PC 에 3일 안의 실제 변경은 없다 |
+| 디스크 건강 → storage.disks | 검증됨 | 4개 모두 good(NVMe 3 · SATA 1). 첫 조회 566 ms(저장장치 WMI 네임스페이스를 처음 열 때) |
+| PCIe 링크 현재/최대 → hardware.pcie | 검증됨 | 7개, 10 ms. RTX 4070 Ti SUPER 4/16 · 4/16, NVMe 3/4 |
+| 메모리 정격/설정 → hardware.memory | 검증됨 | 2개, 4 ms. 4800 / 6000 |
+| 표시 순간 부담 | 검증됨 | 하드웨어 사실 전체 610 ms(대부분 디스크 건강의 첫 WMI). 덤프를 기다리는 30초 안이다 |
+| SMART 상세 · 신뢰성 카운터 · TDR 라이브 덤프 · 프레임 타임 | 권한 필요 — 넣지 않음 | 조사 문서 그대로 |
+| 장치 도착/제거 실시간 알림 · CPU 성능 비율 · 노트북 배터리 · ACPI 열 영역 | 미확인 — 넣지 않음 | 조사 문서 "그 뒤" |
+
+- **엔진은 고치지 않았다** — 넣은 칸은 모두 엔진이 이미 읽는 모양(`events[].component` · `sensors.samples[].throttling` · `gpu_power_limit_reason` · `storage.disks[]` · `change_history[].kind = driver_update`)이거나 엔진이 모르는 새 칸(`hardware` · `events_capped` — 무시된다)이다.
+- **AI 입력(HELD_BACK)**: 새 칸은 이벤트 행의 `component` 하나 — `eval/cases.py` 의 `HELD_BACK`(b3) · `HELD_BACK_B4` 와 `ui/wpf/CrashAnalyzer.Ai/EvidenceBundle.cs` 의 `HeldBackEvent` · `HeldBackEventB4` 에 같이 더했다(b3 · b4 모두 뺀다 — 재지 않았다).
+  **새 '행'은 막지 않았다**: WHEA · 저장장치 이벤트 행, `change_history` 의 driver_update 행. 판단: ① 칸이 예전 행과 같다(time · id · provider · subject / time · kind · subject · version) ② 예전 기록(개발용 · 시험용)에는 없는 행이라
+  잰 기록의 묶음 글은 한 글자도 바뀌지 않는다 ③ "드라이버를 바꾼 직후 꺼졌다"는 사실은 사용자가 스스로 알기 어려운 근거라 AI 에도 보여야 한다 ④ 행이 쏟아지지 않게 이벤트는 묶음마다 20, 드라이버 변경은 20 으로 막았다.
+  새 최상위 칸(`storage` · `hardware` · `events_capped`)과 `sensors` 는 묶음이 원래 옮겨 적지 않는다(두 묶음 코드 모두). `eval/cases.py` 로 b3 · b4 를 만들어 확인 — component 없음, 나머지 새 최상위 칸 없음, driver_update · 디스크 행은 있음.
+  원본 `snapshot.json` · `events.json` 에는 새 내용이 그대로 있다 — AI 가 원본을 골라 읽는 도구(P3)는 그것을 읽을 수 있다(원본은 원래 전부다).
+- **참여자판**: 옵션이 꺼져 있어 구독 · 센서 표본 · 표시 순간 스냅샷의 모양이 예전과 같다(표본에 null 칸도 붙이지 않는다). 다만 WHEA 17~20 행의 `component` 는 같은 해석 코드라 참여자판을 다시 빌드하면 그 행에 붙는다(엔진만 쓰는 칸).
+- 시험: 수집기 시험 264 → **299**(`HardwareSignalsTests` 35개). 이 PC 에서 수집기를 75초 돌려 손으로 한 번 표시 — 덤프 `스크래치패드\hwrun\`(저장소 밖).
+- **확인하지 못한 것**: 실제 WHEA 사건 · 부하 아래의 NVML 온도/전력 사유 · 관리자로 돌 때 · NVIDIA 가 아닌 GPU 에서의 unavailable 경로(코드만) · 저장장치 오류의 실시간 수신(과거 로그로만) ·
+  실험실 게스트에서 "드라이버를 바꿈 → 수집기 기록 → 엔진 → 실행기"를 사본 없이 한 바퀴(가상 머신은 같은 시각 실행기 · 화면 시험에 쓰였다 — 시험 장치의 PnP 400 은 12/5 게스트 스파이크에서 이미 남는 것을 봤다).
+
+## 12/6 — 꺼진 프로그램의 파일 판 (수집기 코드 변경 1건 — 읽기 전용, 판단 없음)
+
+- 사후 연구(`eval/web_fix.py`, `docs/evaluation-design-v3.md` 변경 기록 12/6)에서 "알려진 버그의 고친 판"을 웹으로 찾게 했더니, 개발용 실제 버그 7건 중 3건(Node.js · Blender · Notepad++)은 AI 입력에 **설치된 판이 없었다.**
+  원본에도 없다: 수집기는 프로세스 시작 · 모듈 적재에서 이름 · 명령줄 · 경로만 적는다(예: `C:\Tools\Node23\node.exe`). Windows 크래시 기록(Application Error 1000)이 있으면 그 이벤트에 앱 판이 있지만, 기록 없이 끝난 종료에는 없다.
+- **스파이크(5초, 이 PC)**: 실험실 꾸러미의 실행 파일에서 `FileVersionInfo` 를 읽었다 — Node.js 23.3.0 · Notepad++ 8.6.7 · Python 3.13.5 · Git 2.47.0.windows.1 · AutoHotkey 2.0.29 · Godot Engine 4.3.stable.official 은 정확한 판, **Blender 5.1.0 의 blender.exe 는 "5.1" 뿐**(5.1.0 과 5.1.1 을 가르지 못한다 — 파일에 그만큼만 적혀 있다).
+- **넣음(정태웅 "나. 다시 재기")**: `ProcessExits.Summarize` 가 행마다 `product`(제품 이름) · `version`(제품 판, 없으면 파일 판)을 덧붙인다. 실행 파일 경로는 같은 pid 의 첫 `.exe` 모듈 적재(imageLoad) 기록에서 찾고, 그 파일 이름이 프로세스 이름과 같을 때만 쓴다. 덤프할 때(표시 뒤) 파일을 읽기만 한다 — 경로는 적지 않는다. 적재 기록이 없으면(관리자 수집이 아님) 아무것도 덧붙이지 않는다.
+- 4분류: **검증됨(단위 시험 + 스파이크)** — 덤프에 실제로 실린 것은 아직 보지 않았다(실험실 게스트에서 다음 기록 때 확인). 시험 299 → **303**(`ProcessExitsTests` 4개 — 가짜 읽기 3 · 이 PC 의 notepad.exe 실제 읽기 1).
+- AI 진단 입력(b3 · b4)에는 넣지 않는다(`eval/cases.py` `HELD_BACK["exits"]` · `EvidenceBundle.HeldBackExit` — 두 곳이 같다). 쓰는 곳은 알려진 해결책 찾기(`eval/web_fix.py` W2) — 개발용 7건에서 판 + 사용자의 한 줄을 넣자 고친 판 0/7 → 4/7.

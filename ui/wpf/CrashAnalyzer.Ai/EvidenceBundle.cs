@@ -37,7 +37,14 @@ public static class EvidenceBundle
     //   events[].waiting_on · stale_report, merged_triggers[].waiting_on (2026-12-04 밤): 응답 없음 보고서가 적은 '기다리던 상대',
     //   예전 덤프 파일을 다시 보고한 기록이라는 표시. foreground(표시한 순간 맨 앞에 있던 프로그램)는 최상위 필드라 옮겨 적지 않는다.
     //   events[].wer_event_type (2026-12-04 06:45): Windows 오류 보고의 유형 이름. 병합된 트리거 행에는 전부터 있었고 이벤트 행에는 새로 생겼다.
-    private static readonly string[] HeldBackEvent = { "waiting_on", "stale_report", "wer_event_type" };
+    //   events[].component (2026-12-05 저녁, 수집기 HardwareSignals): WHEA 오류가 말하는 부품(memory · cpu · pcie). b3 · b4 모두 뺀다 — 재지 않았다.
+    //   같은 날 더한 '행'(WHEA · 저장장치 오류 이벤트, change_history 의 driver_update)은 예전 칸 그대로라 빼지 않는다. 새 최상위 칸(storage · hardware ·
+    //   events_capped)과 sensors 는 이 묶음이 옮겨 적지 않는다 — collector/NOTES.md "12/5 저녁 — 하드웨어 신호 넣기".
+    private static readonly string[] HeldBackEvent = { "waiting_on", "stale_report", "wer_event_type", "component" };
+    private static readonly string[] HeldBackEventB4 = { "component" };
+    //   process_exits.rows[].product · version (2026-12-06, 수집기 ProcessExits): 끝난 프로그램 파일의 제품 이름 · 판. 알려진 해결책 찾기(eval/web_fix.py)에 쓴다 —
+    //   진단 묶음(b3 · b4)에는 재기 전까지 넣지 않는다.
+    private static readonly string[] HeldBackExit = { "product", "version" };
     private static readonly string[] HeldBackMerged = { "waiting_on" };
     // b4 가 빼는 것은 근거가 아닌 것뿐이다: 다시 만든 스냅샷에 남는 메모(logical_cpus_from), 서명자 이름(위 HeldBackModule), 스레드 번호
     private static readonly string[] HeldBackHostB4 = { "logical_cpus_from" };
@@ -46,6 +53,19 @@ public static class EvidenceBundle
     public sealed record Result(string Text, IReadOnlySet<string> Ids);
 
     public static string UserMessage(string bundleText) => "이 PC에서 수집해 정리한 자료입니다. 원인을 찾아 주세요.\n\n" + bundleText;
+
+    /// <summary>
+    /// 사용자가 증상 창 · AI 창에 직접 적은 한 줄 — "무엇을 하던 중이었나요" (2026-12-06, 정태웅: "나. 다시 재기").
+    /// 기록에는 프로그램이 무엇을 하다 꺼졌는지가 없어서, 같은 예외 코드의 많은 버그 가운데 하나를 고를 근거가 없었다(eval/web_fix.py).
+    /// 적은 것이 없으면 빈 글 — 보내는 글이 예전과 같다. 적었으면 묶음 뒤에 한 절로 붙인다(번호 없음 — 수집한 증거가 아니다).
+    /// </summary>
+    public static string UserNoteSection(string? note)
+    {
+        string n = (note ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
+        if (n.Length == 0) return "";
+        if (n.Length > 300) n = n[..300];
+        return "\n\n## 사용자가 직접 적은 말\n무엇을 하던 중이었는지: " + n;
+    }
 
     /// <summary>제품이 보내는 묶음: 내보낸 versions.json 의 판, 엔진의 진단은 없이(방법 A3). 엔진 진단을 같이 보내려면 <see cref="ForProduct"/>.</summary>
     public static Result Build(JsonElement s) => Build(s, AiPrompt.BundleVersion);
@@ -119,7 +139,7 @@ public static class EvidenceBundle
                 lines.Add("읽는 법: wer_event_type = Windows 오류 보고(1001)의 유형 이름이다. APPCRASH = 프로그램이 오류로 꺼짐, AppHangB1 = 프로그램이 응답 없음, AppHangXProcB1 = 프로그램이 다른 프로세스를 기다리다 응답 없음(Windows 가 그 창의 스레드가 다른 프로세스를 기다리고 있었다고 판정한 보고 — 상대는 waiting_on). 기다리게 한 쪽은 CPU·디스크·메모리를 쓰지 않고 가만히 있어도 상대를 세워 둔다. LiveKernelEvent = Windows 가 꺼지지 않은 채 남긴 커널 쪽(드라이버·하드웨어) 보고.");
             n = 0;
             foreach (var e in Arr(s, "events"))
-                Add($"ev{++n}", e.ValueKind == JsonValueKind.Object ? Compact(w => { w.WriteStartObject(); CopyProps(w, e, b4 ? null : HeldBackEvent); w.WriteEndObject(); }) : Raw(e));
+                Add($"ev{++n}", e.ValueKind == JsonValueKind.Object ? Compact(w => { w.WriteStartObject(); CopyProps(w, e, b4 ? HeldBackEventB4 : HeldBackEvent); w.WriteEndObject(); }) : Raw(e));
         }
 
         if (Get(s, "process_exits") is { } px && Truthy(px))
@@ -132,7 +152,10 @@ public static class EvidenceBundle
                       + "0 이 아닌 코드가 곧 오류는 아니다: 평소에도 0 이 아닌 코드로 끝나는 프로그램이 있다.");
             Add("exits", Compact(w => WriteNonLists(w, px)));
             n = 0;
-            foreach (var row in Arr(px, "rows")) Add($"exit{++n}", Raw(row));
+            foreach (var row in Arr(px, "rows"))
+                Add($"exit{++n}", row.ValueKind == JsonValueKind.Object && HeldBackExit.Any(k => row.TryGetProperty(k, out _))
+                    ? Compact(w => { w.WriteStartObject(); CopyProps(w, row, HeldBackExit); w.WriteEndObject(); })
+                    : Raw(row));
         }
 
         // b4: 응답이 없던 창과 그 창의 스레드가 기다리던 것 (수집기 필드 hang_waits, 2026-12-04). 스레드 번호(tid)는 옮기지 않는다

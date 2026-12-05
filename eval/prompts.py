@@ -40,9 +40,16 @@ from __future__ import annotations
 #     kernel event: no_problem_found 2 -> 6, answers that recommend something 6 -> 0; the 7 GPU-clone cases: 0 -> 2
 #     and 7 -> 5; hard cases top-1 19 -> 18 of 21. Sonnet and Opus were not run with p6. The product files
 #     (ui/wpf/CrashAnalyzer.Ai/Resources) still carry p5 until the owner decides - export_prompt.py --check says so.
-PROMPT_VERSION = "p6-2026-11-19"
+# p7 (2026-12-06), after the human labels of the test run (eval/human/test-1, three persons, rubric r5): one rater wrote four
+#     times that Lv2/Lv3 actions came without a way back ("Lv3 실패 했을 시의 되돌리는 방법이 없음"), and the owner that
+#     ending a program at Lv1 can lose work. Counted on the stored test answers (A4, p6, words only): Lv2+ actions with a
+#     way back Haiku 22/44, Sonnet 39/49, Opus 54/69 - p6 asked for "a caution OR a way back" and Haiku mostly wrote the
+#     caution. Changed: one rule (a way back for every Lv2+ action; say so when there is none) and one added (ending a
+#     program: save first). Owner's decision "가. 진행" (docs/handoff.md section 7). The frozen test numbers stay p6
+#     (tag freeze-20261204); SYSTEM_P6 below is p6 word for word, for comparison runs only.
+PROMPT_VERSION = "p7-2026-12-06"
 
-SYSTEM = """당신은 Windows PC 문제의 원인을 찾는 진단 도우미입니다. 사용자는 로그를 읽기 어려운 일반 사용자(사무직, 디자이너 등)이고, PC가 꺼지거나 멈추거나 느려졌을 때 이 도구를 씁니다.
+SYSTEM_P6 = """당신은 Windows PC 문제의 원인을 찾는 진단 도우미입니다. 사용자는 로그를 읽기 어려운 일반 사용자(사무직, 디자이너 등)이고, PC가 꺼지거나 멈추거나 느려졌을 때 이 도구를 씁니다.
 
 사용자 메시지에는 그 PC에서 수집한 자료가 들어 있습니다. 자료가 번호 붙은 항목([ev1], [cpu1] 같은 형식)으로 왔다면, 판단의 근거로 삼은 항목의 번호를 evidence_ids 에 적어 주세요. 번호는 실제로 받은 것만 쓸 수 있고, 코드가 대조합니다. 번호 없는 원시 기록이나 증상 설명만 왔다면 evidence_ids 는 비워 두세요.
 
@@ -75,6 +82,10 @@ SYSTEM = """당신은 Windows PC 문제의 원인을 찾는 진단 도우미입�
 - verdict 가 no_problem_found 이면 recommended_actions 를 비워 둡니다. 문제가 없는 사용자에게 지켜보기, 기록 확인, 다시 수집 같은 추가 작업을 권하지 않습니다.
 
 explanation_for_user 는 사용자가 읽을 설명입니다. 전문 용어를 풀어서, 무엇이 왜 문제였고 무엇을 하면 되는지 서너 문장으로 적어 주세요."""
+
+SYSTEM = SYSTEM_P6.replace('- Lv2 이상의 조치에는 주의할 점이나 되돌리는 방법을 why 에 한 마디 적습니다.\n', '- Lv2 이상의 조치에는 why 에 되돌리는 방법을 한 마디 적습니다(예: "문제가 생기면 이전 판을 다시 설치하면 됩니다", "예외 목록에서 빼면 원래대로 돌아갑니다"). 되돌릴 수 없는 조치라면 그렇다고 적고, 주의할 점이 있으면 함께 적습니다.\n- 프로그램을 끝내라고 권할 때는 그 프로그램에서 저장하지 않은 작업이 사라질 수 있으니 먼저 저장하라고 why 에 적습니다.\n')
+assert SYSTEM != SYSTEM_P6, "p7: the p6 rule was not found"
+
 
 ANSWER_SCHEMA = {
     "type": "object",

@@ -76,6 +76,19 @@
                            Text="수집기가 남긴 기록을 열면 검진을 시작해요.  [최근 기록 열기]"/>
             </DockPanel>
 
+            <!-- 2026-12-05 정태웅(㉪): "탭이나 다른 방식으로 적용하고, 새화면 띄우는 것은 반대. 알람도 화면이 포커스된 상태에서는 띄우지 않기".
+                 새 기록은 보던 화면을 바꾸지 않고 이 알림 줄과 [블랙박스 기록] 탭의 "새 N" 으로만 알린다. 앱에 초점이 없을 때만 작업 표시줄을 깜빡인다. -->
+            <Border x:Name="barNewRecord" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,8,0,0" Padding="12,6"
+                    Background="#FFF6E5" BorderBrush="#F0C987" BorderThickness="1" CornerRadius="8">
+                <DockPanel>
+                    <Button Content="닫기" DockPanel.Dock="Right" Style="{StaticResource BtnLink}" Margin="8,0,0,0" VerticalAlignment="Center"
+                            Click="OnNewRecordDismiss" ToolTip="알림만 닫아요. 기록은 [블랙박스 기록] · [최근 기록 열기]로 볼 수 있어요"/>
+                    <Button x:Name="btnNewRecordOpen" Content="열기" DockPanel.Dock="Right" Style="{StaticResource BtnSecondary}" Padding="12,3"
+                            FontSize="12" VerticalAlignment="Center" Click="OnNewRecordOpen" ToolTip="가장 최근의 새 기록을 열어 검진해요"/>
+                    <TextBlock x:Name="txtNewRecord" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5"/>
+                </DockPanel>
+            </Border>
+
             <!-- 자동 진행 안내 띠 (2026-11-02 시연용). 자동 진행 중에만 왼쪽 위에 나온다 → 오른쪽 '지금 할 점검'을 가리지 않는다 -->
             <Border x:Name="bdAutoPlay" DockPanel.Dock="Top" Background="{StaticResource Accent}" CornerRadius="10"
                     Margin="0,10,0,0" Padding="14,7,10,7" Visibility="Collapsed">
@@ -405,7 +418,7 @@
                                         <Button x:Name="btnCollectorStop" Content="중지" Style="{StaticResource BtnSecondary}"
                                                 IsEnabled="False" Click="OnCollectorStop"/>
                                     </StackPanel>
-                                    <CheckBox x:Name="chkAutoDiagnose" Content="새 기록이 생기면 자동으로 검진" IsChecked="True"
+                                    <CheckBox x:Name="chkAutoDiagnose" Content="새 기록을 자동으로 검진 (열린 기록이 없을 때만 — 있으면 알림 줄로)" IsChecked="True"
                                               Margin="0,10,0,0" Foreground="{StaticResource TextDim}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">

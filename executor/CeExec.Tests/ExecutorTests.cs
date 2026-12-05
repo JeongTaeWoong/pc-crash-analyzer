@@ -28,6 +28,16 @@ public class ExecutorTests
         public IReadOnlyList<ProcInfo> FindByName(string name) => Procs.Where(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
         public ProcInfo? Find(int pid) => Procs.FirstOrDefault(p => p.Pid == pid);
         public bool Kill(int pid, out string? error) { error = null; Killed.Add(pid); Procs.RemoveAll(p => p.Pid == pid); return true; }
+        /// <summary>정상 종료 요청에 대상이 어떻게 하나 (pid 별, 없으면 NoWindow — 보이는 창 없음: 예전 시험은 그대로 강제 종료로 간다).</summary>
+        public readonly Dictionary<int, CloseResult> CloseAs = new();
+        public readonly List<int> CloseRequested = new();
+        public CloseResult RequestClose(int pid, int waitMs)
+        {
+            CloseRequested.Add(pid);
+            var cr = CloseAs.TryGetValue(pid, out var v) ? v : CloseResult.NoWindow;
+            if (cr == CloseResult.Closed) { Killed.Add(pid); Procs.RemoveAll(p => p.Pid == pid); }   // 끝났다(확인 시뮬레이션은 Killed 를 본다)
+            return cr;
+        }
         public int? Start(string path, string? arguments, out string? error) { error = null; Started.Add((path, arguments)); return 7000 + Started.Count; }
         public void Sleep(int ms) => _now = _now.AddMilliseconds(ms);
         public bool? WindowHung(int pid)
@@ -51,12 +61,75 @@ public class ExecutorTests
         return ops;
     }
 
-    private static (ExecResult R, List<string> Log, List<RestoreEntry>? Saved) Run(FakeOps ops, ActionRequest a, ExecContext ctx, int level, bool yes = false, bool restoreWritable = true, bool weak = false)
+    private static (ExecResult R, List<string> Log, List<RestoreEntry>? Saved) Run(FakeOps ops, ActionRequest a, ExecContext ctx, int level, bool yes = false, bool restoreWritable = true, bool weak = false, ExecOptions? options = null)
     {
         var log = new List<string>();
         List<RestoreEntry>? saved = null;
         var exec = new Executor(ops, (what, _) => log.Add(what), p => { if (restoreWritable) saved = p.ToList(); return restoreWritable; }) { VerifySeconds = 10 };
-        return (exec.Run(a, ctx, level, yes, weak), log, saved);
+        return (exec.Run(a, ctx, level, yes, weak, options), log, saved);
+    }
+
+    // ---- 2026-12-06: 프로그램 끝내기는 정상 종료 먼저 (정태웅: "경고 넣고, 정상종료 시도 동의") ----
+
+    [Fact]
+    public void A_target_with_a_window_is_asked_to_close_first_and_is_not_killed_when_it_closes()
+    {
+        var ops = Pc();
+        ops.CloseAs[5151] = CloseResult.Closed;
+        var (r, log, saved) = Run(ops, EndPartner, Ctx, level: 1);
+        Assert.Equal("executed", r.Outcome);
+        Assert.Equal(new[] { 5151 }, ops.CloseRequested);
+        Assert.Contains("close_requested", log);
+        Assert.DoesNotContain("stopped", log);                   // 강제 종료(Kill)는 부르지 않았다
+        Assert.Contains(r.Stopped, s => s.Contains("정상 종료"));
+        Assert.NotNull(saved);                                   // 원복 지점은 요청 전에 적는다
+        Assert.Equal("recovered", r.Verification);
+    }
+
+    [Fact]
+    public void A_target_that_does_not_close_is_not_forced_and_the_user_is_asked_again()
+    {
+        var ops = Pc();
+        ops.CloseAs[5151] = CloseResult.NotClosed;               // 저장 확인 창이 떠 있다
+        var (r, log, saved) = Run(ops, EndPartner, Ctx, level: 1);
+        Assert.Equal("needs_force", r.Outcome);
+        Assert.Empty(ops.Killed);
+        Assert.Contains("저장하지 않은 작업은 사라집니다", r.Reason);
+        Assert.Empty(ops.Started);                               // 끝낸 것이 없으니 되살릴 것도 없다
+        Assert.Equal("skipped", r.EngineResult);
+        Assert.NotNull(saved);
+    }
+
+    [Fact]
+    public void Force_kill_is_used_only_when_the_user_chose_it()
+    {
+        var ops = Pc();
+        ops.CloseAs[5151] = CloseResult.NotClosed;
+        var (r, log, _) = Run(ops, EndPartner, Ctx, level: 1, options: new ExecOptions { ForceKill = true });
+        Assert.Equal("executed", r.Outcome);
+        Assert.Empty(ops.CloseRequested);                        // 다시 묻지 않고 바로
+        Assert.Equal(new[] { 5151 }, ops.Killed);
+        Assert.Contains("force_kill_chosen_by_user", log);
+        Assert.Contains(r.Stopped, s => s.Contains("강제 종료"));
+    }
+
+    [Fact]
+    public void A_target_without_a_visible_window_is_ended_as_before()
+    {
+        var ops = Pc();                                          // CloseAs 비어 있음 = 보이는 창 없음(시연 사건 6 의 상대 FaultLab hold 와 같은 모양)
+        var (r, log, _) = Run(ops, EndPartner, Ctx, level: 1);
+        Assert.Equal("executed", r.Outcome);
+        Assert.Equal(new[] { 5151 }, ops.CloseRequested);
+        Assert.Equal(new[] { 5151 }, ops.Killed);
+        Assert.Contains("stopped", log);
+    }
+
+    [Fact]
+    public void The_plan_says_that_the_program_is_asked_to_close_first()
+    {
+        var ops = Pc();
+        var (r, _, _) = Run(ops, EndPartner, Ctx, level: 1, options: new ExecOptions { PlanOnly = true });
+        Assert.Contains(r.Changes, c => c.Contains("정상 종료") && c.Contains("강제로 끝낼지 다시 묻습니다"));
     }
 
     [Fact]
@@ -238,9 +311,9 @@ public class ExecutorTests
     [InlineData("manual", "", 2, false, "guide")]
     [InlineData("confirm", "stop_process:PrintQueueHelper", 1, false, "needs_confirmation")]
     [InlineData("auto", "av_realtime:Microsoft Defender:pause:600", 1, false, "level_too_low")]
-    [InlineData("confirm", "av_realtime:Microsoft Defender:pause:600", 2, true, "not_implemented")]
+    [InlineData("confirm", "av_realtime:Microsoft Defender:pause:600", 2, true, "refused")]          // 보안 끄기는 하지 않는다(12/5)
     [InlineData("auto", "clean_boot:on", 2, true, "level_too_low")]
-    [InlineData("auto", "clean_boot:on", 3, true, "refused")]
+    [InlineData("auto", "clean_boot:on", 3, true, "needs_approval")]                               // 수준 3 은 건마다 승인(12/5)
     [InlineData("auto", "format_disk:C", 3, true, "refused")]
     [InlineData("auto", "stop_process:", 1, true, "refused")]
     public void The_contract_decides_before_anything_runs(string execution, string automation, int level, bool yes, string expected)

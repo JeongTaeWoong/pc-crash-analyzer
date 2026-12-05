@@ -216,6 +216,7 @@ public partial class MainWindow : Window
         SetStatus($"새 기록 감지: {name}");
 
         // 조치를 확인하는 중에 새 오류가 기록됨 = 조치 뒤 악화 → 원래대로 되돌린다 (2026-11-16)
+        // 2026-12-05(㉪): 알림 창(MessageBox) 대신 알림 줄 — 앱에 초점이 없을 때만 작업 표시줄을 깜빡인다
         if (_session?.SessionPath is string sp && _executor.Active(sp).Count > 0)
         {
             var active = _executor.Active(sp);
@@ -229,9 +230,7 @@ public partial class MainWindow : Window
             Activity("새 오류 감지 → 조치를 원래대로 되돌림");
             SetStatus("조치 뒤 새 오류가 기록돼 원래대로 되돌렸어요. 같은 증상이면 '그대로예요'를 눌러 주세요. 새 기록은 [최근 기록 열기]로 볼 수 있어요.");
             OnExecChanged();
-            if (!SuppressDialogs)
-                MessageBox.Show(this, "조치를 확인하는 중에 블랙박스가 새 오류를 기록해서, 바꾼 것을 원래대로 되돌렸어요.\n" +
-                                      "같은 증상이면 '그대로예요'를, 다른 문제면 [최근 기록 열기]로 새 기록을 검진해 주세요.", "조치 되돌림");
+            NotifyNewRecord(path, "조치를 확인하는 중에 새 오류가 기록돼, 바꾼 것을 원래대로 되돌렸어요. 같은 증상이면 '그대로예요'를 눌러 주세요");
             return; // 지금 세션을 이어 가도록 새 기록은 자동으로 열지 않는다
         }
 
@@ -245,8 +244,95 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (chkAutoDiagnose.IsChecked == true)
-            LoadSnapshot(path);
+        // 2026-12-05 정태웅(㉪): "새화면 띄우는 것은 반대" — 보던 화면을 바꾸지 않는다.
+        //  - 사용자가 시연 메뉴로 일으킨 것(문제 일으키기 · 자동 진행)만 예전처럼 바로 검진 결과로 간다 — 사용자가 그것을 기다리고 있다.
+        //  - 그 밖에는 열린 기록이 없고 [자동 검진]이 켜져 있을 때만 검진해 두되 탭은 바꾸지 않는다. 증상을 모르는 기록(단축키)은 증상 창을 띄우지 않고 알림 줄로.
+        //  - 열린 기록이 있으면 알림 줄 + [블랙박스 기록] 탭의 "새 N" 으로만 알린다.
+        bool demo = _demoRunning || _autoPlay || _autoStarting;
+        if (demo && chkAutoDiagnose.IsChecked == true) { LoadSnapshot(path); return; }
+        if (chkAutoDiagnose.IsChecked == true && !_diagnosedOnce && SymptomKnown(path))
+        {
+            LoadSnapshot(path, auto: true);
+            NotifyNewRecord(path, "자동으로 검진해 [검진 결과] 탭에 넣어 두었어요", alreadyOpen: true);
+            return;
+        }
+        NotifyNewRecord(path, chkAutoDiagnose.IsChecked == true ? "보던 화면은 그대로 두었어요" : "자동 검진이 꺼져 있어요");
+    }
+
+    private readonly List<string> _pendingRecords = new();
+
+    /// <summary>새 기록을 알림 줄과 탭의 "새 N" 으로 알린다. 앱에 초점이 없을 때만 작업 표시줄을 깜빡인다(초점이 있으면 알림 줄이면 충분하다).</summary>
+    private void NotifyNewRecord(string path, string note, bool alreadyOpen = false)
+    {
+        if (!alreadyOpen && !_pendingRecords.Contains(path)) _pendingRecords.Add(path);
+        string what = DescribeRecord(path);
+        txtNewRecord.Text = (_pendingRecords.Count > 1 ? $"새 기록 {_pendingRecords.Count}개 — 가장 최근: " : "새 기록: ") + what + " · " + note;
+        btnNewRecordOpen.Visibility = _pendingRecords.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        barNewRecord.Visibility = Visibility.Visible;
+        rbNavBlackBox.Content = _pendingRecords.Count > 0 ? $"블랙박스 기록 · 새 {_pendingRecords.Count}" : "블랙박스 기록";
+        if (!IsActive) FlashTaskbar();
+    }
+
+    private void OnNewRecordOpen(object sender, RoutedEventArgs e)
+    {
+        if (_pendingRecords.Count == 0) return;
+        string path = _pendingRecords[^1];
+        ClearNewRecords();
+        LoadSnapshot(path);
+    }
+
+    private void OnNewRecordDismiss(object sender, RoutedEventArgs e) => ClearNewRecords();
+
+    private void ClearNewRecords()
+    {
+        _pendingRecords.Clear();
+        barNewRecord.Visibility = Visibility.Collapsed;
+        rbNavBlackBox.Content = "블랙박스 기록";
+    }
+
+    /// <summary>알림 줄에 쓸 한 줄: 표시 시각 · 무엇이 표시했나 · 대상 프로그램.</summary>
+    private static string DescribeRecord(string snapshotPath)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(snapshotPath));
+            var r = doc.RootElement;
+            string? at = r.TryGetProperty("marked_at", out var m) && m.ValueKind == System.Text.Json.JsonValueKind.String ? m.GetString() : null;
+            string? kind = r.TryGetProperty("trigger", out var t) && t.TryGetProperty("kind", out var k) && k.ValueKind == System.Text.Json.JsonValueKind.String ? k.GetString() : null;
+            string? target = r.TryGetProperty("symptom", out var s) && s.TryGetProperty("target_process", out var tp) && tp.ValueKind == System.Text.Json.JsonValueKind.String ? tp.GetString() : null;
+            string when = DateTimeOffset.TryParse(at, out var dt) ? dt.ToLocalTime().ToString("HH:mm:ss") : "";
+            string how = kind switch { null or "" => "", "hotkey" or "manual" => "단축키로 표시", _ when kind.StartsWith("crash") => "프로그램 꺼짐", _ when kind.Contains("hang") => "응답 없음", _ => "자동 표시" };
+            return string.Join(" ", new[] { when, how, string.IsNullOrEmpty(target) ? "" : target }.Where(x => x.Length > 0));
+        }
+        catch { return System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(snapshotPath)) ?? snapshotPath; }
+    }
+
+    private static bool SymptomKnown(string snapshotPath)
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(snapshotPath));
+            return doc.RootElement.TryGetProperty("symptom", out var s) && s.TryGetProperty("type", out var t) && t.ValueKind == System.Text.Json.JsonValueKind.String
+                   && t.GetString() is { Length: > 0 } v && v != "unknown";
+        }
+        catch { return false; }
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct FLASHWINFO { public uint cbSize; public IntPtr hwnd; public uint dwFlags; public uint uCount; public uint dwTimeout; }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool FlashWindowEx(ref FLASHWINFO info);
+
+    /// <summary>작업 표시줄 단추를 앱이 앞으로 올 때까지 깜빡인다(FLASHW_ALL | FLASHW_TIMERNOFG). 창을 앞으로 가져오지는 않는다.</summary>
+    private void FlashTaskbar()
+    {
+        try
+        {
+            var h = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+            if (h == IntPtr.Zero) return;
+            var fi = new FLASHWINFO { cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<FLASHWINFO>(), hwnd = h, dwFlags = 0x3 | 0xC, uCount = 0, dwTimeout = 0 };
+            FlashWindowEx(ref fi);
+        }
+        catch { }
     }
 
     /// <summary>덤프의 engine-snapshot.json 에 수집기가 적은 incident_role (없으면 null). 읽지 못해도 null — 예전처럼 연다.</summary>
@@ -775,7 +861,8 @@ public partial class MainWindow : Window
         UpdateStatusBar();
     }
 
-    private async void LoadSnapshot(string path)
+    /// <param name="auto">새 기록을 스스로 검진하는 경우(2026-12-05 ㉪) — 증상 창 · 오류 창을 띄우지 않고, 보던 탭을 바꾸지 않는다.</param>
+    private async void LoadSnapshot(string path, bool auto = false)
     {
         if (_engine is null || _session is null) { SetStatus("엔진이 준비되지 않았습니다"); return; }
         if (_autoPlay) StopAutoPlay("새 기록을 열어서 자동 진행을 멈췄어요");
@@ -792,12 +879,14 @@ public partial class MainWindow : Window
             string symType = snap?["symptom"]?["type"]?.GetValue<string>() ?? "";
             if (symType is "" or "unknown")
             {
+                if (auto) { NotifyNewRecord(path, "증상을 골라야 검진할 수 있어요 — [열기]"); return; }
                 var answer = SymptomDialog.Ask(this, snap?["symptom"]?["target_process"]?.GetValue<string>() ?? "");
                 if (answer is null) return;
                 var sym = snap!["symptom"] as JsonObject ?? new JsonObject();
                 sym["type"] = answer.Type;
                 sym["scope"] = answer.Scope;
                 sym["target_process"] = answer.TargetProcess;
+                if (answer.Note.Length > 0) sym["user_note"] = answer.Note;      // 2026-12-06: 사본에만 — AI 창이 미리 채운다(원본 덤프는 그대로)
                 snap["symptom"] = sym;
                 usePath = System.IO.Path.Combine(RepoPaths.SessionDir(),
                     $"patched_{DateTime.Now:HHmmss}_{System.IO.Path.GetFileName(path)}");
@@ -828,14 +917,14 @@ public partial class MainWindow : Window
 
             _blackbox = BlackBoxData.Load(_sourcePath, _snapshotPath);
             RefreshScreen();
-            ShowPage("main");
+            if (!auto) ShowPage("main"); else FillHeader();
             Activity($"검진 완료: {System.IO.Path.GetFileName(path)}");
             SetStatus($"검진 완료 · {path}");
         }
         catch (Exception ex)
         {
             SetStatus("검진 실패: " + ex.Message);
-            if (!SuppressDialogs) MessageBox.Show(this, ex.Message, "검진 실패");
+            if (!SuppressDialogs && !auto) MessageBox.Show(this, ex.Message, "검진 실패");
         }
     }
 

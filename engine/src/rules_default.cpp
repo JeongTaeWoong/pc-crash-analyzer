@@ -268,7 +268,7 @@ const char* const kDefaultRulesParts[] = {
     {"id": "a_driver_rollback", "label": "장치 드라이버 이전 버전으로 되돌리기", "kind": "driver_rollback",
      "steps": ["장치 관리자 → 해당 장치 → 드라이버 → '드라이버 롤백'을 누릅니다."],
      "rollback": "", "reversible": false, "requires_reboot": true, "risk": "medium",
-     "automation": "", "auto_default": false},
+     "automation": "driver_rollback:{subject}", "auto_default": false},
 
     {"id": "a_os_update_remove", "label": "최근 Windows 업데이트 제거", "kind": "os_update_remove",
      "steps": ["설정 → Windows 업데이트 → 업데이트 기록 → 업데이트 제거에서 증상 직전 업데이트를 지웁니다."],
@@ -277,10 +277,10 @@ const char* const kDefaultRulesParts[] = {
 
     {"id": "a_cooling", "label": "냉각 점검(청소·팬 커브·써멀)", "kind": "physical",
      "steps": ["먼지 청소와 팬 커브 조정을 합니다.", "온도가 임계에 닿지 않는 상태에서 재현해 봅니다."],
-     "rollback": "", "reversible": true, "requires_reboot": false, "risk": "low", "automation": "", "auto_default": false},
-
 )JSON",
-    R"JSON(    {"id": "a_power", "label": "전원 점검(케이블·파워·전력 제한)", "kind": "physical",
+    R"JSON(     "rollback": "", "reversible": true, "requires_reboot": false, "risk": "low", "automation": "", "auto_default": false},
+
+    {"id": "a_power", "label": "전원 점검(케이블·파워·전력 제한)", "kind": "physical",
      "steps": ["보조전원 케이블을 다시 연결합니다.", "가능하면 다른 파워로 바꾸거나 전력 제한을 낮춰 재현해 봅니다."],
      "rollback": "", "reversible": true, "requires_reboot": false, "risk": "low", "automation": "", "auto_default": false},
 
@@ -377,10 +377,10 @@ const char* const kDefaultRulesParts[] = {
      "advice": "장치 관리자 → 디스플레이 어댑터 → 드라이버 → '드라이버 롤백'으로 이전 버전으로 되돌리고 재현해 보세요. 롤백 버튼이 꺼져 있으면 다음 단계(DDU 재설치)로 넘어갑니다."},
     {"id": "rollback_gpu_driver", "label": "GPU 드라이버 롤백/재설치", "action": "a_gpu_rollback", "cost_seconds": 1800, "reliability": 0.85, "categories": ["gpu_driver"],
      "advice": "현재 드라이버를 제거(DDU)하고 이전 정식 버전으로 되돌린 뒤 재현해 보세요."},
-    {"id": "remove_display_util", "label": "모니터 유틸 제거", "action": "a_uninstall", "cost_seconds": 300, "reliability": 0.9, "categories": ["display_util"],
 )JSON",
-    R"JSON(     "advice": "모니터 제조사 유틸리티를 종료하거나 제거하고 재현해 보세요."},
-    {"id": "rollback_peripheral_driver", "label": "주변기기 드라이버 롤백", "action": "a_driver_rollback", "cost_seconds": 900, "reliability": 0.82, "categories": ["peripheral_driver", "network_driver"],
+    R"JSON(    {"id": "remove_display_util", "label": "모니터 유틸 제거", "action": "a_uninstall", "cost_seconds": 300, "reliability": 0.9, "categories": ["display_util"],
+     "advice": "모니터 제조사 유틸리티를 종료하거나 제거하고 재현해 보세요."},
+    {"id": "rollback_peripheral_driver", "label": "주변기기 드라이버 롤백", "action": "a_driver_rollback", "cost_seconds": 900, "reliability": 0.82, "categories": ["peripheral_driver", "network_driver", "other_driver"],
      "advice": "장치 관리자에서 해당 장치 드라이버를 이전 버전으로 되돌리고 재현해 보세요."},
     {"id": "uninstall_os_update", "label": "최근 Windows 업데이트 제거", "action": "a_os_update_remove", "cost_seconds": 2400, "reliability": 0.78, "categories": ["os_update", "other_driver"],
      "advice": "증상 시작 직전에 설치된 업데이트를 제거하고 재현해 보세요."},
@@ -471,10 +471,10 @@ const char* const kDefaultRulesParts[] = {
 
     {"id": "r_app_update", "label": "프로그램을 고쳐진 버전으로 업데이트", "categories": ["app_self"],
      "description": "오류가 그 프로그램 자체에서 났습니다. 다른 프로그램과의 충돌이 아니므로 끌 상대가 없고, 제작사가 고친 버전으로 올리는 것이 해결입니다. 제작사의 변경 기록이나 알려진 문제 목록에 같은 증상이 있는지도 확인해 보세요.",
-     "actions": ["a_program_update"], "success_seed": 0.6},
-    {"id": "r_app_reinstall", "label": "프로그램 복구·재설치", "categories": ["app_self"],
 )JSON",
-    R"JSON(     "description": "이미 최신 버전이거나 업데이트로 고쳐지지 않으면 설치 파일이 손상됐을 수 있습니다. 복구 기능이 있으면 먼저 쓰고, 없으면 다시 설치합니다.",
+    R"JSON(     "actions": ["a_program_update"], "success_seed": 0.6},
+    {"id": "r_app_reinstall", "label": "프로그램 복구·재설치", "categories": ["app_self"],
+     "description": "이미 최신 버전이거나 업데이트로 고쳐지지 않으면 설치 파일이 손상됐을 수 있습니다. 복구 기능이 있으면 먼저 쓰고, 없으면 다시 설치합니다.",
      "actions": ["a_reinstall"], "success_seed": 0.4},
 
     {"id": "r_gpu_rollback", "label": "GPU 드라이버 이전 버전 유지", "categories": ["gpu_driver"],

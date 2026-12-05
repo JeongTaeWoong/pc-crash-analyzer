@@ -1,0 +1,31 @@
+; PCA 시험 장치 드라이버 — 실험실 가상 머신 전용 (2026-12-05).
+; 커널 코드가 없는 INF 전용 꾸러미(널 드라이버)다. ROOT\PCATEST 가상 장치에 붙고, 판마다 드라이버 키에 표시 값 하나를 적는다.
+; 증상 앱(PcaDeviceApp.exe)이 이 장치의 드라이버 판을 읽어 2.x 이면 스스로 죽는다 — "드라이버를 올렸더니 프로그램이 꺼진다"의 재현.
+; 서명은 실험실 시험 인증서(CN=PCA Lab Driver Test)로 하고, 그 인증서는 게스트에서만 신뢰한다. 실제 PC 에 깔지 않는다.
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4d36e97d-e325-11ce-bfc1-08002be10318}
+Provider    = %Mfg%
+DriverVer   = {DATE},{VERSION}
+CatalogFile = pcatest.cat
+PnpLockdown = 1
+
+[Manufacturer]
+%Mfg% = PcaTest, NTamd64
+
+[PcaTest.NTamd64]
+%DeviceDesc% = PcaTest_Install, ROOT\PCATEST
+
+[PcaTest_Install.NT]
+AddReg = PcaTest_AddReg
+
+[PcaTest_Install.NT.Services]
+AddService = , 0x00000002
+
+[PcaTest_AddReg]
+HKR,,PcaTestVersion,0x00000000,"{VERSION}"
+
+[Strings]
+Mfg        = "PCA Lab"
+DeviceDesc = "PCA Test Device"

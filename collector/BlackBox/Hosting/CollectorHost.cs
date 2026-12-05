@@ -53,6 +53,14 @@ public sealed record CollectorHostOptions
     /// 이미 버퍼에 적던 종료 코드를 자동 표시 조건으로 쓸 뿐이다. 기본은 끔 — 자동 표시가 늘어나는 일이라 콘솔판만 켠다.
     /// </summary>
     public bool MarkOnCrashExitCodes { get; init; }
+
+    /// <summary>
+    /// 하드웨어 신호를 받을지 (2026-12-05 저녁, 정태웅 "ㅊ. 넣기" — docs/hardware-signals-research.md 6절):
+    /// ① 이벤트 구독에 WHEA 전부 · 저장장치 오류 · 경고(버퍼만, HardwareEvents) ② 센서 표본에 NVIDIA GPU 의 클럭 사유 비트(NVML, NvmlReader)
+    /// ③ 표시 순간의 드라이버 변경 · 디스크 건강 · PCIe 링크 · 메모리 속도(HardwareFacts). 전부 비관리자 · 읽기 전용이고 설치하는 것은 없다.
+    /// 기본은 끔 — 콘솔판(제품 패키지 · 실험실)만 켠다. 참여자판은 동의서에 적은 수집 항목이 달라지는 일이라 따로 정한다(12/4 와 같은 까닭).
+    /// </summary>
+    public bool HardwareSignals { get; init; }
 }
 
 /// <summary>
@@ -90,8 +98,8 @@ public sealed class CollectorHost : IDisposable
         Options = options ?? new CollectorHostOptions();
         // 버퍼 보존 기간: T+post 시점 덤프에서 T-pre 이벤트가 밀려나지 않도록 pre+post+여유
         Buffer = new RingBuffer(Options.Pre + Options.Post + TimeSpan.FromSeconds(30));
-        EventLog = new EventLogSource();
-        Sensors = new SensorSource();
+        EventLog = new EventLogSource(Options.HardwareSignals);
+        Sensors = new SensorSource(Options.HardwareSignals);
         // 모듈 스냅샷 전략: 2026-10-08 벤치 결과 ForegroundPlusRecent 확정 (NOTES.md "자동 감지 마킹" 절)
         Processes = new ProcessListSource(Strategy);
         Resources = new ResourceSource();
@@ -106,7 +114,7 @@ public sealed class CollectorHost : IDisposable
         _sources = sources.ToArray();
         Rollup = new MinuteRollup(TimeSpan.FromHours(24));
         Config = BlackBoxConfig.Load();
-        var snapshotter = new StateSnapshotter(Sensors);
+        var snapshotter = new StateSnapshotter(Sensors, Options.HardwareSignals);
         var writer = new DumpWriter(Options.DumpRoot, Options.Edition, Version);
         Marks = new MarkService(Buffer, snapshotter, writer, Options.Pre, Options.Post, Statuses, Config, Rollup);
     }
@@ -151,7 +159,7 @@ public sealed class CollectorHost : IDisposable
         {
             var dumped = DumpedRecordIds(Options.DumpRoot);
             ReplayedSinceBoot = EventLog.ReplaySinceBoot(dumped.Contains);
-            log($"[boot] 이번 부팅 이후 기록 재생 {ReplayedSinceBoot}건 (41·BugCheck·WHEA, 이미 덤프한 {dumped.Count}건 제외)");
+            log($"[boot] 이번 부팅 이후 기록 재생 {ReplayedSinceBoot}건 (41·BugCheck·WHEA{(Options.HardwareSignals ? " 전부·저장장치 오류" : "")}, 이미 덤프한 {dumped.Count}건 제외)");
         }
     }
 

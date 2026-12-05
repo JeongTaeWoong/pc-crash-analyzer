@@ -19,13 +19,28 @@
                            Text="다른 방식: 메인 창 위쪽의 [직접 할게요 / 자동으로 해 주세요]는 엔진의 점검 순서를 한 단계씩 진행합니다(점검 진행 탭). 이 창은 더 읽고 · 다시 진단하고 · 고른 수준만 조치하고 · 확인까지 한 번에 합니다."/>
                 <WrapPanel Margin="0,10,0,0">
                     <TextBlock Text="조치 수준:" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <RadioButton x:Name="rbLv0" Content="Lv0 관찰만" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center"
+                    <RadioButton x:Name="rbLv0" Checked="OnLevelChanged" Content="Lv0 관찰만" IsChecked="True" Margin="0,0,14,0" VerticalAlignment="Center"
                                  ToolTip="읽기만 합니다. 아무것도 끝내거나 바꾸지 않습니다"/>
-                    <RadioButton x:Name="rbLv1" Content="Lv1 일시 조치 (프로그램 끝내기)" Margin="0,0,14,0" VerticalAlignment="Center"
+                    <RadioButton x:Name="rbLv1" Checked="OnLevelChanged" Content="Lv1 일시 조치 (프로그램 끝내기)" Margin="0,0,14,0" VerticalAlignment="Center"
                                  ToolTip="엔진이 원인으로 본 프로그램을 끝냅니다. 나아지지 않으면 다시 켭니다"/>
-                    <RadioButton x:Name="rbLv2" Content="Lv2 설정 변경 (이 판에서는 판정만)" VerticalAlignment="Center"
-                                 ToolTip="설정을 바꾸는 조치는 이 판의 실행기가 하지 않습니다 — 무엇이 필요한지만 보여 줍니다"/>
+                    <RadioButton x:Name="rbLv2" Checked="OnLevelChanged" Content="Lv2 설정 변경" Margin="0,0,14,0" VerticalAlignment="Center"
+                                 ToolTip="서비스 멈춤 · 시작 유형 · Windows 방화벽 허용 · Defender 예외. 관리자 권한이 필요하고, 나빠지면 되돌립니다. 백신을 끄는 일은 하지 않습니다"/>
+                    <RadioButton x:Name="rbLv3" Checked="OnLevelChanged" Content="Lv3 시스템 변경 (건마다 승인)" VerticalAlignment="Center"
+                                 ToolTip="드라이버 되돌리기 · 프로그램 제거. 실행 전에 지금 드라이버 · 설치 꾸러미 사본과 복원 지점을 남기고, 나빠지면 스스로 되돌립니다. 건마다 승인 창에서 동의해야 실행됩니다"/>
                 </WrapPanel>
+                <TextBlock Style="{StaticResource Dim}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"
+                           Text="Lv4(저장장치 · Windows 기본 드라이버 · 화면을 그리는 유일한 그래픽 드라이버 · 기관이 관리하는 보안 프로그램 등)는 실행기가 하지 않고 방법만 안내합니다."/>
+                <StackPanel x:Name="pnlStep" Visibility="Collapsed" Margin="0,10,0,0">
+                    <DockPanel>
+                        <TextBlock Text="실행할 단계:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="cbStep" SelectionChanged="OnStepChanged" MinWidth="300"/>
+                    </DockPanel>
+                    <TextBlock x:Name="txtStepPlan" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <!-- 2026-12-05 정태웅(㉧): "업그레이드, 되돌리기를 시연에 쓸 것임. 안내하고 유저가 수락하면 조치 진행" — 드라이버 단계에서 새 꾸러미로 바꾸기 -->
+                    <Button x:Name="btnUpgrade" Content="드라이버 업그레이드 (새 꾸러미 고르기)…" Style="{StaticResource BtnSecondary}" Padding="12,4"
+                            HorizontalAlignment="Left" Margin="0,6,0,0" Visibility="Collapsed" Click="OnUpgrade"
+                            ToolTip="제조사에서 받은 드라이버 꾸러미(.inf)를 골라 이 장치의 드라이버를 바꿉니다. Lv3 — 승인 창에서 동의해야 하고, 실행 전에 지금 드라이버를 내보내 두며 나빠지면 스스로 되돌립니다"/>
+                </StackPanel>
                 <Border x:Name="pnlAsk" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8" Background="{StaticResource Soft}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6">
                     <StackPanel>
                         <TextBlock x:Name="txtAsk" TextWrapping="Wrap"/>
@@ -34,7 +49,7 @@
                     </StackPanel>
                 </Border>
                 <DockPanel Margin="0,10,0,0">
-                    <Button x:Name="btnRun" DockPanel.Dock="Right" Content="이 수준으로 실행" Style="{StaticResource BtnPrimary}" Padding="16,6" Margin="10,0,0,0"
+                    <Button x:Name="btnRun" DockPanel.Dock="Right" Content="이 단계 실행" Style="{StaticResource BtnPrimary}" Padding="16,6" Margin="10,0,0,0"
                             IsEnabled="False" Click="OnRun" ToolTip="먼저 살펴보기를 한 뒤에 실행할 수 있어요"/>
                     <Button x:Name="btnPreview" DockPanel.Dock="Right" Content="먼저 살펴보기 (바꾸지 않음)" Style="{StaticResource BtnSecondary}" Padding="14,6"
                             Click="OnPreview"/>
@@ -47,7 +62,7 @@
         <Border DockPanel.Dock="Bottom" Style="{StaticResource CardBox}" Padding="14,8" Margin="0,10,0,0">
             <DockPanel>
                 <Button x:Name="btnRestore" DockPanel.Dock="Right" Content="되돌리기" Style="{StaticResource BtnSecondary}" Padding="12,4" Margin="10,0,0,0"
-                        IsEnabled="False" Click="OnRestore" ToolTip="실행 전에 남긴 원복 지점대로 되돌립니다(끝낸 프로그램을 다시 켭니다)"/>
+                        IsEnabled="False" Click="OnRestore" ToolTip="실행 전에 남긴 원복 지점대로 되돌립니다(끝낸 프로그램을 다시 켜고, 바꾼 설정 · 드라이버 · 지운 프로그램을 원래대로)"/>
                 <Button x:Name="btnFolder" DockPanel.Dock="Right" Content="기록 폴더 열기" Style="{StaticResource BtnLink}" Margin="10,0,0,0"
                         IsEnabled="False" Click="OnOpenFolder"/>
                 <TextBlock x:Name="txtFolder" Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
@@ -55,7 +70,7 @@
         </Border>
 
         <Border Style="{StaticResource CardBox}" Padding="14,10" Margin="0,10,0,0">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer x:Name="svSteps" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <TextBlock Text="한 바퀴" Style="{StaticResource SectionTitle}"/>
                     <ItemsControl x:Name="icSteps">

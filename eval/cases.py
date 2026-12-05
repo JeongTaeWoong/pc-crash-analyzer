@@ -67,13 +67,23 @@ BUNDLE_VERSIONS = {"b3": "b3-2026-11-15", "b4": "b4-2026-12-04"}
 #                                  AppHangXProcB1 ...). merged_triggers[] has carried it since 2026-11-15; the event rows did
 #                                  not. b4 only.
 #   foreground (top level)         2026-12-04 (05h)  the program in front at the mark. b4 only ([front]).
+#   events[].component             2026-12-05 (evening)  the part a WHEA error names (memory | cpu | pcie - from the event id, as the
+#                                  provider's own definitions say). Engine: wheaComponent. Held back in b3 AND b4 - not measured.
+#   Also from 2026-12-05 evening (collector option HardwareSignals, console edition only), NOT held back - see collector/NOTES.md
+#   "12/5 저녁 — 하드웨어 신호 넣기": new ROWS with the old keys - events rows of WHEA (all ids) and storage errors (disk, Ntfs,
+#   stornvme, storahci, volmgr; at most 20 per provider/id), change_history rows of kind "driver_update" (time, kind, subject,
+#   version). Old records do not have them, so the text of every measured record is unchanged. New TOP-LEVEL fields (storage,
+#   hardware, events_capped) and sensors.samples[].throttling / gpu_power_limit_reason are not copied by this builder at all.
 _PROC = ("role", "parent", "started_sec_before_mark")
+#   process_exits.rows[].product · version  2026-12-06  the program file's product name and version (collector ProcessExits -
+#                                  for the known-fix lookup, eval/web_fix.py). Held back in b3 and b4 until measured.
 HELD_BACK = {"host": ("logical_cpus", "logical_cpus_from"), "modules": ("signer",), "top_cpu": ("cpu_prev",) + _PROC,
              "top_io": _PROC, "top_memory": _PROC, "top_memory_growth": _PROC, "res": ("process_detail",),
-             "events": ("waiting_on", "stale_report", "wer_event_type"), "merged": ("waiting_on",)}
+             "events": ("waiting_on", "stale_report", "wer_event_type", "component"), "merged": ("waiting_on",), "exits": ("product", "version")}
 # b4 holds back only what is not evidence: the note replay.py leaves, and the signer name (the engine's own-component
 # test; a model given 60 signer names has more to read and nothing to conclude from them - not measured, so not added).
-HELD_BACK_B4 = {"host": ("logical_cpus_from",), "modules": ("signer",)}
+# events[].component (2026-12-05 evening) is held back in b4 too until someone decides to add it and measures again.
+HELD_BACK_B4 = {"host": ("logical_cpus_from",), "modules": ("signer",), "events": ("component",), "exits": ("product", "version")}
 SCENARIOS = json.loads((REPO / "lab" / "vm" / "scenarios.json").read_text(encoding="utf-8"))["scenarios"]
 
 # What a user would type into a chat today. One fixed sentence per symptom; it names no program
@@ -253,7 +263,7 @@ def build_bundle(s: dict, engine: dict | None, version: str = "b3") -> tuple[str
                      "0 이 아닌 코드가 곧 오류는 아니다: 평소에도 0 이 아닌 코드로 끝나는 프로그램이 있다.")
         add("exits", {k: v for k, v in px.items() if not isinstance(v, list)})
         for n, row in enumerate(px.get("rows") or [], 1):
-            add(f"exit{n}", row)
+            add(f"exit{n}", {k: v for k, v in row.items() if k not in held.get("exits", ())} if isinstance(row, dict) else row)
 
     # windows that did not respond in the dump window and what their thread was waiting for (collector field hang_waits,
     # 2026-12-04; bundle b4 only). Thread numbers are left out: they say nothing a reader can use.

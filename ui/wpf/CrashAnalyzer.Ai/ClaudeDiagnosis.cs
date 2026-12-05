@@ -226,6 +226,9 @@ public static class ClaudeDiagnosis
     }
 
     /// <summary>예외를 사용자에게 말할 수 있는 종류로. 예외 글은 그대로 내보내지 않는다(요청 내용이 섞일 수 있다).</summary>
+    /// <summary>승인 창의 AI 설명(ActionExplanation)도 같은 분류를 쓴다.</summary>
+    public static (string Status, string? Detail) ClassifyError(Exception e) => Classify(e);
+
     private static (string Status, string? Detail) Classify(Exception e) => e switch
     {
         AnthropicUnauthorizedException => ("bad_key", null),

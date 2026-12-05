@@ -71,6 +71,21 @@ public sealed class WindowsOps : ISystemOps
         catch (Exception ex) { error = $"{ex.GetType().Name}: {ex.Message}"; return null; }
     }
 
+    public CloseResult RequestClose(int pid, int waitMs)
+    {
+        try
+        {
+            using var p = Process.GetProcessById(pid);
+            IntPtr h = p.MainWindowHandle;                 // 보이는 맨 위 창 — 숨은 창만 있으면 0
+            if (h == IntPtr.Zero) return CloseResult.NoWindow;
+            if (IsHungAppWindow(h)) return CloseResult.NotClosed;   // 응답 없는 창은 닫기 요청을 처리하지 못한다 — 기다리지 않는다
+            if (!p.CloseMainWindow()) return CloseResult.NotClosed; // 모달 창(이미 떠 있는 저장 확인 등)이 막고 있다
+            return p.WaitForExit(Math.Max(0, waitMs)) ? CloseResult.Closed : CloseResult.NotClosed;
+        }
+        catch (ArgumentException) { return CloseResult.Closed; }    // 이미 없다
+        catch (InvalidOperationException) { return CloseResult.Closed; }
+    }
+
     public bool? WindowHung(int pid)
     {
         bool any = false, hung = false;
