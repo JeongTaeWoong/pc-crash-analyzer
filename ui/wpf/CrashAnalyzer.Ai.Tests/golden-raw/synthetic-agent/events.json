@@ -2,7 +2,7 @@
  "markTime": "2026-12-04T10:00:00.1234567+09:00",
  "from": "2026-12-04T09:55:00.1234567+09:00",
  "to": "2026-12-04T10:00:30.1234567+09:00",
- "count": 9,
+ "count": 17,
  "events": [
   {
    "t": "2026-12-04T09:58:00.1234567+09:00",
@@ -109,6 +109,102 @@
     "log": "System",
     "id": 7,
     "provider": null
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:40.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "provider": "Windows Error Reporting",
+    "subject": "LiveKernelEvent 0x193",
+    "werEventType": "LiveKernelEvent",
+    "recordId": 11,
+    "eventTime": "2026-12-04T09:56:39.1234567+09:00",
+    "message": "P1: 193 첨부 파일: \\\\?\\C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261112-0356.dmp \\\\?\\C:\\WINDOWS\\LiveKernelReports\\WATCHDOG-20261112-0356.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:50.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "provider": "Windows Error Reporting",
+    "subject": "LiveKernelEvent 0x141",
+    "werEventType": "LiveKernelEvent",
+    "recordId": 12,
+    "eventTime": "2026-12-04T09:56:49+09:00",
+    "message": "C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261204-0901.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:00.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "subject": "LiveKernelEvent 0x193",
+    "werEventType": "LiveKernelEvent",
+    "waitingOnProcess": null,
+    "reportFileAt": "2026-11-12T03:47:00",
+    "staleReport": true,
+    "recordId": 13,
+    "eventTime": "2026-12-04T09:57:00+09:00",
+    "message": "WATCHDOG-20261112-0347.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:10.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "subject": "LiveKernelEvent 0x144",
+    "werEventType": "LiveKernelEventX",
+    "recordId": 14,
+    "eventTime": "2026-12-04T09:57:10+09:00",
+    "message": "LiveKernelReports\\USB-20261131-0100.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:20.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "subject": "livekernelevent 0x193",
+    "werEventType": "livekernelevent",
+    "message": "c:\\windows\\livekernelreports\\watchdog\\watchdog-20261201-1000.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:30.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "werEventType": "LiveKernelEvent",
+    "recordId": 16,
+    "eventTime": "2026-12-04T10:00:00+09:00",
+    "message": "LiveKernelReports\\WATCHDOG-20261203-1000.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:31.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "werEventType": "LiveKernelEvent",
+    "recordId": 17,
+    "eventTime": "2026-12-04T10:00:00.0000001+09:00",
+    "message": "LiveKernelReports\\WATCHDOG-20261203-1000.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:32.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "werEventType": "AppHangB1",
+    "subject": "Worker.exe",
+    "recordId": 18,
+    "message": "LiveKernelReports\\WATCHDOG-20261101-1000.dmp"
    }
   },
   {

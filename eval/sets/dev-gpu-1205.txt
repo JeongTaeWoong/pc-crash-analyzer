@@ -1,0 +1,37 @@
+# development cases whose raw record has a live-dump report the r2 tools mark (eval/agent_raw.py mark_old_reports), chosen 2026-12-05:
+# every usable development case where r2 changes what the tools serve (35 = all of them; 23 with a culprit). For r1 vs r2 (owner: GPU)
+design1-baseline/20261112-123655  # rows marked 1, stale 0; no culprit
+design1-busy-crash-plugin+alias/20261114-171018  # rows marked 1, stale 1; culprit srnbarcode64.dll
+design1-cpu-hog+alias/20261114-035552  # rows marked 1, stale 1; culprit MediaIndexer.exe
+design1-crash-plugin+alias/20261114-040740  # rows marked 1, stale 1; culprit gbcompress64.dll
+design1-fixed-ahk-alttab/20261117-022322  # rows marked 1, stale 1; no culprit
+design1-fixed-git-maintenance/20261117-021400  # rows marked 1, stale 1; no culprit
+design1-fixed-npp-column/20261117-023322  # rows marked 2, stale 2; no culprit
+design1-hang+alias/20261114-041209  # rows marked 1, stale 1; culprit ScanBridge.exe
+design1-idle/20261113-040556  # rows marked 1, stale 1; no culprit
+design1-idle-late/20261114-022928  # rows marked 1, stale 1; no culprit
+design1-mem-pressure+alias/20261114-040129  # rows marked 1, stale 1; culprit CloudNoteSync.exe
+design1-real-ahk-alttab/20261114-160249  # rows marked 1, stale 1; culprit AutoHotkey64.exe
+design1-real-blender-bgscene/20261115-185051  # rows marked 1, stale 1; culprit blender.exe
+design1-real-git-maintenance/20261114-173138  # rows marked 1, stale 1; culprit git.exe
+design1-real-git-maintenance/20261115-065854  # rows marked 1, stale 1; culprit git.exe
+design1-real-npp-column/20261114-161632  # rows marked 1, stale 1; culprit notepad++.exe
+design1-work-blender/20261115-061847  # rows marked 1, stale 1; no culprit
+video1-baseline/20261112-122824  # rows marked 2, stale 0; no culprit
+video1-cpu-hog+alias/20261114-041659  # rows marked 1, stale 1; culprit PrintQueueHelper.exe
+video1-fixed-godot-svg/20261117-015143  # rows marked 2, stale 2; no culprit
+video1-fixed-python-setlocale/20261117-020524  # rows marked 2, stale 2; no culprit
+video1-hang+alias/20261114-042859  # rows marked 1, stale 1; culprit UpdateNotifier.exe
+video1-hang-wait-process+alias/20261204-060123  # rows marked 1, stale 1; culprit FontPreviewHost.exe
+video1-idle/20261113-041435  # rows marked 2, stale 2; no culprit
+video1-idle-late/20261114-024114  # rows marked 1, stale 1; no culprit
+video1-mem-pressure+alias/20261114-042302  # rows marked 1, stale 1; culprit ChartRenderHost.exe
+video1-real-blender-bgscene/20261115-064841  # rows marked 1, stale 1; culprit blender.exe
+video1-real-godot-svg/20261114-161210  # rows marked 1, stale 1; culprit Godot_v4.3-stable_win64.exe
+video1-real-npp-column/20261114-162106  # rows marked 1, stale 1; culprit notepad++.exe
+video1-real-npp-column/20261115-065354  # rows marked 1, stale 1; culprit notepad++.exe
+video1-real-python-setlocale+alias/20261114-172710  # rows marked 1, stale 1; culprit python.exe
+video1-web-edge-ext-cpu/20261204-032851  # rows marked 1, stale 1; culprit msedge.exe
+video1-web-edge-ext-cpu-named/20261204-034058  # rows marked 1, stale 1; culprit msedge.exe
+video1-web-edge-tab-hang/20261203-235601  # rows marked 1, stale 1; culprit msedge.exe
+video1-web-edge-tab-hang-warm/20261204-000210  # rows marked 2, stale 2; culprit msedge.exe

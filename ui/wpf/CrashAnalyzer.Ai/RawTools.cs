@@ -30,10 +30,14 @@ public sealed class RawTools
     /// <summary>지금까지 내준 결과의 수 — [raw1], [raw2] … 의 번호.</summary>
     public int Served { get; private set; }
 
-    public RawTools(string eventsJson, string snapshotJson)
+    /// <summary>예전 덤프 파일의 라이브 덤프 보고에 표시를 붙인 행의 수(r2, <see cref="MarkOldReports"/>). 표시를 끈 r1 이면 null.</summary>
+    public int? ReportsMarked { get; }
+
+    public RawTools(string eventsJson, string snapshotJson, bool markReports = true)
     {
         _ev = (PyDict)Parse(eventsJson)!;
         _sn = Parse(snapshotJson) as PyDict ?? new PyDict();
+        ReportsMarked = markReports ? MarkOldReports(_ev) : null;
         object? m = _ev.Get("markTime");
         _mark = Truthy(m) ? m : "";
         _markTicks = Ticks(_mark) is { } t ? t.Ticks : null;
@@ -64,6 +68,76 @@ public sealed class RawTools
             "raw_snapshot" => ReadSnapshot(a),
             _ => $"알 수 없는 도구: {name}",
         };
+    }
+
+    // ================================================================ r2: 예전 덤프 파일의 라이브 덤프 보고 (eval/agent_raw.py mark_old_reports)
+    // 수집기는 12/4 부터 라이브 덤프 보고(WER 1001 LiveKernelEvent) 행에 reportFileAt(붙은 덤프 파일 이름의 날짜)과 staleReport(그 파일이
+    // 이벤트보다 24시간 넘게 앞서면 true)를 적는다(EventLogSource · TriggerClassifier). 그 전에 남은 기록에는 두 칸이 없어, 같은 규칙으로
+    // 붙인다 — 이미 적힌 기록은 그대로. 12/5 시험용 P3(r1)에서 GPU 게스트가 다시 보고한 11/12 의 라이브 덤프를 AI 가 "방금 멈춤"으로 읽었다.
+    internal const double StaleReportHours = 24;   // 수집기 TriggerClassifier.StaleReportHours
+    private static readonly System.Text.RegularExpressions.Regex LiveReportFile = new(
+        @"LiveKernelReports[^\s]*?-([0-9]{8})-([0-9]{4})\.dmp", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex WallClock = new(
+        @"^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]+))?", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    private static bool AsciiDigits(string? s) => !string.IsNullOrEmpty(s) && s.All(c => c is >= '0' and <= '9');
+
+    /// <summary>벽시계 시각 → 100ns 틱(시간대 없음 — 수집기도 두 지역 시각을 뺀다). 날짜가 아니면 null.</summary>
+    private static long? TicksOf(string y, string mo, string d, string h, string mi, string s = "0", string? frac = null)
+    {
+        if (!AsciiDigits(y) || !AsciiDigits(mo) || !AsciiDigits(d) || !AsciiDigits(h) || !AsciiDigits(mi) || !AsciiDigits(s)) return null;
+        if (frac != null && !AsciiDigits(frac)) return null;
+        int Y = int.Parse(y, CultureInfo.InvariantCulture), M = int.Parse(mo, CultureInfo.InvariantCulture), D = int.Parse(d, CultureInfo.InvariantCulture);
+        if (Y < 1 || Y > 9999 || M < 1 || M > 12 || D < 1 || D > DateTime.DaysInMonth(Y, M)) return null;
+        int hh = int.Parse(h, CultureInfo.InvariantCulture), mm = int.Parse(mi, CultureInfo.InvariantCulture), ss = int.Parse(s, CultureInfo.InvariantCulture);
+        if (hh > 23 || mm > 59 || ss > 59) return null;
+        string f = frac ?? "";
+        long f7 = long.Parse(f[..Math.Min(7, f.Length)].PadRight(7, '0'), CultureInfo.InvariantCulture);
+        long days = new DateTime(Y, M, D).Ticks / TimeSpan.TicksPerDay;
+        return (days * 86400 + hh * 3600L + mm * 60L + ss) * 10_000_000L + f7;
+    }
+
+    /// <summary>라이브 덤프 보고 행 가운데 두 칸이 없는 것에 수집기의 규칙으로 붙인다(recordId 앞 — 수집기가 적는 자리). 붙인 행의 수.</summary>
+    internal static int MarkOldReports(PyDict ev)
+    {
+        int n = 0;
+        if (ev.Get("events") is not List<object?> events) return 0;
+        foreach (var o in events)
+        {
+            if (o is not PyDict e || e.Get("source") is not string src || src != "eventlog") continue;
+            if (e.Get("payload") is not PyDict p || p.ContainsKey("staleReport") || p.ContainsKey("reportFileAt")) continue;
+            string head = p.Get("werEventType") is string wt && wt.Length >= 15 ? wt[..15] : "";
+            if (head.Length < 15 || !head.All(char.IsAscii) || !string.Equals(head, "LiveKernelEvent", StringComparison.OrdinalIgnoreCase)) continue;
+            string? fileAt = null;
+            double? ageH = null;
+            var m = p.Get("message") is string msg ? LiveReportFile.Match(msg) : null;
+            if (m is { Success: true })
+            {
+                string g1 = m.Groups[1].Value, g2 = m.Groups[2].Value;
+                long? ft = TicksOf(g1[..4], g1[4..6], g1[6..8], g2[..2], g2[2..4]);
+                if (ft is { } ftv)
+                {
+                    fileAt = $"{g1[..4]}-{g1[4..6]}-{g1[6..8]}T{g2[..2]}:{g2[2..4]}:00";
+                    object? when = p.Get("eventTime") is string et0 ? et0 : e.Get("t");
+                    var w = when is string ws ? WallClock.Match(ws) : null;
+                    long? et = w is { Success: true }
+                        ? TicksOf(w.Groups[1].Value, w.Groups[2].Value, w.Groups[3].Value, w.Groups[4].Value, w.Groups[5].Value, w.Groups[6].Value, w.Groups[7].Success ? w.Groups[7].Value : null)
+                        : null;
+                    if (et is { } etv) ageH = (etv - ftv) / 36_000_000_000.0;
+                }
+            }
+            object? stale = ageH is { } a && a > StaleReportHours ? true : null;
+            var q = new PyDict();
+            foreach (var (k, v) in p.Items)
+            {
+                if (k == "recordId") { q["reportFileAt"] = fileAt; q["staleReport"] = stale; }
+                q[k] = v;
+            }
+            if (!q.ContainsKey("staleReport")) { q["reportFileAt"] = fileAt; q["staleReport"] = stale; }
+            e["payload"] = q;
+            n++;
+        }
+        return n;
     }
 
     // ================================================================ Python 의 작은 함수들

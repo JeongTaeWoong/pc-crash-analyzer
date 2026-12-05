@@ -75,11 +75,32 @@ public class RawToolsTests
     [Fact]
     public void The_tools_and_limits_are_the_ones_the_harness_measured()
     {
-        Assert.Equal("r1-2026-12-04", AiPrompt.AgentVersion);
+        Assert.Equal("r2-2026-12-05", AiPrompt.AgentVersion);
         Assert.Equal(new AiPrompt.AgentLimitSet(8, 12, 14_000, 90_000, 6000), AiPrompt.AgentLimits);
         using var doc = JsonDocument.Parse(AiPrompt.AgentToolsJson);
         Assert.Equal(new[] { "raw_index", "raw_events", "raw_process", "raw_snapshot", "submit_answer" }, doc.RootElement.EnumerateArray().Select(t => t.GetProperty("name").GetString()!).ToArray());
         Assert.Contains("원본을 읽는 도구는 모두 8번까지", AiPrompt.AgentNote);
+    }
+
+    [Fact]
+    public void An_old_live_dump_report_is_marked_with_the_collectors_rule()
+    {
+        // r2 (2026-12-05): records made before 12/4 have no reportFileAt / staleReport; the collector's rule adds them
+        // (the attached dump file is more than 24 h older than the event). Rows the collector already marked are left as written.
+        const string ev = """
+            {"markTime":"2026-11-15T03:55:53.5+09:00","events":[
+             {"t":"2026-11-15T03:54:54.5+09:00","source":"eventlog","payload":{"id":1001,"werEventType":"LiveKernelEvent","recordId":423,"eventTime":"2026-11-15T03:54:53.5+09:00","message":"C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261112-0356.dmp"}},
+             {"t":"2026-11-15T03:55:00+09:00","source":"eventlog","payload":{"id":1001,"werEventType":"LiveKernelEvent","recordId":424,"eventTime":"2026-11-15T03:55:00+09:00","message":"LiveKernelReports\\WATCHDOG-20261115-0300.dmp"}},
+             {"t":"2026-11-15T03:55:10+09:00","source":"eventlog","payload":{"id":1001,"werEventType":"AppHangB1","recordId":425}}]}
+            """;
+        var raw = new RawTools(ev, "{}");
+        Assert.Equal(2, raw.ReportsMarked);
+        string rows = raw.Run("raw_events", "{\"source\":\"eventlog\"}");
+        Assert.Contains("staleReport", rows);
+        Assert.Contains("2026-11-12T03:56:00", rows);
+        Assert.Null(new RawTools(ev, "{}", markReports: false).ReportsMarked);
+        Assert.DoesNotContain("staleReport", new RawTools(ev, "{}", markReports: false).Run("raw_events", "{}"));
+        Assert.Contains("staleReport = true 는 예전 덤프 파일을 Windows 가 다시 보고한 기록", AiPrompt.AgentNote);
     }
 
     [Fact]

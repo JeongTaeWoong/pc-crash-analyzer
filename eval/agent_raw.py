@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import difflib
 import json
+import re
 import sys
 import time
 from collections import Counter, defaultdict
@@ -40,7 +41,20 @@ from cases import A2C_GUIDE  # noqa: E402
 # Known confound (found in these runs): the lab drives some scenarios with a script whose command line is in the raw
 #     record (C:\%USERNAME%\case\drivers\*.ps1 - 83 of 274 development dumps, 6 of 105 test dumps). A model reading the
 #     raw record can name that script; the collector summary (A3/A4) carries no command lines. Not masked in r1.
-AGENT_VERSION = "r1-2026-12-04"
+# r2  2026-12-05 (owner: "GPU 관련 성능 향상과 관련되어있으면 진행"): a live-dump report (WER 1001 LiveKernelEvent) of an OLD
+#     dump file is marked the way the collector marks it since 2026-12-04 - reportFileAt (the date in the attached dump file's
+#     name) and staleReport (true when that file is more than 24 hours older than the event; collector TriggerClassifier
+#     .StaleReportHours). Records made before 12/4 lack the two fields; the tools add them with the collector's own rule
+#     (mark_old_reports), records made since are served as written. The tool guide says what staleReport means - the same
+#     sentence the summary (bundle b4) has had for stale_report. Why: in the P3 test run (r1, post-hoc) a model read the GPU
+#     guest's re-reported 11/12 live dump (0x193) as a freeze that had just happened and held back twice in video1-hang-late.
+#     This change was made AFTER that test result was seen: a test number of r2 is not a clean measurement (it is labelled).
+#     --r1 runs the r1 tools (no mark, r1 guide) for comparisons.
+AGENT_VERSION = "r2-2026-12-05"
+AGENT_VERSION_R1 = "r1-2026-12-04"
+STALE_REPORT_HOURS = 24  # collector TriggerClassifier.StaleReportHours
+_LIVE_REPORT_FILE = re.compile(r"LiveKernelReports[^\s]*?-([0-9]{8})-([0-9]{4})\.dmp", re.IGNORECASE)   # TriggerClassifier.LiveReportFile (\d -> [0-9]: the same in Python and .NET)
+_WALL_CLOCK = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]+))?")
 MAX_TOKENS = 6000
 MAX_CALLS = 8            # tool calls that read the raw record, per answer
 MAX_TURNS = 12
@@ -82,12 +96,74 @@ def _match(row: dict, q: str | None, pid: int | None) -> bool:
     return True
 
 
+def _ascii_digits(s) -> bool:
+    return isinstance(s, str) and s != "" and all("0" <= ch <= "9" for ch in s)
+
+
+def _ticks_of(y: str, mo: str, d: str, h: str, mi: str, s: str = "0", frac: str | None = None) -> int | None:
+    """Wall-clock time -> 100 ns ticks (no time zone: the collector subtracts two local times). None when not a date."""
+    from datetime import date
+    if not all(_ascii_digits(x) for x in (y, mo, d, h, mi, s)) or (frac is not None and not _ascii_digits(frac)):
+        return None
+    try:
+        days = date(int(y), int(mo), int(d)).toordinal()
+    except ValueError:
+        return None
+    hh, mm, ss = int(h), int(mi), int(s)
+    if hh > 23 or mm > 59 or ss > 59:
+        return None
+    f7 = int((frac or "")[:7].ljust(7, "0"))
+    return ((days * 86400 + hh * 3600 + mm * 60 + ss) * 10_000_000) + f7
+
+
+def mark_old_reports(ev: dict) -> int:
+    """r2: give each live-dump report row that lacks them the two fields the collector writes since 2026-12-04
+    (EventLogSource: reportFileAt, staleReport - placed before recordId, as the collector writes them). Returns the rows marked."""
+    n = 0
+    for e in ev.get("events") or []:
+        if not isinstance(e, dict) or e.get("source") != "eventlog":
+            continue
+        p = e.get("payload")
+        if not isinstance(p, dict) or "staleReport" in p or "reportFileAt" in p:
+            continue
+        wt = p.get("werEventType")
+        head = wt[:15] if isinstance(wt, str) else ""
+        if len(head) < 15 or not head.isascii() or head.lower() != "livekernelevent":
+            continue
+        file_at = age_h = None
+        msg = p.get("message")
+        m = _LIVE_REPORT_FILE.search(msg) if isinstance(msg, str) else None
+        if m:
+            g1, g2 = m.group(1), m.group(2)
+            ft = _ticks_of(g1[0:4], g1[4:6], g1[6:8], g2[0:2], g2[2:4])
+            if ft is not None:
+                file_at = f"{g1[0:4]}-{g1[4:6]}-{g1[6:8]}T{g2[0:2]}:{g2[2:4]}:00"
+                when = p.get("eventTime") if isinstance(p.get("eventTime"), str) else e.get("t")
+                w = _WALL_CLOCK.match(when) if isinstance(when, str) else None
+                et = _ticks_of(*w.groups()[:6], w.group(7)) if w else None
+                if et is not None:
+                    age_h = (et - ft) / 36_000_000_000
+        q = {}
+        for k, v in p.items():
+            if k == "recordId":
+                q["reportFileAt"] = file_at
+                q["staleReport"] = True if age_h is not None and age_h > STALE_REPORT_HOURS else None
+            q[k] = v
+        if "staleReport" not in q:
+            q["reportFileAt"] = file_at
+            q["staleReport"] = True if age_h is not None and age_h > STALE_REPORT_HOURS else None
+        e["payload"] = q
+        n += 1
+    return n
+
+
 class Raw:
     """One dump: the raw events and the snapshot as the collector wrote them."""
 
-    def __init__(self, dump_dir: Path, lab_mask: bool = False):
+    def __init__(self, dump_dir: Path, lab_mask: bool = False, mark_reports: bool = True):
         self.ev = json.loads((dump_dir / "events.json").read_text(encoding="utf-8-sig"))
         self.sn = json.loads((dump_dir / "snapshot.json").read_text(encoding="utf-8-sig"))
+        self.reports_marked = mark_old_reports(self.ev) if mark_reports else None
         self.mask_report = None
         if lab_mask:                              # eval only: the lab's stand-in for a person (eval/lab_mask.py)
             import lab_mask as lm
@@ -347,6 +423,10 @@ class Raw:
 RAW_GUIDE = """도구 결과를 읽는 법(원본의 값을 하나도 빼지 않고 짧게 적은 표기입니다):
 """ + "\n".join(A2C_GUIDE.splitlines()[1:]) + """
 - 한 번에 맞는 행이 너무 많으면 마킹에 가까운 행만 주고 몇 행을 뺐는지 적습니다. 그때는 시간 구간(from_sec · to_sec, 마킹 기준 초) · 프로세스 · 낱말(contains)로 좁혀 다시 읽으세요."""
+RAW_GUIDE_R1 = RAW_GUIDE
+# r2: what the collector's mark on a live-dump report means - the sentence the summary (bundle b4) has for stale_report
+RAW_GUIDE += """
+- 이벤트 로그의 staleReport = true 는 예전 덤프 파일을 Windows 가 다시 보고한 기록입니다(reportFileAt = 그 보고에 붙은 덤프 파일의 날짜로, 이벤트보다 하루 넘게 앞섭니다) — 지금 일어난 일이 아닙니다."""
 
 NOTE_P3 = """
 
@@ -364,6 +444,8 @@ NOTE_P3R = """
 - 도구 결과에는 [raw1], [raw2] … 번호가 붙습니다. 근거로 쓴 결과(와 목차 [idx])의 번호를 evidence_ids 에 적을 수 있습니다.
 - 원본을 읽는 도구는 모두 8번까지 부를 수 있습니다. 마지막에 submit_answer 로 답을 한 번 제출하세요.
 """ + RAW_GUIDE
+NOTE_P3_R1 = NOTE_P3[: -len(RAW_GUIDE)] + RAW_GUIDE_R1
+NOTE_P3R_R1 = NOTE_P3R[: -len(RAW_GUIDE)] + RAW_GUIDE_R1
 
 _RANGE = {"from_sec": {"type": "number", "description": "이 초부터(마킹 기준, 음수 = 마킹 전)."},
           "to_sec": {"type": "number", "description": "이 초까지(마킹 기준)."}}
@@ -411,12 +493,13 @@ def main() -> int:
     ap.add_argument("--bundle", default="b4")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-lab-mask", action="store_true", help="read the dumps with the lab's stand-in processes left in (eval/lab_mask.py); runs before 2026-12-05 had no mask")
+    ap.add_argument("--r1", action="store_true", help="the r1 tools (2026-12-04): live-dump reports of old dump files are not marked, the r1 guide - for comparisons with r2")
     ap.add_argument("--show", default=None, help="print the table of contents of one dump folder and exit")
-    ap.add_argument("--test", action="store_true", help="the single post-hoc run of P3 on the frozen test set (2026-12-05, owner: the product now uses P3 by default) - recorded in the run config")
+    ap.add_argument("--test", action="store_true", help="post-hoc runs of P3 on the frozen test set - recorded in the run config. 2026-12-05 early morning: r1, Haiku x3 (owner: the product now uses P3 by default). 2026-12-05 later: r2 Haiku x3 and Sonnet x1 (owner: 'Sonnet만 진행'; r2 was made after the r1 test result was seen - labelled as such)")
     args = ap.parse_args()
 
     if args.show:
-        print(Raw(Path(args.show), lab_mask=not args.no_lab_mask).index())
+        print(Raw(Path(args.show), lab_mask=not args.no_lab_mask, mark_reports=not args.r1).index())
         return 0
     if not (args.cases and args.condition and args.model and args.phase):
         ap.error("--cases, --condition, --model and --phase are required")
@@ -451,21 +534,23 @@ def main() -> int:
 
     submit = {"name": "submit_answer", "description": "최종 답을 제출합니다. 한 번만 호출합니다.", "input_schema": ANSWER_SCHEMA, "strict": True}
     tools = READ_TOOLS + [submit] if args.condition == "P3" else [t for t in READ_TOOLS if t["name"] != "raw_index"] + [submit]
-    system = SYSTEM + (NOTE_P3 if args.condition == "P3" else NOTE_P3R)
+    agent_version = AGENT_VERSION_R1 if args.r1 else AGENT_VERSION
+    note = (NOTE_P3_R1 if args.r1 else NOTE_P3) if args.condition == "P3" else (NOTE_P3R_R1 if args.r1 else NOTE_P3R)
+    system = SYSTEM + note
     plan = []
     for c in cases:
         if args.condition == "P3":
             text, ids = user_message("A4", c, args.bundle)
             ids = set(ids or ())
         else:
-            text = c.input_a0() + "\n\n이 PC 의 수집기가 남긴 원본 기록의 목차입니다. 값은 도구로 읽으세요.\n\n" + Raw(c.dump_dir, lab_mask=not args.no_lab_mask).index()
+            text = c.input_a0() + "\n\n이 PC 의 수집기가 남긴 원본 기록의 목차입니다. 값은 도구로 읽으세요.\n\n" + Raw(c.dump_dir, lab_mask=not args.no_lab_mask, mark_reports=not args.r1).index()
             ids = {"idx"}
         ids |= {f"raw{i}" for i in range(1, MAX_CALLS + 2)}
         plan.append((c, text, ids))
     if args.dry_run:
         for c, text, ids in plan:
             print(f"  {c.id:62} first message {len(text):>7,} chars")
-        print(f"--- {len(plan)} cases, condition {args.condition}, agent {AGENT_VERSION}; system note ---" + (NOTE_P3 if args.condition == "P3" else NOTE_P3R))
+        print(f"--- {len(plan)} cases, condition {args.condition}, agent {agent_version}; system note ---" + note)
         return 0
 
     ledger.check(args.phase, 0.3)
@@ -473,7 +558,7 @@ def main() -> int:
     run_id = time.strftime("%Y%m%d-%H%M%S") + f"-{args.condition}-{args.model.replace('claude-', '')}-{args.bundle}"
     out_dir = Path(__file__).parent / "runs" / run_id
     (out_dir / "transcripts").mkdir(parents=True)
-    config = {"run_id": run_id, "condition": args.condition, "agent_version": AGENT_VERSION, "model": args.model, "effort": None, "phase": args.phase,
+    config = {"run_id": run_id, "condition": args.condition, "agent_version": agent_version, "model": args.model, "effort": None, "phase": args.phase,
               "prompt_version": PROMPT_VERSION, "bundle_version": BUNDLE_VERSIONS.get(args.bundle), "case_set": args.case_set, "max_tokens": MAX_TOKENS,
               "max_calls": MAX_CALLS, "piece_chars": PIECE_CHARS, "total_chars": TOTAL_CHARS, "lab_mask": None if args.no_lab_mask else __import__("lab_mask").MASK_VERSION, "test_set": bool(args.test), "reps": args.reps, "cases": [c.id for c, _, _ in plan]}
     (out_dir / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -481,7 +566,7 @@ def main() -> int:
 
     for c, text, ids in plan:
         for rep in range(1, args.reps + 1):
-            raw = Raw(c.dump_dir, lab_mask=not args.no_lab_mask)
+            raw = Raw(c.dump_dir, lab_mask=not args.no_lab_mask, mark_reports=not args.r1)
             messages: list = [{"role": "user", "content": text}]
             log: list = []
             reads: list = []
@@ -566,7 +651,7 @@ def main() -> int:
             first = (answer or {}).get("candidates", [{}])[0].get("name") if (answer or {}).get("candidates") else None
             row = {"case": c.id, "family": c.family, "clone": c.clone, "rep": rep, "leaky": c.leaky, "truth": c.truth.get("culprit"), "condition": args.condition,
                    "model": args.model, "effort": None, "status": status, "stop_reason": stop_reason, "grade": g, "first": first,
-                   "reads": [{"tool": r["tool"], "input": r["input"], "chars": r["chars"]} for r in reads], "read_chars": served_chars, "lab_mask": raw.mask_report,
+                   "reads": [{"tool": r["tool"], "input": r["input"], "chars": r["chars"]} for r in reads], "read_chars": served_chars, "lab_mask": raw.mask_report, "reports_marked": raw.reports_marked,
                    "usage": usage_sum, "usd": round(usd_total, 6), "seconds": seconds, "turns": turns}
             with (out_dir / "results.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")

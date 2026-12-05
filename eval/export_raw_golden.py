@@ -86,6 +86,16 @@ def synthetic() -> dict[str, tuple[dict, dict]]:
         {"t": t(-1.25), "source": "hung-windows", "payload": {"ev": "hung", "pid": 300.0, "name": "Worker", "title": "작업 — 응답 없음", "hung_sec": 5}},
         {"t": t(0.75), "source": "eventlog", "payload": {"log": "Application", "id": 1002, "provider": "Application Hang", "subject": "Worker.exe", "message": "멈춤 😴"}},
         {"t": t(0.05), "source": "eventlog", "payload": {"log": "System", "id": 7, "provider": None}},
+        # r2 (2026-12-05): live-dump reports - an old dump file (stale), a fresh one, one the collector already marked, a date that
+        # is not a date, lower case and no recordId (the fields go last; the time comes from "t"), exactly 24 h and 100 ns past it
+        {"t": t(-200), "source": "eventlog", "payload": {"log": "Application", "id": 1001, "provider": "Windows Error Reporting", "subject": "LiveKernelEvent 0x193", "werEventType": "LiveKernelEvent", "recordId": 11, "eventTime": "2026-12-04T09:56:39.1234567+09:00", "message": "P1: 193 첨부 파일: \\\\?\\C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261112-0356.dmp \\\\?\\C:\\WINDOWS\\LiveKernelReports\\WATCHDOG-20261112-0356.dmp"}},
+        {"t": t(-190), "source": "eventlog", "payload": {"log": "Application", "id": 1001, "provider": "Windows Error Reporting", "subject": "LiveKernelEvent 0x141", "werEventType": "LiveKernelEvent", "recordId": 12, "eventTime": "2026-12-04T09:56:49+09:00", "message": "C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261204-0901.dmp"}},
+        {"t": t(-180), "source": "eventlog", "payload": {"log": "Application", "id": 1001, "subject": "LiveKernelEvent 0x193", "werEventType": "LiveKernelEvent", "waitingOnProcess": None, "reportFileAt": "2026-11-12T03:47:00", "staleReport": True, "recordId": 13, "eventTime": "2026-12-04T09:57:00+09:00", "message": "WATCHDOG-20261112-0347.dmp"}},
+        {"t": t(-170), "source": "eventlog", "payload": {"log": "Application", "id": 1001, "subject": "LiveKernelEvent 0x144", "werEventType": "LiveKernelEventX", "recordId": 14, "eventTime": "2026-12-04T09:57:10+09:00", "message": "LiveKernelReports\\USB-20261131-0100.dmp"}},
+        {"t": t(-160), "source": "eventlog", "payload": {"subject": "livekernelevent 0x193", "werEventType": "livekernelevent", "message": "c:\\windows\\livekernelreports\\watchdog\\watchdog-20261201-1000.dmp"}},
+        {"t": t(-150), "source": "eventlog", "payload": {"werEventType": "LiveKernelEvent", "recordId": 16, "eventTime": "2026-12-04T10:00:00+09:00", "message": "LiveKernelReports\\WATCHDOG-20261203-1000.dmp"}},
+        {"t": t(-149), "source": "eventlog", "payload": {"werEventType": "LiveKernelEvent", "recordId": 17, "eventTime": "2026-12-04T10:00:00.0000001+09:00", "message": "LiveKernelReports\\WATCHDOG-20261203-1000.dmp"}},
+        {"t": t(-148), "source": "eventlog", "payload": {"werEventType": "AppHangB1", "subject": "Worker.exe", "recordId": 18, "message": "LiveKernelReports\\WATCHDOG-20261101-1000.dmp"}},
         {"t": t(1.5), "source": "etw-kernel", "payload": {"ev": "processStop", "pid": 300, "name": "Worker.EXE", "exit": -1}},
         {"t": t(2), "source": "sensors", "payload": {"sensors": []}},
     ]}
