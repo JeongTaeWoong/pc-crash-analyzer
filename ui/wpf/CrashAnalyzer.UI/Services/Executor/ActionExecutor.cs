@@ -140,7 +140,7 @@ public sealed class ActionExecutor
             Note(e, "info", (dryRun ? "[시험 실행] " : "") + "조치 시작: " + label + " (" + RiskLevel.Name(level) + ")");
 
             if (level >= 3)
-                return Refuse(e, "Lv3 이상(되돌리기 어려운 조치)은 이번 버전에서 자동 실행하지 않아요. 단계를 보고 직접 해 주세요.");
+                return Refuse(e, "Lv3(시스템 변경)은 여기서 실행하지 않아요 — [원인 추적 · 조치…] 창에서 Lv3 을 고르고 승인하면 실행기가 원복 지점을 남긴 뒤 실행해요. Lv4 는 단계를 보고 직접 해 주세요.");
             var supported = new List<ActionRequest>();
             bool needAdmin = false;
             for (int i = 0; i < actions.Count; i++)
