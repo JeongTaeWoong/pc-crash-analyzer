@@ -201,6 +201,33 @@ public class EvidenceBundleTests
     }
 }
 
+public class UserNoteTests
+{
+    [Fact]
+    public void Nothing_is_added_when_the_user_wrote_nothing_and_one_section_when_they_did()
+    {
+        Assert.Equal("", EvidenceBundle.UserNoteSection(null));
+        Assert.Equal("", EvidenceBundle.UserNoteSection("   "));
+        string s = EvidenceBundle.UserNoteSection(" 블렌더에서 파일을\r\n열다가 ");
+        const string head = "\n\n## 사용자가 직접 적은 말\n무엇을 하던 중이었는지: ";
+        Assert.Equal(head + "블렌더에서 파일을  열다가", s);
+        Assert.Equal(head.Length + 300, EvidenceBundle.UserNoteSection(new string('가', 500)).Length);
+    }
+
+    [Fact]
+    public void The_version_of_an_ended_program_is_held_back_from_the_bundle()
+    {
+        // 2026-12-06 수집기 ProcessExits 의 product · version 은 진단 묶음(b3 · b4)에 넣지 않는다 — 평가 도구 HELD_BACK 과 같다
+        using var doc = System.Text.Json.JsonDocument.Parse("{\"symptom\":{\"type\":\"app_crash\"},\"process_exits\":{\"window_stops\":1,\"nonzero_stops\":1,\"rows\":[{\"name\":\"node.exe\",\"exit_code\":3221225477,\"product\":\"Node.js\",\"version\":\"23.3.0\"}]}}");
+        foreach (var v in new[] { EvidenceBundle.VersionB4, "b3-2026-11-15" })
+        {
+            var b = EvidenceBundle.Build(doc.RootElement, v);
+            Assert.Contains("[exit1] {\"name\":\"node.exe\",\"exit_code\":3221225477}", b.Text);
+            Assert.DoesNotContain("23.3.0", b.Text);
+        }
+    }
+}
+
 public class PromptTests
 {
     [Fact]
@@ -210,7 +237,7 @@ public class PromptTests
         Assert.StartsWith("p", AiPrompt.PromptVersion);
         Assert.Equal(EvidenceBundle.VersionB4, AiPrompt.BundleVersion);        // 2026-12-04 08시: 제품은 b4 · p6 · A4
         Assert.Equal("A4", AiPrompt.Input);
-        Assert.StartsWith("p6-", AiPrompt.PromptVersion);
+        Assert.StartsWith("p7-", AiPrompt.PromptVersion);                    // 2026-12-06: p7 (Lv2 이상에 되돌리는 법 · 끝내기 전 저장) — 정태웅 "가. 진행"
         var schema = AiPrompt.AnswerSchema();
         Assert.Equal("object", schema["type"].GetString());
         Assert.True(schema["properties"].TryGetProperty("recommended_actions", out _));
