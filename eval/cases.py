@@ -67,13 +67,21 @@ BUNDLE_VERSIONS = {"b3": "b3-2026-11-15", "b4": "b4-2026-12-04"}
 #                                  AppHangXProcB1 ...). merged_triggers[] has carried it since 2026-11-15; the event rows did
 #                                  not. b4 only.
 #   foreground (top level)         2026-12-04 (05h)  the program in front at the mark. b4 only ([front]).
+#   events[].component             2026-12-05 (evening)  the part a WHEA error names (memory | cpu | pcie - from the event id, as the
+#                                  provider's own definitions say). Engine: wheaComponent. Held back in b3 AND b4 - not measured.
+#   Also from 2026-12-05 evening (collector option HardwareSignals, console edition only), NOT held back - see collector/NOTES.md
+#   "12/5 저녁 — 하드웨어 신호 넣기": new ROWS with the old keys - events rows of WHEA (all ids) and storage errors (disk, Ntfs,
+#   stornvme, storahci, volmgr; at most 20 per provider/id), change_history rows of kind "driver_update" (time, kind, subject,
+#   version). Old records do not have them, so the text of every measured record is unchanged. New TOP-LEVEL fields (storage,
+#   hardware, events_capped) and sensors.samples[].throttling / gpu_power_limit_reason are not copied by this builder at all.
 _PROC = ("role", "parent", "started_sec_before_mark")
 HELD_BACK = {"host": ("logical_cpus", "logical_cpus_from"), "modules": ("signer",), "top_cpu": ("cpu_prev",) + _PROC,
              "top_io": _PROC, "top_memory": _PROC, "top_memory_growth": _PROC, "res": ("process_detail",),
-             "events": ("waiting_on", "stale_report", "wer_event_type"), "merged": ("waiting_on",)}
+             "events": ("waiting_on", "stale_report", "wer_event_type", "component"), "merged": ("waiting_on",)}
 # b4 holds back only what is not evidence: the note replay.py leaves, and the signer name (the engine's own-component
 # test; a model given 60 signer names has more to read and nothing to conclude from them - not measured, so not added).
-HELD_BACK_B4 = {"host": ("logical_cpus_from",), "modules": ("signer",)}
+# events[].component (2026-12-05 evening) is held back in b4 too until someone decides to add it and measures again.
+HELD_BACK_B4 = {"host": ("logical_cpus_from",), "modules": ("signer",), "events": ("component",)}
 SCENARIOS = json.loads((REPO / "lab" / "vm" / "scenarios.json").read_text(encoding="utf-8"))["scenarios"]
 
 # What a user would type into a chat today. One fixed sentence per symptom; it names no program

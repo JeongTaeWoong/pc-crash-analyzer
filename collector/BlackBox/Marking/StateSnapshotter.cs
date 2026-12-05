@@ -22,8 +22,14 @@ public sealed class StateSnapshotter
     };
 
     private readonly SensorSource _sensorSource;
+    private readonly bool _hardwareFacts;
 
-    public StateSnapshotter(SensorSource sensorSource) => _sensorSource = sensorSource;
+    /// <param name="hardwareFacts">표시 순간의 하드웨어 사실(드라이버 변경 · 디스크 건강 · PCIe 링크 · 메모리 속도)도 모은다 — 2026-12-05 저녁, 콘솔판만.</param>
+    public StateSnapshotter(SensorSource sensorSource, bool hardwareFacts = false)
+    {
+        _sensorSource = sensorSource;
+        _hardwareFacts = hardwareFacts;
+    }
 
     /// <param name="fgPidHint">단축키를 누른 순간의 전경 PID (참여자판: 증상 대화상자가 초점을 가져가기 전에 잡는다). 없으면 지금 전경.</param>
     public SnapshotResult Capture(int? fgPidHint = null)
@@ -52,6 +58,7 @@ public sealed class StateSnapshotter
             ["appCrashLogs"] = Timed("appCrashLogs", CaptureAppCrashLogs),
             ["wmiClients24h"] = Timed("wmiClients", CaptureWmiClients),
         };
+        if (_hardwareFacts) snapshot["hardware"] = Timed("hardware", () => CaptureHardware(facts));
         snapshot["captureDurationMs"] = sw.ElapsedMilliseconds;
         snapshot["captureTimingsMs"] = timings;
         return new SnapshotResult(snapshot, facts, fgPid);
@@ -253,6 +260,29 @@ public sealed class StateSnapshotter
             facts.NonStandardDrivers.Add((d.name, d.path));
         result["kernelDrivers"] = new { total = drivers.Count, running = running.Count, nonStandardPathRunning = nonStandard };
         return result;
+    }
+
+    /// <summary>
+    /// 표시 순간의 하드웨어 사실(HardwareFacts) — 원본 snapshot.json 에는 장치 인스턴스 id 까지 적는다(사람이 장치를 찾을 때 쓴다).
+    /// 엔진 스냅샷에는 이름만 간다(EngineSnapshotBuilder — 인스턴스 id 에 USB 일련번호가 들어갈 수 있다).
+    /// </summary>
+    private static object CaptureHardware(EngineFacts facts)
+    {
+        var status = new Dictionary<string, object>();
+        var hw = HardwareFacts.Collect(DateTimeOffset.Now, status);
+        facts.Hardware = hw;
+        return new
+        {
+            status,
+            driverChanges30d = hw.DriverChanges.Select(c => new
+            {
+                at = c.Time, device = c.Device, instanceId = c.InstanceId, inf = c.Inf, version = c.Version, previousVersion = c.PreviousVersion,
+                provider = c.Provider, deviceUpdated = c.DeviceUpdated,
+            }).ToList(),
+            disks = hw.Disks,
+            pcie = hw.Pcie,
+            memory = hw.Memory,
+        };
     }
 
     private static object CaptureRecentInstalls(EngineFacts facts)

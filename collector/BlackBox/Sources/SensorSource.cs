@@ -14,13 +14,19 @@ namespace BlackBox.Sources;
 /// Fan 0 RPM(세미패시브 정지)과 Load 0%는 실제 의미가 있으므로 그대로 기록.
 /// 스로틀 사유(NVML throttle reason) 직접 센서는 LHM 0.9.7에 없음(10/29 재확인) — TDP%·온도·클럭 공존 상관으로 추론.
 /// 주 GPU: 메모리 총량이 가장 큰 GPU (10/29 발견: 하드웨어 열거 순서상 CPU 내장 그래픽이 먼저 나와 롤업이 iGPU 값을 쓰고 있었음).
+/// 2026-12-05 저녁: readGpuClockReasons 이면 주 GPU 가 NVIDIA 일 때 NVML 의 클럭 사유 비트를 같은 표본에 더한다(NvmlReader — 콘솔판만).
+///   LHM 에 없던 "왜 클럭이 내려갔나"(온도 · 전력 한도)를 엔진의 throttling · gpu_power_limit_reason 칸으로 넘기기 위해서다.
 /// </summary>
 public sealed class SensorSource : PolledSourceBase
 {
     private readonly UpdateVisitor _visitor = new();
     private Computer? _computer;
+    private readonly NvmlReader? _nvml;
 
-    public SensorSource() : base("sensors", TimeSpan.FromSeconds(2)) { }
+    public SensorSource(bool readGpuClockReasons = false) : base("sensors", TimeSpan.FromSeconds(2))
+    {
+        if (readGpuClockReasons) _nvml = new NvmlReader();
+    }
 
     /// <summary>마킹 시점 상태 스냅샷에서 쓰는 가장 최근 샘플.</summary>
     public object? Latest { get; private set; }
@@ -112,13 +118,37 @@ public sealed class SensorSource : PolledSourceBase
                       ?? gpus.FirstOrDefault(x => x.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase))
                       ?? gpus.FirstOrDefault();
 
-        var payload = new
+        // 12/5 저녁: 주 GPU 가 NVIDIA 면 클럭 사유 비트(NVML). AMD · Intel 이거나 nvml.dll 이 없으면 까닭만 적는다
+        object? clockReasons = null;
+        if (_nvml != null)
         {
-            primaryGpu = primary?.Name,
-            sensors = values,
-            zeroAsUnavailableCount = zeroUnavailable.Count,
-            zeroAsUnavailableSample = zeroUnavailable.Take(3).ToList(),
-        };
+            bool nvidia = primary?.Name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) == true;
+            var r = nvidia ? _nvml.Read(primary!.Name) : null;
+            if (r is { } got)
+            {
+                var (thr, why) = NvmlReader.ToEngine(got.Reasons);
+                clockReasons = new { gpu = got.Gpu, reasons = $"0x{got.Reasons:X}", names = NvmlReader.Names(got.Reasons), throttling = thr, limitReason = why };
+            }
+            else clockReasons = new { status = "unavailable", reason = nvidia ? _nvml.Status : "주 GPU 가 NVIDIA 가 아님(" + (primary?.Name ?? "GPU 없음") + ")" };
+        }
+
+        // 사유 비트를 읽지 않는 판(참여자판)의 표본 모양은 예전 그대로 둔다 — 칸을 붙이지 않는다
+        object payload = _nvml == null
+            ? new
+            {
+                primaryGpu = primary?.Name,
+                sensors = values,
+                zeroAsUnavailableCount = zeroUnavailable.Count,
+                zeroAsUnavailableSample = zeroUnavailable.Take(3).ToList(),
+            }
+            : new
+            {
+                primaryGpu = primary?.Name,
+                sensors = values,
+                zeroAsUnavailableCount = zeroUnavailable.Count,
+                zeroAsUnavailableSample = zeroUnavailable.Take(3).ToList(),
+                gpuClockReasons = clockReasons,
+            };
         Latest = payload;
         LatestGpu = primary == null || (primary.Temp ?? primary.Hot ?? primary.Clock ?? primary.Power ?? primary.MemUsedMB) is null
             ? null
@@ -131,6 +161,7 @@ public sealed class SensorSource : PolledSourceBase
     {
         base.Dispose();
         try { _computer?.Close(); } catch { }
+        try { _nvml?.Dispose(); } catch { }
     }
 
     private sealed class UpdateVisitor : IVisitor

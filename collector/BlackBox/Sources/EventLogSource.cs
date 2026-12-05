@@ -9,6 +9,7 @@ namespace BlackBox.Sources;
 /// System 41(Kernel-Power) / 4101(TDR) / WHEA 17~20 / BugCheck 1001(BSOD 기록).
 /// 수신한 레코드는 전부 버퍼에 넣고, TriggerClassifier가 트리거로 분류한 것만 OnTrigger로 올린다
 /// (예: 1001 중 RADAR_PRE_LEAK 같은 비크래시 보고는 버퍼에만 남는다 — 2026-10-28 재분류 반영).
+/// 2026-12-05 저녁: hardwareEvents 이면 WHEA 전부와 저장장치 공급자의 오류 · 경고도 받는다(HardwareEvents — 버퍼만, 자동 표시 아님). 콘솔판만.
 /// </summary>
 public sealed class EventLogSource : ISignalSource
 {
@@ -24,6 +25,13 @@ public sealed class EventLogSource : ISignalSource
         "or (Provider[@Name='Microsoft-Windows-Kernel-Processor-Power'] and EventID=37)"; // CPU 속도 제한(펌웨어) — 버퍼만, 트리거 아님 (느려짐 C 메커니즘)
 
     private readonly List<EventLogWatcher> _watchers = new();
+    private readonly bool _hardwareEvents;
+
+    /// <param name="hardwareEvents">WHEA 전부 · 저장장치 오류도 받는다(2026-12-05, CollectorHostOptions.HardwareSignals).</param>
+    public EventLogSource(bool hardwareEvents = false) => _hardwareEvents = hardwareEvents;
+
+    /// <summary>System 로그의 구독 조건 — 하드웨어 계열을 더하면 기존 조건과 or 로 묶는다.</summary>
+    public static string SystemCondition(bool hardwareEvents) => hardwareEvents ? $"({SysCond}) or {HardwareEvents.SubscriptionCondition}" : SysCond;
 
     public string Name => "eventlog";
 
@@ -35,7 +43,7 @@ public sealed class EventLogSource : ISignalSource
     public SourceStatus Start()
     {
         var errors = new List<string>();
-        foreach (var (log, cond) in new[] { ("Application", AppCond), ("System", SysCond) })
+        foreach (var (log, cond) in new[] { ("Application", AppCond), ("System", SystemCondition(_hardwareEvents)) })
         {
             try
             {
@@ -61,7 +69,9 @@ public sealed class EventLogSource : ISignalSource
 
         if (_watchers.Count == 0)
             return SourceStatus.Unavailable(Name, string.Join(" / ", errors));
-        return SourceStatus.Ok(Name, errors.Count > 0 ? "부분 구독: " + string.Join(" / ", errors) : "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중");
+        return SourceStatus.Ok(Name, errors.Count > 0 ? "부분 구독: " + string.Join(" / ", errors)
+            : "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+              + (_hardwareEvents ? " + WHEA 전부 · 저장장치(disk · Ntfs · stornvme · storahci · volmgr) 오류 · 경고(버퍼만)" : ""));
     }
 
     private void Handle(string logName, EventRecord rec)
@@ -90,7 +100,7 @@ public sealed class EventLogSource : ISignalSource
         //  1001 LiveKernelEvent: [5]P1 = 라이브 덤프 코드(예 "141")
         //  1001 AppHangXProcB1: [10]P6 = 기다리던 상대의 실행 파일 이름 (12/4 — P1=[5] · P4=[8] 에서 이어 센 자리. 실험실 기록의 메시지에서는
         //                       "P6: 상대.exe" 를 5건 확인했고, 속성 자리로 읽은 값은 실험실 다음 회차에서 확인한다)
-        string? pname = null, module = null, modulePath = null, exc = null, reportId = null, werType = null, waitingOn = null;
+        string? pname = null, module = null, modulePath = null, exc = null, reportId = null, werType = null, waitingOn = null, component = null;
         int? pid = null;
         EventDetail? detail = null;
         try
@@ -128,6 +138,14 @@ public sealed class EventLogSource : ISignalSource
                     detail = new EventDetail(bc, sleep, button);
                     pname = $"BugcheckCode {bc}"; // 엔진 signals::hasNonZeroBugcheckCode 형식
                     break;
+                case ("System", _) when string.Equals(rec.ProviderName, HardwareEvents.WheaProvider, StringComparison.OrdinalIgnoreCase):
+                    // 12/5 저녁: 어느 부품의 오류인가 — 이벤트 id 로 정해진다(공급자 정의로 확인, HardwareEvents.WheaComponent)
+                    component = HardwareEvents.WheaComponent(rec.Id);
+                    break;
+                case ("System", _) when HardwareEvents.IsStorageProvider(rec.ProviderName):
+                    // 12/5 저녁: 저장장치 오류의 첫 칸은 보통 장치 경로(\Device\Harddisk2\DR2) — 어느 디스크인지의 단서. 경로가 아니면 적지 않는다
+                    if (Str(p, 0) is { } dev && dev.StartsWith(@"\Device\", StringComparison.OrdinalIgnoreCase)) pname = dev;
+                    break;
             }
         }
         catch { /* 속성 형식이 다른 레코드 — 트리거 분류는 계속한다 */ }
@@ -152,12 +170,21 @@ public sealed class EventLogSource : ISignalSource
             message = msg,
         };
 
+        // 12/5 저녁: WHEA 의 부품은 그 행에만 붙인다 — 다른 행(앱 크래시 등)의 원본 모양은 그대로 둔다(참여자판 포함)
+        object payloadOut = payload;
+        if (component != null)
+        {
+            var node = System.Text.Json.JsonSerializer.SerializeToNode(payload, Json.Compact)!.AsObject();
+            node["component"] = component;
+            payloadOut = node;
+        }
+
         var cls = TriggerClassifier.Classify(logName, rec.Id, rec.ProviderName, werType, detail);
         EventLogTrigger? trigger = cls.IsTrigger
             ? new EventLogTrigger(receivedAt, logName, rec.Id, rec.ProviderName, rec.TimeCreated, msg, pname, pid, module, cls.Kind!,
                 werType, exc, modulePath, reportId, cls, rec.RecordId, waitingOn)
             : null;
-        return (payload, cls, trigger);
+        return (payloadOut, cls, trigger);
     }
 
     private static readonly System.Text.RegularExpressions.Regex P6InMessage = new(@"P6:\s*(\S+\.exe)\s+P7:", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
@@ -187,10 +214,12 @@ public sealed class EventLogSource : ISignalSource
         {
             var bootAt = DateTime.Now - TimeSpan.FromMilliseconds(Environment.TickCount64) - TimeSpan.FromMinutes(2);
             long ms = (long)(DateTime.Now - bootAt).TotalMilliseconds;
-            const string bootCond =
+            string bootCond =
                 "(Provider[@Name='Microsoft-Windows-Kernel-Power'] and EventID=41) " +
                 "or (Provider[@Name='Microsoft-Windows-WER-SystemErrorReporting'] and EventID=1001) " +
                 "or (Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (EventID>=17 and EventID<=20))";
+            // 12/5 저녁: 부팅 직후의 WHEA(정정된 오류 포함) · 저장장치 오류도 — 수집기가 켜지기 전에 써진다
+            if (_hardwareEvents) bootCond = $"({bootCond}) or {HardwareEvents.SubscriptionCondition}";
             var q = new EventLogQuery("System", PathType.LogName, $"*[System[({bootCond}) and TimeCreated[timediff(@SystemTime) <= {ms}]]]");
             using var reader = new EventLogReader(q);
             for (EventRecord? rec = reader.ReadEvent(); rec != null; rec = reader.ReadEvent())
@@ -210,7 +239,7 @@ public sealed class EventLogSource : ISignalSource
     /// <summary>
     /// 과거 로그 재검증: 실시간 구독과 같은 XPath 조건으로 최근 days 일(0 = 로그 전체)을 읽어 Inspect 결과를 모은다. 읽기 전용.
     /// </summary>
-    public static object VerifyHistory(int days)
+    public static object VerifyHistory(int days, bool hardwareEvents = true)
     {
         var byKind = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var nonTrigger = new SortedDictionary<string, int>(StringComparer.Ordinal);
@@ -220,7 +249,7 @@ public sealed class EventLogSource : ISignalSource
         int total = 0;
         DateTime? oldest = null;
         string timeCond = days > 0 ? $" and TimeCreated[timediff(@SystemTime) <= {(long)TimeSpan.FromDays(days).TotalMilliseconds}]" : "";
-        foreach (var (log, cond) in new[] { ("Application", AppCond), ("System", SysCond) })
+        foreach (var (log, cond) in new[] { ("Application", AppCond), ("System", SystemCondition(hardwareEvents)) })
         {
             try
             {

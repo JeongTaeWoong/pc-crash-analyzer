@@ -37,7 +37,11 @@ public static class EvidenceBundle
     //   events[].waiting_on · stale_report, merged_triggers[].waiting_on (2026-12-04 밤): 응답 없음 보고서가 적은 '기다리던 상대',
     //   예전 덤프 파일을 다시 보고한 기록이라는 표시. foreground(표시한 순간 맨 앞에 있던 프로그램)는 최상위 필드라 옮겨 적지 않는다.
     //   events[].wer_event_type (2026-12-04 06:45): Windows 오류 보고의 유형 이름. 병합된 트리거 행에는 전부터 있었고 이벤트 행에는 새로 생겼다.
-    private static readonly string[] HeldBackEvent = { "waiting_on", "stale_report", "wer_event_type" };
+    //   events[].component (2026-12-05 저녁, 수집기 HardwareSignals): WHEA 오류가 말하는 부품(memory · cpu · pcie). b3 · b4 모두 뺀다 — 재지 않았다.
+    //   같은 날 더한 '행'(WHEA · 저장장치 오류 이벤트, change_history 의 driver_update)은 예전 칸 그대로라 빼지 않는다. 새 최상위 칸(storage · hardware ·
+    //   events_capped)과 sensors 는 이 묶음이 옮겨 적지 않는다 — collector/NOTES.md "12/5 저녁 — 하드웨어 신호 넣기".
+    private static readonly string[] HeldBackEvent = { "waiting_on", "stale_report", "wer_event_type", "component" };
+    private static readonly string[] HeldBackEventB4 = { "component" };
     private static readonly string[] HeldBackMerged = { "waiting_on" };
     // b4 가 빼는 것은 근거가 아닌 것뿐이다: 다시 만든 스냅샷에 남는 메모(logical_cpus_from), 서명자 이름(위 HeldBackModule), 스레드 번호
     private static readonly string[] HeldBackHostB4 = { "logical_cpus_from" };
@@ -119,7 +123,7 @@ public static class EvidenceBundle
                 lines.Add("읽는 법: wer_event_type = Windows 오류 보고(1001)의 유형 이름이다. APPCRASH = 프로그램이 오류로 꺼짐, AppHangB1 = 프로그램이 응답 없음, AppHangXProcB1 = 프로그램이 다른 프로세스를 기다리다 응답 없음(Windows 가 그 창의 스레드가 다른 프로세스를 기다리고 있었다고 판정한 보고 — 상대는 waiting_on). 기다리게 한 쪽은 CPU·디스크·메모리를 쓰지 않고 가만히 있어도 상대를 세워 둔다. LiveKernelEvent = Windows 가 꺼지지 않은 채 남긴 커널 쪽(드라이버·하드웨어) 보고.");
             n = 0;
             foreach (var e in Arr(s, "events"))
-                Add($"ev{++n}", e.ValueKind == JsonValueKind.Object ? Compact(w => { w.WriteStartObject(); CopyProps(w, e, b4 ? null : HeldBackEvent); w.WriteEndObject(); }) : Raw(e));
+                Add($"ev{++n}", e.ValueKind == JsonValueKind.Object ? Compact(w => { w.WriteStartObject(); CopyProps(w, e, b4 ? HeldBackEventB4 : HeldBackEvent); w.WriteEndObject(); }) : Raw(e));
         }
 
         if (Get(s, "process_exits") is { } px && Truthy(px))

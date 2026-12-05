@@ -34,6 +34,7 @@ public static class EngineSnapshotBuilder
 
         // 버퍼 이벤트에서 엔진용 events / sensors.samples / processes 추출
         var engineEvents = new List<object>();
+        var eventGroup = new List<string?>();   // 행마다 상한을 거는 묶음(공급자/id) — 하드웨어 계열만, 나머지는 null (12/5 저녁)
         var sensorSamples = new List<Dictionary<string, object>>();
         List<string> processes = new();
         foreach (var e in events)
@@ -56,7 +57,11 @@ public static class EngineSnapshotBuilder
                         // 12/4: 응답 없음 보고서가 적은 '기다리던 상대', 그리고 '예전 보고서를 다시 보낸 것'이라는 표시 — 읽은 대로 넘기고 판단은 엔진이 한다
                         if (root.TryGetProperty("waitingOnProcess", out var wo) && wo.ValueKind == JsonValueKind.String && wo.GetString() is { Length: > 0 } waited) ev["waiting_on"] = waited;
                         if (root.TryGetProperty("staleReport", out var sr) && sr.ValueKind == JsonValueKind.True) ev["stale_report"] = true;
+                        // 12/5 저녁: WHEA 오류의 부품(memory | cpu | pcie) — 엔진 signals::wheaComponent 가 이 칸을 먼저 본다
+                        if (root.TryGetProperty("component", out var cp) && cp.ValueKind == JsonValueKind.String && cp.GetString() is { Length: > 0 } comp) ev["component"] = comp;
+                        string? provName = ev.TryGetValue("provider", out var pn) ? pn as string : null;
                         engineEvents.Add(ev);
+                        eventGroup.Add(HardwareEvents.IsCapped(provName) ? $"{provName}/{ev["id"]}" : null);
                         break;
                     }
                     case "sensors" when root.TryGetProperty("sensors", out var arr):
@@ -72,11 +77,21 @@ public static class EngineSnapshotBuilder
                             if (t == "Temperature") gpuTemp = s.GetProperty("value").GetDouble();
                             else if (t == "Clock") gpuClock = s.GetProperty("value").GetDouble();
                         }
-                        if (gpuTemp.HasValue || gpuClock.HasValue)
+                        // 12/5 저녁: 같은 GPU 의 클럭 사유 비트(NVML) — 엔진의 throttling · gpu_power_limit_reason 칸. 읽지 못했으면 칸을 뺀다
+                        bool? throttling = null; string? limitReason = null;
+                        if (root.TryGetProperty("gpuClockReasons", out var cr) && cr.ValueKind == JsonValueKind.Object
+                            && cr.TryGetProperty("throttling", out var th) && th.ValueKind is JsonValueKind.True or JsonValueKind.False)
+                        {
+                            throttling = th.GetBoolean();
+                            if (cr.TryGetProperty("limitReason", out var lr) && lr.GetString() is { Length: > 0 } why) limitReason = why;
+                        }
+                        if (gpuTemp.HasValue || gpuClock.HasValue || throttling.HasValue)
                         {
                             var sample = new Dictionary<string, object> { ["time"] = e.Timestamp };
                             if (gpuTemp.HasValue) sample["gpu_temp"] = gpuTemp.Value;
                             if (gpuClock.HasValue) sample["gpu_clock"] = gpuClock.Value;
+                            if (throttling.HasValue) sample["throttling"] = throttling.Value;
+                            if (limitReason != null) sample["gpu_power_limit_reason"] = limitReason;
                             sensorSamples.Add(sample);
                         }
                         break;
@@ -217,13 +232,61 @@ public static class EngineSnapshotBuilder
         if (facts.SecurityProducts.Count > 0)
             snapshot["security"] = new { realtime_av = facts.SecurityProducts };
 
-        if (facts.RecentInstalls.Count > 0)
-            snapshot["change_history"] = facts.RecentInstalls
-                .Select(i => new { time = $"{i.Date}T00:00:00{markTime:zzz}", kind = "install", subject = i.Name, version = i.Version })
-                .ToList();
+        // 설치 이력 + (12/5 저녁) 장치 드라이버 변경. 행의 칸은 예전과 같다(time · kind · subject · version) — 드라이버 행은 kind 가 driver_update 이고,
+        // subject 는 장치의 이름(실행기가 driver_rollback:{subject} 로 그 장치를 찾는다), version 은 "이전 → 지금"(이전을 모르면 지금만). 인스턴스 id 는 넣지 않는다.
+        var changes = facts.RecentInstalls
+            .Select(i => (object)new { time = $"{i.Date}T00:00:00{markTime:zzz}", kind = "install", subject = i.Name, version = i.Version })
+            .ToList();
+        if (facts.Hardware is { } hwf)
+            changes.AddRange(hwf.DriverChanges.Select(c => (object)new
+            {
+                time = c.Time.ToOffset(markTime.Offset),
+                kind = "driver_update",
+                subject = c.Device,
+                version = c.PreviousVersion is { } prev && prev != c.Version ? $"{prev} → {c.Version}" : c.Version,
+            }));
+        if (changes.Count > 0)
+            snapshot["change_history"] = changes;
 
+        // 12/5 저녁: 더 받기 시작한 하드웨어 계열(WHEA · 저장장치)은 (공급자, id) 묶음마다 가장 최근 HardwareEvents.RowsPerGroup 행만 넘긴다 —
+        // 정정된 오류 · 불량 블록은 1분에 수십 건 몰린다(이 PC: disk 7 이 1분 안에 26건). 버린 수는 events_capped 에 적는다(엔진 · AI 묶음은 읽지 않는 칸).
         if (engineEvents.Count > 0)
-            snapshot["events"] = engineEvents;
+        {
+            var keep = new bool[engineEvents.Count];
+            var capped = new Dictionary<string, int>();
+            var seen = new Dictionary<string, int>();
+            for (int i = engineEvents.Count - 1; i >= 0; i--)
+            {
+                if (eventGroup[i] is not { } g) { keep[i] = true; continue; }
+                int n = seen.GetValueOrDefault(g) + 1;
+                seen[g] = n;
+                if (n <= HardwareEvents.RowsPerGroup) keep[i] = true;
+                else capped[g] = capped.GetValueOrDefault(g) + 1;
+            }
+            snapshot["events"] = engineEvents.Where((_, i) => keep[i]).ToList();
+            if (capped.Count > 0) snapshot["events_capped"] = capped;
+        }
+
+        // 12/5 저녁: 디스크 건강 → 엔진의 storage.disks[](name · health). 건강을 모르는 디스크는 health 칸을 뺀다(0 이나 good 을 지어내지 않는다)
+        if (facts.Hardware is { Disks.Count: > 0 } hwd)
+            snapshot["storage"] = new
+            {
+                disks = hwd.Disks.Select(d =>
+                {
+                    var row = new Dictionary<string, object> { ["name"] = d.Name };
+                    if (d.Health != null) row["health"] = d.Health;
+                    if (d.Media != null) row["media"] = d.Media;
+                    if (d.Bus != null) row["bus"] = d.Bus;
+                    return row;
+                }).ToList(),
+            };
+        // 12/5 저녁: 엔진이 아직 읽지 않는 하드웨어 사실 — PCIe 링크(현재/최대 속도 · 폭), 메모리(정격 · 설정 속도). 판단하지 않고 적기만 한다
+        if (facts.Hardware is { } hwx && (hwx.Pcie.Count > 0 || hwx.Memory.Count > 0))
+            snapshot["hardware"] = new
+            {
+                pcie = hwx.Pcie.Select(x => new { name = x.Name, @class = x.Class, link_speed = x.Speed, link_width = x.Width, max_link_speed = x.MaxSpeed, max_link_width = x.MaxWidth }).ToList(),
+                memory = hwx.Memory.Select(m => new { speed_mts = m.SpeedMts, configured_mts = m.ConfiguredMts, smbios_type = m.SmbiosType, capacity_mb = m.CapacityMB }).ToList(),
+            };
 
         if (sensorSamples.Count > 0)
             snapshot["sensors"] = new { samples = sensorSamples };

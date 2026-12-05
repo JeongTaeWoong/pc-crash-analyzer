@@ -99,6 +99,11 @@ public static class TriggerClassifier
                 return new("display-4101", "flicker", "system_wide", 70, "디스플레이 드라이버 복구(TDR)");
             case ("System", >= 17 and <= 20) when provider == WheaProvider:
                 return new("whea", "freeze", "system_wide", 90, "WHEA 하드웨어 오류");
+            // 12/5 저녁(HardwareEvents): 더 받기 시작한 하드웨어 계열은 버퍼에만 — 정정된 오류 · 불량 블록은 짧은 시간에 수십 건 몰린다
+            case ("System", _) when string.Equals(provider, WheaProvider, StringComparison.OrdinalIgnoreCase):
+                return new(null, "unknown", "unknown", 0, "WHEA(17~20 밖 — 정정된 메모리 오류 등) — 버퍼만, 자동 표시하지 않음");
+            case ("System", _) when HardwareEvents.IsStorageProvider(provider):
+                return new(null, "unknown", "unknown", 0, "저장장치 오류 · 경고 — 버퍼만, 자동 표시하지 않음");
             default:
                 return new(null, "unknown", "unknown", 0, "구독 대상 아님");
         }

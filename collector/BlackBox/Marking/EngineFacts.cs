@@ -12,6 +12,8 @@ public sealed class EngineFacts
     public List<(string Name, string Path)> NonStandardDrivers { get; } = new();
     public List<(string Name, string Date, string? Version)> RecentInstalls { get; } = new();
     public List<string> SecurityProducts { get; } = new();
+    /// <summary>표시 순간의 하드웨어 사실(2026-12-05 저녁, HardwareFacts) — 콘솔판에서만 채운다. null 이면 엔진 스냅샷에 아무것도 더하지 않는다.</summary>
+    public HardwareFacts? Hardware { get; set; }
 }
 
 public sealed record SnapshotResult(Dictionary<string, object?> Json, EngineFacts Facts, int ForegroundPid = -1);

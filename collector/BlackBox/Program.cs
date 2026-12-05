@@ -120,6 +120,8 @@ var host = new CollectorHost(new CollectorHostOptions
     WatchHungWindows = !args.Contains("--no-hung-windows"),
     WatchBrowserCrashReports = !args.Contains("--no-browser-crash-reports"),
     MarkOnCrashExitCodes = !args.Contains("--no-crash-exit-codes"),
+    // 12/5 저녁: WHEA 전부 · 저장장치 오류(버퍼만) · NVML 클럭 사유 · 표시 순간의 드라이버 변경 · 디스크 건강 · PCIe · 메모리. 끄려면 --no-hardware-signals
+    HardwareSignals = !args.Contains("--no-hardware-signals"),
 });
 host.Start();
 var markService = host.Marks;
