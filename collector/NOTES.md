@@ -2222,3 +2222,12 @@ Riot 클라이언트 · WebView2(`EBWebView`) · Copilot · nwjs · 게임 하�
 - 시험: 수집기 시험 264 → **299**(`HardwareSignalsTests` 35개). 이 PC 에서 수집기를 75초 돌려 손으로 한 번 표시 — 덤프 `스크래치패드\hwrun\`(저장소 밖).
 - **확인하지 못한 것**: 실제 WHEA 사건 · 부하 아래의 NVML 온도/전력 사유 · 관리자로 돌 때 · NVIDIA 가 아닌 GPU 에서의 unavailable 경로(코드만) · 저장장치 오류의 실시간 수신(과거 로그로만) ·
   실험실 게스트에서 "드라이버를 바꿈 → 수집기 기록 → 엔진 → 실행기"를 사본 없이 한 바퀴(가상 머신은 같은 시각 실행기 · 화면 시험에 쓰였다 — 시험 장치의 PnP 400 은 12/5 게스트 스파이크에서 이미 남는 것을 봤다).
+
+## 12/6 — 꺼진 프로그램의 파일 판 (수집기 코드 변경 1건 — 읽기 전용, 판단 없음)
+
+- 사후 연구(`eval/web_fix.py`, `docs/evaluation-design-v3.md` 변경 기록 12/6)에서 "알려진 버그의 고친 판"을 웹으로 찾게 했더니, 개발용 실제 버그 7건 중 3건(Node.js · Blender · Notepad++)은 AI 입력에 **설치된 판이 없었다.**
+  원본에도 없다: 수집기는 프로세스 시작 · 모듈 적재에서 이름 · 명령줄 · 경로만 적는다(예: `C:\Tools\Node23\node.exe`). Windows 크래시 기록(Application Error 1000)이 있으면 그 이벤트에 앱 판이 있지만, 기록 없이 끝난 종료에는 없다.
+- **스파이크(5초, 이 PC)**: 실험실 꾸러미의 실행 파일에서 `FileVersionInfo` 를 읽었다 — Node.js 23.3.0 · Notepad++ 8.6.7 · Python 3.13.5 · Git 2.47.0.windows.1 · AutoHotkey 2.0.29 · Godot Engine 4.3.stable.official 은 정확한 판, **Blender 5.1.0 의 blender.exe 는 "5.1" 뿐**(5.1.0 과 5.1.1 을 가르지 못한다 — 파일에 그만큼만 적혀 있다).
+- **넣음(정태웅 "나. 다시 재기")**: `ProcessExits.Summarize` 가 행마다 `product`(제품 이름) · `version`(제품 판, 없으면 파일 판)을 덧붙인다. 실행 파일 경로는 같은 pid 의 첫 `.exe` 모듈 적재(imageLoad) 기록에서 찾고, 그 파일 이름이 프로세스 이름과 같을 때만 쓴다. 덤프할 때(표시 뒤) 파일을 읽기만 한다 — 경로는 적지 않는다. 적재 기록이 없으면(관리자 수집이 아님) 아무것도 덧붙이지 않는다.
+- 4분류: **검증됨(단위 시험 + 스파이크)** — 덤프에 실제로 실린 것은 아직 보지 않았다(실험실 게스트에서 다음 기록 때 확인). 시험 299 → **303**(`ProcessExitsTests` 4개 — 가짜 읽기 3 · 이 PC 의 notepad.exe 실제 읽기 1).
+- AI 진단 입력(b3 · b4)에는 넣지 않는다(`eval/cases.py` `HELD_BACK["exits"]` · `EvidenceBundle.HeldBackExit` — 두 곳이 같다). 쓰는 곳은 알려진 해결책 찾기(`eval/web_fix.py` W2) — 개발용 7건에서 판 + 사용자의 한 줄을 넣자 고친 판 0/7 → 4/7.

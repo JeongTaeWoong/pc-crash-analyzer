@@ -19,6 +19,60 @@ public class ProcessExitsTests
     private static JsonElement Run(IReadOnlyList<SignalEvent> events, string? target = null) =>
         JsonDocument.Parse(Json.Serialize(ProcessExits.Summarize(events, Mark, target))).RootElement;
 
+    private static SignalEvent Load(double sec, int pid, string proc, string path) =>
+        new(T0.AddSeconds(sec), "etw-kernel", Json.Serialize(new { ev = "imageLoad", pid, proc, path }));
+
+    private static JsonElement Run2(IReadOnlyList<SignalEvent> events, Func<string, ProcessExits.ExeVersion?> versionOf, string? target = null) =>
+        JsonDocument.Parse(Json.Serialize(ProcessExits.Summarize(events, Mark, target, versionOf))).RootElement;
+
+    // ---- 12/6: 실행 파일의 제품 이름 · 판 (알려진 버그의 고친 판을 찾으려면 설치된 판이 있어야 한다) ----
+
+    [Fact]
+    public void The_version_of_a_program_that_ended_without_a_crash_event_is_read_from_its_file()
+    {
+        // 실험실 dev1-real-node-rmsync: 포터블 Node.js 23.3.0 이 Windows 크래시 기록 없이 0xC0000005 로 끝났다 — 기록에는 경로뿐이었다
+        var seen = new List<string>();
+        var root = Run2(new[]
+        {
+            Start(40, 5044, "node.exe"), Load(40.1, 5044, "node", @"C:\Tools\Node23\node.exe"), Load(40.2, 5044, "node", @"C:\WINDOWS\SYSTEM32\ntdll.dll"),
+            Stop(41, 5044, "node.exe", -1073741819),
+        }, path => { seen.Add(path); return new ProcessExits.ExeVersion("Node.js", "23.3.0"); }, "node.exe");
+        var row = root.GetProperty("rows")[0];
+        Assert.Equal("Node.js", row.GetProperty("product").GetString());
+        Assert.Equal("23.3.0", row.GetProperty("version").GetString());
+        Assert.Equal(new[] { @"C:\Tools\Node23\node.exe" }, seen);         // 판을 읽은 것은 그 프로세스 자신의 실행 파일 하나
+        Assert.False(row.TryGetProperty("path", out _));                     // 경로는 적지 않는다
+    }
+
+    [Fact]
+    public void Without_an_image_load_record_or_version_information_nothing_is_added()
+    {
+        var calls = 0;
+        var noLoad = Run2(new[] { Start(40, 7, "blender.exe"), Stop(45, 7, "blender.exe", 11) }, _ => { calls++; return null; });
+        Assert.False(noLoad.GetProperty("rows")[0].TryGetProperty("version", out _));
+        Assert.Equal(0, calls);
+        var noInfo = Run2(new[] { Start(40, 7, "blender.exe"), Load(40.1, 7, "blender", @"C:\Tools\Blender51\blender.exe"), Stop(45, 7, "blender.exe", 11) }, _ => null);
+        Assert.False(noInfo.GetProperty("rows")[0].TryGetProperty("product", out _));
+    }
+
+    [Fact]
+    public void A_first_exe_load_that_is_not_the_process_itself_is_not_used()
+    {
+        var root = Run2(new[] { Start(40, 9, "python.exe"), Load(40.1, 9, "python", @"C:\Tools\other.exe"), Stop(42, 9, "python.exe", -1073740791) },
+                        _ => new ProcessExits.ExeVersion("Other", "1.0"));
+        Assert.False(root.GetProperty("rows")[0].TryGetProperty("version", out _));
+    }
+
+    [Fact]
+    public void The_real_reader_reads_a_real_file_and_gives_null_for_a_missing_one()
+    {
+        // 5초 스파이크(12/6)와 같은 읽기 — 이 PC 의 Windows 파일로
+        var v = ProcessExits.ReadVersion(Path.Combine(Environment.SystemDirectory, "notepad.exe"));
+        Assert.NotNull(v);
+        Assert.False(string.IsNullOrEmpty(v!.Version));
+        Assert.Null(ProcessExits.ReadVersion(@"C:\no\such\file.exe"));
+    }
+
     [Fact]
     public void A_program_that_ended_with_an_error_code_and_no_crash_event_is_listed()
     {
