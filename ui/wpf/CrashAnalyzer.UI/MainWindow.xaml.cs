@@ -886,6 +886,7 @@ public partial class MainWindow : Window
                 sym["type"] = answer.Type;
                 sym["scope"] = answer.Scope;
                 sym["target_process"] = answer.TargetProcess;
+                if (answer.Note.Length > 0) sym["user_note"] = answer.Note;      // 2026-12-06: 사본에만 — AI 창이 미리 채운다(원본 덤프는 그대로)
                 snap["symptom"] = sym;
                 usePath = System.IO.Path.Combine(RepoPaths.SessionDir(),
                     $"patched_{DateTime.Now:HHmmss}_{System.IO.Path.GetFileName(path)}");

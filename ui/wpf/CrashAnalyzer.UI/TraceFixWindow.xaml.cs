@@ -103,6 +103,7 @@ public partial class TraceFixWindow : Window
         }
         else if (MessageBox.Show(this,
                 $"{RiskName(st.Need)} 로 실행할까요?\n\n할 일: {st.Label}\n" + (st.Changes.Count > 0 ? "실행하면: " + string.Join("; ", st.Changes) + "\n" : "") +
+                (IsStopProcess(st) ? "⚠ 그 프로그램에서 저장하지 않은 작업은 사라질 수 있어요 — 먼저 저장해 두세요.\n" : "") +
                 (st.RestoreHint is null ? "실행 전에 원복 지점을 남기고, 실행 뒤 나아졌는지 확인합니다. 나아지지 않으면 되돌립니다." : "되돌리기: " + st.RestoreHint) +
                 (st.Need >= 2 && !IsElevated ? "\n\nWindows 가 관리자 권한을 물을 거예요(이 조치 하나에만)." : "") + weakNote,
                 "실행 확인", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
@@ -270,6 +271,22 @@ public partial class TraceFixWindow : Window
             txtFolder.Text = outDir;
             btnFolder.IsEnabled = true;
             ShowRun(outDir, st, exit, err);
+            // 2026-12-06: 프로그램 끝내기는 정상 종료를 먼저 요청한다. 끝나지 않았으면(needs_force) 강제로 끝낼지 사용자에게 다시 묻는다.
+            if (ReadOutcome(outDir) is ("needs_force", var reason) &&
+                MessageBox.Show(this, reason + "\n\n강제로 끝낼까요? 저장하지 않은 작업은 사라집니다.", "강제 종료 확인",
+                                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes)
+            {
+                string forceDir = outDir + "-force";
+                Directory.CreateDirectory(forceDir);
+                int o = args.IndexOf("--out");
+                args[o + 1] = forceDir;
+                args.Add("--force-kill");
+                txtState.Text = "강제로 끝내는 중… (확인까지 20초쯤)";
+                var (exit2, _, err2) = await Task.Run(() => Exec(tools.Value.CeExec, args, 1800));
+                _lastOut = forceDir;
+                txtFolder.Text = forceDir;
+                ShowRun(forceDir, st, exit2, err2);
+            }
         }
         catch (Exception ex) { txtState.Text = "실행기를 부르지 못했습니다: " + ex.Message; }
         finally { _busy = false; btnPreview.IsEnabled = true; btnRun.IsEnabled = cbStep.SelectedItem is StepChoice s2 && s2.Runnable; }
@@ -574,8 +591,24 @@ public partial class TraceFixWindow : Window
         "executed" => "실행함", "level_too_low" => "고른 수준이 낮아 실행하지 않음", "weak_evidence" => "약한 진단이라 실행하지 않음",
         "needs_confirmation" => "동의가 필요함", "not_implemented" => "실행기에 아직 없는 조치", "refused" => "실행기가 하지 않는 조치",
         "target_not_found" => "대상이 이미 없음", "nothing_to_fix" => "이미 나아져 할 일이 없음", "guide" => "안내만",
-        "needs_approval" => "승인이 필요함", "needs_admin" => "관리자 권한이 필요함", "would_execute" => "실행할 수 있음", "failed" => "실패(바뀐 것은 되돌림)", _ => o,
+        "needs_approval" => "승인이 필요함", "needs_admin" => "관리자 권한이 필요함", "would_execute" => "실행할 수 있음", "failed" => "실패(바뀐 것은 되돌림)",
+        "needs_force" => "정상 종료되지 않음 — 강제 종료는 다시 골라야 함", _ => o,
     };
+
+    private static bool IsStopProcess(StepChoice st) => (st.Automation ?? "").StartsWith("stop_process", StringComparison.Ordinal);
+
+    /// <summary>run 의 result.json 에서 결과와 이유만 (없으면 null).</summary>
+    private static (string, string)? ReadOutcome(string outDir)
+    {
+        string rp = Path.Combine(outDir, "result.json");
+        if (!File.Exists(rp)) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(rp));
+            return (Str(doc.RootElement, "outcome") ?? "", Str(doc.RootElement, "reason") ?? "");
+        }
+        catch (JsonException) { return null; }
+    }
     private static string VerifyName(string v) => v switch
     {
         "recovered" => "멈췄던 프로그램이 다시 응답함", "still_hung" => "여전히 응답 없음", "victim_gone" => "멈췄던 프로그램이 꺼져 있음", "not_verified" => "확인하지 못함",

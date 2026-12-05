@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace CrashAnalyzer.UI;
 
-public sealed record SymptomAnswer(string Type, string Scope, string TargetProcess);
+public sealed record SymptomAnswer(string Type, string Scope, string TargetProcess, string Note = "");
 
 public partial class SymptomDialog : Window
 {
@@ -15,7 +15,7 @@ public partial class SymptomDialog : Window
         dlg.txtTarget.Text = presetTarget;
         if (dlg.ShowDialog() != true) return null;
         return new SymptomAnswer(
-            TagOf(dlg.cboType), TagOf(dlg.cboScope), dlg.txtTarget.Text.Trim());
+            TagOf(dlg.cboType), TagOf(dlg.cboScope), dlg.txtTarget.Text.Trim(), dlg.txtNote.Text.Trim());
     }
 
     private static string TagOf(ComboBox cbo) => (cbo.SelectedItem as ComboBoxItem)?.Tag as string ?? "unknown";

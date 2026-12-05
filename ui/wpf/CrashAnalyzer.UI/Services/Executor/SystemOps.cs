@@ -115,8 +115,20 @@ public sealed class WindowsSystemOps : ISystemOps
         try
         {
             using var p = Process.GetProcessById(pid);
+            // 2026-12-06(정태웅 결정 — 사람 채점 메모 "작업종료를 강제하는 조치 레벨이 1단계라 문제발생할 수 있음"):
+            // 보이는 창이 있으면 먼저 정상 종료를 요청한다(저장 확인 창이 뜰 수 있다). 끝나지 않으면 강제로 끝내지 않고 사용자에게 넘긴다.
+            if (p.MainWindowHandle != IntPtr.Zero)
+            {
+                if (p.CloseMainWindow() && p.WaitForExit(8_000)) return;
+                throw new ExecException("정상 종료를 요청했지만 8초 안에 끝나지 않았어요 — 저장 확인 창이 떠 있을 수 있어요. " +
+                                        "저장한 뒤 그 프로그램을 직접 닫거나, [원인 추적 · 조치…] 창에서 강제 종료를 골라 주세요(저장하지 않은 작업은 사라져요).");
+            }
             p.Kill();
             p.WaitForExit(10_000);
+        }
+        catch (ExecException)
+        {
+            throw;
         }
         catch (ArgumentException)
         {

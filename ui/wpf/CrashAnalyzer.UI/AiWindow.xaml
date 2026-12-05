@@ -30,6 +30,11 @@
                         <TextBlock Text="보내기 전 확인" Style="{StaticResource SectionTitle}"/>
                         <TextBlock x:Name="txtSend" Style="{StaticResource Dim}" TextWrapping="Wrap"/>
                         <TextBlock x:Name="txtCost" Style="{StaticResource Dim}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <!-- 2026-12-06(정태웅: "나. 다시 재기"): 사용자가 무엇을 하던 중이었는지 한 줄 — 적으면 함께 보낸다. 기록에는 이것이 없다 -->
+                        <TextBlock Text="무엇을 하던 중이었나요? (선택 — 예: 블렌더에서 파일을 열다가, 한글 이름 파일을 지우는 스크립트를 돌리다가)" Style="{StaticResource Dim}"
+                                   FontSize="12" Margin="0,8,0,2" TextWrapping="Wrap"/>
+                        <TextBox x:Name="txtNote" MaxLength="300" TextChanged="OnNoteChanged"
+                                 ToolTip="적은 말은 AI 설명을 물을 때만 함께 보냅니다. 기록에는 프로그램이 무엇을 하다 꺼졌는지가 없어서, 이 한 줄이 원인과 알려진 해결책을 좁히는 데 도움이 됩니다. 이름 · 연락처 같은 개인 정보는 적지 마세요."/>
                         <!-- 2026-12-05(정태웅: "넣고 기본으로 키기"): AI 가 필요하면 원본의 조각을 도구로 골라 읽는다(방법 P3) — 기본 켬 -->
                         <CheckBox x:Name="chkAgent" Margin="0,8,0,0" IsChecked="True" Checked="OnAgentToggled" Unchecked="OnAgentToggled"
                                   Content="AI 가 필요하면 원본 기록을 더 골라 읽게 하기 — 읽은 것은 답 아래에 보입니다"

@@ -30,7 +30,7 @@ public partial class AiWindow : Window
     private readonly IReadOnlySet<string> _ids;
     private CancellationTokenSource? _cts;
 
-    private string UserText => _baseText + (_rawSection ?? "");
+    private string UserText => _baseText + EvidenceBundle.UserNoteSection(txtNote?.Text) + (_rawSection ?? "");
     private readonly bool _hasRaw;              // 스냅샷 옆에 원본(events.json · snapshot.json)이 있다
     /// <summary>2026-12-05(정태웅: "넣고 기본으로 키기"): AI 가 원본을 도구로 골라 읽는다(방법 P3). 원본 전체를 붙일 때는 쓰지 않는다.</summary>
     private bool AgentOn => _hasRaw && chkAgent.IsChecked == true && _rawSection is null;
@@ -44,6 +44,10 @@ public partial class AiWindow : Window
         using var diag = AiPrompt.Input == "A4" ? EngineDiagnosis(snapshotPath, out engineNote) : null;
         var bundle = EvidenceBundle.ForProduct(doc.RootElement, diag?.RootElement);
         _baseText = EvidenceBundle.UserMessage(bundle.Text);
+        // 2026-12-06: 증상 창에서 적은 "무엇을 하던 중이었나요"(symptom.user_note)가 있으면 미리 채운다 — 고쳐 쓸 수 있다
+        if (doc.RootElement.TryGetProperty("symptom", out var symEl) && symEl.ValueKind == JsonValueKind.Object &&
+            symEl.TryGetProperty("user_note", out var noteEl) && noteEl.ValueKind == JsonValueKind.String)
+            txtNote.Text = noteEl.GetString() ?? "";
         _itemCount = bundle.Ids.Count;
         _ids = bundle.Ids;
         _withEngine = AiPrompt.Input != "A4" ? ""
@@ -80,6 +84,12 @@ public partial class AiWindow : Window
     }
 
     /// <summary>원본까지 보내기: 짧게 적고 되돌려 확인한 뒤에만 붙인다. 크기와 요금은 RefreshCostAsync 가 다시 잰다.</summary>
+    /// <summary>"무엇을 하던 중이었나요" 를 고치면 보낼 내용 미리 보기를 다시 그린다(요금 어림은 한 줄로는 거의 바뀌지 않아 다시 재지 않는다).</summary>
+    private void OnNoteChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        if (IsLoaded) ShowSendText();
+    }
+
     private void OnAgentToggled(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded) return;
