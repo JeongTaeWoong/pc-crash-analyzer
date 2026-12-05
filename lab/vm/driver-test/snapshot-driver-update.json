@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.2",
+  "snapshot_id": "lab-driver-update-pcatest",
+  "marked_at": "2026-12-05T16:30:00+09:00",
+  "trigger": {"kind": "crash-1000"},
+  "host": {"os": "Windows 11 (lab guest try1)", "sensor_support": false},
+  "symptom": {"type": "app_crash", "target_process": "PcaDeviceApp.exe", "scope": "single_app", "started_at": "2026-12-05T16:29:50+09:00"},
+  "processes": ["explorer.exe", "PcaDeviceApp.exe"],
+  "modules": [],
+  "drivers": [],
+  "device_filters": {"keyboard_upper": ["kbdclass"], "mouse_upper": ["mouclass"], "ndis_filters": []},
+  "security": {"realtime_av": ["Microsoft Defender"], "firewall_blocks": [], "detections": []},
+  "change_history": [
+    {"time": "2026-12-05T16:25:00+09:00", "kind": "driver_update", "subject": "PCA Test Device", "version": "1.0.0.0 → 2.0.0.0"}
+  ],
+  "events": [
+    {"time": "2026-12-05T16:29:51+09:00", "provider": "Application Error", "id": 1000, "subject": "PcaDeviceApp.exe", "faulting_module": "KERNELBASE.dll"},
+    {"time": "2026-12-05T16:29:58+09:00", "provider": "Application Error", "id": 1000, "subject": "PcaDeviceApp.exe", "faulting_module": "KERNELBASE.dll"}
+  ]
+}

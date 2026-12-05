@@ -527,6 +527,17 @@ Edge 의 `ffmpeg.dll`, Firefox 폴더의 제조사 정보 없는 DLL, Chrome —
 - 세션 도중(11:30) 이 PC 에서 엔진을 증분 빌드했다(파일 둘). 그때 돌던 사례(`-noask`)는 시간을 재는 사례가 아니다.
 - 같은 날 이 PC 에서(실험실 밖, 7절 16번): 묶음 2026.12.04 의 실행기로 "기다리다 멈춘 프로그램"을 한 바퀴 — `executor/README.md` "이 PC 에서".
 
+### 12/5 저녁 — 실행기 수준 2 · 3 의 시험 장치 · 실제 앱 누르기 (`docs/handoff.md` 0절 (55))
+
+- **`lab/vm/driver-test/`**: `build.ps1` 이 INF 전용 시험 드라이버 1.0 · 2.0(ROOT\PCATEST, 커널 코드 없음)과 도구 둘을 만든다 — `PcaDevTool.exe`(장치 만들기 · 강제로 붙이기, devcon 예제와 같은 순서),
+  `PcaDeviceApp.exe`(드라이버 2.x 면 죽는 증상 앱). 카탈로그는 실험실 시험 인증서(`CN=PCA Lab Driver Test (lab VMs only)`, 이 PC 계정의 CurrentUser\My 에 내보낼 수 없게)로 서명하고, 그 인증서는 **게스트에서만** 신뢰한다(`guest-setup.ps1 -Step trust` — `certutil`).
+  결과물 `F:\pca-vm\driver-test\`. 시험: `guest-exec-test.ps1`(T2~T7: 승인 없음 · 업데이트 뒤 나빠짐 → 스스로 원복 · 엔진의 롤백 단계 · restore · 강제 종료 뒤 restore · 진짜 장치 Lv4) ·
+  `guest-uninstall-test.ps1`(Node.js 22.6.0 공식 MSI — 제거 뒤 나빠짐 → 재설치 · restore · Microsoft 구성 요소 거부). 둘 다 게스트의 바탕 화면 세션에서 관리자로(`guest.ps1 -RunFile … -Desktop`).
+- 체크포인트 **`try1` 의 `drvtest-v1`** = 시험 장치 1.0 · 시험 인증서 신뢰(그 뒤 `clean` 으로 되돌려 두었다).
+- **`lab/vm/ui-test/guest-ui-test.ps1`**: 게스트에서 실제 앱을 UI Automation 으로 누른다 — A(수집 켬 → 증상 앱 4초 간격 3번 → 무엇이 몇 번 뜨는가, 자동 검진 끄기) · B(원인 추적 창 → 단계 목록 → Lv3 승인 취소 / 승인 → 되돌리기).
+  알아 둘 것: UI Automation 에서 소유된 창(승인 창 · 알림 창)은 바탕 화면 바로 아래가 아니라 주인 창 아래에 있다 · `Click` 처리기를 쓰는 라디오 단추는 "선택"으로 눌리지 않는다(초점 + 스페이스) ·
+  막 뜬 알림 창의 단추는 잠깐 UI Automation 에 없을 수 있다(기다리고, 없으면 Enter).
+
 ### Hyper-V 켜기 (11/11에 끝남 — 기록)
 
 ```powershell
@@ -595,3 +606,6 @@ powershell -ExecutionPolicy Bypass -File lab\spikes\test-statemachine.ps1   # �
 ```
 
 창이 앞으로 나오는 테스트는 PC를 쓰지 않을 때 돌린다. Notepad++에 스크립트가 글자를 입력하기 때문이다.
+- (12/5 밤) **`lab/vm/ui-test/guest-ui-test2.ps1`**: D(기록을 연 채 크래시 · 단축키 표시 → 화면 그대로 · 알림 줄 · "새 N", 저절로 뜬 창 없음 · [열기]를 눌러야 증상 창) ·
+  C(수집기의 실제 크래시 기록 → 엔진의 드라이버 단계 → [드라이버 업그레이드] → 2.0 꾸러미 → 승인 → 앱을 다시 켜 꺼짐 → 실행기가 스스로 1.0 복원). `-Only C` 로 C 만.
+  Windows 11 파일 고르기 창의 이름 칸은 콤보 상자 1148 안에 있다 — 마지막 편집 칸은 검색 칸이다(처음에 거기 넣었다). 못 찾으면 Alt+N · 입력 · Enter.
