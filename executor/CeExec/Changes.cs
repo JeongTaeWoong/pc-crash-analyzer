@@ -79,6 +79,10 @@ public sealed class ExecOptions
     public string? VerifyArgs { get; init; }
     /// <summary>실행 뒤 새 오류(대상 프로그램의 강제 종료 · 응답 없음, 화면 드라이버 복구, 하드웨어 오류)를 지켜보는 시간.</summary>
     public int WatchSeconds { get; init; } = 20;
+    /// <summary>프로그램 끝내기(Lv1): 정상 종료를 요청한 뒤 기다리는 시간 (2026-12-06).</summary>
+    public int CloseWaitMs { get; init; } = 8000;
+    /// <summary>프로그램 끝내기(Lv1): 정상 종료를 건너뛰고 바로 강제로 끝낸다 — 사용자가 needs_force 를 보고 다시 골랐을 때만(--force-kill).</summary>
+    public bool ForceKill { get; init; }
 }
 
 /// <summary>시스템을 바꾸는 일 전부. 여기 없는 일은 실행기가 할 수 없다.</summary>

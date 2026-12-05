@@ -11,6 +11,8 @@
 //                   한 바퀴: 엔진의 진단 → (진단이 청하면) 추가 관찰 → 다시 진단 → 고른 수준 안의 조치 → 확인(Loop.cs).
 //                   <폴더>에 diagnosis.json · observe.json · snapshot-observed.json · diagnosis-2.json · result.json · loop.json 이 남는다.
 //
+// 2026-12-06: 수준 1 의 프로그램 끝내기는 보이는 창이 있으면 먼저 정상 종료를 요청한다(--close-wait-sec 8). 끝나지 않으면 needs_force 로 멈추고,
+//   화면이 사용자에게 다시 물은 뒤 --force-kill 로 부른다(저장하지 않은 작업이 사라질 수 있음을 알린 뒤).
 // --level 은 사용자가 고른 조치 수준이다(0 관찰 · 1 일시 조치 · 2 설정 변경 · 3 시스템 변경). 주지 않으면 0 이고 아무것도 실행하지 않는다.
 // 2026-12-05: 수준 2 · 3 (Changes.cs, docs/evaluation-design-v3.md 6.1절). 수준 3 은 건마다 --approval <파일>(화면이 사용자의 동의를 받아 만든 것)이 있어야 하고,
 //   그 승인은 조치 · 점검 단계 · 진단 파일의 해시가 같고 30분 안의 것이어야 한다. 수준 2 이상은 관리자 권한이 없으면 needs_admin 으로 끝난다.
@@ -63,6 +65,7 @@ ExecOptions Options(bool planOnly, string? diagnosisFile)
         PlanOnly = planOnly, Approval = approval, OutDir = outDir,
         DiagnosisSha256 = diagnosisFile is not null && File.Exists(diagnosisFile) ? Approval.Sha256OfFile(diagnosisFile) : null,
         VerifyCommand = Opt("--verify-command"), VerifyArgs = Opt("--verify-args"), WatchSeconds = Math.Clamp(OptInt("--watch-sec", 20), 0, 300),
+        CloseWaitMs = Math.Clamp(OptInt("--close-wait-sec", 8), 1, 60) * 1000, ForceKill = args.Contains("--force-kill"),
     };
 }
 var changes = new WindowsChangeOps();
@@ -237,6 +240,7 @@ internal sealed class DryOps(ISystemOps real) : ISystemOps
     public ProcInfo? Find(int pid) => real.Find(pid);
     public bool? WindowHung(int pid) => null;
     public bool Kill(int pid, out string? error) { error = null; return true; }
+    public CloseResult RequestClose(int pid, int waitMs) => CloseResult.Closed;   // 계획: 아무것도 닫지 않는다
     public int? Start(string path, string? arguments, out string? error) { error = null; return 0; }
     public void Sleep(int ms) { }
 }

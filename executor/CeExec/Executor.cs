@@ -9,6 +9,11 @@ public interface ISystemOps
     IReadOnlyList<ProcInfo> FindByName(string name);
     ProcInfo? Find(int pid);
     bool Kill(int pid, out string? error);
+    /// <summary>
+    /// 보이는 창에 정상 종료를 요청하고(WM_CLOSE — 프로그램이 저장 확인 창을 띄울 수 있다) waitMs 동안 끝나기를 기다린다 (2026-12-06).
+    /// 보이는 창이 없으면 요청할 곳이 없으므로 NoWindow.
+    /// </summary>
+    CloseResult RequestClose(int pid, int waitMs);
     int? Start(string path, string? arguments, out string? error);
     /// <summary>그 프로세스의 보이는 창이 응답 없음인가. null = 보이는 창이 없다(또는 프로세스가 없다).</summary>
     bool? WindowHung(int pid);
@@ -16,6 +21,9 @@ public interface ISystemOps
     DateTimeOffset Now { get; }
     int OwnPid { get; }
 }
+
+/// <summary>정상 종료 요청의 결과: 보이는 창이 없음(요청할 곳이 없다) · 끝남 · 기다려도 끝나지 않음(저장 확인 창 · 응답 없음 · 모달 창).</summary>
+public enum CloseResult { NoWindow, Closed, NotClosed }
 
 /// <summary>엔진이 정한 조치 하나 (진단 결과의 plan.steps[i].action).</summary>
 public sealed record ActionRequest(string ActionId, string Automation, string Execution, string Label, string? CheckId);
@@ -29,6 +37,7 @@ public sealed class ExecResult
 {
     // executed | would_execute | guide | level_too_low | weak_evidence | needs_confirmation | needs_approval | needs_admin | not_implemented
     // | refused | target_not_found | nothing_to_fix | failed
+    // | needs_force (프로그램 끝내기: 정상 종료를 요청했지만 끝나지 않았다 — 강제로 끝낼지 사용자가 다시 골라야 한다, --force-kill)
     public string Outcome { get; set; } = "";
     public string Reason { get; set; } = "";
     public string? ActionId { get; set; }
@@ -161,7 +170,7 @@ public sealed class Executor
         if (!Implemented.Contains(verb))
             return End("not_implemented", $"이 실행기는 '{verb}' 를 실행할 줄 모릅니다 — 절차만 안내합니다.");
 
-        if (verb == "stop_process") return StopProcess(a, ctx, target, r, End);
+        if (verb == "stop_process") return StopProcess(a, ctx, target, r, End, opt);
 
         // 수준 2 · 3: 시스템을 바꾼다(Changes.cs). 관리자 권한이 없으면 아무것도 하지 않는다.
         if (_changes is null) return End("not_implemented", "이 실행기에는 시스템을 바꾸는 부분이 연결돼 있지 않습니다.");
@@ -170,7 +179,7 @@ public sealed class Executor
         return new ChangeRunner(_changes, _ops, _log, _saveChange, opt).Run(verb, rest, a, ctx, r, End);
     }
 
-    private ExecResult StopProcess(ActionRequest a, ExecContext ctx, string target, ExecResult r, Func<string, string, ExecResult> end)
+    private ExecResult StopProcess(ActionRequest a, ExecContext ctx, string target, ExecResult r, Func<string, string, ExecResult> end, ExecOptions opt)
     {
         string name = StripExe(target);
         if (Protected.Contains(name)) return end("refused", $"{name} 은(는) 끝내면 안 되는 프로세스입니다.");
@@ -208,13 +217,42 @@ public sealed class Executor
         if (!_saveRestore(r.RestorePoint)) return end("refused", "원복 지점을 기록하지 못했습니다 — 실행하지 않습니다.");
         _log("restore_point", r.RestorePoint);
 
+        int waitSec = Math.Max(1, opt.CloseWaitMs / 1000);
+        if (opt.PlanOnly)
+            r.Changes.Add($"{name} 끝내기 — 창이 있으면 먼저 정상 종료를 요청합니다(저장 확인 창이 뜨면 거기서 저장). {waitSec}초 안에 끝나지 않으면 강제로 끝낼지 다시 묻습니다");
+
         bool? before = ctx.VictimPid is { } vp0 ? _ops.WindowHung(vp0) : null;
         var t0 = _ops.Now;
+        // 정상 종료 먼저 (2026-12-06, 정태웅: "경고 넣고, 정상종료 시도 동의" — 사람 채점 메모 "작업종료를 강제하는 조치 레벨이 1단계라 문제발생할 수 있음").
+        // 보이는 창이 있는 대상에는 닫기를 요청하고 기다린다. 끝나지 않으면 강제로 끝내지 않고 멈춘다 — 화면이 사용자에게 다시 묻고 --force-kill 로 부른다.
+        // 보이는 창이 없는 대상(배경 프로그램 · 숨은 창만 가진 상대)은 저장할 화면이 없어 예전처럼 바로 끝낸다.
+        var closed = new HashSet<int>();
+        var notClosed = new List<ProcInfo>();
+        if (!opt.ForceKill)
+        {
+            foreach (var p in targets)
+            {
+                var cr = _ops.RequestClose(p.Pid, opt.CloseWaitMs);
+                _log("close_requested", new { p.Pid, p.Name, result = cr.ToString(), wait_ms = opt.CloseWaitMs });
+                if (cr == CloseResult.Closed) { closed.Add(p.Pid); r.Stopped.Add($"{p.Name} (pid {p.Pid}, 정상 종료)"); }
+                else if (cr == CloseResult.NotClosed) notClosed.Add(p);
+            }
+            if (notClosed.Count > 0)
+            {
+                r.Verification = "not_verified";
+                string names = string.Join(", ", notClosed.Select(p => $"{p.Name} (pid {p.Pid})"));
+                return end("needs_force", $"{names} 에 정상 종료를 요청했지만 {waitSec}초 안에 끝나지 않았습니다 — 저장 확인 창이 떠 있거나 응답이 없을 수 있습니다. "
+                    + "저장할 것이 있으면 그 프로그램에서 저장하세요. 강제로 끝내면 저장하지 않은 작업은 사라집니다 — 강제로 끝내려면 다시 골라야 합니다."
+                    + (closed.Count > 0 ? $" (정상 종료로 끝난 것: {string.Join(", ", r.Stopped)})" : ""));
+            }
+        }
+        else _log("force_kill_chosen_by_user", new { targets = targets.Select(p => p.Pid) });
         foreach (var p in targets)
         {
+            if (closed.Contains(p.Pid)) continue;
             bool ok = _ops.Kill(p.Pid, out var err);
             _log(ok ? "stopped" : "stop_failed", new { p.Pid, p.Name, error = err });
-            if (ok) r.Stopped.Add($"{p.Name} (pid {p.Pid})");
+            if (ok) r.Stopped.Add($"{p.Name} (pid {p.Pid}" + (opt.ForceKill ? ", 강제 종료)" : ")"));
         }
         if (r.Stopped.Count == 0)
         {
