@@ -319,6 +319,12 @@ powershell -ExecutionPolicy Bypass -File lab\vm\clone.ps1 -Restore try1 -Label c
 **④ 사후 에이전트 — 프로그램 이름을 알려 주는 조건 P1t** (`agent-session.ps1 -TellTarget`, `eval\agent_posthoc.py --tell-target`): 사용자의 한 문장에 "어느 프로그램이었는지"를 더한다.
 `plans\agent-2.json` 은 사고 6건에 모델 둘 × 조건 둘(P1 · P1t)을 돌린다. 결과는 `docs/evaluation-design-v3.md` 12/3 항목.
 
+**④-2 사후 조사를 실제 Claude Code 로 — `agent-session.ps1 -Runner claude-code`** (12/6): API 로 만든 에이전트 대신 이 PC 의 `claude.exe` 를 게스트에 복사해 머리 없이 돌린다
+(`lab\vm\cc-run.ps1` — 지시문은 파일로 넘기고 표준 입력으로 읽힌다, 결과는 `stream.jsonl`; API 키는 원격 세션의 인자로만 가고 게스트의 파일에 쓰지 않는다; Git 이 없는 게스트에서도 PowerShell 도구로 돈다).
+`eval\cc_posthoc.py` 가 사람의 문장 + 시각(조건 CC), `-TellTarget both` 면 프로그램 이름을 더해 한 번 더(CCt) 묻고 같은 코드로 채점한다. 비용은 Claude Code 가 스스로 보고한 값을 장부에 적는다.
+`plans\agent-3.json` 은 가상 PC 4종 × 사고 3건이다. 같은 사고에 증상만 들은 AI · 엔진 · 제품을 붙이는 것은 `eval\three_way.py`. 12건에 1시간 34분 · 1.77달러가 들었다 — 결과는 `docs/evaluation-design-v3.md` 12/6 밤.
+게스트는 저장 지점에서 켜진 지 몇 분 뒤에 사고를 겪는다 — 조사하는 쪽이 "방금 부팅했다"를 보게 된다는 점을 결과를 읽을 때 적는다.
+
 **⑤ 두 번째 웹 계획 `plans\web-2.json`** (14개 작업, office1 한 대): `web-1` 에서 만들어지지 않은 4건, 새 기록 항목(`top_memory_by_name` · `host.logical_cpus`)이 실제로 써지는지 볼 3건,
 우선순위를 바꾼 뒤에도 예전 시나리오가 그대로 되는지 볼 5건, 그리고 Chrome 2건. **한 대만** 돌린다.
 
