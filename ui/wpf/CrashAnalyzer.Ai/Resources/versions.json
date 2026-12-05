@@ -1,5 +1,13 @@
 {
  "prompt": "p6-2026-11-19",
  "bundle": "b4-2026-12-04",
- "input": "A4"
+ "input": "A4",
+ "agent": "r2-2026-12-05",
+ "agent_limits": {
+  "max_calls": 8,
+  "max_turns": 12,
+  "piece_chars": 14000,
+  "total_chars": 90000,
+  "max_tokens": 6000
+ }
 }

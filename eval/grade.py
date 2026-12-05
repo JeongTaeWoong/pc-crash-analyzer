@@ -19,8 +19,12 @@ def norm(name: str | None) -> str:
     """'C:\\X\\DocSyncAgent.exe' / 'docsyncagent' / 'DocSyncAgent (프로그램)' -> 'docsyncagent'"""
     if not name:
         return ""
-    n = name.strip().lower().replace("/", "\\").split("\\")[-1]
-    n = re.sub(r"\s*\(.*?\)\s*", "", n)
+    # 2026-12-05: the parenthesised note is removed BEFORE the path is cut. Before, "ThumbCacheBuilder.exe (C:\Program Files\
+    # Narae Works\Viewer)" became "viewer)" - a right answer graded as a miss. Found in the P3 test run (answers that had read
+    # the raw record write the folder next to the name). Re-grading every stored test answer (A0-A4, A2, A2c of 12/4 and P3)
+    # with this rule changed 2 answers, both P3 (miss -> top1); no number reported before changed.
+    n = re.sub(r"\s*\(.*?\)\s*", "", name.strip().lower().replace("/", "\\"))
+    n = n.split("\\")[-1]
     n = re.sub(r"\.(exe|dll|sys)\b", "", n)
     return re.sub(r"[^a-z0-9가-힣]", "", n)
 

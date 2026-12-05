@@ -1,0 +1,161 @@
+[
+ {
+  "tool": "raw_index",
+  "input": {},
+  "output": "[idx] 원본 기록의 목차 — 마킹 2026-12-04T10:00:00.1234567+09:00. 기록된 이벤트 3개(@-5.0 ~ @-3.0초, 마킹 기준). 값은 도구로 읽습니다.\n출처:이벤트 — 개수 (처음 ~ 마지막, 마킹으로부터의 초)\n  eventlog — 3 (@-5.0 ~ @-3.0)\n프로세스(이름별) — pid · 시작 횟수(때) · 끝 횟수(때) · DLL 로드 수 · 프로세스 표본에 든 횟수(표본 0개) · 자원 표본의 CPU 상위 목록에 든 횟수(표본 0개) · 그 밖의 이벤트 수\n이벤트 로그 — 로그 · ID · 제공자 · 개수\n  None · None · None · 3\n마킹 시점의 상태 조회(raw_snapshot 의 section) — processes(2자)"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "eventlog"
+  },
+  "output": "[raw1] 원본 이벤트(eventlog) — 3행\n{\"~mark\":\"\",\"~folders\":{},\"events_head\":{\"markTime\":\"2026-12-04T10:00:00.1234567+09:00\"},\"events\":{\"eventlog\":{\"~flat\":{\"~cols\":[\"t\",\"msg\",\"path\",\"path2\"],\"~rows\":[[\"2026-12-04T09:59:55.1234567+09:00\",\"@12.5\",\"~-\",\"~-\"],[\"2026-12-04T09:59:56.1234567+09:00\",\"$1\\\\looks like a folder key\",\"C:\\\\Windows\\\\System32\\\\drivers\\\\a.sys\",\"~-\"],[\"2026-12-04T09:59:57.1234567+09:00\",\"~-\",\"C:\\\\Windows\\\\System32\\\\drivers\\\\b.sys\",\"C:\\\\Windows\\\\System32\\\\drivers\\\\c.sys\"]]}}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "ev": "imageLoad"
+  },
+  "output": "[raw2] 원본 이벤트(모든 출처 · imageLoad)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "ev": "processStart",
+   "from_sec": -60
+  },
+  "output": "[raw3] 원본 이벤트(모든 출처 · processStart · @-60~초)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "etw-kernel",
+   "ev": "processStop",
+   "from_sec": -120.5,
+   "to_sec": 2.25
+  },
+  "output": "[raw4] 원본 이벤트(etw-kernel · processStop · @-120.5~@2.25초)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "contains": "DLL",
+   "to_sec": -100
+  },
+  "output": "[raw5] 원본 이벤트(모든 출처 · @~@-100초 · 'dll' 포함)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "processes"
+  },
+  "output": "[raw6] processes 표본은 한 번에 수만 자입니다. raw_process 로 프로세스를 정해 읽거나 contains 로 좁히세요."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "resources",
+   "process": "app"
+  },
+  "output": "[raw7] app 의 기록 — 프로세스 표본 0개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다.\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "process": "nosuchprocess"
+  },
+  "output": "[raw8] 원본 이벤트(모든 출처 · 프로세스 nosuchprocess).\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "hung-windows"
+  },
+  "output": "[raw9] 원본 이벤트(hung-windows)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "pid": "1"
+  },
+  "output": "[raw10] 원본 이벤트(모든 출처 · pid 1)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "from_sec": "-10",
+   "to_sec": 0.25
+  },
+  "output": "[raw11] 원본 이벤트(모든 출처 · @-10~@0.25초) — 3행\n{\"~mark\":\"\",\"~folders\":{},\"events_head\":{\"markTime\":\"2026-12-04T10:00:00.1234567+09:00\"},\"events\":{\"eventlog\":{\"~flat\":{\"~cols\":[\"t\",\"msg\",\"path\",\"path2\"],\"~rows\":[[\"2026-12-04T09:59:55.1234567+09:00\",\"@12.5\",\"~-\",\"~-\"],[\"2026-12-04T09:59:56.1234567+09:00\",\"$1\\\\looks like a folder key\",\"C:\\\\Windows\\\\System32\\\\drivers\\\\a.sys\",\"~-\"],[\"2026-12-04T09:59:57.1234567+09:00\",\"~-\",\"C:\\\\Windows\\\\System32\\\\drivers\\\\b.sys\",\"C:\\\\Windows\\\\System32\\\\drivers\\\\c.sys\"]]}}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "process": "app"
+  },
+  "output": "[raw12] app 의 기록 — 프로세스 표본 0개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다.\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "pid": 1,
+   "from_sec": -30,
+   "to_sec": 10
+  },
+  "output": "[raw13] pid 1 의 기록 — 프로세스 표본 0개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_process",
+  "input": {},
+  "output": "[raw14] process(이름) 나 pid 를 주세요."
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "process": "appx"
+  },
+  "output": "[raw15] appx 의 기록 — 프로세스 표본 0개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다.\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes"
+  },
+  "output": "[raw16] 마킹 시점의 상태 조회 'processes'\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":[]}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes",
+   "process": "app"
+  },
+  "output": "[raw17] 마킹 시점의 상태 조회 'processes'(프로세스 app 의 행만)\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":[]}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "nosuch"
+  },
+  "output": "[raw18] 상태 조회에 'nosuch' 칸이 없습니다. 있는 칸: processes"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes"
+  },
+  "output": "[raw19] 마킹 시점의 상태 조회 'processes'\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":[]}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "nested",
+   "process": "worker"
+  },
+  "output": "[raw20] 상태 조회에 'nested' 칸이 없습니다. 있는 칸: processes"
+ },
+ {
+  "tool": "no_such_tool",
+  "input": {},
+  "output": "알 수 없는 도구: no_such_tool"
+ }
+]

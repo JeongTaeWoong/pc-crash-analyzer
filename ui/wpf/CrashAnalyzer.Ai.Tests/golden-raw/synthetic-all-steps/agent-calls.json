@@ -1,0 +1,161 @@
+[
+ {
+  "tool": "raw_index",
+  "input": {},
+  "output": "[idx] 원본 기록의 목차 — 마킹 2026-12-04T10:00:00.1234567+09:00. 기록된 이벤트 33개(@-250.0 ~ @0.0초, 마킹 기준). 값은 도구로 읽습니다.\n출처:이벤트 — 개수 (처음 ~ 마지막, 마킹으로부터의 초)\n  etw-kernel:imageLoad — 24 (@-200.0 ~ @-191.5)\n  processes — 4 (@-30.0 ~ @0.0)\n  sensors — 2 (@-248.0 ~ @-248.0)\n  eventlog — 1 (@-250.0 ~ @-250.0)\n  resources — 1 (@-249.5 ~ @-249.5)\n  etw-kernel:processStart — 1 (@-249.0 ~ @-249.0)\n프로세스(이름별) — pid · 시작 횟수(때) · 끝 횟수(때) · DLL 로드 수 · 프로세스 표본에 든 횟수(표본 4개) · 자원 표본의 CPU 상위 목록에 든 횟수(표본 1개) · 그 밖의 이벤트 수\n  new | pid 102 | 시작 1(@-249.0) | 끝 0 | DLL 0 | 표본 3 | CPU 상위 0\n  svc | pid 100 | 시작 0 | 끝 0 | DLL 12 | 표본 1 | CPU 상위 0\n  app | pid 101 | 시작 0 | 끝 0 | DLL 12 | 표본 4 | CPU 상위 0\n  그 밖에 표본에만 있는 프로세스 1개: system\n이벤트 로그 — 로그 · ID · 제공자 · 개수\n  None · 1000 · Application Error · 1\n마킹 시점의 상태 조회(raw_snapshot 의 section) — processes(172자), rollup24h(14자), note(33자)"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "eventlog"
+  },
+  "output": "[raw1] 원본 이벤트(eventlog) — 1행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"eventlog\":{\"~flat\":[{\"t\":\"@-250\",\"id\":1000,\"provider\":\"Application Error\",\"msg\":\"줄 바꿈\\n탭\\t제어\\u0001 역슬래시 \\\\ 끝\",\"big\":123456789012345678901234567890}]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "ev": "imageLoad"
+  },
+  "output": "[raw2] 원본 이벤트(모든 출처 · imageLoad) — 24행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{\"$1\":\"C:\\\\Program Files\\\\Some App\\\\bin\"},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:imageLoad\":{\"~flat_by\":[\"pid\",\"proc\"],\"~sets\":[[100,\"svc\",{\"~cols\":[\"t\",\"path\"],\"~rows\":[[\"@-200\",\"$1\\\\lib0.dll\"],[\"@-199.26\",\"$1\\\\lib2.dll\"],[\"@-198.52\",\"$1\\\\lib4.dll\"],[\"@-197.78\",\"$1\\\\lib6.dll\"],[\"@-197.04\",\"$1\\\\lib8.dll\"],[\"@-196.3\",\"$1\\\\lib10.dll\"],[\"@-195.56\",\"$1\\\\lib12.dll\"],[\"@-194.82\",\"$1\\\\lib14.dll\"],[\"@-194.08\",\"$1\\\\lib16.dll\"],[\"@-193.34\",\"$1\\\\lib18.dll\"],[\"@-192.6\",\"$1\\\\lib20.dll\"],[\"@-191.86\",\"$1\\\\lib22.dll\"]]}],[101,\"app\",{\"~cols\":[\"t\",\"path\"],\"~rows\":[[\"@-199.63\",\"$1\\\\lib1.dll\"],[\"@-198.89\",\"$1\\\\lib3.dll\"],[\"@-198.15\",\"$1\\\\lib5.dll\"],[\"@-197.41\",\"$1\\\\lib7.dll\"],[\"@-196.67\",\"$1\\\\lib9.dll\"],[\"@-195.93\",\"$1\\\\lib11.dll\"],[\"@-195.19\",\"$1\\\\lib13.dll\"],[\"@-194.45\",\"$1\\\\lib15.dll\"],[\"@-193.71\",\"$1\\\\lib17.dll\"],[\"@-192.97\",\"$1\\\\lib19.dll\"],[\"@-192.23\",\"$1\\\\lib21.dll\"],[\"@-191.49\",\"$1\\\\lib23.dll\"]]}]]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "ev": "processStart",
+   "from_sec": -60
+  },
+  "output": "[raw3] 원본 이벤트(모든 출처 · processStart · @-60~초)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "etw-kernel",
+   "ev": "processStop",
+   "from_sec": -120.5,
+   "to_sec": 2.25
+  },
+  "output": "[raw4] 원본 이벤트(etw-kernel · processStop · @-120.5~@2.25초)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "contains": "DLL",
+   "to_sec": -100
+  },
+  "output": "[raw5] 원본 이벤트(모든 출처 · @~@-100초 · 'dll' 포함) — 24행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{\"$1\":\"C:\\\\Program Files\\\\Some App\\\\bin\"},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:imageLoad\":{\"~flat_by\":[\"pid\",\"proc\"],\"~sets\":[[100,\"svc\",{\"~cols\":[\"t\",\"path\"],\"~rows\":[[\"@-200\",\"$1\\\\lib0.dll\"],[\"@-199.26\",\"$1\\\\lib2.dll\"],[\"@-198.52\",\"$1\\\\lib4.dll\"],[\"@-197.78\",\"$1\\\\lib6.dll\"],[\"@-197.04\",\"$1\\\\lib8.dll\"],[\"@-196.3\",\"$1\\\\lib10.dll\"],[\"@-195.56\",\"$1\\\\lib12.dll\"],[\"@-194.82\",\"$1\\\\lib14.dll\"],[\"@-194.08\",\"$1\\\\lib16.dll\"],[\"@-193.34\",\"$1\\\\lib18.dll\"],[\"@-192.6\",\"$1\\\\lib20.dll\"],[\"@-191.86\",\"$1\\\\lib22.dll\"]]}],[101,\"app\",{\"~cols\":[\"t\",\"path\"],\"~rows\":[[\"@-199.63\",\"$1\\\\lib1.dll\"],[\"@-198.89\",\"$1\\\\lib3.dll\"],[\"@-198.15\",\"$1\\\\lib5.dll\"],[\"@-197.41\",\"$1\\\\lib7.dll\"],[\"@-196.67\",\"$1\\\\lib9.dll\"],[\"@-195.93\",\"$1\\\\lib11.dll\"],[\"@-195.19\",\"$1\\\\lib13.dll\"],[\"@-194.45\",\"$1\\\\lib15.dll\"],[\"@-193.71\",\"$1\\\\lib17.dll\"],[\"@-192.97\",\"$1\\\\lib19.dll\"],[\"@-192.23\",\"$1\\\\lib21.dll\"],[\"@-191.49\",\"$1\\\\lib23.dll\"]]}]]}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "processes"
+  },
+  "output": "[raw6] processes 표본은 한 번에 수만 자입니다. raw_process 로 프로세스를 정해 읽거나 contains 로 좁히세요."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "resources",
+   "process": "svc"
+  },
+  "output": "[raw7] svc 의 기록 — 프로세스 표본 1개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 12개는 raw_events(ev=imageLoad, process=…) 로 읽습니다 — 1행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"processes\":[{\"t\":\"@-30\",\"payload\":{\"processes\":[{\"pid\":100,\"name\":\"svc\",\"wsMB\":20,\"privMB\":1.5,\"handles\":10,\"win\":false}],\"modules\":[],\"fgPid\":null}}]},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "process": "nosuchprocess"
+  },
+  "output": "[raw8] 원본 이벤트(모든 출처 · 프로세스 nosuchprocess).\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "source": "hung-windows"
+  },
+  "output": "[raw9] 원본 이벤트(hung-windows)\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "pid": "100"
+  },
+  "output": "[raw10] 원본 이벤트(모든 출처 · pid 100) — 12행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{\"$1\":\"C:\\\\Program Files\\\\Some App\\\\bin\"},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"etw-kernel:imageLoad\":{\"~flat\":{\"~cols\":[\"t\",\"pid\",\"proc\",\"path\"],\"~rows\":[[\"@-200\",100,\"svc\",\"$1\\\\lib0.dll\"],[\"@-199.26\",100,\"svc\",\"$1\\\\lib2.dll\"],[\"@-198.52\",100,\"svc\",\"$1\\\\lib4.dll\"],[\"@-197.78\",100,\"svc\",\"$1\\\\lib6.dll\"],[\"@-197.04\",100,\"svc\",\"$1\\\\lib8.dll\"],[\"@-196.3\",100,\"svc\",\"$1\\\\lib10.dll\"],[\"@-195.56\",100,\"svc\",\"$1\\\\lib12.dll\"],[\"@-194.82\",100,\"svc\",\"$1\\\\lib14.dll\"],[\"@-194.08\",100,\"svc\",\"$1\\\\lib16.dll\"],[\"@-193.34\",100,\"svc\",\"$1\\\\lib18.dll\"],[\"@-192.6\",100,\"svc\",\"$1\\\\lib20.dll\"],[\"@-191.86\",100,\"svc\",\"$1\\\\lib22.dll\"]]}}},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_events",
+  "input": {
+   "from_sec": "-10",
+   "to_sec": 0.25
+  },
+  "output": "[raw11] 원본 이벤트(모든 출처 · @-10~@0.25초) — 2행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"processes\":[{\"t\":\"@-10\",\"payload\":{\"count\":3,\"strategy\":\"full\",\"processes\":{\"~cols\":[\"pid\",\"name\",\"wsMB\",\"privMB\",\"handles\",\"win\"],\"~rows\":[[102,\"new.exe\",5,1.5,10,false],[4,\"System\",0.1,1.5,10,false],[101,\"app\",31,1.5,10,false]]},\"modules\":[]}},{\"t\":\"@0\",\"payload\":{\"~delta\":{\"~same\":[\"strategy\"],\"count\":4,\"processes\":{\"~rows\":\"delta\",\"~gone\":[],\"~changed\":[{\"pid\":102,\"wsMB\":6},{\"pid\":101,\"wsMB\":32,\"win\":true}],\"~new\":[],\"~order\":\"kept\"},\"~keys\":[\"count\",\"strategy\",\"processes\"]}}}]},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "process": "svc"
+  },
+  "output": "[raw12] svc 의 기록 — 프로세스 표본 1개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 12개는 raw_events(ev=imageLoad, process=…) 로 읽습니다 — 1행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"processes\":[{\"t\":\"@-30\",\"payload\":{\"processes\":[{\"pid\":100,\"name\":\"svc\",\"wsMB\":20,\"privMB\":1.5,\"handles\":10,\"win\":false}],\"modules\":[],\"fgPid\":null}}]},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "pid": 100,
+   "from_sec": -30,
+   "to_sec": 10
+  },
+  "output": "[raw13] pid 100 의 기록 — 프로세스 표본 1개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다 — 1행\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{\"processes\":[{\"t\":\"@-30\",\"payload\":{\"processes\":[{\"pid\":100,\"name\":\"svc\",\"wsMB\":20,\"privMB\":1.5,\"handles\":10,\"win\":false}],\"modules\":[],\"fgPid\":null}}]},\"snapshot\":{}}"
+ },
+ {
+  "tool": "raw_process",
+  "input": {},
+  "output": "[raw14] process(이름) 나 pid 를 주세요."
+ },
+ {
+  "tool": "raw_process",
+  "input": {
+   "process": "svcx"
+  },
+  "output": "[raw15] svcx 의 기록 — 프로세스 표본 0개 · CPU 상위 표본 0개 · 그 밖의 이벤트 0개(표본에서는 이 프로세스의 행만 남기고 다른 프로세스의 행은 뺐습니다. 값은 기록 그대로). DLL 로드 0개는 raw_events(ev=imageLoad, process=…) 로 읽습니다. 비슷한 이름: svc\n일치하는 기록이 없습니다."
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes"
+  },
+  "output": "[raw16] 마킹 시점의 상태 조회 'processes'\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":[{\"pid\":4,\"name\":\"System\",\"wsMB\":0.1,\"privMB\":1.5,\"handles\":10,\"win\":false},{\"pid\":101,\"name\":\"app\",\"wsMB\":32,\"privMB\":1.5,\"handles\":10,\"win\":false}]}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes",
+   "process": "svc"
+  },
+  "output": "[raw17] 마킹 시점의 상태 조회 'processes'(프로세스 svc 의 행만)\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":[]}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "nosuch"
+  },
+  "output": "[raw18] 상태 조회에 'nosuch' 칸이 없습니다. 있는 칸: processes, rollup24h, note"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "processes"
+  },
+  "output": "[raw19] 마킹 시점의 상태 조회 'processes'\n{\"~mark\":\"2026-12-04T10:00:00.1234567+09:00\",\"~folders\":{},\"events_head\":{\"markTime\":\"@0\"},\"events\":{},\"snapshot\":{\"processes\":[{\"pid\":4,\"name\":\"System\",\"wsMB\":0.1,\"privMB\":1.5,\"handles\":10,\"win\":false},{\"pid\":101,\"name\":\"app\",\"wsMB\":32,\"privMB\":1.5,\"handles\":10,\"win\":false}]}}"
+ },
+ {
+  "tool": "raw_snapshot",
+  "input": {
+   "section": "nested",
+   "process": "worker"
+  },
+  "output": "[raw20] 상태 조회에 'nested' 칸이 없습니다. 있는 칸: processes, rollup24h, note"
+ },
+ {
+  "tool": "no_such_tool",
+  "input": {},
+  "output": "알 수 없는 도구: no_such_tool"
+ }
+]

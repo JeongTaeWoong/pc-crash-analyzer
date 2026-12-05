@@ -1,0 +1,25 @@
+# development cases for the raw-reading agent (eval/agent_raw.py, P3 / P3r), chosen 2026-12-04 evening, seed 20261204:
+# culprit cases by symptom/category among those A4 Haiku got right, no-culprit cases by what A4 Haiku did, and two records without the wait chain
+office1-crash-plugin+alias/20261203-132325  # app_crash/third_party_module; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+dev1-crash-plugin+alias/20261203-033151  # app_crash/third_party_module; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+design1-real-ahk-alttab/20261114-160249  # app_crash/app_bug; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office1-crash-dotnet+alias/20261114-031021  # app_crash/app_bug; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+dev1-web-edge-tab-oom/20261203-023225  # app_crash/memory_leak; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office1-hang+alias/20261114-030506  # freeze/app_bug; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+dev1-web-edge-tab-hang/20261203-234308  # freeze/app_bug; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+dev1-cpu-hog+alias/20261114-033045  # slow/cpu_contention; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office1-web-chrome-tab-cpu/20261203-133629  # slow/cpu_contention; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office1-web-chrome-many-tabs/20261203-124216  # slow/memory_pressure; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office1-mem-leak-slow+alias/20261114-045106  # slow/memory_leak; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office1-sys-defender-scan/20261114-174151  # slow/system_work; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office2-disk-hog+alias/20261114-051824  # slow/disk_contention; culprit; A4 Haiku dev run 20261204-101907/-110202: top1
+office2-work-7zip/20261114-164447  # user_workload; A4 named a culprit; A4 Haiku dev run 20261204-101907/-110202: miss
+office1-work-7zip/20261114-163151  # user_workload; A4 named a culprit; A4 Haiku dev run 20261204-101907/-110202: miss
+design1-work-blender/20261115-061847  # user_workload; A4 named a culprit; A4 Haiku dev run 20261204-101907/-110202: miss
+design1-idle/20261113-040556  # none; A4 abstained; A4 Haiku dev run 20261204-101907/-110202: abst
+video1-baseline/20261112-122824  # none; A4 abstained; A4 Haiku dev run 20261204-101907/-110202: abst
+design1-baseline/20261112-123655  # none; A4 abstained; A4 Haiku dev run 20261204-101907/-110202: abst
+office1-idle+alias/20261114-032054  # none; A4 said no fault; A4 Haiku dev run 20261204-101907/-110202: none-ok
+dev1-idle/20261113-042315  # none; A4 said no fault; A4 Haiku dev run 20261204-101907/-110202: none-ok
+office1-loop-observe-wait-message+alias/20261204-051028  # freeze/blocked_by_other; record lacks the wait chain; A4 Haiku dev run 20261204-101907/-110202: miss
+office1-loop-observe-wait-mutex+alias/20261204-053130  # freeze/blocked_by_other; record lacks the wait chain; A4 Haiku dev run 20261204-101907/-110202: miss

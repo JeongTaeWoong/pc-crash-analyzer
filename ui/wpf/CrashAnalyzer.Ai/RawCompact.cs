@@ -64,10 +64,15 @@ public static class RawCompact
     /// <summary>짧게 적은 글을 되돌려 원본과 같은지(이벤트는 시각 순으로 맞춘 뒤, 숫자는 Python 의 같음).</summary>
     public static bool Check(string eventsJson, string snapshotJson, string compactText)
     {
+        try { return CheckObjects((PyDict)Parse(eventsJson)!, Parse(snapshotJson), compactText); }
+        catch (Exception e) when (e is JsonException or InvalidCastException) { return false; }
+    }
+
+    /// <summary>eval/raw_compact.py check() — 이미 읽은 원본과, 그것을 짧게 적은 글.</summary>
+    internal static bool CheckObjects(PyDict events, object? snapshot, string compactText)
+    {
         try
         {
-            var events = (PyDict)Parse(eventsJson)!;
-            var snapshot = Parse(snapshotJson);
             var (ev2, sn2) = Decode((PyDict)Parse(compactText)!);
             static string Canon(object? x) => CanonJson(x);
             var a = ((List<object?>)events["events"]!).Select(Canon).OrderBy(x => x, StringComparer.Ordinal).ToList();
@@ -162,7 +167,7 @@ public static class RawCompact
     private static bool IntegralEq(double d, BigInteger i) => !double.IsNaN(d) && !double.IsInfinity(d) && Math.Floor(d) == d && new BigInteger(d) == i;
 
     /// <summary>Python 의 해시 키(같다고 보는 값은 같은 키): pid 로 행을 묶을 때 쓴다.</summary>
-    private static string HashKey(object? x) => x switch
+    internal static string HashKey(object? x) => x switch
     {
         null => "n",
         string s => "s:" + s,
@@ -178,7 +183,7 @@ public static class RawCompact
     private static readonly Regex Iso = new(@"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(\.\d{1,7})?([+-]\d\d:\d\d)$", RegexOptions.CultureInvariant);
     private static readonly Regex Rel = new(@"^@-?\d+(\.\d+)?$", RegexOptions.CultureInvariant);
 
-    private static (long Ticks, string Tz)? Ticks(object? s)
+    internal static (long Ticks, string Tz)? Ticks(object? s)
     {
         if (s is not string str) return null;
         var m = Iso.Match(str);
@@ -245,7 +250,7 @@ public static class RawCompact
         return o;
     }
 
-    private static int CodePoints(string s) => s.EnumerateRunes().Count();
+    internal static int CodePoints(string s) => s.EnumerateRunes().Count();
 
     // ================================================================ 3. 폴더
     private static PyDict FolderDict(List<string> strs, int minUses = 3, int minLen = 12)
@@ -481,7 +486,7 @@ public static class RawCompact
     }
 
     // ================================================================ 덤프 전체
-    private static string PyStr(object? x) => x switch
+    internal static string PyStr(object? x) => x switch
     {
         null => "None",
         string s => s,
@@ -620,6 +625,14 @@ public static class RawCompact
         return sb.ToString();
     }
 
+    /// <summary>Python 의 json.dumps(x, ensure_ascii=False) — 기본 구분자(", " · ": "). 원본 읽기 도구(RawTools)가 길이를 재고 낱말을 찾을 때.</summary>
+    internal static string WritePy(object? x)
+    {
+        var sb = new StringBuilder();
+        WriteTo(sb, x, sortKeys: false, item: ", ", kv: ": ");
+        return sb.ToString();
+    }
+
     private static string CanonJson(object? x)
     {
         var sb = new StringBuilder();
@@ -627,7 +640,7 @@ public static class RawCompact
         return sb.ToString();
     }
 
-    private static void WriteTo(StringBuilder sb, object? x, bool sortKeys)
+    private static void WriteTo(StringBuilder sb, object? x, bool sortKeys, string item = ",", string kv = ":")
     {
         switch (x)
         {
@@ -638,7 +651,7 @@ public static class RawCompact
             case string s: WriteString(sb, s); break;
             case List<object?> l:
                 sb.Append('[');
-                for (int k = 0; k < l.Count; k++) { if (k > 0) sb.Append(','); WriteTo(sb, l[k], sortKeys); }
+                for (int k = 0; k < l.Count; k++) { if (k > 0) sb.Append(item); WriteTo(sb, l[k], sortKeys, item, kv); }
                 sb.Append(']');
                 break;
             case PyDict d:
@@ -646,10 +659,10 @@ public static class RawCompact
                 var keys = sortKeys ? d.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList() : d.Keys.ToList();
                 for (int k = 0; k < keys.Count; k++)
                 {
-                    if (k > 0) sb.Append(',');
+                    if (k > 0) sb.Append(item);
                     WriteString(sb, keys[k]);
-                    sb.Append(':');
-                    WriteTo(sb, d[keys[k]], sortKeys);
+                    sb.Append(kv);
+                    WriteTo(sb, d[keys[k]], sortKeys, item, kv);
                 }
                 sb.Append('}');
                 break;

@@ -31,6 +31,9 @@ public partial class AiWindow : Window
     private CancellationTokenSource? _cts;
 
     private string UserText => _baseText + (_rawSection ?? "");
+    private readonly bool _hasRaw;              // 스냅샷 옆에 원본(events.json · snapshot.json)이 있다
+    /// <summary>2026-12-05(정태웅: "넣고 기본으로 키기"): AI 가 원본을 도구로 골라 읽는다(방법 P3). 원본 전체를 붙일 때는 쓰지 않는다.</summary>
+    private bool AgentOn => _hasRaw && chkAgent.IsChecked == true && _rawSection is null;
 
     public AiWindow(string snapshotPath)
     {
@@ -47,10 +50,14 @@ public partial class AiWindow : Window
             : diag != null ? " 규칙 엔진의 진단을 참고 자료로 함께 보냅니다(AI 는 엔진도 틀릴 수 있다고 듣고, 기록과 맞춰 봅니다)."
             : " 규칙 엔진의 진단은 붙이지 못해 기록 요약만 보냅니다(" + engineNote + ").";
         string? dumpDir = Path.GetDirectoryName(Path.GetFullPath(snapshotPath));
-        if (dumpDir is null || !File.Exists(Path.Combine(dumpDir, "events.json")) || !File.Exists(Path.Combine(dumpDir, "snapshot.json")))
+        _hasRaw = dumpDir is not null && File.Exists(Path.Combine(dumpDir, "events.json")) && File.Exists(Path.Combine(dumpDir, "snapshot.json"));
+        if (!_hasRaw)
         {
             chkRaw.IsEnabled = false;
             chkRaw.ToolTip = "이 기록에는 원본(events.json · snapshot.json)이 없습니다.";
+            chkAgent.IsChecked = false;
+            chkAgent.IsEnabled = false;
+            txtAgent.Text = "이 기록에는 원본이 없어 정리한 자료로만 묻습니다.";
         }
         ShowSendText();
 
@@ -63,8 +70,9 @@ public partial class AiWindow : Window
     private void ShowSendText()
     {
         txtSend.Text = $"이 기록에서 정리한 증거 {_itemCount}개 항목(약 {_baseText.Length:N0}자)을 보냅니다.{_withEngine} "
-                       + (_rawSection is null ? "원본 기록, 파일 내용, 키 입력, 화면은 보내지 않습니다."
-                                              : $"원본 기록도 값을 빼지 않고 짧게 적어 함께 보냅니다(약 {_rawSection.Length:N0}자). 파일 내용, 키 입력, 화면은 보내지 않습니다.");
+                       + (_rawSection is not null ? $"원본 기록도 값을 빼지 않고 짧게 적어 함께 보냅니다(약 {_rawSection.Length:N0}자). 파일 내용, 키 입력, 화면은 보내지 않습니다."
+                          : AgentOn ? "AI 가 필요하다고 보면 원본 기록에서 고른 조각을 더 보냅니다(한 번에 8번 · 9만 자까지 — 보낸 것은 답 아래에 보입니다). 파일 내용, 키 입력, 화면은 보내지 않습니다."
+                          : "원본 기록, 파일 내용, 키 입력, 화면은 보내지 않습니다.");
         const int Preview = 30_000;
         txtBundle.Text = _rawSection is null || _rawSection.Length <= Preview
             ? UserText
@@ -72,6 +80,24 @@ public partial class AiWindow : Window
     }
 
     /// <summary>원본까지 보내기: 짧게 적고 되돌려 확인한 뒤에만 붙인다. 크기와 요금은 RefreshCostAsync 가 다시 잰다.</summary>
+    private void OnAgentToggled(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        ShowSendText();
+        RefreshAgentNote();
+    }
+
+    private void RefreshAgentNote()
+    {
+        if (!_hasRaw) return;
+        chkAgent.IsEnabled = _rawSection is null;
+        txtAgent.Text = _rawSection is not null
+            ? "원본 전체를 함께 보내므로 골라 읽기는 쓰지 않습니다."
+            : chkAgent.IsChecked == true
+                ? "개발용 23건에서 답은 정리한 자료만 보낼 때와 같았고, 원본은 애매할 때만 읽었습니다(23번 중 10번). 읽으면 요청이 몇 번 더 나가 요금이 약 2배입니다(Haiku 답 1개 약 0.004달러)."
+                : "끔 — 정리한 자료(와 엔진의 진단)만 한 번 보냅니다.";
+    }
+
     private async void OnRawToggled(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded) return;
@@ -101,6 +127,7 @@ public partial class AiWindow : Window
                           + "시험(66건)에서 원본만 준 쪽은 정리한 자료를 준 쪽보다 덜 맞혔습니다. 둘을 같이 주는 조합은 재지 않았습니다.";
         }
         ShowSendText();
+        RefreshAgentNote();
         await RefreshCostAsync();
     }
 
@@ -160,7 +187,7 @@ public partial class AiWindow : Window
         if (model != Model || text != UserText) return;               // 그사이 모델이나 보낼 내용이 바뀌었다
         if (status != "ok") { txtCost.Text = ClaudeDiagnosis.StatusText(status); btnAsk.IsEnabled = false; return; }
         var a = InputSize.Assess(model, tokens, measured: true);
-        txtCost.Text = a.Text + (a.Status == "ok" ? $" ({Pricing.Of(model).Note})" : "");
+        txtCost.Text = a.Text + (a.Status == "ok" ? $" ({Pricing.Of(model).Note})" : "") + (AgentOn ? " 원본을 더 읽으면 요청이 몇 번 더 나갑니다(최대 12번)." : "");
         btnAsk.IsEnabled = a.Status != "too_large";
     }
 
@@ -191,7 +218,18 @@ public partial class AiWindow : Window
         txtUsage.Text = "";
         _cts = new CancellationTokenSource();
         AiResult r;
-        try { r = await ClaudeDiagnosis.RunAsync(KeyStore.Load(), Model, UserText, _cts.Token); }
+        try
+        {
+            RawTools? tools = null;
+            if (AgentOn)
+            {
+                string dumpDir = Path.GetDirectoryName(Path.GetFullPath(_snapshotPath))!;
+                tools = await Task.Run(() => RawTools.FromDumpFolder(dumpDir));
+            }
+            r = tools is null
+                ? await ClaudeDiagnosis.RunAsync(KeyStore.Load(), Model, UserText, _cts.Token)
+                : await ClaudeDiagnosis.RunAgentAsync(KeyStore.Load(), Model, UserText, tools, _cts.Token, new Progress<string>(s => txtStatus.Text = s));
+        }
         finally { btnAsk.IsEnabled = KeyStore.Exists(); }
         Show(r);
     }
@@ -200,8 +238,9 @@ public partial class AiWindow : Window
     public void Show(AiResult r)
     {
         txtUsage.Text = r.InputTokens > 0
-            ? $"실제 사용: 입력 {r.InputTokens:N0} · 출력 {r.OutputTokens:N0} 토큰 · {r.CostUsd:0.0000} 달러 · {Pricing.Of(r.Model).Label}" + (r.Attempts > 1 ? $" · {r.Attempts}번 물음(첫 답이 잘림)" : "")
+            ? $"실제 사용: 입력 {r.InputTokens:N0} · 출력 {r.OutputTokens:N0} 토큰 · {r.CostUsd:0.0000} 달러 · {Pricing.Of(r.Model).Label}" + (r.Reads is null && r.Attempts > 1 ? $" · {r.Attempts}번 물음(첫 답이 잘림)" : "")
               + $" · 지시문 {AiPrompt.PromptVersion} · 묶음 {AiPrompt.BundleVersion} · 방법 {AiPrompt.Input}" + (_rawSection is null ? "" : " + 원본(짧게)")
+              + (r.Reads is null ? "" : $" + 원본 골라 읽기(P3 {AiPrompt.AgentVersion}) · 요청 {r.Attempts}번")
             : "";
         if (r.Answer is null)
         {
@@ -210,6 +249,8 @@ public partial class AiWindow : Window
             pnlAnswer.Visibility = Visibility.Collapsed;
             return;
         }
+        // 원본에서 받은 조각의 번호([raw1] …)도 근거로 쓸 수 있다
+        bool Known(string id) => _ids.Contains(id) || (r.Reads is { } rs && id.StartsWith("raw", StringComparison.Ordinal) && int.TryParse(id[3..], out int n) && n >= 1 && n <= rs.Count);
         var a = r.Answer;
         txtStatus.Visibility = Visibility.Collapsed;
         pnlAnswer.Visibility = Visibility.Visible;
@@ -220,7 +261,7 @@ public partial class AiWindow : Window
             $"{i + 1}. {c.Name}",
             "확신 " + c.Confidence switch { "high" => "높음", "medium" => "중간", "low" => "낮음", var x => x },
             c.Reason,
-            c.EvidenceIds.Count == 0 ? "" : "근거 항목: " + string.Join(", ", c.EvidenceIds) + (c.EvidenceIds.Any(id => !_ids.Contains(id)) ? "  (보낸 자료에 없는 번호가 있습니다)" : ""))).ToList();
+            c.EvidenceIds.Count == 0 ? "" : "근거 항목: " + string.Join(", ", c.EvidenceIds) + (c.EvidenceIds.Any(id => !Known(id)) ? "  (보낸 자료에 없는 번호가 있습니다)" : ""))).ToList();
         txtNoCand.Visibility = a.Candidates.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         icActs.ItemsSource = a.Actions.Select((x, i) =>
@@ -233,6 +274,15 @@ public partial class AiWindow : Window
         txtCheck.Text = r.Findings.Count == 0
             ? "권고 검사: 걸린 조치가 없습니다(백신 끄기, Windows 재설치, 원인 후보에 없는 드라이버·런타임·하드웨어를 건드리는 조치를 코드로 확인)."
             : $"권고 검사: 조치 {r.Findings.Select(f => f.ActionIndex).Distinct().Count()}개에 주의 표시를 붙였습니다. 지우지는 않았습니다.";
+        if (r.Reads is null) txtReads.Visibility = Visibility.Collapsed;
+        else
+        {
+            txtReads.Visibility = Visibility.Visible;
+            txtReads.Text = r.Reads.Count == 0
+                ? "원본: AI 는 원본을 더 읽지 않고 정리한 자료로 답했습니다."
+                : $"원본에서 AI 가 더 읽은 것 {r.Reads.Count}번 · {r.Reads.Sum(x => x.Chars):N0}자 (근거 번호 raw1~raw{r.Reads.Count}): "
+                  + string.Join(" / ", r.Reads.Select((x, i) => $"{i + 1}) {x.What}"));
+        }
     }
 
     /// <summary>창의 내용을 PNG 로 저장한다 (화면 밖에서 그린 창 — 사용자 화면을 찍지 않는다).</summary>

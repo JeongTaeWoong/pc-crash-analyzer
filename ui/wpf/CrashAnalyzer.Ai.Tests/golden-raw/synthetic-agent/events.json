@@ -1,0 +1,228 @@
+{
+ "markTime": "2026-12-04T10:00:00.1234567+09:00",
+ "from": "2026-12-04T09:55:00.1234567+09:00",
+ "to": "2026-12-04T10:00:30.1234567+09:00",
+ "count": 17,
+ "events": [
+  {
+   "t": "2026-12-04T09:58:00.1234567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "processStart",
+    "pid": 300,
+    "ppid": 4,
+    "name": "Worker.EXE",
+    "cmd": "\"C:\\Tools\\Worker.EXE\" --job 7 🚀"
+   }
+  },
+  {
+   "t": "2026-12-04T09:58:00.1734567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "imageLoad",
+    "pid": 300,
+    "proc": "Worker",
+    "path": "C:\\Tools\\Worker.EXE"
+   }
+  },
+  {
+   "t": "2026-12-04T09:59:00.1234567+09:00",
+   "source": "processes",
+   "payload": {
+    "count": 2,
+    "fgPid": 300,
+    "processes": [
+     {
+      "pid": 300,
+      "name": "Worker",
+      "wsMB": 50.0,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     },
+     {
+      "pid": 4,
+      "name": "System",
+      "wsMB": 0.1,
+      "privMB": 1.5,
+      "handles": 10,
+      "win": false
+     }
+    ],
+    "modules": [
+     {
+      "pid": 300,
+      "name": "Worker",
+      "mods": [
+       "C:\\Tools\\plug.dll"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "t": "2026-12-04T09:59:01.1234567+09:00",
+   "source": "resources",
+   "payload": {
+    "cpuTotalPct": 97.5,
+    "topCpu": [
+     {
+      "Pid": 300,
+      "Name": "worker",
+      "Cpu": 88.25,
+      "PrivMB": 50.0
+     },
+     {
+      "Pid": 4,
+      "Name": "system",
+      "Cpu": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "t": "2026-12-04T09:59:58.8734567+09:00",
+   "source": "hung-windows",
+   "payload": {
+    "ev": "hung",
+    "pid": 300.0,
+    "name": "Worker",
+    "title": "작업 — 응답 없음",
+    "hung_sec": 5
+   }
+  },
+  {
+   "t": "2026-12-04T10:00:00.8734567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1002,
+    "provider": "Application Hang",
+    "subject": "Worker.exe",
+    "message": "멈춤 😴"
+   }
+  },
+  {
+   "t": "2026-12-04T10:00:00.1734567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "System",
+    "id": 7,
+    "provider": null
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:40.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "provider": "Windows Error Reporting",
+    "subject": "LiveKernelEvent 0x193",
+    "werEventType": "LiveKernelEvent",
+    "recordId": 11,
+    "eventTime": "2026-12-04T09:56:39.1234567+09:00",
+    "message": "P1: 193 첨부 파일: \\\\?\\C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261112-0356.dmp \\\\?\\C:\\WINDOWS\\LiveKernelReports\\WATCHDOG-20261112-0356.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:56:50.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "provider": "Windows Error Reporting",
+    "subject": "LiveKernelEvent 0x141",
+    "werEventType": "LiveKernelEvent",
+    "recordId": 12,
+    "eventTime": "2026-12-04T09:56:49+09:00",
+    "message": "C:\\WINDOWS\\LiveKernelReports\\WATCHDOG\\WATCHDOG-20261204-0901.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:00.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "subject": "LiveKernelEvent 0x193",
+    "werEventType": "LiveKernelEvent",
+    "waitingOnProcess": null,
+    "reportFileAt": "2026-11-12T03:47:00",
+    "staleReport": true,
+    "recordId": 13,
+    "eventTime": "2026-12-04T09:57:00+09:00",
+    "message": "WATCHDOG-20261112-0347.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:10.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "log": "Application",
+    "id": 1001,
+    "subject": "LiveKernelEvent 0x144",
+    "werEventType": "LiveKernelEventX",
+    "recordId": 14,
+    "eventTime": "2026-12-04T09:57:10+09:00",
+    "message": "LiveKernelReports\\USB-20261131-0100.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:20.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "subject": "livekernelevent 0x193",
+    "werEventType": "livekernelevent",
+    "message": "c:\\windows\\livekernelreports\\watchdog\\watchdog-20261201-1000.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:30.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "werEventType": "LiveKernelEvent",
+    "recordId": 16,
+    "eventTime": "2026-12-04T10:00:00+09:00",
+    "message": "LiveKernelReports\\WATCHDOG-20261203-1000.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:31.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "werEventType": "LiveKernelEvent",
+    "recordId": 17,
+    "eventTime": "2026-12-04T10:00:00.0000001+09:00",
+    "message": "LiveKernelReports\\WATCHDOG-20261203-1000.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T09:57:32.1234567+09:00",
+   "source": "eventlog",
+   "payload": {
+    "werEventType": "AppHangB1",
+    "subject": "Worker.exe",
+    "recordId": 18,
+    "message": "LiveKernelReports\\WATCHDOG-20261101-1000.dmp"
+   }
+  },
+  {
+   "t": "2026-12-04T10:00:01.6234567+09:00",
+   "source": "etw-kernel",
+   "payload": {
+    "ev": "processStop",
+    "pid": 300,
+    "name": "Worker.EXE",
+    "exit": -1
+   }
+  },
+  {
+   "t": "2026-12-04T10:00:02.1234567+09:00",
+   "source": "sensors",
+   "payload": {
+    "sensors": []
+   }
+  }
+ ]
+}
