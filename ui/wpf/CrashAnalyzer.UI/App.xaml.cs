@@ -74,6 +74,15 @@ public partial class App : Application
                             answer is null ? [] : CrashAnalyzer.Ai.AdviceCheck.Check(answer), model, inTok, outTok,
                             cost, root.GetProperty("Attempts").GetInt32(), null, reads));
                     }
+                    // 2026-12-06: --note "<한 줄>" = "무엇을 하던 중이었나요" 칸, --known-fix <ce-ai known-fix --json 결과> = 알려진 해결책 찾기의 결과를 채운 모양
+                    int ni = Array.IndexOf(e.Args, "--note"), ki = Array.IndexOf(e.Args, "--known-fix");
+                    if (ni >= 0 && ni + 1 < e.Args.Length) w.txtNote.Text = e.Args[ni + 1];
+                    if (ki >= 0 && ki + 1 < e.Args.Length)
+                    {
+                        using var kdoc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(e.Args[ki + 1]));
+                        var k = System.Text.Json.JsonSerializer.Deserialize<CrashAnalyzer.Ai.KnownFixResult>(kdoc.RootElement.GetProperty("result").GetRawText());
+                        if (k is not null) w.ShowKnownFix(k);
+                    }
                     await Task.Delay(1500);
                     w.SavePng(png);
                     Shutdown(0);

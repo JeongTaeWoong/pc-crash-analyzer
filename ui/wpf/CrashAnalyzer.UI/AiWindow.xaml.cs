@@ -178,6 +178,7 @@ public partial class AiWindow : Window
         btnKey.Content = has ? "키 바꾸기…" : "키 등록…";
         btnKeyDelete.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
         btnAsk.IsEnabled = has;
+        btnKnownFix.IsEnabled = has;                      // 2026-12-06: 알려진 해결책 찾기도 키가 있어야 한다
     }
 
     /// <summary>보내기 전 크기 재기(2026-12-04): 키가 있으면 무료 토큰 세기로, 없으면 글자 수로 어림해 모델의 한도 · 요금 구간과 견준다.
@@ -242,6 +243,72 @@ public partial class AiWindow : Window
         }
         finally { btnAsk.IsEnabled = KeyStore.Exists(); }
         Show(r);
+    }
+
+    /// <summary>
+    /// 알려진 해결책 찾기 (2026-12-06, 정태웅: "바. 넣기"). 진단에 보내는 글 + 끝난 프로그램의 파일 정보 + 사용자가 적은 한 줄을 보내고,
+    /// AI 가 웹 검색으로 그 프로그램의 알려진 버그와 고친 판을 찾는다(KnownFixLookup — 평가 도구 eval/web_fix.py 의 W2 와 같은 글 · 같은 호출).
+    /// </summary>
+    private async void OnKnownFix(object sender, RoutedEventArgs e)
+    {
+        btnKnownFix.IsEnabled = false;
+        pnlKnownFix.Visibility = Visibility.Visible;
+        txtFixHead.Text = "웹에서 찾는 중입니다… (보통 20~60초)";
+        txtFixHow.Text = "";
+        txtFixSources.Inlines.Clear();
+        txtFixMeta.Text = "";
+        KnownFixResult k;
+        try
+        {
+            using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(_snapshotPath));
+            string text = KnownFixLookup.UserText(_baseText, doc.RootElement, txtNote.Text);
+            k = await KnownFixLookup.LookupAsync(KeyStore.Load(), Model, text);
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        {
+            txtFixHead.Text = "이 기록을 다시 읽지 못했습니다: " + ex.GetType().Name;
+            btnKnownFix.IsEnabled = KeyStore.Exists();
+            return;
+        }
+        btnKnownFix.IsEnabled = KeyStore.Exists();
+        ShowKnownFix(k);
+    }
+
+    /// <summary>알려진 해결책 찾기의 결과를 화면에 옮긴다. 화면은 판단하지 않는다 — 받은 것을 그대로 보이고, 출처는 눌러서 열 수 있게만 한다.</summary>
+    public void ShowKnownFix(KnownFixResult k)
+    {
+        pnlKnownFix.Visibility = Visibility.Visible;
+        txtFixSources.Inlines.Clear();
+        if (k.Status != "ok")
+        {
+            txtFixHead.Text = KnownFixLookup.StatusText(k.Status);
+            txtFixHow.Text = "";
+            txtFixMeta.Text = k.CostUsd > 0 ? $"{k.CostUsd:0.0000} 달러" : "";
+            return;
+        }
+        string installed = k.InstalledVersion is null ? "" : $" (지금 깔린 판 {k.InstalledVersion})";
+        txtFixHead.Text = k.Found ? $"고친 판: {k.FixedIn}{installed} — {k.Program}" : $"고친 판을 확인하지 못했습니다{installed} — {k.Program}";
+        txtFixHow.Text = k.HowToFix ?? "";
+        if (k.Sources.Count > 0)
+        {
+            txtFixSources.Inlines.Add(new System.Windows.Documents.Run("출처: "));
+            for (int i = 0; i < k.Sources.Count; i++)
+            {
+                if (i > 0) txtFixSources.Inlines.Add(new System.Windows.Documents.Run("  ·  "));
+                var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(k.Sources[i])) { NavigateUri = new Uri(k.Sources[i]) };
+                link.RequestNavigate += (_, a) =>
+                {
+                    // http · https 주소만 연다(KnownFixLookup.Parse 가 이미 걸렀다 — 한 번 더 본다)
+                    if (a.Uri.Scheme == Uri.UriSchemeHttps || a.Uri.Scheme == Uri.UriSchemeHttp)
+                        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(a.Uri.AbsoluteUri) { UseShellExecute = true })?.Dispose(); } catch (Exception) { /* 브라우저를 열지 못함 */ }
+                    a.Handled = true;
+                };
+                txtFixSources.Inlines.Add(link);
+            }
+        }
+        string conf = k.Confidence switch { "high" => "높음", "medium" => "중간", "low" => "낮음", var x => x ?? "?" };
+        txtFixMeta.Text = (k.Queries.Count > 0 ? "검색어: " + string.Join(" / ", k.Queries) + " · " : "검색하지 않음 · ")
+                          + $"확신 {conf} · {k.CostUsd:0.0000} 달러 · {Pricing.Of(k.Model).Label} · 찾기 {KnownFixLookup.Version}. AI 가 찾은 것이라 틀릴 수 있습니다 — 출처를 열어 확인하세요.";
     }
 
     /// <summary>받은 결과를 화면에 옮긴다 (--shot-ai 자가 검수에서도 쓴다).</summary>
