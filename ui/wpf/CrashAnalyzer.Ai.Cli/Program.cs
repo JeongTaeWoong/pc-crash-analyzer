@@ -68,6 +68,32 @@ if (args[0] == "explain-action")
     return x.Status is "ok" or "truncated" ? 0 : 1;
 }
 
+// ce-ai known-fix <스냅샷> [--engine-json 파일] [--note "무엇을 하던 중이었는지"] [--model ID] [--json 파일] [--dry] (2026-12-06):
+// AI 창의 [알려진 해결책 찾기]와 같은 글 · 같은 호출(KnownFixLookup — eval/web_fix.py W2). 웹 검색을 쓴다(검색 1번 0.01달러 + 토큰).
+if (args[0] == "known-fix")
+{
+    if (args.Length < 2 || !File.Exists(args[1])) { Console.Error.WriteLine("usage: ce-ai known-fix <engine-snapshot.json> [--engine-json f] [--note \"...\"] [--model ID] [--json f] [--dry]"); return 2; }
+    using var kd = JsonDocument.Parse(File.ReadAllText(args[1]));
+    string kej = Arg("--engine-json", "");
+    using var kdiag = kej.Length > 0 && File.Exists(kej) ? JsonDocument.Parse(File.ReadAllText(kej)) : null;
+    if (AiPrompt.Input == "A4" && kdiag is null) Console.Error.WriteLine("참고: --engine-json 이 없어 엔진의 진단 없이 묶습니다(화면은 엔진의 진단을 같이 보냅니다).");
+    string kbase = EvidenceBundle.UserMessage(EvidenceBundle.ForProduct(kd.RootElement, kdiag?.RootElement).Text);
+    string ktext = KnownFixLookup.UserText(kbase, kd.RootElement, Arg("--note", ""));
+    string km = Arg("--model", "claude-haiku-5-5");
+    if (Array.IndexOf(args, "--dry") >= 0) { Console.WriteLine(ktext[kbase.Length..]); Console.WriteLine($"(앞의 진단용 글 {kbase.Length:N0}자는 줄였습니다 · 판 {KnownFixLookup.Version})"); return 0; }
+    var k = await KnownFixLookup.LookupAsync(Key(), km, ktext);
+    Console.WriteLine($"상태 {k.Status} · 모델 {k.Model} · 검색 {k.Searches}번 · 입력 {k.InputTokens:N0} 출력 {k.OutputTokens:N0} 토큰 · {k.CostUsd:0.0000} 달러 {k.Detail}");
+    if (k.Status != "ok") { Console.WriteLine(KnownFixLookup.StatusText(k.Status)); return 1; }
+    Console.WriteLine(k.Found ? $"고친 판: {k.FixedIn} ({k.Program}, 설치된 판 {k.InstalledVersion ?? "모름"}, 확신 {k.Confidence})" : $"고친 판을 확인하지 못했습니다 ({k.Program}, 설치된 판 {k.InstalledVersion ?? "모름"}, 확신 {k.Confidence})");
+    Console.WriteLine(k.HowToFix);
+    foreach (var q in k.Queries) Console.WriteLine("검색어: " + q);
+    foreach (var s in k.Sources) Console.WriteLine("출처: " + s);
+    if (Arg("--json", "") is { Length: > 0 } kjp)
+        File.WriteAllText(kjp, JsonSerializer.Serialize(new { result = k, version = KnownFixLookup.Version, sent_tail = ktext[kbase.Length..] },
+            new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    return 0;
+}
+
 if (args.Length < 2 || !File.Exists(args[1])) { Console.Error.WriteLine("스냅샷 파일을 찾을 수 없습니다."); return 2; }
 using var doc = JsonDocument.Parse(File.ReadAllText(args[1]));
 // 2026-12-04: 제품은 엔진의 진단을 같이 보낸다(방법 A4). --engine-json <crash_engine diagnose --json 의 출력> 을 주면 화면과 같은 글이 된다.

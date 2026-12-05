@@ -16,6 +16,9 @@
     <EmbeddedResource Include="Resources\agent-note.txt" />
     <EmbeddedResource Include="Resources\agent-tools.json" />
     <EmbeddedResource Include="Resources\action-explain-prompt.txt" />
+    <!-- 2026-12-06: 알려진 해결책 찾기(eval/web_fix.py W2) - export_prompt.py 가 쓴다 -->
+    <EmbeddedResource Include="Resources\known-fix-prompt.txt" />
+    <EmbeddedResource Include="Resources\known-fix.json" />
     <!-- 2026-12-05: 원본 읽기 도구의 Python 표기(PyFormat · PyDifflib)를 시험에서 직접 본다 -->
     <InternalsVisibleTo Include="CrashAnalyzer.Ai.Tests" />
   </ItemGroup>
