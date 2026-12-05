@@ -50,6 +50,9 @@ public sealed class Loop
     private readonly JsonSerializerOptions _json;
     private readonly Func<DateTimeOffset> _now;
 
+    /// <summary>수준 2 · 3 의 실행 선택(원복 지점 폴더 · 지켜보는 시간). 승인은 여기 없다 — 한 바퀴 안에서 만든 진단에는 미리 승인할 수 없다.</summary>
+    public ExecOptions Options { get; init; } = new();
+
     /// <param name="diagnose">(스냅샷 경로, 진단을 쓸 경로) → 실패하면 까닭, 성공하면 null. 엔진(crash_engine diagnose --mode auto --json)을 부른다.</param>
     public Loop(Func<string, string, string?> diagnose, Observer observer, Executor executor, Action<string, object?> log, JsonSerializerOptions json, Func<DateTimeOffset>? now = null)
     {
@@ -112,7 +115,8 @@ public sealed class Loop
                 var ctx = Requests.ContextFor(snap.RootElement, request!);
                 bool weak = diag.RootElement.TryGetProperty("weak_evidence", out var we) && we.ValueKind == JsonValueKind.True;
                 _log("requested", new { request, level, yes = confirmed, weak_evidence = weak, context = ctx });
-                r.Executor = _executor.Run(request!, ctx, level, confirmed, weak);
+                var opt = new ExecOptions { OutDir = outDir, WatchSeconds = Options.WatchSeconds, VerifyCommand = Options.VerifyCommand, VerifyArgs = Options.VerifyArgs };
+                r.Executor = _executor.Run(request!, ctx, level, confirmed, weak, opt);
             }
             File.WriteAllText(Path.Combine(outDir, "result.json"), JsonSerializer.Serialize(r.Executor, _json));
             return End("done", "");

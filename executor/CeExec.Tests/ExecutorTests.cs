@@ -238,9 +238,9 @@ public class ExecutorTests
     [InlineData("manual", "", 2, false, "guide")]
     [InlineData("confirm", "stop_process:PrintQueueHelper", 1, false, "needs_confirmation")]
     [InlineData("auto", "av_realtime:Microsoft Defender:pause:600", 1, false, "level_too_low")]
-    [InlineData("confirm", "av_realtime:Microsoft Defender:pause:600", 2, true, "not_implemented")]
+    [InlineData("confirm", "av_realtime:Microsoft Defender:pause:600", 2, true, "refused")]          // 보안 끄기는 하지 않는다(12/5)
     [InlineData("auto", "clean_boot:on", 2, true, "level_too_low")]
-    [InlineData("auto", "clean_boot:on", 3, true, "refused")]
+    [InlineData("auto", "clean_boot:on", 3, true, "needs_approval")]                               // 수준 3 은 건마다 승인(12/5)
     [InlineData("auto", "format_disk:C", 3, true, "refused")]
     [InlineData("auto", "stop_process:", 1, true, "refused")]
     public void The_contract_decides_before_anything_runs(string execution, string automation, int level, bool yes, string expected)
