@@ -60,7 +60,14 @@ def agent_tools() -> list[dict]:
 
 def outputs() -> dict[Path, str]:
     import agent_raw
+    import web_fix
     out = {
+        # the known-fix lookup (2026-12-06, owner: "바. 넣기" - eval/web_fix.py condition W2): the instruction with the web
+        # search note, and the settings and words the product shares with the harness
+        RES / "known-fix-prompt.txt": web_fix.SYSTEM + web_fix.NOTE_W1,
+        RES / "known-fix.json": json.dumps({"version": web_fix.WEB_FIX_VERSION, "max_uses": web_fix.MAX_USES, "max_tokens": web_fix.MAX_TOKENS,
+                                            "search_usd": web_fix.SEARCH_USD, "file_info_head": web_fix.FILE_INFO_HEAD, "note_head": web_fix.NOTE_HEAD,
+                                            "ask": web_fix.ASK, "submit_tool": web_fix.SUBMIT}, ensure_ascii=False, indent=1),
         RES / "system-prompt.txt": SYSTEM,
         RES / "answer-schema.json": json.dumps(ANSWER_SCHEMA, ensure_ascii=False, indent=1),
         RES / "versions.json": json.dumps({"prompt": PROMPT_VERSION, "bundle": BUNDLE_VERSIONS[PRODUCT_BUNDLE], "input": PRODUCT_INPUT,

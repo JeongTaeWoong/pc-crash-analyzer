@@ -64,11 +64,17 @@ W2_CONTEXT = {
 }
 
 
+# The words the product sends too (ui/wpf/CrashAnalyzer.Ai/KnownFixLookup.cs reads them from the exported known-fix.json -
+# eval/export_prompt.py). Changing any of them is a new WEB_FIX_VERSION.
+FILE_INFO_HEAD = "\n\n## 끝난 프로그램의 파일 정보 (수집기가 실행 파일에서 읽은 제품 이름 · 판)"
+NOTE_HEAD = "\n\n## 사용자가 직접 적은 말\n무엇을 하던 중이었는지: "          # = EvidenceBundle.UserNoteSection
+ASK = "\n\n위 자료에서 문제를 일으킨 프로그램의 알려진 버그와 고친 판을 찾아 submit_lookup 으로 제출해 주세요."
+
+
 def w2_section(case_id: str) -> str:
     exe, product, version, note = W2_CONTEXT[case_id]
-    # the user's line in the product's words (EvidenceBundle.UserNoteSection) and the ended program's file information
-    return (f"\n\n## 끝난 프로그램의 파일 정보 (수집기가 실행 파일에서 읽은 제품 이름 · 판)\n{exe}: 제품 {product}, 판 {version}"
-            f"\n\n## 사용자가 직접 적은 말\n무엇을 하던 중이었는지: {note}")
+    # the ended program's file information and the user's line, in the product's words
+    return f"{FILE_INFO_HEAD}\n{exe}: 제품 {product}, 판 {version}{NOTE_HEAD}{note}"
 
 
 SYSTEM = """당신은 Windows PC 진단 도구의 '알려진 해결책 찾기' 단계입니다. 진단은 앞 단계(엔진과 AI)가 이미 했습니다. 사용자는 로그를 읽기 어려운 일반 사용자입니다.
@@ -162,6 +168,7 @@ def main() -> int:
     ap.add_argument("--conditions", default="W0,W1", help="W0, W1, W2 (comma separated)")
     ap.add_argument("--only", default=None)
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--max-usd", type=float, default=1.0, help="2026-12-06: stop this run when it has spent this much - the first Sonnet run cost 6 times the estimate and passed the phase's stop line")
     args = ap.parse_args()
     if "cases-test" in str(args.cases).replace("\\", "/"):
         print("refused: development cases only")
@@ -203,17 +210,20 @@ def main() -> int:
     (out / "config.json").write_text(json.dumps({"run_id": run_id, "version": WEB_FIX_VERSION, "model": args.model, "phase": args.phase, "conditions": conds,
                                                   "max_uses": MAX_USES, "tool": WEB_SEARCH["type"], "input": "A4 b4", "cases": ids, "post_hoc": True, "test_set": False},
                                                  indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"run {run_id}")
+    print(f"run {run_id} (stops at {args.max_usd:.2f} USD)")
+    run_usd = 0.0
     for c, text in plan:
         ki = c.truth.get("known_issue") or {}
         for cond in conds:
             if ledger.near_limit(args.phase):
                 print("budget line reached - stop")
                 return 4
+            if run_usd >= args.max_usd:
+                print(f"this run's cap reached ({run_usd:.2f} of {args.max_usd:.2f} USD) - stop")
+                return 4
             tools = [SUBMIT] + ([WEB_SEARCH] if cond in ("W1", "W2") else [])
             system = SYSTEM + (NOTE_W1 if cond in ("W1", "W2") else NOTE_W0)
-            ask = "\n\n위 자료에서 문제를 일으킨 프로그램의 알려진 버그와 고친 판을 찾아 submit_lookup 으로 제출해 주세요."
-            content = text + (w2_section(c.id) if cond == "W2" else "") + ask
+            content = text + (w2_section(c.id) if cond == "W2" else "") + ASK
             messages: list = [{"role": "user", "content": content}]
             usd, searches, turns, status, answer, nudged = 0.0, 0, 0, "ok", None, False
             steps, queries = [], []
@@ -259,6 +269,7 @@ def main() -> int:
             if answer:
                 g = {"found": bool(answer.get("known_issue_found")), "fixed_ok": grade_fixed(ki.get("fixed_in") or "", answer.get("fixed_in") or ""),
                      "source": grade_source(ki.get("source") or "", answer.get("sources") or [])}
+            run_usd += usd
             row = {"case": c.id, "condition": cond, "status": status, "truth": {k: ki.get(k) for k in ("product", "affected", "fixed_in", "source")},
                    "answer": answer, "grade": g, "searches": searches, "queries": queries, "usd": round(usd, 5), "seconds": round(time.time() - t0, 1), "turns": turns}
             with (out / "results.jsonl").open("a", encoding="utf-8") as f:
