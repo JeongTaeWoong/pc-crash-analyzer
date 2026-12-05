@@ -1,0 +1,62 @@
+{
+ "version": "w2-2026-12-06",
+ "max_uses": 4,
+ "max_tokens": 8000,
+ "search_usd": 0.01,
+ "file_info_head": "\n\n## 끝난 프로그램의 파일 정보 (수집기가 실행 파일에서 읽은 제품 이름 · 판)",
+ "note_head": "\n\n## 사용자가 직접 적은 말\n무엇을 하던 중이었는지: ",
+ "ask": "\n\n위 자료에서 문제를 일으킨 프로그램의 알려진 버그와 고친 판을 찾아 submit_lookup 으로 제출해 주세요.",
+ "submit_tool": {
+  "name": "submit_lookup",
+  "description": "알려진 해결책 찾기의 결과를 제출합니다. 한 번만 호출합니다.",
+  "strict": true,
+  "input_schema": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "program",
+    "installed_version",
+    "known_issue_found",
+    "fixed_in",
+    "sources",
+    "how_to_fix_for_user",
+    "confidence"
+   ],
+   "properties": {
+    "program": {
+     "type": "string",
+     "description": "문제를 일으킨 프로그램(제품 이름)"
+    },
+    "installed_version": {
+     "type": "string",
+     "description": "이 PC 에 깔린 판. 자료에 없으면 빈 문자열"
+    },
+    "known_issue_found": {
+     "type": "boolean"
+    },
+    "fixed_in": {
+     "type": "string",
+     "description": "그 버그를 고친 판. 확인하지 못했으면 빈 문자열"
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "근거로 삼은 출처의 URL. 없으면 빈 배열"
+    },
+    "how_to_fix_for_user": {
+     "type": "string"
+    },
+    "confidence": {
+     "type": "string",
+     "enum": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   }
+  }
+ }
+}

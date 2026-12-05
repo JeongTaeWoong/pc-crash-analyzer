@@ -117,6 +117,24 @@
                         </ItemsControl>
                         <TextBlock x:Name="txtCheck" Style="{StaticResource Faint}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
                     </StackPanel>
+                    <!-- 2026-12-06(정태웅: "바. 넣기"): 알려진 해결책 찾기 — 그 프로그램의 알려진 버그와 고친 판을 웹에서 찾는다(KnownFixLookup = eval/web_fix.py W2).
+                         누르기 전에는 아무것도 보내지 않는다. 확인하지 못하면 그렇다고 답한다(판 번호를 지어내지 않는다) -->
+                    <Border BorderBrush="{StaticResource LineSoft}" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,10,0,0">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button x:Name="btnKnownFix" DockPanel.Dock="Right" Content="알려진 해결책 찾기 (웹 검색)" Style="{StaticResource BtnSecondary}" Padding="12,5"
+                                        VerticalAlignment="Top" Click="OnKnownFix"/>
+                                <TextBlock Style="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,0,10,0"
+                                           Text="문제를 일으킨 프로그램의 알려진 버그와, 그것을 고친 판을 웹에서 찾습니다. 위의 자료와 ‘무엇을 하던 중이었나요’ 한 줄을 AI 에 보내고, AI 가 프로그램 이름 · 판 · 오류 코드로 검색합니다(쓴 검색어는 아래에 보입니다). 약 0.03달러. 확인하지 못하면 그렇다고 답합니다."/>
+                            </DockPanel>
+                            <StackPanel x:Name="pnlKnownFix" Visibility="Collapsed" Margin="0,8,0,0">
+                                <TextBlock x:Name="txtFixHead" FontWeight="SemiBold" Foreground="{StaticResource TextStrong}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="txtFixHow" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource TextDim}"/>
+                                <TextBlock x:Name="txtFixSources" TextWrapping="Wrap" Margin="0,6,0,0" FontSize="12"/>
+                                <TextBlock x:Name="txtFixMeta" Style="{StaticResource Faint}" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </ScrollViewer>
         </Border>
