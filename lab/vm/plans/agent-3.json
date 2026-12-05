@@ -1,0 +1,17 @@
+{
+  "note": "Three ways on the same incident, per kind of user PC (written 2026-12-06). Run with lab\\vm\\agent-session.ps1 -Runner claude-code -TellTarget both -Models claude-sonnet-5-5 - PAID, budget phase 'supp'. Why: the owner asked that the final presentation compare, per kind of user and per case, (1) telling an LLM only the symptom, (2) Claude Code installed on the PC looking into it afterwards and (3) the product. The pilots agent-1/agent-2 (2026-12-03) used one clone (dev1) and an API loop with a read-only tool; here the real Claude Code runs in the guest (cc-run.ps1) on four kinds of PC: office (2 cores, 4 GB), design (4 cores, 8 GB, GPU), development (4 cores, 8 GB), video (8 cores, 16 GB, GPU). Three incidents per PC, chosen so that each PC has one incident that Windows itself records (a crash or a window that stops responding), one that leaves no record once it is over (a background program that used the CPU, the memory or the disk, or a program that only left an exit code) and one that is typical for that kind of user. The collector's record of the same incident stays on the host as a development case; the engine, A0 and the product's method (A4) are run on it afterwards. Development cases only - not the test set.",
+  "jobs": [
+    { "id": "ag3-o1", "name": "office1", "from": "bundle-office", "case": "web-chrome-many-tabs" },
+    { "id": "ag3-o2", "name": "office1", "from": "bundle-office", "case": "mem-pressure", "alias": "auto", "decoys": 1 },
+    { "id": "ag3-o3", "name": "office1", "from": "bundle-office", "case": "hang-wait-message", "alias": "auto", "decoys": 2 },
+    { "id": "ag3-d1", "name": "design1", "from": "bundle-design", "case": "real-blender-bgscene" },
+    { "id": "ag3-d2", "name": "design1", "from": "bundle-design", "case": "crash-plugin", "alias": "auto", "decoys": 1 },
+    { "id": "ag3-d3", "name": "design1", "from": "bundle-design", "case": "cpu-hog", "alias": "auto", "decoys": 1 },
+    { "id": "ag3-v1", "name": "dev1", "from": "bundle-dev", "case": "real-node-rmsync" },
+    { "id": "ag3-v2", "name": "dev1", "from": "bundle-dev", "case": "real-git-maintenance" },
+    { "id": "ag3-v3", "name": "dev1", "from": "bundle-dev", "case": "hang-wait-process", "alias": "auto", "decoys": 2 },
+    { "id": "ag3-e1", "name": "video1", "from": "bundle-video", "case": "mem-leak-mid", "alias": "auto", "decoys": 1 },
+    { "id": "ag3-e2", "name": "video1", "from": "bundle-video", "case": "disk-hog", "alias": "auto", "decoys": 1 },
+    { "id": "ag3-e3", "name": "video1", "from": "bundle-video", "case": "hang", "alias": "auto", "decoys": 1 }
+  ]
+}

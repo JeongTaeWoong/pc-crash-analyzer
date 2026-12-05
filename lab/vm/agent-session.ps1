@@ -15,6 +15,8 @@ param(
     [int]$MaxCalls = 25,
     [ValidateSet('no', 'yes', 'both')][string]$TellTarget = 'no',   # 'yes': the person also names the program they were using (condition P1t); 'both': P1, then P1t
     [double]$Hours = 3,
+    # 2026-12-06: 'claude-code' = the real Claude Code runs inside the guest (cc-run.ps1 + eval\cc_posthoc.py) instead of the API loop
+    [ValidateSet('api', 'claude-code')][string]$Runner = 'api',
     [string]$Root
 )
 $ErrorActionPreference = 'Stop'
@@ -41,7 +43,7 @@ function Run-Ps([string]$script, [string[]]$a, [string]$outFile) {
     return [pscustomobject]@{ Code = $LASTEXITCODE; Out = $o.Trim() }
 }
 $deadline = (Get-Date).AddHours($Hours)
-Say "agent session start, plan $Plan, models $($modelList -join ', '), phase $Phase, deadline $($deadline.ToString('MM-dd HH:mm')), log folder $logDir"
+Say "agent session start, runner $Runner, plan $Plan, models $($modelList -join ', '), phase $Phase, deadline $($deadline.ToString('MM-dd HH:mm')), log folder $logDir"
 $used = @()
 try {
     foreach ($j in $jobs) {
@@ -82,7 +84,7 @@ try {
             $tells = switch ($TellTarget) { 'no' { @($false) } 'yes' { @($true) } default { @($false, $true) } }
             foreach ($tell in $tells) {
                 foreach ($m in $modelList) {
-                    $pa = @((Join-Path $repo 'eval\agent_posthoc.py'), '--name', $j.name, '--case-dir', $caseDir.FullName, '--model', $m, '--phase', $Phase, '--max-calls', "$MaxCalls")
+                    $pa = @((Join-Path $repo $(if ($Runner -eq 'claude-code') { 'eval\cc_posthoc.py' } else { 'eval\agent_posthoc.py' })), '--name', $j.name, '--case-dir', $caseDir.FullName, '--model', $m, '--phase', $Phase, '--max-calls', "$MaxCalls")
                     if ($Root) { $pa += @('--root', $Root) }
                     if ($tell) { $pa += '--tell-target' }
                     if (-not $first) { $pa += '--no-prepare' }
