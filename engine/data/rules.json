@@ -258,7 +258,7 @@
     {"id": "a_driver_rollback", "label": "장치 드라이버 이전 버전으로 되돌리기", "kind": "driver_rollback",
      "steps": ["장치 관리자 → 해당 장치 → 드라이버 → '드라이버 롤백'을 누릅니다."],
      "rollback": "", "reversible": false, "requires_reboot": true, "risk": "medium",
-     "automation": "", "auto_default": false},
+     "automation": "driver_rollback:{subject}", "auto_default": false},
 
     {"id": "a_os_update_remove", "label": "최근 Windows 업데이트 제거", "kind": "os_update_remove",
      "steps": ["설정 → Windows 업데이트 → 업데이트 기록 → 업데이트 제거에서 증상 직전 업데이트를 지웁니다."],
@@ -368,7 +368,7 @@
      "advice": "현재 드라이버를 제거(DDU)하고 이전 정식 버전으로 되돌린 뒤 재현해 보세요."},
     {"id": "remove_display_util", "label": "모니터 유틸 제거", "action": "a_uninstall", "cost_seconds": 300, "reliability": 0.9, "categories": ["display_util"],
      "advice": "모니터 제조사 유틸리티를 종료하거나 제거하고 재현해 보세요."},
-    {"id": "rollback_peripheral_driver", "label": "주변기기 드라이버 롤백", "action": "a_driver_rollback", "cost_seconds": 900, "reliability": 0.82, "categories": ["peripheral_driver", "network_driver"],
+    {"id": "rollback_peripheral_driver", "label": "주변기기 드라이버 롤백", "action": "a_driver_rollback", "cost_seconds": 900, "reliability": 0.82, "categories": ["peripheral_driver", "network_driver", "other_driver"],
      "advice": "장치 관리자에서 해당 장치 드라이버를 이전 버전으로 되돌리고 재현해 보세요."},
     {"id": "uninstall_os_update", "label": "최근 Windows 업데이트 제거", "action": "a_os_update_remove", "cost_seconds": 2400, "reliability": 0.78, "categories": ["os_update", "other_driver"],
      "advice": "증상 시작 직전에 설치된 업데이트를 제거하고 재현해 보세요."},

@@ -367,6 +367,14 @@ H3 · F1 의 눈금(0.8 · 0.4)은 사례로 맞춘 값이 아니다.
 - 회귀(12/4 11:03, 이 변경 뒤의 Release 엔진): 개발용 197건(범인 있는 163 · 없는 34) — 1순위 157 · 3순위 안 158. 06:57 의 순위 표와 맞대어 좋아진 것 0 · 나빠진 것 0
   (한쪽에만 있는 기록 8건 — 06:57 뒤에 생긴 wait-4 · wait-5 · 웨일 기록). 범인 없는 34건의 1순위 몫 중앙값 45% · 최대 65%.
 
+### 12/5 — 드라이버 되돌리기를 실행기가 할 수 있는 조치로 (가중치 변경 없음)
+
+- `a_driver_rollback` 의 `automation` "" → `driver_rollback:{subject}`. 실행기 `ce-exec` 가 수준 3(건마다 승인)으로 실행한다 — 대상 장치를 이름 · 인스턴스 id · 하드웨어 id · 서비스 · INF 로 찾고,
+  6.1절의 위험 판정(저장장치 · Windows 포함 드라이버 · 부팅 시작 · 화면을 그리는 유일한 그래픽 드라이버 → Lv4 안내)을 지난다(`executor/README.md` "수준 2 · 3"). `a_gpu_rollback`(DDU 재설치)은 그대로 안내만.
+- 점검 `rollback_peripheral_driver` 의 범주에 `other_driver` 를 더했다. `change_history` 의 `driver_update` 는 범주를 모르면 `other_driver` 후보가 되는데(`candidates.cpp`), 그 후보에는 해결책(`r_driver_rollback`)만 있고 점검 단계가 없었다.
+- 확인: 엔진 시험 329 통과(`data/rules.json` 과 내장 규칙이 같음 — `tools/gen_rules_default.py`). 개발용 200건을 고치기 전 엔진(빌드용 작업 트리)과 맞대어 범인 순위가 나아진 것 0 · 나빠진 것 0 — 바뀐 것은 점검 계획뿐이다.
+  실험실 상황을 적은 스냅샷(`lab/vm/driver-test/snapshot-driver-update.json`)에서 2순위 `PCA Test Device`(34%)의 점검이 3단계 `driver_rollback:PCA Test Device` 로 나온다.
+
 ## 갱신 절차
 
 1. `data/rules.json` 을 직접 고친다(원본은 이 파일 하나다).
