@@ -50,6 +50,8 @@ public static class AiPrompt
         string res = asm.GetManifestResourceNames().Single(n => n.EndsWith("." + name, StringComparison.Ordinal));
         using var s = asm.GetManifestResourceStream(res)!;
         using var r = new StreamReader(s, global::System.Text.Encoding.UTF8);   // 'System' 은 이 클래스의 속성 이름이기도 하다
-        return r.ReadToEnd();
+        // 줄 끝을 LF 로 맞춘다(2026-12-05): 이 PC 의 Git 은 꺼낼 때 CRLF 로 바꾼다(core.autocrlf). 원본 문자열 · 자원 파일이 그대로 실리면
+        // AI 에 나가는 글이 평가 때 잰 글(LF)과 줄 끝만 달라진다 — 12/5 저녁 RawCompact 시험 하나가 그것으로 실패했다.
+        return r.ReadToEnd().ReplaceLineEndings("\n");
     }
 }

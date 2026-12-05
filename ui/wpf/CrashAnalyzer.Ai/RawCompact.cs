@@ -25,14 +25,16 @@ public static class RawCompact
     private static readonly string[] Sampled = ["processes"];
 
     /// <summary>모델에게 주는 읽는 법(평가의 방법 A2c 와 같은 글 — eval/cases.py A2C_GUIDE).</summary>
-    public const string Guide = """
+    // 줄 끝을 LF 로 맞춘다(2026-12-05): 이 PC 의 Git 은 꺼낼 때 CRLF 로 바꾼다(core.autocrlf). 원본 문자열 · 자원 파일이 그대로 실리면
+    // AI 에 나가는 글이 평가 때 잰 글(LF)과 줄 끝만 달라진다 — 12/5 저녁 RawCompact 시험 하나가 그것으로 실패했다.
+    public static readonly string Guide = """
         아래는 수집기가 마킹 전 5분~후 30초 동안 모은 원시 기록(events.json)과 마킹 시점의 상태 조회(snapshot.json)를, 값을 하나도 빼지 않고 짧게 다시 적은 것입니다. 읽는 법:
         - {"~cols":[열 이름…],"~rows":[[값…],…]} 은 표입니다. 각 행은 열 순서대로 값을 적었고, "~-" 는 그 행에 그 칸이 없다는 뜻입니다.
         - "@-35.2" 같은 시각은 마킹 시각(~mark)으로부터의 초입니다(음수 = 마킹 전).
         - "$3\파일.dll" 의 "$3" 은 ~folders 사전에 적힌 폴더입니다.
         - events 는 "출처:이벤트 이름" 별로 묶었습니다. "~flat" 은 그 묶음의 행들이고, "~flat_by":["pid","proc"] 와 "~sets":[[pid, 이름, 행들],…] 는 한 프로세스의 행들을 그 프로세스 아래에 모은 것입니다.
         - processes 출처의 둘째 표본부터는 "~delta" 로 바로 앞 표본에서 달라진 것만 적었습니다: "~same" = 그대로인 칸, "~changed" = 바뀐 행(pid 와 바뀐 칸만), "~new" = 새 프로세스, "~gone" = 사라진 pid, "~x" = 없어진 칸, "~order":"kept" = 순서 그대로, "~keys" = 그 표본의 칸 이름.
-        """;
+        """.ReplaceLineEndings("\n");
 
     public sealed record Result(string Text, bool Lossless, int RawChars, string? Note);
 

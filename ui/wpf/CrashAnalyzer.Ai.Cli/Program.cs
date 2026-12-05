@@ -41,6 +41,33 @@ if (args[0] == "key")
     return 0;
 }
 
+// ce-ai explain-action <진단 d.json> <ce-exec plan 의 plan.json> [--model ID] [--json 파일] (2026-12-05): 승인 창의 AI 설명과 같은 글 · 같은 호출(ActionExplanation).
+if (args[0] == "explain-action")
+{
+    if (args.Length < 3 || !File.Exists(args[1]) || !File.Exists(args[2])) { Console.Error.WriteLine("usage: ce-ai explain-action <diagnosis.json> <plan.json> [--model ID]"); return 2; }
+    using var dd = JsonDocument.Parse(File.ReadAllText(args[1]));
+    using var pd = JsonDocument.Parse(File.ReadAllText(args[2]));
+    var pr = pd.RootElement;
+    static string? S(JsonElement o, string n) => o.TryGetProperty(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+    string checkId = S(pr, "check_id") ?? "";
+    string label = S(pr, "automation") ?? "";
+    if (dd.RootElement.TryGetProperty("plan", out var pl) && pl.TryGetProperty("steps", out var sts))
+        foreach (var st in sts.EnumerateArray())
+            if (S(st, "check_id") == checkId && st.TryGetProperty("action", out var ac)) { label = S(ac, "label") ?? label; break; }
+    var changes = pr.TryGetProperty("changes", out var ch) && ch.ValueKind == JsonValueKind.Array ? ch.EnumerateArray().Select(x => x.GetString() ?? "").ToList() : new List<string>();
+    int level = pr.TryGetProperty("required_level", out var lv) && lv.ValueKind == JsonValueKind.Number ? lv.GetInt32() : 0;
+    string text = ActionExplanation.UserText(dd.RootElement, label, S(pr, "automation") ?? "", level, changes, S(pr, "restore_hint"), S(pr, "risk_verdict"), S(pr, "risk_note"));
+    string m = Arg("--model", "claude-haiku-5-5");
+    if (Array.IndexOf(args, "--dry") >= 0) { Console.WriteLine(text); return 0; }
+    var x = await ActionExplanation.ExplainAsync(Key(), m, text);
+    Console.WriteLine($"상태 {x.Status} · 모델 {x.Model} · 입력 {x.InputTokens:N0} 출력 {x.OutputTokens:N0} 토큰 · {x.CostUsd:0.0000} 달러 {x.Detail}");
+    if (x.Text is not null) Console.WriteLine(x.Text);
+    if (Arg("--json", "") is { Length: > 0 } jp)
+        File.WriteAllText(jp, JsonSerializer.Serialize(new { x.Status, x.Model, x.InputTokens, x.OutputTokens, x.CostUsd, x.Text, version = ActionExplanation.Version, sent = text },
+            new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    return x.Status is "ok" or "truncated" ? 0 : 1;
+}
+
 if (args.Length < 2 || !File.Exists(args[1])) { Console.Error.WriteLine("스냅샷 파일을 찾을 수 없습니다."); return 2; }
 using var doc = JsonDocument.Parse(File.ReadAllText(args[1]));
 // 2026-12-04: 제품은 엔진의 진단을 같이 보낸다(방법 A4). --engine-json <crash_engine diagnose --json 의 출력> 을 주면 화면과 같은 글이 된다.
