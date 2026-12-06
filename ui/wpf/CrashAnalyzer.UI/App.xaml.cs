@@ -179,6 +179,33 @@ public partial class App : Application
             return;
         }
 
+        // --demo-loop <chrome|msedge|whale|brave|godot|godot-editor> [--rounds N] [--demo-log <txt>] [--demo-shots <폴더>] [--step] [--step-hold <초>] [--plan-only] (2026-12-06):
+        // --plan-only(브라우저): ④에서 실행기의 계획(plan — 아무것도 끝내지 않는다)만 받아 "무엇이 대상이 되는가"를 기록하고 끝낸다. 발표 PC 에서 먼저 해 보는 리허설.
+        // 반복 시연(문제 → 탐지 → 진단 → 조치 → 해결 → 원복)을 시작 확인 창 없이 돌리고, 끝나면 기록을 남기고 닫는다 — 리허설 · 자가 검수용.
+        // 이 인자를 준 것이 조치 수준(Lv1)을 고른 것이다. 창은 화면에 그대로 뜬다(브라우저도 실제로 켜진다).
+        int dlIdx = Array.IndexOf(e.Args, "--demo-loop");
+        if (dlIdx >= 0 && dlIdx + 1 < e.Args.Length)
+        {
+            string what = e.Args[dlIdx + 1];
+            int ri = Array.IndexOf(e.Args, "--rounds"), gi = Array.IndexOf(e.Args, "--demo-log"), si = Array.IndexOf(e.Args, "--demo-shots");
+            int rounds = ri >= 0 && ri + 1 < e.Args.Length && int.TryParse(e.Args[ri + 1], out int rn) ? rn : 2;
+            string? log = gi >= 0 && gi + 1 < e.Args.Length ? Path.GetFullPath(e.Args[gi + 1]) : null;
+            string? shots = si >= 0 && si + 1 < e.Args.Length ? Path.GetFullPath(e.Args[si + 1]) : null;
+            bool stepMode = Array.IndexOf(e.Args, "--step") >= 0, planOnly = Array.IndexOf(e.Args, "--plan-only") >= 0;
+            // --step-hold <초>: 단계마다 멈췄다가 그 시간이 지나면 스스로 넘어간다(사람 없이 돌릴 때 · 멈춤의 자가 검수). 주면 --step 도 켠 것으로 본다.
+            int hi = Array.IndexOf(e.Args, "--step-hold");
+            int holdSec = hi >= 0 && hi + 1 < e.Args.Length && int.TryParse(e.Args[hi + 1], out int hs) ? Math.Clamp(hs, 1, 600) : 0;
+            if (holdSec > 0) { stepMode = true; win.AutoStepHoldMs = holdSec * 1000; }
+            win.SuppressDialogs = true;
+            win.Loaded += async (_, _) =>
+            {
+                await Task.Delay(2500);   // 엔진 연결 · 첫 화면
+                win.StartDemoLoopFromCli(what, rounds, log, shots, stepMode, planOnly);
+            };
+            win.Show();
+            return;
+        }
+
         if (openPath != null)
             win.Loaded += (_, _) => win.OpenSnapshotOnStartup(openPath);
         // --page <main|bb|progress> (2026-12-04): --shot 과 같이 — 그 페이지를 띄운 뒤 그린다

@@ -107,8 +107,9 @@
                                    Text="▶ 자동 진행 중" TextTrimming="CharacterEllipsis"/>
                         <TextBlock x:Name="txtAutoStep" Foreground="White" FontSize="15" FontWeight="Bold"
                                    TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                        <!-- 2026-12-06: 두 줄까지(멈춰서 읽는 글이다) -->
                         <TextBlock x:Name="txtAutoWhy" Foreground="#E3F3EA" FontSize="12" TextTrimming="CharacterEllipsis"
-                                   Margin="0,1,0,0"/>
+                                   TextWrapping="Wrap" MaxHeight="33" Margin="0,1,0,0"/>
                     </StackPanel>
                     <Border Grid.Column="1" BorderBrush="#3D9474" BorderThickness="1,0,0,0" Padding="12,0,0,0">
                         <StackPanel>
@@ -123,9 +124,33 @@
                             </ItemsControl>
                         </StackPanel>
                     </Border>
-                    <Button x:Name="btnAutoClose" Grid.Column="2" Content="✕" Style="{StaticResource BtnLink}"
-                            Foreground="White" Padding="6,0" VerticalAlignment="Top" Visibility="Collapsed"
-                            ToolTip="안내 띠 닫기" Click="OnAutoClose"/>
+                    <!-- 2026-12-06: 지금 PC 상태 + 일시정지 · 한 단계 · 멈추기 (모든 자동 진행에 듣는다 — MainWindow.DemoLoop.cs) -->
+                    <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Top">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock x:Name="txtAutoLoad" Foreground="White" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       ToolTip="지금 PC 전체의 CPU · 메모리 사용률 (실행기가 조치 전후에 재는 것과 같은 방법)"/>
+                            <Button x:Name="btnAutoClose" Content="✕" Style="{StaticResource BtnLink}"
+                                    Foreground="White" Padding="6,0" VerticalAlignment="Top" Visibility="Collapsed"
+                                    ToolTip="안내 띠 닫기" Click="OnAutoClose"/>
+                        </StackPanel>
+                        <StackPanel x:Name="pnlAutoCtl" Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,3,0,0">
+                                <Button x:Name="btnAutoPause" Content="⏸ 일시정지 (F8)" Style="{StaticResource BtnDark}" FontSize="12" Padding="9,3"
+                                        ToolTip="지금 단계에서 멈춰요 — 화면의 탭 · 근거 · 기록 폴더를 살펴본 뒤 다시 누르면 이어 가요" Click="OnAutoPause"/>
+                                <Button x:Name="btnAutoStep" Content="⏭ 한 단계 (F9)" Style="{StaticResource BtnDark}" FontSize="12" Padding="9,3" Margin="5,0,0,0"
+                                        ToolTip="다음 단계 하나만 하고 다시 멈춰요" Click="OnAutoStepOnce"/>
+                                <Button x:Name="btnAutoStop" Content="■ 멈추기" Style="{StaticResource BtnDark}" FontSize="12" Padding="9,3" Margin="5,0,0,0"
+                                        ToolTip="자동 진행을 끝내요. 반복 시연이면 시연이 켠 창을 닫아요" Click="OnAutoStop"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                                <CheckBox x:Name="chkAutoStepMode" Content="단계마다 멈춤" Foreground="White" FontSize="12" VerticalAlignment="Center"
+                                          ToolTip="단계마다 다음에 할 일을 보여 준 뒤 멈춰요 — [▶ 계속]이나 [⏭ 한 단계]로 넘겨요" Click="OnAutoStepMode"/>
+                                <Button x:Name="btnAutoRecord" Content="조치 기록 폴더" Style="{StaticResource BtnLink}" Foreground="White" FontSize="12"
+                                        Padding="8,0,0,0" Visibility="Collapsed" Click="OnAutoRecord"
+                                        ToolTip="실행기가 남긴 원복 지점(restore-point.json) · 조치 로그(actions.log.jsonl) · 결과(result.json)"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
                     <ProgressBar x:Name="pbAutoWait" Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource BarMeter}"
                                  Height="3" Margin="0,6,0,0" Foreground="White" Background="#3D9474"/>
                 </Grid>

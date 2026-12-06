@@ -612,7 +612,8 @@ public partial class TraceFixWindow : Window
     private static string VerifyName(string v) => v switch
     {
         "recovered" => "멈췄던 프로그램이 다시 응답함", "still_hung" => "여전히 응답 없음", "victim_gone" => "멈췄던 프로그램이 꺼져 있음", "not_verified" => "확인하지 못함",
-        "ok" => "지켜보는 동안 나빠진 것 없음", "worse" => "나빠짐 → 스스로 되돌림", "needs_reboot" => "다시 시작한 뒤에 확인", _ => v,
+        "ok" => "지켜보는 동안 나빠진 것 없음", "worse" => "나빠짐 → 스스로 되돌림", "needs_reboot" => "다시 시작한 뒤에 확인",
+        "load_relieved" => "끝내자 PC 부하가 내려감", "load_same" => "끝내도 PC 부하가 그대로 → 스스로 되돌림", _ => v,   // 2026-12-06: 느려짐
     };
 
     /// <summary>
