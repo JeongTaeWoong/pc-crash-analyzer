@@ -647,6 +647,123 @@ void testScenarios() {
       if (sameSubject(d5.candidates[i].subject, "invoiceexport")) oldCand = true;
     }
     check(!oldCand, "표본 수 항목이 없는 예전 요약에서는 평균 기준만 쓴다");
+
+    // [s18c] 2026-12-06 video1 disk-hog 실측값: 빠른 가상 디스크라 포화되지 않았다 — 바쁨 창 평균 22.7%, 최대 63%, 90% 이상 표본 0.
+    //        프로그램은 잡힌 두 번의 측정에서 평균 1,678MB/s, 디스크 처리량은 창 평균 338 · 마킹 무렵 904MB/s.
+    std::cout << "[s18c] 포화되지 않은 디스크 + 한 프로세스의 큰 입출력 — D2 (다) (2026-12-06)\n";
+    json::Value fast = json::Value::makeObject();
+    fast.set("name", json::Value("0 C:"));
+    fast.set("samples", json::Value(19.0));
+    fast.set("busy_pct_avg", json::Value(22.7));
+    fast.set("busy_pct_max", json::Value(63.0));
+    fast.set("busy_ge90_samples", json::Value(0.0));
+    fast.set("latency_ms_avg", json::Value(0.7));
+    fast.set("latency_ms_max", json::Value(3.9));
+    fast.set("mbps_avg", json::Value(338.29));
+    fast.set("mbps_recent", json::Value(904.23));
+    json::Value fastDisks = json::Value::makeArray();
+    fastDisks.push(fast);
+    rr.set("disks", fastDisks);
+    rr.set("cpu_measurements", json::Value(6.0));
+    json::Value hog = json::Value::makeObject();
+    hog.set("pid", json::Value(5224.0));
+    hog.set("name", json::Value("mediaindexer"));
+    hog.set("io_mbps_avg", json::Value(559.33));
+    hog.set("io_mbps_avg_active", json::Value(1677.99));
+    hog.set("io_mbps_max", json::Value(1849.82));
+    hog.set("measurements", json::Value(2.0));
+    json::Value hogIo = json::Value::makeArray();
+    hogIo.push(hog);
+    rr.set("top_io", hogIo);
+    v.set("resource_recent", rr);
+    const Snapshot s6 = parseSnapshot(v, &warn);
+    const Diagnosis d6 = diagnose(s6, Rules::defaults(), EngineVersion::V1, guide, warn);
+    check(d6.top() && sameSubject(d6.top()->subject, "mediaindexer"), "1순위 = 디스크를 초당 1.6GB 로 쓴 프로세스", topLabel(d6));
+    bool saysNotSaturated = false;
+    double hogStrength = 0;
+    for (std::size_t i = 0; i < d6.candidates.size(); i++) {
+      if (!sameSubject(d6.candidates[i].subject, "mediaindexer")) continue;
+      for (std::size_t k = 0; k < d6.candidates[i].evidence.size(); k++) {
+        if (d6.candidates[i].evidence[k].detail.find("포화되지 않았습니다") != std::string::npos) {
+          saysNotSaturated = true;
+          hogStrength = d6.candidates[i].evidence[k].contribution;
+        }
+      }
+    }
+    check(saysNotSaturated, "근거 문장이 '포화되지 않았다'는 것을 숨기지 않음");
+    check(hogStrength > 0.5 && hogStrength < 0.6, "세기는 상주 프로그램의 사전 가중치(0.5)보다 위, 포화(0.6)보다 아래");
+    bool weakWarn = false;
+    for (std::size_t i = 0; i < d6.warnings.size(); i++) {
+      if (d6.warnings[i].find("느려짐 근거 부족") != std::string::npos) weakWarn = true;
+    }
+    check(!weakWarn, "관측된 근거가 생겼으므로 '설치 이력만으로 본 추정'이라는 경고는 붙지 않음");
+
+    // io_mbps_avg_active 가 없는 요약: 창 평균 × 전체 측정 수 / 잡힌 측정 수로 셈한다 (559.33 × 6 / 2 = 1,678)
+    json::Value hogOld = json::Value::makeObject();
+    hogOld.set("pid", json::Value(5224.0));
+    hogOld.set("name", json::Value("mediaindexer"));
+    hogOld.set("io_mbps_avg", json::Value(559.33));
+    hogOld.set("io_mbps_max", json::Value(1849.82));
+    hogOld.set("measurements", json::Value(2.0));
+    json::Value hogOldIo = json::Value::makeArray();
+    hogOldIo.push(hogOld);
+    rr.set("top_io", hogOldIo);
+    v.set("resource_recent", rr);
+    const Snapshot s7 = parseSnapshot(v, &warn);
+    const Diagnosis d7b = diagnose(s7, Rules::defaults(), EngineVersion::V1, guide, warn);
+    check(d7b.top() && sameSubject(d7b.top()->subject, "mediaindexer"), "잡힌 동안의 평균이 없는 요약에서도 같은 결과", topLabel(d7b));
+
+    // 같은 PC 의 다른 사고(video1 mem-leak-mid 12/6): 검사 중인 Defender 가 11번의 측정 내내 평균 129.7MB/s, 디스크 처리량 118MB/s
+    // — 개발용 195건에서 범인이 아닌 프로세스의 가장 큰 값. (다)에 걸리지 않아야 한다.
+    json::Value av = json::Value::makeObject();
+    av.set("pid", json::Value(3976.0));
+    av.set("name", json::Value("msmpeng"));
+    av.set("io_mbps_avg", json::Value(129.7));
+    av.set("io_mbps_avg_active", json::Value(129.7));
+    av.set("io_mbps_max", json::Value(186.9));
+    av.set("measurements", json::Value(11.0));
+    json::Value avIo = json::Value::makeArray();
+    avIo.push(av);
+    rr.set("top_io", avIo);
+    rr.set("cpu_measurements", json::Value(11.0));
+    fast.set("busy_pct_avg", json::Value(56.3));
+    fast.set("busy_pct_max", json::Value(93.1));
+    fast.set("busy_ge90_samples", json::Value(1.0));
+    fast.set("mbps_avg", json::Value(118.48));
+    fast.set("mbps_recent", json::Value(68.98));
+    json::Value avDisks = json::Value::makeArray();
+    avDisks.push(fast);
+    rr.set("disks", avDisks);
+    v.set("resource_recent", rr);
+    const Snapshot s8 = parseSnapshot(v, &warn);
+    const Diagnosis d8 = diagnose(s8, Rules::defaults(), EngineVersion::V1, guide, warn);
+    bool avIoEvidence = false;
+    for (std::size_t i = 0; i < d8.candidates.size(); i++) {
+      for (std::size_t k = 0; k < d8.candidates[i].evidence.size(); k++) {
+        if (d8.candidates[i].evidence[k].detail.find("MB/s 로 읽고 썼습니다") != std::string::npos) avIoEvidence = true;
+      }
+    }
+    check(!avIoEvidence, "검사 중인 백신의 입출력(평균 130MB/s)은 이 근거가 되지 않음");
+
+    // 프로세스의 입출력은 컸지만 디스크는 그만큼 움직이지 않았다(캐시에 있는 파일 읽기 · 네트워크 · 파이프): 디스크 문제가 아니다
+    rr.set("top_io", hogIo);
+    rr.set("cpu_measurements", json::Value(6.0));
+    fast.set("busy_pct_avg", json::Value(3.0));
+    fast.set("busy_pct_max", json::Value(12.0));
+    fast.set("busy_ge90_samples", json::Value(0.0));
+    fast.set("mbps_avg", json::Value(4.2));
+    fast.set("mbps_recent", json::Value(6.5));
+    json::Value quietDisks = json::Value::makeArray();
+    quietDisks.push(fast);
+    rr.set("disks", quietDisks);
+    v.set("resource_recent", rr);
+    const Snapshot s9 = parseSnapshot(v, &warn);
+    const Diagnosis d9 = diagnose(s9, Rules::defaults(), EngineVersion::V1, guide, warn);
+    bool notDisk = false;
+    for (std::size_t i = 0; i < d9.candidates.size(); i++) {
+      if (sameSubject(d9.candidates[i].subject, "mediaindexer")) notDisk = true;
+    }
+    check(!notDisk, "디스크의 처리량이 따라오지 않은 입출력은 디스크 근거로 올리지 않음");
   }
   {
     // 2026-11-13 두 번째 세션의 값 그대로. (가) 13분 동안 평균 65% 를 쓴 프로그램 옆에서 백신이 평균 23% 를 썼다:

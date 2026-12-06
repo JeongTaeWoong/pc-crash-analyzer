@@ -179,7 +179,8 @@ struct RecentProc {
   double cpu_last = -1;      // 창의 마지막 측정(마킹 무렵)에 상위 목록에 있었으면 그 값, 없었으면 -1 (수집기 2026-11-14~)
   double cpu_prev = -1;      // 그 바로 앞 측정에도 연달아 있었으면 그 값, 아니면 -1 (수집기 2026-12-03 오후~)
   int measurements = 0;      // 상위 목록에 든 측정 횟수 (측정 간격 30초)
-  double io_mbps_avg = -1;   // 프로세스 I/O (MB/s)
+  double io_mbps_avg = -1;   // 프로세스 I/O (MB/s) — 창 안 측정 전체의 평균(목록에 없던 측정은 0 으로 센다)
+  double io_mbps_avg_active = -1;  // 목록에 잡힌 측정만의 평균 (수집기 2026-11-14~, 없으면 -1 — 엔진이 io_mbps_avg 에서 셈한다)
   double io_mbps_max = -1;
   double priv_mb_last = -1;  // Private Bytes: 창의 마지막 값
   double priv_mb_first = -1;
@@ -213,6 +214,8 @@ struct RecentDisk {
   double queue_avg = -1;
   double latency_ms_avg = -1;
   double latency_ms_max = -1;
+  double mbps_avg = -1;     // 디스크 자체의 처리량(MB/s): 창 평균 (수집기 2026-11-12~. 엔진은 2026-12-06 부터 읽는다 — D2 (다))
+  double mbps_recent = -1;  // 창의 마지막 표본 6개(약 1분, 마킹 무렵)의 평균 (수집기 2026-11-14~)
 };
 
 // 수집기가 덤프 창의 원시 표본에서 뽑은 요약. 60분 추세(ResourceTrends)는 프로세스가 10분 이상 살아야 채워지므로,
