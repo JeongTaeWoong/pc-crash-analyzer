@@ -185,7 +185,11 @@ public partial class MainWindow
     private string LoopHead()
     {
         // 단계 줄은 줄바꿈 없는 빈칸(U+00A0)으로 잇는다 — 좁은 띠에서 감길 때 단계 줄이 통째로 다음 줄로 간다 (2026-12-06 밤)
-        var sb = new StringBuilder("▶ 반복 시연 · " + _loopRound + "바퀴 · ");
+        var sb = new StringBuilder("▶ 반복 시연 · ");
+        if (_stationCase.Length > 0) sb.Append(_stationCase.Replace(' ', (char)0xA0)).Append(" · ");
+        sb.Append(_loopRound).Append("바퀴");
+        if (_roundsDone > 0) sb.Append("(해결").Append((char)0xA0).Append(_roundsSolved).Append('/').Append(_roundsDone).Append(')');
+        sb.Append(" · ");
         for (int i = 0; i < LoopStages.Length; i++)
         {
             if (i > 0) sb.Append((char)0xA0);
@@ -300,8 +304,10 @@ public partial class MainWindow
     }
 
     /// <summary>--demo-loop 인자용: 창이 뜬 뒤 반복 시연을 시작하고, 끝나면(정한 바퀴 수 · 멈춤 · 오류) 기록을 남기고 앱을 닫는다.</summary>
-    public void StartDemoLoopFromCli(string what, int rounds, string? logPath, string? shotDir, bool stepMode, bool planOnly = false)
+    public void StartDemoLoopFromCli(string what, int rounds, string? logPath, string? shotDir, bool stepMode, bool planOnly = false, bool station = false)
     {
+        _loopStation = station && !planOnly;     // --station: 막힌 바퀴에서 서지 않고 적은 뒤 새 바퀴로(스테이션의 자가 검수)
+        _stationAutoLog = false;
         _loopPlanOnly = planOnly;
         _loopMaxRounds = Math.Max(0, rounds);
         _loopLogPath = logPath;
@@ -309,18 +315,7 @@ public partial class MainWindow
         _loopExitWhenDone = true;
         if (stepMode) { _autoStepMode = true; chkAutoStepMode.IsChecked = true; }
         if (logPath != null) { try { File.WriteAllText(logPath, $"demo-loop {what} rounds={rounds} started {DateTime.Now:yyyy-MM-dd HH:mm:ss}{Environment.NewLine}", new UTF8Encoding(false)); } catch { } }
-        if (what.StartsWith("godot", StringComparison.OrdinalIgnoreCase))
-        {
-            string? root = _repoRoot is null ? null : DemoFaults.GodotRoot(_repoRoot);
-            if (root is null) { LoopFinishedCli("FAIL demo-godot 폴더가 없음", 1); return; }
-            DemoFaults.DemoRoot = root;
-            if (DemoFaults.InstalledVersion(root) != DemoFaults.BuggyVersion) DemoFaults.SetInstalledVersion(root, DemoFaults.BuggyVersion);
-            StartGodotLoop(DemoFaults.InstalledFault(root, what.EndsWith("editor", StringComparison.OrdinalIgnoreCase) ? "editor" : "headless"));
-            return;
-        }
-        var b = RealPrograms.Find(what);
-        if (b is null) { LoopFinishedCli($"FAIL 브라우저 '{what}' 가 이 PC 에 없음 (있는 것: {string.Join(", ", RealPrograms.Browsers().Select(x => x.Id))})", 1); return; }
-        StartBrowserLoop(b);
+        if (StartLoopByName(what) is { } why) LoopFinishedCli("FAIL " + why, 1);
     }
 
     private void LoopFinishedCli(string line, int code)
@@ -365,7 +360,7 @@ public partial class MainWindow
                 "③ 엔진이 진단하고, ④ 실행기가 Lv1(일시 조치)로 그 프로그램을 끝냅니다 — 원복 지점을 먼저 적고, 창에 정상 종료를 먼저 요청합니다.\n" +
                 "⑤ 끝낸 뒤 PC 부하를 다시 재서 확인하고, ⑥ 원복 지점대로 다시 켭니다. 그러면 문제가 다시 생기고 다음 바퀴로 갑니다.\n\n" +
                 "조치 수준 Lv1(일시 조치: 프로그램 끝내기 · 되돌리면 다시 켜짐)로 진행할까요?\n" +
-                "띠의 [⏸ 일시정지](F8) · [⏭ 한 단계](F9) · [■ 멈추기]로 언제든 멈출 수 있어요. 멈추면 시연이 켠 창을 닫습니다." + running,
+                "띠의 [⏸ 일시정지](F8) · [⏭ 한 단계](F9) · [■ 멈추기]로 언제든 멈출 수 있어요. 멈추면 시연이 켠 창을 닫습니다." + running + StationConsentNote(),
                 "반복 시연 — 조치 수준 고르기", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
             if (ask != MessageBoxResult.Yes) return;
         }
@@ -377,6 +372,7 @@ public partial class MainWindow
         _loopBrowserPid = 0;
         string end = "반복 시연을 멈췄어요.";
         int code = 1;
+        StationBegin(b.Id, "느려짐 · " + b.Name);
         try
         {
             if (!_collector.IsRunning)
@@ -404,43 +400,23 @@ public partial class MainWindow
             if (warm != null) { LoopNote("warm-up: " + warm); AppendLog("[반복 시연] " + warm); }
             if (!_autoPlay) return;
             string page = RealPrograms.WritePage();
-            for (int attempt = 1; ; attempt++)
-            {
-                _loopSince = DateTime.Now.AddSeconds(-2);
-                DateTime since = _loopSince;
-                int launched = RealPrograms.Launch(b, page, workers, startSec: 4, place);
-                _loopBrowserPid = await Task.Run(() => RealPrograms.FindOurRoot(b, since, 25));
-                LoopNote($"launched pid={launched} root={_loopBrowserPid} page={page}");
-                if (_loopBrowserPid == 0)
-                {
-                    RealPrograms.CloseOurs(b, launched);
-                    end = $"{b.Name} 을(를) 켰지만 시연 페이지의 창을 찾지 못했어요.";
-                    return;
-                }
-                if (!RealPrograms.IsBlockedByDialog(_loopBrowserPid) || attempt >= 2) break;
-                // 안내 창이 창을 막고 있다 — 우리가 방금 켠 것이므로 한 번 껐다 다시 켠다
-                LoopNote("blocked by a dialog — restarting our browser once");
-                int blockedPid = _loopBrowserPid;
-                await Task.Run(() => RealPrograms.CloseOurs(b, blockedPid));
-                await Task.Delay(1500);
-            }
-            if (RealPrograms.IsBlockedByDialog(_loopBrowserPid))
-                AppendLog($"[반복 시연] {b.Name} 창 위에 안내 창이 떠 있어요 — 닫아 두지 않으면 조치에서 정상 종료가 막혀 강제 종료를 묻게 돼요");
-            AddAutoLog($"{b.Name} 켬 (pid {_loopBrowserPid}, 시연 전용 프로필)");
+            if (await LaunchLoopBrowser(b, page, workers, place) is { } launchWhy) { end = launchWhy; return; }
 
-            while (_autoPlay)
-            {
-                var (ok, message) = await BrowserRound(b, tools);
-                if (!ok) { end = message ?? (_loopStop ? "반복 시연을 멈췄어요." : end); break; }
-                if (_loopMaxRounds > 0 && _loopRound >= _loopMaxRounds)
+            (end, code) = await LoopRounds("사용자의 '느려요' 표시", "바퀴마다 문제 발생 → 탐지 → 진단 → 조치 → 해결 확인 → 원복.",
+                () => BrowserRound(b, tools),
+                async () =>
                 {
-                    end = $"반복 시연 끝 — {_loopRound}바퀴를 돌았어요. 바퀴마다 문제 발생 → 탐지 → 진단 → 조치 → 해결 확인 → 원복.";
-                    code = 0;
-                    break;
-                }
-                _loopRound++;
-            }
-            if (_loopStop && code != 0) { end = $"반복 시연을 멈췄어요 ({Math.Max(0, _loopRound - (_loopStage < 5 ? 1 : 0))}바퀴 완료)."; code = 0; }
+                    // 막힌 바퀴 뒤: 이 시연이 켠 창만 닫고(쓰던 창은 건드리지 않는다) 다시 켠다
+                    int pid = _loopBrowserPid;
+                    DateTime since = _loopSince;
+                    await Task.Run(() =>
+                    {
+                        if (!RealPrograms.CloseOurs(b, pid) && since != default && RealPrograms.FindOurRoot(b, since, 0) is > 0 and var stray) RealPrograms.CloseOurs(b, stray);
+                    });
+                    LoopNote("closed our browser for a fresh round");
+                    await Task.Delay(2500);
+                    return await LaunchLoopBrowser(b, page, workers, place);
+                });
         }
         catch (Exception ex)
         {
@@ -464,8 +440,44 @@ public partial class MainWindow
             RestoreBoundsAfterLoop();
             StopAutoPlay(end + (closed ? " 시연이 켠 창은 닫았어요." : ""));
             LoopShot("end");
+            StationEnd();
             LoopFinishedCli((code == 0 ? "OK " : "STOP ") + end, code);
+            StationForgetLog();
         }
+    }
+
+    /// <summary>시작 확인 창에 덧붙이는 말: 사람 없이 도는 방식이면 그 약속을 적는다.</summary>
+    private string StationConsentNote() => !_loopStation ? "" :
+        "\n\n사람 없이 도는 방식(스테이션)이에요: 한 바퀴가 막히면 까닭을 [바퀴 기록]에 적고, 시연이 켠 것만 닫은 뒤 새 바퀴를 시작해요. " +
+        $"물어야 하는 일(강제 종료 등)은 하지 않고 '막힘'으로 적어요. {StationMaxFailStreak}바퀴 연속으로 막히면 멈춰요. " +
+        "도는 동안 화면이 꺼지거나 절전으로 들어가지 않게 Windows 에 요청해요(설정은 바꾸지 않아요 — 앱을 닫으면 풀려요).";
+
+    /// <summary>시연 전용 프로필로 브라우저를 켜고 우리 창(뿌리 프로세스)을 찾는다. 못 하면 까닭.</summary>
+    private async Task<string?> LaunchLoopBrowser(BrowserInfo b, string page, int workers, (int X, int Y, int W, int H)? place)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            _loopSince = DateTime.Now.AddSeconds(-2);
+            DateTime since = _loopSince;
+            int launched = RealPrograms.Launch(b, page, workers, startSec: 4, place);
+            _loopBrowserPid = await Task.Run(() => RealPrograms.FindOurRoot(b, since, 25));
+            LoopNote($"launched pid={launched} root={_loopBrowserPid} page={page}");
+            if (_loopBrowserPid == 0)
+            {
+                RealPrograms.CloseOurs(b, launched);
+                return $"{b.Name} 을(를) 켰지만 시연 페이지의 창을 찾지 못했어요.";
+            }
+            if (!RealPrograms.IsBlockedByDialog(_loopBrowserPid) || attempt >= 2) break;
+            // 안내 창이 창을 막고 있다 — 우리가 방금 켠 것이므로 한 번 껐다 다시 켠다
+            LoopNote("blocked by a dialog — restarting our browser once");
+            int blockedPid = _loopBrowserPid;
+            await Task.Run(() => RealPrograms.CloseOurs(b, blockedPid));
+            await Task.Delay(1500);
+        }
+        if (RealPrograms.IsBlockedByDialog(_loopBrowserPid))
+            AppendLog($"[반복 시연] {b.Name} 창 위에 안내 창이 떠 있어요 — 닫아 두지 않으면 조치에서 정상 종료가 막혀요");
+        AddAutoLog($"{b.Name} 켬 (pid {_loopBrowserPid}, 시연 전용 프로필)");
+        return null;
     }
 
     /// <summary>한 바퀴. 끝까지 갔으면 (true, null), 멈췄으면 (false, 띠에 적을 말 — 사용자가 멈춘 것이면 null).</summary>
@@ -497,7 +509,7 @@ public partial class MainWindow
         AppendLog("[반복 시연] 수동 마킹: m slow (대상 프로그램은 알려 주지 않음)");
         AddAutoLog("'느려요' 표시 → 블랙박스가 기록 저장");
         LoopNote("marked slow");
-        int rec = await LoopWaitRecord(before, timeoutSec: 110);
+        int rec = await LoopWaitRecord(before, timeoutSec: 110, symptom: "slow");
         if (rec < 0) return (false, null);
         if (rec == 0) return (false, "기록이 저장되고 검진되기를 기다리다 멈췄어요. [최근 기록 열기]로 열어 직접 진행할 수 있어요.");
         chkAutoDiagnose.IsChecked = false;     // 진행 중에 늦게 저장된 다른 기록이 화면을 바꾸지 않게
@@ -510,6 +522,7 @@ public partial class MainWindow
         string second = cands.Count > 1 ? $" · 2순위 {ShortName(CandidateName(Str(cands[1]?["id"])))} {Num(cands[1]?["probability"]) * 100:0}%" : "";
         LoopStage(3, $"③ 진단 — 1순위: {ShortName(top)} {topPct:0}%", "엔진(규칙 기반)이 기록만 보고 낸 순위예요" + ShortName(second) + ". 아래 화면에서 후보와 근거를 볼 수 있어요.");
         AddAutoLog($"진단: 1순위 {ShortName(top)} {topPct:0}%");
+        RoundSet(top: $"{ShortName(top)} {topPct:0}%");
         LoopNote($"diagnosed top={top} {topPct:0.0}%{second} snapshot={_sourcePath}");
         if (!await AutoWait(AutoStepMs + 1500)) return (false, null);
 
@@ -547,6 +560,7 @@ public partial class MainWindow
         LoopStage(4, $"④ 조치 (Lv1 일시 조치) — {label}: {b.Name}",
                   "실행기가 차례로: 원복 지점(다시 켤 경로 · 인자) 기록 → 끝내기 전 PC 부하 측정 → 창에 정상 종료 요청 → 끝낸 뒤 부하 다시 측정.");
         if (!await AutoWait(AutoStepMs)) return (false, null);
+        RoundSet(action: $"Lv1 · {b.Name} 끝내기(원복 지점 먼저)");
         await AutoPress(btnTraceFix);
         if (!_loopPlanOnly)
         {
@@ -603,6 +617,7 @@ public partial class MainWindow
             LoopStage(5, cpuLine.Length > 0 ? "⑤ 해결 확인 — " + cpuLine : "⑤ 해결 확인 — 끝내자 PC 부하가 내려갔어요",
                       cpuLine.Length > 0 ? $"실행기가 끝내기 전과 끝낸 뒤에 잰 값이에요({memLine}).{share} 내려갔으므로 엔진에 '증상이 사라졌어요'로 알려요." : measured);
             if (cpuLine.Length > 0) AddAutoLog("확인: " + cpuLine);
+            RoundSet(verified: cpuLine.Length > 0 ? cpuLine : "부하 내려감");
             if (!await AutoWait(AutoStepMs + 1500)) return (false, null);
             await AutoPress(btnSolved);
             if (!_autoPlay) return (false, null);
@@ -779,8 +794,8 @@ public partial class MainWindow
         return _autoPlay;
     }
 
-    /// <summary>표시한 뒤 새 '느려짐' 기록이 저장되고 검진될 때까지. 1 = 열림, 0 = 시간 초과, -1 = 멈춤.</summary>
-    private async Task<int> LoopWaitRecord(string? before, int timeoutSec)
+    /// <summary>표시한 뒤 그 증상(slow · freeze)의 새 기록이 저장되고 검진될 때까지. 1 = 열림, 0 = 시간 초과, -1 = 멈춤.</summary>
+    private async Task<int> LoopWaitRecord(string? before, int timeoutSec, string symptom)
     {
         const int collectSec = 32;     // 수집기는 표시 뒤 30초의 변화까지 모아 저장한다 (+ 쓰는 시간)
         DateTime markedAt = DateTime.Now;
@@ -788,7 +803,7 @@ public partial class MainWindow
         {
             if (!_autoPlay) return -1;
             await Task.Delay(500);
-            bool ready = _sourcePath != null && _sourcePath != before && _view != null && Str(_diag?["symptom"]) == "slow";
+            bool ready = _sourcePath != null && _sourcePath != before && _view != null && Str(_diag?["symptom"]) == symptom;
             if (ready) return 1;
             int passed = (int)(DateTime.Now - markedAt).TotalSeconds, left = Math.Max(0, collectSec - passed);
             SetAutoBanner(true);
@@ -814,13 +829,14 @@ public partial class MainWindow
                 "④ 점검 '프로그램 업데이트 후 재현'을 실행합니다 — 시연용 조치라 PC 의 프로그램은 건드리지 않고 demo-godot 폴더의 '설치된 버전' 표시만 4.5 로 바꿉니다.\n" +
                 "⑤ 같은 작업을 다시 해서 꺼지지 않는지 확인하고, ⑥ 그 조치를 되돌립니다(4.3). 그러면 다시 꺼지므로 다음 바퀴로 갑니다.\n\n" +
                 "이 시연 동안 '자동으로 해 주세요'와 실제 실행(시험 실행 끔)으로 바뀝니다. 진행할까요?\n" +
-                "띠의 [⏸ 일시정지](F8) · [⏭ 한 단계](F9) · [■ 멈추기]로 언제든 멈출 수 있어요.",
+                "띠의 [⏸ 일시정지](F8) · [⏭ 한 단계](F9) · [■ 멈추기]로 언제든 멈출 수 있어요." + StationConsentNote(),
                 "반복 시연 — Godot", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
         _godotRepeat = true;
         _godotRepeatFault = fault;
         _loopRound = 1;
         _loopStage = 1;
         _loopStop = false;
+        StationBegin(fault.Mode == "headless" ? "godot" : "godot-editor", "꺼짐 · Godot 4.3");
         HookDemoKeys();
         StartLoadMeter();
         LoopNote($"godot loop mode={fault.Mode}");
@@ -832,6 +848,8 @@ public partial class MainWindow
     {
         LoopNote($"round {_loopRound} fixed (installed={DemoFaults.InstalledVersion(root)})");
         LoopShot($"r{_loopRound}-5-해결");
+        RoundEnd(true, "해결");
+        _stationFailStreak = 0;
         if (_loopMaxRounds > 0 && _loopRound >= _loopMaxRounds) return false;
         _loopStage = 6;
         ShowAutoBanner("⑥ 원복 — 방금 한 조치(업데이트)를 되돌립니다: Godot " + DemoFaults.InstalledVersion(root) + " → " + DemoFaults.BuggyVersion,
@@ -875,6 +893,8 @@ public partial class MainWindow
         _godotRepeat = false;
         _godotRepeatFault = null;
         StopLoadMeter();
+        StationEnd();
         if (cli) LoopFinishedCli((ok ? "OK " : "STOP ") + message, ok ? 0 : 1);
+        StationForgetLog();
     }
 }

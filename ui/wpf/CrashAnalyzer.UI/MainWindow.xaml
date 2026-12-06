@@ -151,6 +151,10 @@
                                         ToolTip="실행기가 남긴 원복 지점(restore-point.json) · 조치 로그(actions.log.jsonl) · 결과(result.json)"/>
                             </StackPanel>
                         </StackPanel>
+                        <!-- 2026-12-06 밤: 지난 바퀴들(스테이션 — 찾아와서 보는 사람은 그동안 무슨 일이 있었는지를 본다). 끝난 뒤에도 남는다 -->
+                        <Button x:Name="btnAutoRounds" Content="바퀴 기록 보기" Style="{StaticResource BtnLink}" Foreground="White" FontSize="12"
+                                HorizontalAlignment="Right" Padding="8,3,0,0" Visibility="Collapsed" Click="OnAutoRounds"
+                                ToolTip="지난 바퀴마다 무엇을 탐지했고 · 무엇을 1순위로 봤고 · 무엇을 했고 · 어떻게 확인했는지"/>
                     </StackPanel>
                     <ProgressBar x:Name="pbAutoWait" Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource BarMeter}"
                                  Height="3" Margin="0,6,0,0" Foreground="White" Background="#3D9474"/>

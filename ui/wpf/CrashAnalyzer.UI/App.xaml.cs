@@ -208,10 +208,39 @@ public partial class App : Application
                 win.Width = Math.Min(win.Width, win.DemoArea.Value.Width); win.Height = Math.Min(win.Height, win.DemoArea.Value.Height);
             }
             win.SuppressDialogs = true;
+            // --station 을 같이 주면: 막힌 바퀴에서 서지 않고 적은 뒤 새 바퀴로(스테이션 방식의 자가 검수 — 바퀴 수를 정해 돌리고 닫는다)
+            bool stationCheck = Array.IndexOf(e.Args, "--station") >= 0;
             win.Loaded += async (_, _) =>
             {
                 await Task.Delay(2500);   // 엔진 연결 · 첫 화면
-                win.StartDemoLoopFromCli(what, rounds, log, shots, stepMode, planOnly);
+                win.StartDemoLoopFromCli(what, rounds, log, shots, stepMode, planOnly, stationCheck);
+            };
+            win.Show();
+            return;
+        }
+
+        // --station <chrome|msedge|whale|brave|godot|godot-editor|hang> [--rounds N] [--demo-log <txt>] [--step] [--demo-area WxH] (2026-12-06 밤):
+        // 테스트컴에서 케이스 하나를 사람 없이 계속 돌린다(발표 내내 — 막바지에 찾아가서 멈추고 보여 준다). 시작 확인 창은 한 번 뜬다 —
+        // 거기서 [예]를 누르는 것이 조치 수준(Lv1)을 고르는 것이다. 멈출 때까지 돌고, 멈춰도 앱은 닫지 않는다(바퀴 기록을 볼 수 있게).
+        int stIdx = Array.IndexOf(e.Args, "--station");
+        if (stIdx >= 0 && stIdx + 1 < e.Args.Length && !e.Args[stIdx + 1].StartsWith("--"))
+        {
+            string what = e.Args[stIdx + 1];
+            int ri = Array.IndexOf(e.Args, "--rounds"), gi = Array.IndexOf(e.Args, "--demo-log");
+            int rounds = ri >= 0 && ri + 1 < e.Args.Length && int.TryParse(e.Args[ri + 1], out int rn) ? rn : 0;
+            string? log = gi >= 0 && gi + 1 < e.Args.Length ? Path.GetFullPath(e.Args[gi + 1]) : null;
+            bool stepMode = Array.IndexOf(e.Args, "--step") >= 0;
+            int ai = Array.IndexOf(e.Args, "--demo-area");
+            if (ai >= 0 && ai + 1 < e.Args.Length && e.Args[ai + 1].Split('x') is { Length: 2 } wh
+                && double.TryParse(wh[0], out double aw) && double.TryParse(wh[1], out double ah) && aw >= 800 && ah >= 600)
+            {
+                var wa = SystemParameters.WorkArea;
+                win.DemoArea = new Rect(wa.Left, wa.Top, Math.Min(aw, wa.Width), Math.Min(ah, wa.Height));
+            }
+            win.Loaded += async (_, _) =>
+            {
+                await Task.Delay(2500);   // 엔진 연결 · 첫 화면
+                win.StartStationFromCli(what, rounds, log, stepMode);
             };
             win.Show();
             return;

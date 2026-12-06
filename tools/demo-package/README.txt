@@ -38,6 +38,24 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
       app\CrashAnalyzerUI.exe --demo-loop chrome --rounds 1 --plan-only        (chrome 자리에 msedge, whale, brave)
   - 남는 것: %LOCALAPPDATA%\PcCrashAnalyzer\demo (전용 프로필과 페이지), %LOCALAPPDATA%\PcCrashAnalyzer\ce-exec (조치 실행 기록). 지워도 됩니다.
 
+  스테이션 (테스트컴 한 대가 케이스 하나를 사람 없이 계속 되풀이합니다)
+  - Station.bat 을 실행하고 번호를 고릅니다. 또는 케이스별 파일을 바로 실행합니다:
+      Station-1-Crash-Godot.bat    꺼짐    Godot 4.3 이 그림을 가져오다 꺼짐 (실제 프로그램의 알려진 버그) -> 업데이트 -> 되돌리기
+      Station-2-Slow-Chrome.bat    느려짐  Chrome 의 탭 하나가 CPU 를 계속 씀 -> 그 브라우저 끝내기 -> 되돌리기(다시 켜기)
+      Station-3-Slow-Edge.bat      느려짐  Edge 로 같은 것   (Whale, Brave 는 Station.bat whale / Station.bat brave)
+      Station-4-Freeze.bat         멈춤    시험 프로그램이 다른 프로그램의 대답을 기다리다 '응답 없음' -> 상대만 끝내기 -> 되돌리기
+    멈춤 케이스만 시험 프로그램 둘(FaultLab, PrintQueueHelper)로 합니다. 실제 프로그램은 원할 때마다 멈추게 할 수 없어서입니다.
+  - 시작할 때 확인 창이 한 번 뜹니다. 거기서 [예] 를 누르는 것이 조치 수준(일시 조치)을 고르는 것입니다. 그 뒤로는 묻지 않습니다.
+  - 한 바퀴가 막히면 까닭을 적고, 시연이 켠 것만 닫은 뒤 새 바퀴를 시작합니다. 물어야 하는 일(강제 종료 등)은 하지 않고 '막힘'으로 적습니다.
+    세 바퀴 연속으로 막히면 멈추고 까닭을 띠에 남깁니다.
+  - 찾아가서 보여 줄 때: 띠의 [일시정지](F8) 로 세우고, [바퀴 기록 보기] 를 누르면 지난 바퀴마다
+    탐지 / 진단 1순위 / 조치 / 확인 / 결과 / 걸린 시간이 나옵니다. [조치 기록 폴더] 에는 그 바퀴의 원복 지점과 조치 로그가 있습니다.
+    다시 [계속](F8). 끝낼 때는 [멈추기] - 시연이 켠 프로그램을 닫습니다.
+  - 도는 동안 화면이 꺼지거나 절전으로 들어가지 않게 Windows 에 요청합니다(전원 설정은 바꾸지 않습니다 - 앱을 닫으면 풀립니다).
+    학교 PC 의 잠금 정책까지 막는지는 확인하지 못했습니다. 발표 전에 그 PC 에서 10분쯤 그대로 두고 보세요.
+  - 바퀴마다의 기록 파일: %LOCALAPPDATA%\PcCrashAnalyzer\demo\station-<케이스>-<시각>.txt (ROUND 로 시작하는 줄이 바퀴 하나)
+  - 한 바퀴는 1분 30초 ~ 2분쯤이고, 바퀴마다 기록 1MB 쯤이 이 폴더의 collector\BlackBox\dumps 에 쌓입니다.
+
 
 3. AI 설명
 
