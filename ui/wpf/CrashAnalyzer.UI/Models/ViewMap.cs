@@ -68,6 +68,7 @@ internal static class Ui
         "launch_fail" => "실행 안 됨",
         "network_fail" => "네트워크 끊김",
         "unexpected_reboot" => "갑자기 재부팅",
+        "slow" => "느려짐",            // 12/6: 엔진 스키마의 아홉 증상 중 이것만 빠져 머리글에 "PC 전체 slow" 로 나왔다
         _ => type,
     };
 
