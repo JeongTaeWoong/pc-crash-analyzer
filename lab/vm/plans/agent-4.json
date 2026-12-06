@@ -1,0 +1,17 @@
+{
+  "note": "The second repetition of agent-3.json (written 2026-12-06): the same twelve incidents, made again, so that every way has more than one answer per kind of incident. Run with lab\\vm\\agent-session.ps1 -Runner claude-code -TellTarget both -Models claude-sonnet-5-5,claude-haiku-5-5 - PAID, budget phase 'supp'. Haiku is added so that Claude Code and the product can be compared on the same model (cost, time). Sonnet runs first in every job, as in agent-3. Development cases only - not the test set.",
+  "jobs": [
+    { "id": "ag4-o1", "name": "office1", "from": "bundle-office", "case": "web-chrome-many-tabs" },
+    { "id": "ag4-o2", "name": "office1", "from": "bundle-office", "case": "mem-pressure", "alias": "auto", "decoys": 1 },
+    { "id": "ag4-o3", "name": "office1", "from": "bundle-office", "case": "hang-wait-message", "alias": "auto", "decoys": 2 },
+    { "id": "ag4-d1", "name": "design1", "from": "bundle-design", "case": "real-blender-bgscene" },
+    { "id": "ag4-d2", "name": "design1", "from": "bundle-design", "case": "crash-plugin", "alias": "auto", "decoys": 1 },
+    { "id": "ag4-d3", "name": "design1", "from": "bundle-design", "case": "cpu-hog", "alias": "auto", "decoys": 1 },
+    { "id": "ag4-v1", "name": "dev1", "from": "bundle-dev", "case": "real-node-rmsync" },
+    { "id": "ag4-v2", "name": "dev1", "from": "bundle-dev", "case": "real-git-maintenance" },
+    { "id": "ag4-v3", "name": "dev1", "from": "bundle-dev", "case": "hang-wait-process", "alias": "auto", "decoys": 2 },
+    { "id": "ag4-e1", "name": "video1", "from": "bundle-video", "case": "mem-leak-mid", "alias": "auto", "decoys": 1 },
+    { "id": "ag4-e2", "name": "video1", "from": "bundle-video", "case": "disk-hog", "alias": "auto", "decoys": 1 },
+    { "id": "ag4-e3", "name": "video1", "from": "bundle-video", "case": "hang", "alias": "auto", "decoys": 1 }
+  ]
+}

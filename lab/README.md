@@ -325,6 +325,19 @@ powershell -ExecutionPolicy Bypass -File lab\vm\clone.ps1 -Restore try1 -Label c
 `plans\agent-3.json` 은 가상 PC 4종 × 사고 3건이다. 같은 사고에 증상만 들은 AI · 엔진 · 제품을 붙이는 것은 `eval\three_way.py`. 12건에 1시간 34분 · 1.77달러가 들었다 — 결과는 `docs/evaluation-design-v3.md` 12/6 밤.
 게스트는 저장 지점에서 켜진 지 몇 분 뒤에 사고를 겪는다 — 조사하는 쪽이 "방금 부팅했다"를 보게 된다는 점을 결과를 읽을 때 적는다.
 
+**④-3 반복 · 느린 중에 묻기 · 켜 둔 PC · 디스크 측정** (12/6 낮 — 결과는 `docs/evaluation-design-v3.md` 12/6 낮):
+- **반복**: `plans\agent-4.json` · `plans\agent-5.json` 은 `agent-3.json` 의 12건을 다시 만든다. 작업 id 만 다르다 — 끝난 작업은 `cases\_done\<id>.txt` 로 건너뛰므로 반복에는 새 id 가 필요하다.
+  `-Runner claude-code -TellTarget both -Models claude-sonnet-5-5,claude-haiku-5-5` 로 돌렸다(12건에 약 2시간 · 약 2달러).
+- **느린 중에 묻기 — 작업의 `"live": true`**(조건 CCl, `eval\cc_posthoc.py --live`): 사고를 평소처럼 만들어 기록을 옮긴 뒤, `lab\vm\live-fault.ps1` 이 같은 가명 프로그램을 같은 종류의 부하로 다시 켜서 20분 동안 돌게 두고,
+  60초 뒤에 "지금도 그런 상태입니다"라고 묻는다. 계속 걸어 둘 수 있는 부하만 된다(`cpu` · `disk` · `leak` — 누수는 한 번에 채운다). 프로그램은 `case.ps1` 과 같은 방법(게스트 바탕 화면의 예약 작업, 인자 없이, 할 일은 옆의 `task.cfg`)으로 켜고,
+  켠 직후 `task.cfg` 와 `C:\lab` 을 지운다 — 게스트에 남는 것은 평범한 이름으로 도는 프로그램뿐이다. 조사 앞뒤로 그 프로그램이 살아 있는지 확인해 `config.json` 의 `live` 에 적고, 살아 있지 않으면 묻지 않는다.
+  둘째 모델은 같은 프로그램이 도는 채로 이어서 묻는다. `plans\agent-7.json`(메모리 · CPU · 디스크 점유 2건씩) — 12번 모두 조사 앞뒤로 살아 있었다.
+- **켜 둔 PC — 작업의 `"idle_min": N`**: 복제본을 켠 뒤 사고를 만들기 전에 N분 그대로 둔다(조사하는 쪽이 "방금 부팅했다"를 보지 않게). `plans\agent-6.json`(느려짐 5건, 15~30분).
+- **`lab\vm\disk-contention-check.ps1`**: 디스크를 계속 읽고 쓰는 프로그램(`FaultLab disk`)이 도는 동안 다른 프로그램의 쓰기가 느려지는지 잰다 — 256MB 를 디스크까지 쓰기 · 4KB 를 쓰고 flush 하기 300번을, 한가할 때 3번 · 도는 동안 3번 · 끝난 뒤 3번.
+  잴 때마다 디스크 바쁨(수집기와 같은 카운터)을 먼저 읽는다. 다른 가상 PC 가 켜져 있으면 거부한다. 끝나면 저장 지점으로 되돌리고 끈다. 결과: `<root>\spikes\disk-contention-<시각>.json`. 12/6 14:36 의 값은 `engine/docs/rules_rationale.md` D2.
+세 계획을 한 표로 모으려면 `eval/three_way.py --plan a.json,b.json,c.json` 이고, 그 표에서 발표용 문장(건수 · 요금 · 시간 · 사고별 격자)을 뽑는 것은 `eval/three_way_md.py` 다(읽기만 — 요금 없음).
+**꾸러미는 스스로 다시 만들어지지 않는다**: `agent-session.ps1` · `case.ps1` 은 `<vm root>\payload\case-payload.zip` 을 있는 그대로 게스트에 넣는다. 12/6 의 42건은 12/4 11:14 에 만든 꾸러미(= 12/4 의 수집기)로 기록됐다. 수집기나 시험 프로그램을 고친 뒤에는 `lab\vm\payload.ps1` 을 먼저 돌린다 — 단, 한 실험의 반복 중간에 바꾸면 반복끼리 수집기가 달라진다.
+
 **⑤ 두 번째 웹 계획 `plans\web-2.json`** (14개 작업, office1 한 대): `web-1` 에서 만들어지지 않은 4건, 새 기록 항목(`top_memory_by_name` · `host.logical_cpus`)이 실제로 써지는지 볼 3건,
 우선순위를 바꾼 뒤에도 예전 시나리오가 그대로 되는지 볼 5건, 그리고 Chrome 2건. **한 대만** 돌린다.
 

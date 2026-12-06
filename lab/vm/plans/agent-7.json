@@ -1,0 +1,11 @@
+{
+  "note": "Asked WHILE the PC is slow (written 2026-12-06). In agent-3 Claude Code looked at the clone one or two minutes after the incident, when the program that had used the memory, the CPU or the disk had ended, and found none of the slow-downs. Here the incident is made and recorded as usual, then the same program is started again with the same kind of load and Claude Code is asked while it runs (job field 'live' -> eval\\cc_posthoc.py --live, lab\\vm\\live-fault.ps1; condition CCl). The three loads that can be kept going: memory taken at once and held (office PC), every core busy (design PC), a file written and read over and over (video PC) - each twice. This is the kindest condition for an investigator that looks at the PC itself. Run with lab\\vm\\agent-session.ps1 -Runner claude-code -TellTarget no -Models claude-sonnet-5-5,claude-haiku-5-5 - PAID, budget phase 'supp'. Development cases only - not the test set.",
+  "jobs": [
+    { "id": "ag7-o2", "name": "office1", "from": "bundle-office", "case": "mem-pressure", "alias": "auto", "decoys": 1, "live": true },
+    { "id": "ag7-d3", "name": "design1", "from": "bundle-design", "case": "cpu-hog", "alias": "auto", "decoys": 1, "live": true },
+    { "id": "ag7-e2", "name": "video1", "from": "bundle-video", "case": "disk-hog", "alias": "auto", "decoys": 1, "live": true },
+    { "id": "ag7-o2b", "name": "office1", "from": "bundle-office", "case": "mem-pressure", "alias": "auto", "decoys": 1, "live": true },
+    { "id": "ag7-d3b", "name": "design1", "from": "bundle-design", "case": "cpu-hog", "alias": "auto", "decoys": 1, "live": true },
+    { "id": "ag7-e2b", "name": "video1", "from": "bundle-video", "case": "disk-hog", "alias": "auto", "decoys": 1, "live": true }
+  ]
+}

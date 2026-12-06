@@ -1,0 +1,10 @@
+{
+  "note": "A PC that was not just booted (written 2026-12-06). In agent-3 the clones had been switched on 4-18 minutes before the incident, and in all five slow-downs Claude Code saw 'this PC has just started' - which fed its guess that Defender's start-up work was the cause. Here the same five slow-down incidents are made after the clone has been left on (idle_min) so that the PC has been up for more than half an hour when it is looked at. Run with lab\\vm\\agent-session.ps1 -Runner claude-code -TellTarget no -Models claude-sonnet-5-5 -Hours 5 - PAID, budget phase 'supp'. The memory leak takes about 13 minutes by itself on the 16 GB clone, so it gets a shorter wait. Development cases only - not the test set.",
+  "jobs": [
+    { "id": "ag6-o1", "name": "office1", "from": "bundle-office", "case": "web-chrome-many-tabs", "idle_min": 30 },
+    { "id": "ag6-o2", "name": "office1", "from": "bundle-office", "case": "mem-pressure", "alias": "auto", "decoys": 1, "idle_min": 30 },
+    { "id": "ag6-d3", "name": "design1", "from": "bundle-design", "case": "cpu-hog", "alias": "auto", "decoys": 1, "idle_min": 30 },
+    { "id": "ag6-e2", "name": "video1", "from": "bundle-video", "case": "disk-hog", "alias": "auto", "decoys": 1, "idle_min": 30 },
+    { "id": "ag6-e1", "name": "video1", "from": "bundle-video", "case": "mem-leak-mid", "alias": "auto", "decoys": 1, "idle_min": 15 }
+  ]
+}

@@ -6,6 +6,9 @@
 #
 # Plan: { "jobs": [ { "id": "ag-01", "name": "dev1", "from": "bundle-dev", "case": "real-npp-column", "open": [...], "alias": "auto", "decoys": 1 } ] }
 # A job is done when <root>\cases\_done\<id>.txt exists (written also when the incident did not happen - see its text).
+# Two more job fields (2026-12-06, runner claude-code): "idle_min": N = the clone is left switched on for N minutes
+# before the incident is made (a PC that was not "just booted" when the investigator looks at it); "live": true = the
+# investigator is asked WHILE the slow-down goes on (eval\cc_posthoc.py --live, lab\vm\live-fault.ps1).
 # PAID: every agent run costs API money and is charged to the budget phase given (eval\ledger.py stops at the limit).
 # The agent only reads (lab\vm\agent-tool.ps1). Lab code; nothing here is collector or product code.
 param(
@@ -66,6 +69,10 @@ try {
             }
             $r = Run-Ps 'clone.ps1' @('-Start', $j.name) $null
             if ($r.Code -ne 0) { throw "start failed: $($r.Out)" }
+            if ([int]$j.idle_min -gt 0) {
+                Say "job $($j.id): the clone is left on for $([int]$j.idle_min) min before the incident"
+                Start-Sleep -Seconds ([int]$j.idle_min * 60)
+            }
             # the incident; without -From the clone is left running as the incident left it
             $ca = @('-Name', $j.name, '-Scenario', $j.case)
             if ($j.open) { $ca += @('-Open', (@($j.open) -join ',')) }
@@ -87,6 +94,7 @@ try {
                     $pa = @((Join-Path $repo $(if ($Runner -eq 'claude-code') { 'eval\cc_posthoc.py' } else { 'eval\agent_posthoc.py' })), '--name', $j.name, '--case-dir', $caseDir.FullName, '--model', $m, '--phase', $Phase, '--max-calls', "$MaxCalls")
                     if ($Root) { $pa += @('--root', $Root) }
                     if ($tell) { $pa += '--tell-target' }
+                    if ($j.live -and $Runner -eq 'claude-code') { $pa += '--live' }
                     if (-not $first) { $pa += '--no-prepare' }
                     $first = $false
                     $env:PYTHONIOENCODING = 'utf-8'
