@@ -1,12 +1,24 @@
 namespace CeExec;
 
 /// <summary>실행기가 다루는 프로세스 하나. 경로·명령줄은 원복 지점(다시 실행)에 쓴다.</summary>
-public sealed record ProcInfo(int Pid, string Name, string? Path, string? CommandLine, DateTimeOffset? StartedAt);
+/// <param name="ParentPid">이 프로세스를 띄운 프로세스 — 브라우저처럼 한 프로그램이 여러 프로세스로 도는 것을 한 덩어리로 보는 데 쓴다 (2026-12-06).</param>
+/// <param name="Product">실행 파일에 적힌 제품 이름 · 파일 설명(예: chrome.exe 의 "Google Chrome").</param>
+public sealed record ProcInfo(int Pid, string Name, string? Path, string? CommandLine, DateTimeOffset? StartedAt, int? ParentPid = null, string? Product = null);
+
+/// <summary>PC 전체의 부하를 잠깐 잰 값 (2026-12-06). Target* 은 잴 때 넘긴 프로세스들의 몫(읽지 못하면 null).</summary>
+public sealed record LoadSample(double CpuPct, double MemoryPct, double AvailMb, double? TargetCpuPct, double? TargetPrivateMb);
 
 /// <summary>실행기가 PC 에 하는 일 전부. 여기 없는 일은 실행기가 할 수 없다(시험에서는 가짜로 바꿔 끼운다).</summary>
 public interface ISystemOps
 {
     IReadOnlyList<ProcInfo> FindByName(string name);
+    /// <summary>
+    /// 실행 파일의 제품 이름이나 파일 설명이 그 이름인 프로세스 (2026-12-06). 엔진은 설치 기록의 제품 이름("Google Chrome")으로 대상을 말할 때가 있고,
+    /// 그 이름의 프로세스는 없다(chrome.exe). 판단이 아니라 조회다 — 실행 파일에 적힌 글자가 같은가만 본다.
+    /// </summary>
+    IReadOnlyList<ProcInfo> FindByProduct(string product) => Array.Empty<ProcInfo>();
+    /// <summary>ms 동안 PC 전체의 CPU 사용률과 메모리 사용률을 잰다. pids 는 그 가운데 대상의 몫을 볼 프로세스. 잴 수 없으면 null.</summary>
+    LoadSample? MeasureLoad(IReadOnlyCollection<int> pids, int ms) => null;
     ProcInfo? Find(int pid);
     bool Kill(int pid, out string? error);
     /// <summary>
@@ -22,14 +34,30 @@ public interface ISystemOps
     int OwnPid { get; }
 }
 
-/// <summary>정상 종료 요청의 결과: 보이는 창이 없음(요청할 곳이 없다) · 끝남 · 기다려도 끝나지 않음(저장 확인 창 · 응답 없음 · 모달 창).</summary>
-public enum CloseResult { NoWindow, Closed, NotClosed }
+/// <summary>
+/// 정상 종료 요청의 결과: 보이는 창이 없음(요청할 곳이 없다) · 끝남 · 기다려도 끝나지 않음(저장 확인 창 · 응답 없음 · 모달 창)
+/// · 창은 닫혔지만 프로세스가 배경에 남음(브라우저의 "닫은 뒤에도 계속 실행", 트레이로 가는 프로그램 — 저장할 화면이 없으니 창 없는 대상처럼 끝낸다).
+/// </summary>
+public enum CloseResult { NoWindow, Closed, NotClosed, WindowClosed }
 
 /// <summary>엔진이 정한 조치 하나 (진단 결과의 plan.steps[i].action).</summary>
 public sealed record ActionRequest(string ActionId, string Automation, string Execution, string Label, string? CheckId);
 
 /// <summary>스냅샷에서 읽은 맥락: 무엇이 멈췄고(victim), 그것이 누구를 기다렸나(partner).</summary>
-public sealed record ExecContext(string? TargetProcess, int? VictimPid, string? VictimName, int? PartnerPid);
+public sealed record ExecContext(string? TargetProcess, int? VictimPid, string? VictimName, int? PartnerPid)
+{
+    /// <summary>스냅샷의 증상 종류(symptom.type). "slow" 일 때만 끝낸 뒤 PC 부하를 전후로 잰다 (2026-12-06).</summary>
+    public string? SymptomType { get; init; }
+    /// <summary>스냅샷이 "많이 쓴 프로세스"로 적은 것(resource_recent 의 top_*) — 같은 이름의 프로그램이 여럿 떠 있을 때 어느 것인지 가리는 데만 쓴다.</summary>
+    public IReadOnlyList<HeavyProc> Heavy { get; init; } = Array.Empty<HeavyProc>();
+    /// <summary>기록 구간의 PC 전체 CPU 평균(resource_recent.cpu_total_pct_avg). 없으면 null.</summary>
+    public double? CpuAvgPct { get; init; }
+}
+
+/// <summary>
+/// CpuAvg · CpuLast = CPU 목록(top_cpu)에 든 프로세스의 기록 구간 평균 · 마지막 측정의 CPU(PC 전체에 대한 %). 다른 목록에서만 본 프로세스는 null.
+/// </summary>
+public sealed record HeavyProc(int Pid, string Name, double? CpuAvg = null, double? CpuLast = null);
 
 public sealed record RestoreEntry(int Pid, string Name, string? Path, string? Arguments, DateTimeOffset? StartedAt);
 
@@ -54,8 +82,11 @@ public sealed class ExecResult
     public List<string> Stopped { get; set; } = new();
     /// <summary>실제로 바꾼 것(수준 2 · 3). plan 이면 바꿀 것.</summary>
     public List<string> Changes { get; set; } = new();
-    public string? Verification { get; set; }          // recovered | still_hung | victim_gone | ok | worse | needs_reboot | not_verified
+    public string? Verification { get; set; }          // recovered | still_hung | victim_gone | load_relieved | load_same | ok | worse | needs_reboot | not_verified
     public List<string> VerifyDetails { get; set; } = new();
+    /// <summary>느려짐 조치에서 잰 PC 부하(끝내기 전 · 끝낸 뒤). 화면이 "CPU 91% → 12%"처럼 숫자로 쓴다. 재지 않았으면 null (2026-12-06).</summary>
+    public LoadSample? LoadBefore { get; set; }
+    public LoadSample? LoadAfter { get; set; }
     public double? VerifiedAfterSec { get; set; }
     public bool Restored { get; set; }
     /// <summary>원복 뒤 같은 확인을 다시 한 결과: ok | still_bad.</summary>
@@ -200,15 +231,77 @@ public sealed class Executor
                     : "멈췄던 프로그램의 창이 지금은 없습니다(이미 닫혔거나 기록에 없습니다) — 효과를 확인할 수 없어 실행하지 않았습니다. 같은 멈춤이 다시 오면 그때 실행하세요.");
         }
 
-        // 대상: 스냅샷이 짚은 PID 가 아직 같은 이름으로 살아 있으면 그것 하나, 아니면 그 이름의 프로세스 전부
-        var targets = new List<ProcInfo>();
+        // 대상: 스냅샷이 짚은 PID 가 아직 같은 이름으로 살아 있으면 그것 하나, 아니면 그 이름의 프로세스 전부.
+        // 2026-12-06 (정태웅: "상용프로그램으로 가능해야함 · 크롬 및 기타 프로그램도 고려"):
+        //   ① 그 이름의 프로세스가 없으면 제품 이름으로 찾는다 — 엔진은 설치 기록의 이름("Google Chrome")으로 말할 때가 있다.
+        //   ② 한 프로그램이 여러 프로세스로 돌면(브라우저 · Electron 앱) 뿌리(같은 이름의 부모가 없는 것)만 대상이고 나머지는 딸린 것이다.
+        //      끝내는 것도, 원복 지점에 적는 것도, 8개 제한도 뿌리로 센다 — 딸린 프로세스를 따로 다시 켜면 깨진 프로세스만 생긴다.
+        //   ③ 같은 이름의 프로그램이 여럿이면(프로필이 다른 브라우저 둘) 스냅샷이 "많이 쓴 프로세스"로 적은 PID 가 든 쪽만 고른다. 없으면 전부.
+        var matched = new List<ProcInfo>();
+        string shown = name;
         if (ctx.PartnerPid is { } pp && _ops.Find(pp) is { } one && string.Equals(StripExe(one.Name), name, StringComparison.OrdinalIgnoreCase))
-            targets.Add(one);
+            matched.Add(one);
         else
-            targets.AddRange(_ops.FindByName(name));
-        targets.RemoveAll(p => p.Pid == _ops.OwnPid);
-        if (targets.Count == 0) return end("target_not_found", $"{name} 프로세스가 없습니다(이미 끝났을 수 있습니다).");
-        if (targets.Count > MaxTargets) return end("refused", $"{name} 프로세스가 {targets.Count}개입니다 — 한 프로그램을 겨눈 조치가 아닙니다.");
+        {
+            matched.AddRange(_ops.FindByName(name));
+            if (matched.Count == 0)
+            {
+                matched.AddRange(_ops.FindByProduct(target));
+                var names = matched.Select(p => StripExe(p.Name)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                if (names.Count > 1) return end("refused", $"'{target}' 라는 제품 이름의 프로그램이 여럿입니다({string.Join(", ", names)}) — 어느 것인지 가릴 수 없어 실행하지 않습니다.");
+                if (names.Count == 1)
+                {
+                    shown = $"{target}({names[0]})";
+                    if (Protected.Contains(names[0])) return end("refused", $"{names[0]} 은(는) 끝내면 안 되는 프로세스입니다.");
+                    if (names[0].StartsWith("BlackBox", StringComparison.OrdinalIgnoreCase) || names[0].StartsWith("CeExec", StringComparison.OrdinalIgnoreCase) || names[0].StartsWith("ce-exec", StringComparison.OrdinalIgnoreCase))
+                        return end("refused", "수집기·실행기 자신은 대상이 될 수 없습니다.");
+                    if (a.ActionId == "a_wait_partner_end" && victim.Length > 0 && string.Equals(victim, names[0], StringComparison.OrdinalIgnoreCase))
+                        return end("refused", "멈춘 프로그램 자신은 이 조치의 대상이 아닙니다(상대를 끝내는 조치입니다).");
+                    _log("target_resolved_by_product", new { product = target, process = names[0], count = matched.Count });
+                }
+            }
+        }
+        matched.RemoveAll(p => p.Pid == _ops.OwnPid);
+        if (matched.Count == 0) return end("target_not_found", $"{name} 프로세스가 없습니다(이미 끝났을 수 있습니다).");
+        var trees = Trees(matched);
+        if (trees.Count > 1 && ctx.Heavy.Count > 0)
+        {
+            HeavyProc? HeavyOf(ProcInfo m) => ctx.Heavy.FirstOrDefault(h => h.Pid == m.Pid && string.Equals(StripExe(h.Name), StripExe(m.Name), StringComparison.OrdinalIgnoreCase));
+            List<(ProcInfo Root, List<ProcInfo> Members)>? pointed = null;
+            string by = "any_list";
+            // (1) 기록에서 PC 가 CPU 로 바빴으면(끝낸 뒤의 확인과 같은 선) CPU 목록이 짚은 덩어리만 본다. 메모리 목록에는 그저 큰 프로그램
+            //     (사용자가 쓰던 브라우저 창)도 들기 때문이다. CPU 를 조금 쓴 덩어리(가장 많이 쓴 덩어리의 1/4 미만)는 짚은 것으로 치지 않는다.
+            //     "바빴다"는 둘 중 하나다: 마지막 측정에서 CPU 목록의 합이 선을 넘었거나(목록은 위쪽 몇 개뿐이라 PC 전체는 그 이상이다 — 수집기를
+            //     오래 켜 둔 PC 에서는 구간 평균이 묽어진다), 구간 평균이 선을 넘었거나. 앞의 것이면 마지막 측정으로, 뒤의 것이면 평균으로 견준다.
+            bool busyAtMark = ctx.Heavy.Sum(h => h.CpuLast ?? 0) >= BusyCpuPct;
+            if (busyAtMark || (ctx.CpuAvgPct is { } pcCpu && pcCpu >= BusyCpuPct))
+            {
+                var sums = trees.Select(t => (Tree: t, Cpu: t.Members.Sum(m => HeavyOf(m) is { } h ? (busyAtMark ? h.CpuLast : h.CpuAvg) ?? 0 : 0))).ToList();
+                double top = sums.Max(x => x.Cpu);
+                if (top > 0)
+                {
+                    var byCpu = sums.Where(x => x.Cpu >= top * MinorCpuShare).Select(x => x.Tree).ToList();
+                    if (byCpu.Count < trees.Count) { pointed = byCpu; by = "cpu_list"; }
+                }
+            }
+            // (2) 그 밖에는 어느 목록이든 든 덩어리
+            pointed ??= trees.Where(t => t.Members.Any(m => HeavyOf(m) is not null)).ToList();
+            if (pointed.Count > 0 && pointed.Count < trees.Count)
+            {
+                _log("narrowed_by_snapshot", new { kept = pointed.Select(t => t.Root.Pid), of = trees.Count, by });
+                trees = pointed;
+            }
+        }
+        var targets = trees.Select(t => t.Root).ToList();
+        var followers = trees.SelectMany(t => t.Members.Where(m => m.Pid != t.Root.Pid)).ToList();
+        if (targets.Count > MaxTargets) return end("refused", $"{shown} 프로그램이 {targets.Count}개 떠 있습니다 — 한 프로그램을 겨눈 조치가 아닙니다.");
+        r.Target = shown;
+        // 부른 쪽이 건 한계: 대상이 그 밖에 있으면 아무것도 끝내지 않는다(일부만 끝내지도 않는다 — 실행기의 판단과 부른 쪽의 허락이 다르면 사람이 볼 일이다)
+        if (opt.OnlyRoots is { Count: > 0 } only && targets.Where(p => !only.Contains(p.Pid)).ToList() is { Count: > 0 } outside)
+        {
+            _log("outside_only_roots", new { allowed = only, targets = targets.Select(p => p.Pid), outside = outside.Select(p => p.Pid) });
+            return end("refused", $"끝낼 대상에 허락받지 않은 {shown} 프로그램이 들어 있습니다(pid {string.Join(", ", outside.Select(p => p.Pid))} — 허락된 것은 pid {string.Join(", ", only)}) — 아무것도 끝내지 않았습니다.");
+        }
 
         // 원복 지점: 다시 실행할 경로와 인자. 경로를 모르면 되돌릴 수 없으므로 실행하지 않는다.
         if (targets.Any(p => string.IsNullOrEmpty(p.Path)))
@@ -219,9 +312,18 @@ public sealed class Executor
 
         int waitSec = Math.Max(1, opt.CloseWaitMs / 1000);
         if (opt.PlanOnly)
-            r.Changes.Add($"{name} 끝내기 — 창이 있으면 먼저 정상 종료를 요청합니다(저장 확인 창이 뜨면 거기서 저장). {waitSec}초 안에 끝나지 않으면 강제로 끝낼지 다시 묻습니다");
+        {
+            r.Changes.Add($"{shown} 끝내기 — 창이 있으면 먼저 정상 종료를 요청합니다(저장 확인 창이 뜨면 거기서 저장). {waitSec}초 안에 끝나지 않으면 강제로 끝낼지 다시 묻습니다");
+            if (followers.Count > 0)
+                r.Changes.Add($"대상은 프로그램 {targets.Count}개(pid {string.Join(", ", targets.Select(p => p.Pid))})이고, 딸린 프로세스 {followers.Count}개는 함께 끝납니다");
+            r.RestoreHint = "끝낸 프로그램을 적어 둔 경로와 인자로 다시 켭니다.";
+        }
 
         bool? before = ctx.VictimPid is { } vp0 ? _ops.WindowHung(vp0) : null;
+        // 느려짐(slow)이고 지켜볼 멈춘 창이 없으면: 끝내기 전의 PC 부하를 재 둔다 — 끝낸 뒤와 견준다 (2026-12-06)
+        LoadSample? loadBefore = !opt.PlanOnly && before == null && ctx.SymptomType == "slow"
+            ? _ops.MeasureLoad(trees.SelectMany(t => t.Members).Select(m => m.Pid).ToList(), LoadSampleMs) : null;
+        if (loadBefore is not null) _log("load_before", loadBefore);
         var t0 = _ops.Now;
         // 정상 종료 먼저 (2026-12-06, 정태웅: "경고 넣고, 정상종료 시도 동의" — 사람 채점 메모 "작업종료를 강제하는 조치 레벨이 1단계라 문제발생할 수 있음").
         // 보이는 창이 있는 대상에는 닫기를 요청하고 기다린다. 끝나지 않으면 강제로 끝내지 않고 멈춘다 — 화면이 사용자에게 다시 묻고 --force-kill 로 부른다.
@@ -235,6 +337,13 @@ public sealed class Executor
                 var cr = _ops.RequestClose(p.Pid, opt.CloseWaitMs);
                 _log("close_requested", new { p.Pid, p.Name, result = cr.ToString(), wait_ms = opt.CloseWaitMs });
                 if (cr == CloseResult.Closed) { closed.Add(p.Pid); r.Stopped.Add($"{p.Name} (pid {p.Pid}, 정상 종료)"); }
+                else if (cr == CloseResult.WindowClosed)
+                {
+                    // 창은 닫혔고 프로세스만 배경에 남았다 — 저장할 화면이 없다. 창 없는 대상과 같이 끝낸다.
+                    bool ended = _ops.Kill(p.Pid, out var kerr);
+                    _log(ended ? "stopped" : "stop_failed", new { p.Pid, p.Name, error = kerr, after = "window_closed" });
+                    if (ended) { closed.Add(p.Pid); r.Stopped.Add($"{p.Name} (pid {p.Pid}, 창을 닫은 뒤 남은 배경 프로세스를 끝냄)"); }
+                }
                 else if (cr == CloseResult.NotClosed) notClosed.Add(p);
             }
             if (notClosed.Count > 0)
@@ -259,6 +368,22 @@ public sealed class Executor
             r.Verification = "not_verified";
             return end("refused", "대상을 끝내지 못했습니다(권한).");
         }
+        // 딸린 프로세스: 뿌리가 끝나면 스스로 끝난다. 잠깐 기다린 뒤에도 남은 것만 끝낸다 (2026-12-06)
+        if (followers.Count > 0 && !opt.PlanOnly)
+        {
+            int left = followers.Count;
+            for (int i = 0; i < 6 && left > 0; i++)
+            {
+                _ops.Sleep(500);
+                left = followers.Count(f => _ops.Find(f.Pid) is { } still && string.Equals(still.Name, f.Name, StringComparison.OrdinalIgnoreCase));
+            }
+            int killed = 0;
+            if (left > 0)
+                foreach (var f in followers)
+                    if (_ops.Find(f.Pid) is { } still && string.Equals(still.Name, f.Name, StringComparison.OrdinalIgnoreCase) && _ops.Kill(f.Pid, out _)) killed++;
+            _log("followers", new { count = followers.Count, ended_by_themselves = followers.Count - left, killed });
+            r.Stopped.Add($"딸린 프로세스 {followers.Count}개" + (killed > 0 ? $" (스스로 끝나지 않은 {killed}개는 끝냄)" : " (함께 끝남)"));
+        }
 
         // 실행 후 확인: 멈췄던 창이 다시 응답하는가
         r.Verification = "not_verified";
@@ -276,19 +401,81 @@ public sealed class Executor
             }
             r.VerifiedAfterSec = Math.Round((_ops.Now - t0).TotalSeconds, 1);
         }
-        _log("verified", new { r.Verification, r.VerifiedAfterSec, victim_pid = ctx.VictimPid, hung_before = before });
+        else if (loadBefore is { } lb)
+        {
+            // 느려짐: 끝내기 전에 PC 가 바빴으면(CPU 50% · 메모리 85% 이상 — 엔진이 "PC 전체가 바쁘다"고 보는 선과 같다) 끝낸 뒤를 재서 견준다.
+            // 바쁘지 않았으면 견줄 것이 없다 — 확인하지 못한 것으로 두고 사람에게 묻는다(예전과 같다).
+            string Line(string when, LoadSample x) => $"{when}: PC 전체 CPU {x.CpuPct:0}% · 메모리 {x.MemoryPct:0}%(남은 {x.AvailMb / 1024:0.0} GB)"
+                + (x.TargetCpuPct is { } tc ? $" — 그 가운데 대상 프로그램 CPU {tc:0}%" + (x.TargetPrivateMb is { } tm ? $" · 메모리 {tm / 1024:0.0} GB" : "") : "");
+            r.VerifyDetails.Add(Line("끝내기 전", lb));
+            r.LoadBefore = lb;
+            bool cpuWas = lb.CpuPct >= BusyCpuPct, memWas = lb.MemoryPct >= BusyMemoryPct;
+            if (cpuWas || memWas)
+            {
+                _ops.Sleep(LoadSettleMs);
+                if (_ops.MeasureLoad(Array.Empty<int>(), LoadSampleMs) is { } la)
+                {
+                    _log("load_after", la);
+                    r.VerifyDetails.Add(Line("끝낸 뒤", la));
+                    r.LoadAfter = la;
+                    bool cpuOk = !cpuWas || (la.CpuPct < BusyCpuPct && la.CpuPct <= lb.CpuPct - 15);
+                    bool memOk = !memWas || (la.MemoryPct < BusyMemoryPct && la.MemoryPct <= lb.MemoryPct - 5);
+                    r.Verification = cpuOk && memOk ? "load_relieved" : "load_same";
+                    r.VerifiedAfterSec = Math.Round((_ops.Now - t0).TotalSeconds, 1);
+                }
+            }
+            else r.VerifyDetails.Add("끝내기 전에도 PC 가 바쁘지 않았습니다(기준: CPU 50% · 메모리 85%) — 효과를 잴 수 없습니다.");
+        }
+        _log("verified", new { r.Verification, r.VerifiedAfterSec, victim_pid = ctx.VictimPid, hung_before = before, details = r.VerifyDetails });
 
         // 나아지지 않았으면 되돌린다 (확인할 수 없었던 경우는 그대로 두고 사람에게 묻는다)
-        if (r.Verification is "still_hung" or "victim_gone") Restore(r.RestorePoint, r);
+        if (r.Verification is "still_hung" or "victim_gone" or "load_same") Restore(r.RestorePoint, r);
 
-        r.EngineResult = r.Verification switch { "recovered" => "solved", "still_hung" => "not_solved", _ => "skipped" };
+        r.EngineResult = r.Verification switch { "recovered" or "load_relieved" => "solved", "still_hung" or "load_same" => "not_solved", _ => "skipped" };
         return end("executed", r.Verification switch
         {
             "recovered" => $"상대를 끝내자 멈췄던 프로그램이 {r.VerifiedAfterSec}초 안에 다시 응답했습니다.",
             "still_hung" => "상대를 끝내도 멈춘 프로그램이 돌아오지 않아, 끝낸 프로그램을 다시 실행했습니다.",
             "victim_gone" => "확인하는 동안 멈춘 프로그램이 사라졌습니다 — 효과를 확인하지 못해 끝낸 프로그램을 다시 실행했습니다.",
+            "load_relieved" => "프로그램을 끝내자 PC 의 부하가 내려갔습니다 — 끝낸 프로그램은 다시 켜지 않았습니다([되돌리기]로 다시 켤 수 있습니다).",
+            "load_same" => "프로그램을 끝내도 PC 의 부하가 그대로여서, 끝낸 프로그램을 다시 실행했습니다(원인이 아닙니다).",
             _ => "실행했지만 효과를 확인할 창이 없었습니다 — 사람이 확인해야 합니다.",
         });
+    }
+
+    /// <summary>"PC 가 바쁘다"고 보는 선 — 끝내기 전에 이 선을 넘었을 때만 끝낸 뒤와 견준다. 엔진 규칙의 "PC 전체의 50%"와 같은 값.</summary>
+    public const double BusyCpuPct = 50, BusyMemoryPct = 85;
+    /// <summary>같은 프로그램이 여럿 떠 있을 때: 기록의 CPU 목록에서 가장 많이 쓴 덩어리의 이 비율보다 적게 쓴 덩어리는 대상에서 뺀다.</summary>
+    public const double MinorCpuShare = 0.25;
+    /// <summary>부하를 재는 시간과, 끝낸 뒤 재기 전에 가라앉기를 기다리는 시간.</summary>
+    public const int LoadSampleMs = 2000, LoadSettleMs = 2000;
+
+    /// <summary>
+    /// 같은 프로그램의 프로세스들을 덩어리로 묶는다 (2026-12-06). 뿌리 = 그 안에 부모가 없는 것. 부모의 시작 시각이 자식보다 늦으면
+    /// PID 가 다시 쓰인 것이므로 부모로 보지 않는다. 부모 정보가 없는 프로세스는 저마다 뿌리다(예전 동작 그대로).
+    /// </summary>
+    public static List<(ProcInfo Root, List<ProcInfo> Members)> Trees(IReadOnlyList<ProcInfo> set)
+    {
+        var byPid = new Dictionary<int, ProcInfo>();
+        foreach (var p in set) byPid.TryAdd(p.Pid, p);
+        ProcInfo RootOf(ProcInfo p)
+        {
+            var seen = new HashSet<int>();
+            var cur = p;
+            while (seen.Add(cur.Pid) && cur.ParentPid is { } parent && parent != cur.Pid && byPid.TryGetValue(parent, out var par)
+                   && !(par.StartedAt is { } ps && cur.StartedAt is { } cs && ps > cs))
+                cur = par;
+            return cur;
+        }
+        var trees = new List<(ProcInfo Root, List<ProcInfo> Members)>();
+        var index = new Dictionary<int, int>();
+        foreach (var p in byPid.Values)
+        {
+            var root = RootOf(p);
+            if (!index.TryGetValue(root.Pid, out int i)) { i = trees.Count; index[root.Pid] = i; trees.Add((root, new List<ProcInfo>())); }
+            trees[i].Members.Add(p);
+        }
+        return trees;
     }
 
     /// <summary>원복: 끝낸 프로그램을 적어 둔 경로·인자로 다시 실행한다.</summary>

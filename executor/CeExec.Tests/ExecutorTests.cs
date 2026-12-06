@@ -27,7 +27,21 @@ public class ExecutorTests
         public int OwnPid => 999;
         public IReadOnlyList<ProcInfo> FindByName(string name) => Procs.Where(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
         public ProcInfo? Find(int pid) => Procs.FirstOrDefault(p => p.Pid == pid);
-        public bool Kill(int pid, out string? error) { error = null; Killed.Add(pid); Procs.RemoveAll(p => p.Pid == pid); return true; }
+        public bool Kill(int pid, out string? error) { error = null; Killed.Add(pid); Remove(pid); return true; }
+        // ---- 2026-12-06: 여러 프로세스로 도는 프로그램 · 제품 이름 · 부하 ----
+        public IReadOnlyList<ProcInfo> FindByProduct(string product) => Procs.Where(p => string.Equals(p.Product, product, StringComparison.OrdinalIgnoreCase)).ToList();
+        /// <summary>뿌리가 끝나면 딸린 프로세스도 스스로 끝나는가(브라우저는 그렇다). false = 남는다.</summary>
+        public bool ChildrenFollow = true;
+        private void Remove(int pid)
+        {
+            Procs.RemoveAll(p => p.Pid == pid);
+            if (!ChildrenFollow) return;
+            foreach (var child in Procs.Where(p => p.ParentPid == pid).Select(p => p.Pid).ToList()) Remove(child);
+        }
+        /// <summary>끝내기 전 · 끝낸 뒤의 PC 부하. null 이면 잴 수 없는 PC.</summary>
+        public LoadSample? LoadBefore, LoadAfter;
+        public int LoadMeasured;
+        public LoadSample? MeasureLoad(IReadOnlyCollection<int> pids, int ms) { LoadMeasured++; Sleep(ms); return Killed.Count == 0 ? LoadBefore : LoadAfter; }
         /// <summary>정상 종료 요청에 대상이 어떻게 하나 (pid 별, 없으면 NoWindow — 보이는 창 없음: 예전 시험은 그대로 강제 종료로 간다).</summary>
         public readonly Dictionary<int, CloseResult> CloseAs = new();
         public readonly List<int> CloseRequested = new();
@@ -35,7 +49,7 @@ public class ExecutorTests
         {
             CloseRequested.Add(pid);
             var cr = CloseAs.TryGetValue(pid, out var v) ? v : CloseResult.NoWindow;
-            if (cr == CloseResult.Closed) { Killed.Add(pid); Procs.RemoveAll(p => p.Pid == pid); }   // 끝났다(확인 시뮬레이션은 Killed 를 본다)
+            if (cr == CloseResult.Closed) { Killed.Add(pid); Remove(pid); }   // 끝났다(확인 시뮬레이션은 Killed 를 본다)
             return cr;
         }
         public int? Start(string path, string? arguments, out string? error) { error = null; Started.Add((path, arguments)); return 7000 + Started.Count; }

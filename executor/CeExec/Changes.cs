@@ -83,6 +83,11 @@ public sealed class ExecOptions
     public int CloseWaitMs { get; init; } = 8000;
     /// <summary>프로그램 끝내기(Lv1): 정상 종료를 건너뛰고 바로 강제로 끝낸다 — 사용자가 needs_force 를 보고 다시 골랐을 때만(--force-kill).</summary>
     public bool ForceKill { get; init; }
+    /// <summary>
+    /// 프로그램 끝내기(Lv1): 부른 쪽이 건 한계(--only-roots pid,pid). 실행기가 고른 대상(프로그램의 뿌리)이 이 목록 밖에 하나라도 있으면
+    /// 실행하지 않는다(refused). 좁히기만 한다 — 목록에 있다고 대상이 되지는 않는다. 반복 시연이 "시연이 켠 창만"을 코드로 지키려고 쓴다 (2026-12-06).
+    /// </summary>
+    public IReadOnlyCollection<int>? OnlyRoots { get; init; }
 }
 
 /// <summary>시스템을 바꾸는 일 전부. 여기 없는 일은 실행기가 할 수 없다.</summary>
