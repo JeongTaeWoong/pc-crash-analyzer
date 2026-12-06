@@ -241,7 +241,7 @@ internal sealed class DryOps(ISystemOps real) : ISystemOps
     public IReadOnlyList<ProcInfo> FindByName(string name) => real.FindByName(name);
     public IReadOnlyList<ProcInfo> FindByProduct(string product) => real.FindByProduct(product);   // 조회는 진짜로 (2026-12-06)
     public ProcInfo? Find(int pid) => real.Find(pid);
-    public bool? WindowHung(int pid) => null;
+    public bool? WindowHung(int pid) => real.WindowHung(pid);   // 조회는 진짜로 — 계획도 "멈춘 창이 지금 있는가"를 보고 말한다 (2026-12-06 밤)
     public bool Kill(int pid, out string? error) { error = null; return true; }
     public CloseResult RequestClose(int pid, int waitMs) => CloseResult.Closed;   // 계획: 아무것도 닫지 않는다
     public int? Start(string path, string? arguments, out string? error) { error = null; return 0; }
