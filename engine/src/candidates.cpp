@@ -708,6 +708,8 @@ void addFromResourceTrends(const Snapshot& s, const Rules& r, CandidateBag& bag)
 //   A2 메모리 압박   : 마킹 시점 커밋 85% 이상 + 가장 큰 프로세스가 커밋 한도의 30% 이상 → 그 프로그램(app_memory)
 //   D2 디스크 포화   : 가장 바쁜 디스크가 창 평균 80% 이상 바쁨(또는 90% 이상인 표본이 3개 이상) + 입출력 1위 프로세스
 //                      평균 1MB/s 이상 → 그 프로세스
+//                      (다) 포화는 아니어도 그 프로세스가 잡힌 동안 평균 300MB/s 이상을 읽고 썼고 디스크의 처리량도
+//                      그만큼이었으면 약한 근거로 올린다 (2026-12-06)
 // 기준값은 잠정값이다. 근거: 주입 사례(전 코어 점유 99%·평균 31.8%, 4GB 중 3.5GB 점유로 커밋 87~96%)와
 // 기존 60분 규칙(평균 10%, 커밋 85%)의 눈금. 실제 프로그램 사례가 쌓이면 다시 맞춘다 (docs/rules_rationale.md).
 // 측정이 한 번뿐인 까닭이 '방금 켜졌기 때문'인 프로세스 (2026-12-04, 수집기의 started_sec_before_mark 가 있어야 안다).
@@ -844,6 +846,45 @@ void addFromResourceRecent(const Snapshot& s, const Rules& r, CandidateBag& bag)
       detail += ", 이 프로세스가 디스크 입출력을 가장 많이 썼습니다(평균 " + fmt1(p.io_mbps_avg) + "MB/s).";
       // 세기는 (가)(나) 같게 둔다 — 둘을 다르게 줄 근거(사례)가 아직 없다
       bag.addEvidence(idx, "sensor", detail, 0.6 * scale, 0);
+    }
+    //   (다) 2026-12-06 추가: 디스크는 포화되지 않았는데 한 프로세스가 디스크를 초당 수백 MB 씩 읽고 씀.
+    //        세 방식 실험의 video1 disk-hog(12/6 07:05): 1GB 파일을 100초 동안 되풀이해 쓰고 읽은 프로그램이 잡힌 두 번의
+    //        측정에서 평균 1,678MB/s 였는데, 가상 디스크가 빨라 바쁨은 창 평균 22.7%(최대 63%, 90% 이상 표본 0)라 (가)(나)에
+    //        걸리지 않았다. 엔진에는 관측 근거가 하나도 없어 사전 가중치만으로 백신이 1순위(46%)였고, 그 프로그램은 후보에 없었다.
+    //        같은 기록을 읽은 모델은 top_io 로 그 프로그램을 짚었다 — 엔진이 가진 값을 쓰지 않은 것이다.
+    //        조건: (가)(나)가 아님 + 입출력 1위 프로세스가 2회 이상 측정에 잡혔고 잡힌 동안의 평균이 300MB/s 이상
+    //              + 디스크 자체의 처리량(창 평균 또는 마킹 무렵 1분)도 300MB/s 이상.
+    //        뒤 조건의 이유: 프로세스 입출력 카운터는 디스크만 세지 않는다(네트워크 · 파이프 · 이미 캐시에 있는 파일 읽기도 든다).
+    //              그 입출력이 실제로 이 디스크에 닿았는지를 디스크 쪽 값으로 확인한다.
+    //        300 의 근거: 개발용 195건(프로세스 행 538개)에서 이 사례 말고 잡힌 동안의 평균이 가장 큰 것은 130MB/s(검사 중인
+    //              Defender), 한 번의 측정으로는 292MB/s 였다. 디스크 처리량은 창 평균 118 · 마킹 무렵 193MB/s 가 가장 컸다.
+    //              300 은 그 모두의 위, 이 사례(1,678 · 338 · 904)의 아래다. 사례 1개에 맞춘 잠정값이다.
+    //        세기 0.55: 순서로 정했다 — 포화((가)(나) 0.6)보다는 아래(디스크가 쉬는 시간이 있었으므로 다른 프로그램이 디스크를
+    //              기다렸다는 직접 근거는 아니다), 관측이 하나도 없는 상주 프로그램(실시간 감시 0.35 + 느려짐 사전 0.15 = 0.5)보다는 위
+    //              (이번 구간에서 실제로 본 것이 '켜져 있다'는 사실보다 아래일 수는 없다). 0.3 으로 두면 이 사례에서 여전히 백신이
+    //              1순위다(33% 대 27%). 둘 사이의 가운데 값이고, 사례 1개로는 더 좁힐 근거가 없다.
+    //              (가)(나)를 넣을 때의 판단("빠른 디스크에서는 1GB/s 를 써도 후보가 아니다")은 '디스크가 한가하면 느려짐의 원인이
+    //              아니다'였다. 그 결과 관측된 것이 사전 가중치보다 아래에 놓였던 것을 고친다 (engine/docs/rules_rationale.md 9절 D2).
+    if (!(whole || part) && p.measurements >= 2) {
+      const double active = p.io_mbps_avg_active >= 0
+                                ? p.io_mbps_avg_active
+                                : (t.cpu_measurements > p.measurements ? p.io_mbps_avg * t.cpu_measurements / p.measurements
+                                                                       : p.io_mbps_avg);
+      const double diskMbps = std::max(d.mbps_avg, d.mbps_recent);
+      if (active >= 300.0 && diskMbps >= 300.0) {
+        std::string cat;
+        std::string label;
+        r.classifyName(p.name, p.name, "other_sw", &cat, &label);
+        const int idx = bag.get(cat, p.name, label);
+        std::string detail = "이 프로세스가 마킹 직전 " + span + " 가운데 측정 " + std::to_string(p.measurements) + "회(약 " +
+                             std::to_string(p.measurements * 30) + "초)에 걸쳐 디스크를 평균 " + fmt1(active) +
+                             "MB/s 로 읽고 썼습니다(디스크 " + d.name + " 의 처리량 " +
+                             (d.mbps_recent >= d.mbps_avg ? "마킹 무렵 1분 평균 " : "구간 평균 ") + fmt1(diskMbps) + "MB/s). ";
+        detail += "디스크는 포화되지 않았습니다(바쁨 평균 " + fmt1(d.busy_pct_avg) + "%";
+        if (d.busy_pct_max >= 0) detail += ", 최대 " + fmt1(d.busy_pct_max) + "%";
+        detail += ") — 다른 프로그램의 입출력이 이 작업 뒤로 밀렸을 수 있지만, 포화일 때보다 약한 근거입니다.";
+        bag.addEvidence(idx, "sensor", detail, 0.55 * scale, 0);
+      }
     }
   }
 }

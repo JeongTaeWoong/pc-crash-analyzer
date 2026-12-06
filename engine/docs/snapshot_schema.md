@@ -117,6 +117,7 @@
 `cpu_max ≥ 50 && measurements ≥ 2 && cpu_avg ≥ 15` → 그 프로세스(대상 프로그램 자신은 제외) ·
 `commit_pct_last ≥ 85` 이고 `top_memory[0].priv_mb_last ≥ 0.3 × commit_limit_mb` → 그 프로그램(app_memory) ·
 `disks[0].busy_pct_avg ≥ 80 && samples ≥ 6` 이고 `top_io[0].io_mbps_avg ≥ 1` → 그 프로세스, 그리고 디스크가 바빴다는 안내.
+2026-12-06 부터 엔진이 읽는 선택 필드(수집기는 11/12 · 11/14 부터 적어 왔다 — 없으면 -1): `top_io[].io_mbps_avg_active`(목록에 잡힌 측정만의 평균) · `disks[].mbps_avg` · `disks[].mbps_recent`(창의 마지막 약 1분 평균). 규칙 D2 (다): 위 조건이 아닌데 `top_io[0]` 이 2회 이상 잡혔고 `io_mbps_avg_active ≥ 300`(없으면 `io_mbps_avg × cpu_measurements / measurements`) 이며 `max(mbps_avg, mbps_recent) ≥ 300` → 그 프로세스(약한 근거, "디스크는 포화되지 않았습니다"를 함께 적는다).
 
 ## 2026-12-04 에 더한 선택 필드 — 프로세스의 종류 · 응답 없는 창 · 맨 앞 프로그램 · 응답 없음 보고서가 적은 상대
 

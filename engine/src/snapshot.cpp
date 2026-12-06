@@ -407,6 +407,7 @@ Snapshot parseSnapshot(const json::Value& v, std::vector<std::string>* warn) {
         p.started_sec_before_mark = arr[i]["started_sec_before_mark"].asInt(-1);
         p.measurements = arr[i]["measurements"].asInt(0);
         p.io_mbps_avg = arr[i]["io_mbps_avg"].asNumber(-1);
+        p.io_mbps_avg_active = arr[i]["io_mbps_avg_active"].asNumber(-1);
         p.io_mbps_max = arr[i]["io_mbps_max"].asNumber(-1);
         p.priv_mb_last = arr[i]["priv_mb_last"].asNumber(-1);
         p.priv_mb_first = arr[i]["priv_mb_first"].asNumber(-1);
@@ -439,6 +440,8 @@ Snapshot parseSnapshot(const json::Value& v, std::vector<std::string>* warn) {
       d.queue_avg = dk[i]["queue_avg"].asNumber(-1);
       d.latency_ms_avg = dk[i]["latency_ms_avg"].asNumber(-1);
       d.latency_ms_max = dk[i]["latency_ms_max"].asNumber(-1);
+      d.mbps_avg = dk[i]["mbps_avg"].asNumber(-1);
+      d.mbps_recent = dk[i]["mbps_recent"].asNumber(-1);
       t.disks.push_back(d);
     }
   }
