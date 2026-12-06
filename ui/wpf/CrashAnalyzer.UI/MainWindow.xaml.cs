@@ -106,7 +106,7 @@ public partial class MainWindow : Window
             }
 
             _collector = new CollectorHost(_repoRoot);
-            _collector.OutputLine += line => Dispatcher.Invoke(() => { StationSeeCollectorLine(line); AppendLog(line); });
+            _collector.OutputLine += line => Dispatcher.Invoke(() => { StationSeeCollectorLine(line); TraceCollectorLine(line); AppendLog(line); });
             _collector.NewDump += path => Dispatcher.Invoke(() => OnNewDump(path));
             _collector.Exited += code => Dispatcher.Invoke(() =>
             {
@@ -529,7 +529,7 @@ public partial class MainWindow : Window
             }
             SetAutoBanner(true);   // 검진 화면이 열리면서 띠를 숨겨도 다시 보이게
             if (_loopStop) { StopGodotAuto("반복 시연을 멈췄어요."); return; }   // 기다리는 동안 [■ 멈추기]를 눌렀다 (2026-12-06)
-            if (_godotRepeat) _loopStage = ready ? 3 : 2;
+            if (_godotRepeat) { _loopStage = ready ? 3 : 2; TraceNow(_loopStage); }
             if (!_autoPaused) txtAutoHead.Text = _godotRepeat ? LoopHead() : "▶ 자동 진행 중 · " + (ready ? "검진 결과 정리" : "블랙박스 기록 저장");
             if (!ready)
             {
@@ -592,6 +592,7 @@ public partial class MainWindow : Window
     {
         string? root = DemoFaults.DemoRoot;
         if (_godotRepeat && CandidatesNow() is { Count: > 0 } c1) RoundSet(top: $"{ShortName(CandidateName(Str(c1[0]?["id"])))} {Num(c1[0]?["probability"]) * 100:0}%");
+        if (_godotRepeat) { TraceNow(3); TraceDiagnosis(); }
         if (_godotRepeat) { _loopStage = 3; LoopNote($"round {_loopRound} stage 3 diagnosed top={(CandidatesNow() is { Count: > 0 } c0 ? CandidateName(Str(c0[0]?["id"])) : "")}"); LoopShot($"r{_loopRound}-3-진단"); }
         ShowAutoBanner(_godotRepeat ? "③ 진단 — 수집기가 스스로 감지한 기록을 엔진이 검진했어요" : "자동 진행 시작", "Godot 4.3 이 그림을 가져오다 꺼졌어요. 블랙박스 기록으로 원인을 찾고, 고칠 때까지 자동으로 진행해요.");
         if (!await AutoWait(AutoStepMs)) { StopGodotAuto("자동 진행을 멈췄어요."); return; }
@@ -629,7 +630,11 @@ public partial class MainWindow : Window
                 // 되돌릴 때 쓸 기록: 이 조치의 실행 기록(앱 안 실행기) — 점검 결과를 알린 뒤에는 '지금 할 일'이 바뀌므로 지금 잡아 둔다 (2026-12-06)
                 var execTarget = CurrentExecTarget();
                 string? execSession = _session?.SessionPath;
+                T(4, "엔진", $"점검 '{label}' 의 조치: {automation}", "raw");
+                T(4, "실행기", $"원복 지점 먼저 기록: 바꾸기 전 버전 = {DemoFaults.InstalledVersion(root)}", "raw");
                 await RunCurrentActionAsync();
+                T(4, "실행기", $"실행: 설치된 버전 {DemoFaults.BuggyVersion} → {DemoFaults.InstalledVersion(root)}", "raw");
+                T(4, "알림", "시연용 조치예요 — 이 PC 에 깔린 프로그램은 건드리지 않고, 묶음 안 Godot 의 '설치된 버전' 표시만 바꿉니다", "dim");
                 _godotUpdateEntry = execTarget is { } et && execSession is not null ? _executor.Latest(execSession, et.Context) : null;
                 LoopShot($"r{_loopRound}-4-조치");
                 AddAutoLog("조치 실행: Godot " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " 업데이트");
@@ -644,7 +649,9 @@ public partial class MainWindow : Window
                 int code;
                 try
                 {
-                    code = await Task.Run(() => DemoFaults.RunGodotAsync(root, recheck, progress, default, 20));
+                    T(5, "실행", System.IO.Path.GetFileName(recheck.GodotExe) + (recheck.Mode == "headless" ? " --headless --path <같은 프로젝트> --import" : " --editor --path <같은 프로젝트>"), "raw");
+                    code = await Task.Run(() => DemoFaults.RunGodotAsync(root, recheck, progress, default, 20, _godotPlace));
+                    T(5, "Windows", code == 0 ? "20초 동안 꺼지지 않음 — 같은 그림을 문제없이 가져옴" : $"또 꺼짐 — 종료 코드 0x{code:X8}", code == 0 ? "good" : "bad");
                 }
                 catch (Exception ex)
                 {
@@ -789,13 +796,16 @@ public partial class MainWindow : Window
                 txtAutoStep.Text = $"① 문제 발생 — Godot {DemoFaults.InstalledVersion(exe!)} 이(가) 그림을 가져오는 중…";
                 txtAutoWhy.Text = "실제 프로그램의 알려진 버그(godotengine/godot#98341)예요. 꺼지면 수집기가 스스로 감지해요 — 아무것도 누르지 않아요.";
                 LoopNote($"round {_loopRound} stage 1 run godot {DemoFaults.InstalledVersion(exe!)} mode={fault.Mode}");
+                T(1, "지금", "Godot 4.3(실제 게임 엔진 — 서명된 공식 배포판)으로 프로젝트를 엽니다" + (fault.Mode == "headless" ? "(창 없이)" : " — 오른쪽에 편집기 창이 뜹니다"), "head");
+                T(1, "실행", System.IO.Path.GetFileName(fault.GodotExe) + (fault.Mode == "headless" ? " --headless --path <프로젝트> --import" : " --editor --path <프로젝트>"), "raw");
+                T(1, "하는 일", "프로젝트를 열면서 그림 icon.svg 를 가져옵니다. 이 SVG 안에는 JPEG 사진이 들어 있어요 — 4.3 의 알려진 버그(godotengine/godot#98341)", "dim");
                 LoopShot($"r{_loopRound}-1-문제");
             }
 
             Action<string> progress = msg => Dispatcher.BeginInvoke(new Action(() => SetStatus(msg)));
             if (fault.Kind == "godot") _godotLaunchedAt = DateTime.Now;
             int code = fault.Kind == "godot"
-                ? await Task.Run(() => DemoFaults.RunGodotAsync(exe, fault, progress))
+                ? await Task.Run(() => DemoFaults.RunGodotAsync(exe, fault, progress, default, 0, _godotRepeat ? _godotPlace : null))
                 : await Task.Run(() => DemoFaults.RunAsync(exe, fault,
                     args => Dispatcher.Invoke(() =>
                     {
@@ -805,6 +815,8 @@ public partial class MainWindow : Window
                     progress));
 
             AppendLog($"[시연] {fault.Label}: 종료 코드 {code} (0x{code:X8})");
+            if (fault.Kind == "godot" && _godotRepeat && !fault.ExpectOk)
+                T(1, "Windows", $"프로세스가 사라짐 — 종료 코드 0x{code:X8}" + ((uint)code == 0xC0000005 ? "(접근 위반). 오류 창도, 안내도 없었어요" : ""), code == 0 ? "" : "bad");
             if (fault.ExpectOk)
             {
                 bool ok = code == 0;
@@ -2588,6 +2600,7 @@ public partial class MainWindow : Window
         txtAutoHead.Text = LoopHeadActive ? LoopHead() : "▶ 자동 진행 중 · " + _autoStepNo + "단계 · " + StageName();
         txtAutoStep.Text = step;
         txtAutoWhy.Text = why;
+        if (LoopHeadActive && _loopStage > 0) { TraceNow(_loopStage); if (_loopStage != 3) T(_loopStage, "지금", step, "head"); }   // 추적 화면 (2026-12-07)
         SetStatus("자동 진행 " + _autoStepNo + "단계: " + step);
     }
 
@@ -2595,6 +2608,7 @@ public partial class MainWindow : Window
     {
         _autoLogNo++;
         _autoLog.Add("✓ " + _autoLogNo + ". " + line);
+        T(0, "결과", line, "good");
         while (_autoLog.Count > 3) _autoLog.RemoveAt(0);   // 띠에는 최근 3개만 (전체는 블랙박스 기록의 활동 목록)
         Activity("자동 진행: " + line);
     }

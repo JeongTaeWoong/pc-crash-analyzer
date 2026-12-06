@@ -122,6 +122,7 @@ public partial class MainWindow
     {
         _roundStartedAt = DateTime.Now;
         _roundNow = new LoopRoundRow { No = _loopRound, Started = _roundStartedAt.ToString("HH:mm:ss"), Detected = detected };
+        TraceStart();   // 추적 화면: 새 바퀴 (MainWindow.Trace.cs)
         UpdateRoundsSummary();
     }
 
@@ -152,6 +153,8 @@ public partial class MainWindow
         return true;
     }
 
+    private (int X, int Y, int W, int H)? _godotPlace;   // 편집기 방식의 Godot 창이 뜰 자리(화면이 좁으면 null)
+
     private void RoundSet(string? top = null, string? action = null, string? verified = null)
     {
         if (_roundNow is not { } r) return;
@@ -165,6 +168,7 @@ public partial class MainWindow
         if (_roundNow is not { } r) return;
         _roundNow = null;
         r.Result = solved ? result : "막힘 — " + result;
+        if (solved) TraceSolved(); else TraceFail(result);
         r.Took = $"{(DateTime.Now - _roundStartedAt).TotalSeconds:0}초";
         _roundsDone++;
         if (solved) _roundsSolved++;
@@ -325,7 +329,7 @@ public partial class MainWindow
             if (root is null) return "demo-godot 폴더가 없음";
             DemoFaults.DemoRoot = root;
             if (DemoFaults.InstalledVersion(root) != DemoFaults.BuggyVersion) DemoFaults.SetInstalledVersion(root, DemoFaults.BuggyVersion);
-            StartGodotLoop(DemoFaults.InstalledFault(root, what.EndsWith("editor", StringComparison.OrdinalIgnoreCase) ? "editor" : "headless"));
+            StartGodotLoop(DemoFaults.InstalledFault(root, what.EndsWith("headless", StringComparison.OrdinalIgnoreCase) ? "headless" : "editor"));
             return null;
         }
         if (what.Equals("hang", StringComparison.OrdinalIgnoreCase) || what.Equals("freeze", StringComparison.OrdinalIgnoreCase))

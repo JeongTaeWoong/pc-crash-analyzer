@@ -477,6 +477,7 @@ public partial class MainWindow
         if (RealPrograms.IsBlockedByDialog(_loopBrowserPid))
             AppendLog($"[반복 시연] {b.Name} 창 위에 안내 창이 떠 있어요 — 닫아 두지 않으면 조치에서 정상 종료가 막혀요");
         AddAutoLog($"{b.Name} 켬 (pid {_loopBrowserPid}, 시연 전용 프로필)");
+        T(1, "실행", $"{Path.GetFileName(b.ExePath)} — 이 PC 에 깔려 있는 {b.Name} 그대로. 탭 하나가 계산을 멈추지 않는 페이지를 엽니다", "raw");
         return null;
     }
 
@@ -487,12 +488,15 @@ public partial class MainWindow
         if (_loopRound > 1)
             LoopStage(1, $"① 문제 발생 — 다시 켜진 {b.Name} 의 탭이 CPU 를 쓰기 시작",
                       "되돌리기로 같은 페이지가 다시 열렸어요. 오른쪽 위 'PC 전체 CPU'가 다시 올라가는지 보세요.");
+        T(1, "지금", $"이 PC 에 깔려 있는 {b.Name}(실제 브라우저)의 탭 하나가 계산을 멈추지 않습니다 — 오른쪽 창", "head");
+        T(1, "실행", $"{Path.GetFileName(b.ExePath)} {b.Version} · 시연 전용 프로필 · pid {_loopBrowserPid}", "raw");
         txtAutoWhy.Text = "PC 전체 CPU 가 50% 를 넘어 몇 초 이어질 때까지 기다려요(엔진과 실행기가 'PC 가 바쁘다'고 보는 선).";
         int busy = await LoopWaitBusy(timeoutSec: 75, holdSec: 5);
         if (busy < 0) return (false, null);
         if (busy == 0)
             return (false, $"{b.Name} 을(를) 켰지만 PC 부하가 올라오지 않았어요(처음 실행 안내 창이 페이지를 가렸을 수 있어요). 그 창을 닫고 다시 해 주세요.");
         AddAutoLog($"문제 발생: PC 전체 CPU {_lastLoad?.Cpu:0}%");
+        T(1, "Windows", "느려짐은 Windows 이벤트 로그에 아무것도 남지 않아요 — 오류 창도 없어요", "dim");
         LoopNote("busy");
 
         // 수집기는 늘 기록하고 있다. 프로세스별 CPU 를 재는 주기가 있어 조금 더 둔다(시험 프로그램 시연과 같은 12초 + 여유)
@@ -507,6 +511,7 @@ public partial class MainWindow
         string? before = _sourcePath;
         if (!_collector!.Mark("slow")) return (false, "수집기가 꺼져 있어 표시를 보내지 못했어요.");
         AppendLog("[반복 시연] 수동 마킹: m slow (대상 프로그램은 알려 주지 않음)");
+        T(2, "사용자", "'느려요' 표시(단축키 Ctrl+Shift+F12 와 같음) — 어느 프로그램 탓인지는 알려 주지 않았어요", "head");
         AddAutoLog("'느려요' 표시 → 블랙박스가 기록 저장");
         LoopNote("marked slow");
         int rec = await LoopWaitRecord(before, timeoutSec: 110, symptom: "slow");
@@ -521,6 +526,7 @@ public partial class MainWindow
         double topPct = cands.Count > 0 ? Num(cands[0]?["probability"]) * 100 : 0;
         string second = cands.Count > 1 ? $" · 2순위 {ShortName(CandidateName(Str(cands[1]?["id"])))} {Num(cands[1]?["probability"]) * 100:0}%" : "";
         LoopStage(3, $"③ 진단 — 1순위: {ShortName(top)} {topPct:0}%", "엔진(규칙 기반)이 기록만 보고 낸 순위예요" + ShortName(second) + ". 아래 화면에서 후보와 근거를 볼 수 있어요.");
+        TraceDiagnosis();
         AddAutoLog($"진단: 1순위 {ShortName(top)} {topPct:0}%");
         RoundSet(top: $"{ShortName(top)} {topPct:0}%");
         LoopNote($"diagnosed top={top} {topPct:0.0}%{second} snapshot={_sourcePath}");
@@ -592,6 +598,7 @@ public partial class MainWindow
             result = await LoopRunExecutor(tools, checkId, automation, force: true);
         }
         if (result is null) return (false, "실행기가 결과를 남기지 않았어요 — [조치 기록 폴더]를 확인해 주세요.");
+        TraceExecutor(result, automation);
         string outcome = Str(result["outcome"]), verification = Str(result["verification"]), engineResult = Str(result["engine_result"]);
         var stopped = Texts(result["stopped"]);
         var details = Texts(result["verify_details"]);
@@ -838,6 +845,7 @@ public partial class MainWindow
         _loopStage = 1;
         _loopStop = false;
         StationBegin(fault.Mode == "headless" ? "godot" : "godot-editor", "꺼짐 · Godot 4.3");
+        _godotPlace = fault.Mode == "headless" ? null : ArrangeForLoop();   // 편집기 창이 진단 화면 옆에 뜨게 (2026-12-07)
         HookDemoKeys();
         StartLoadMeter();
         LoopNote($"godot loop mode={fault.Mode}");
@@ -862,6 +870,7 @@ public partial class MainWindow
         if (DemoFaults.InstalledVersion(root) != DemoFaults.BuggyVersion) DemoFaults.SetInstalledVersion(root, DemoFaults.BuggyVersion);   // 기록이 없을 때
         _godotUpdateEntry = null;
         OnExecChanged();
+        T(6, "실행기", $"원복 지점대로: 설치된 버전 → {DemoFaults.InstalledVersion(root)}", "raw");
         AddAutoLog("원복: Godot " + DemoFaults.BuggyVersion + " 으로 되돌림");
         LoopShot($"r{_loopRound}-6-원복");
         if (!await AutoWait(AutoStepMs)) return false;

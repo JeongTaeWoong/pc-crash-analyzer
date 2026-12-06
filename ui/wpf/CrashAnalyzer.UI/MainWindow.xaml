@@ -22,7 +22,7 @@
         </Grid.ColumnDefinitions>
 
         <!-- ══════════════════════ 왼쪽 ══════════════════════ -->
-        <DockPanel Grid.Column="0" Margin="22,16,22,8">
+        <DockPanel x:Name="pnlLeft" Grid.Column="0" Margin="22,16,22,8">
 
             <!-- 머리글: 제목 · 탭 · 실행 방식 -->
             <DockPanel DockPanel.Dock="Top" LastChildFill="False">
@@ -152,6 +152,9 @@
                             </StackPanel>
                         </StackPanel>
                         <!-- 2026-12-06 밤: 지난 바퀴들(스테이션 — 찾아와서 보는 사람은 그동안 무슨 일이 있었는지를 본다). 끝난 뒤에도 남는다 -->
+                        <Button x:Name="btnTraceShow" Content="추적 화면 보기" Style="{StaticResource BtnLink}" Foreground="White" FontSize="12"
+                                HorizontalAlignment="Right" Padding="8,3,0,0" Visibility="Collapsed" Click="OnTraceShow"
+                                ToolTip="이번 바퀴에서 단계마다 오간 로그 · 판단 근거 · 조치 기록"/>
                         <Button x:Name="btnAutoRounds" Content="바퀴 기록 보기" Style="{StaticResource BtnLink}" Foreground="White" FontSize="12"
                                 HorizontalAlignment="Right" Padding="8,3,0,0" Visibility="Collapsed" Click="OnAutoRounds"
                                 ToolTip="지난 바퀴마다 무엇을 탐지했고 · 무엇을 1순위로 봤고 · 무엇을 했고 · 어떻게 확인했는지"/>
@@ -524,11 +527,60 @@
                         </Border>
                     </StackPanel>
                 </ScrollViewer>
+                <!-- ══════════ 추적 화면 (2026-12-07): 반복 시연 동안 단계마다 실제 로그 · 판단 근거 · 조치 기록이 쌓인다 — MainWindow.Trace.cs ══════════ -->
+                <Border x:Name="pageTrace" Visibility="Collapsed" Background="{StaticResource Surface}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,8,8">
+                            <Button x:Name="btnTraceToggle" DockPanel.Dock="Right" Content="검진 화면 보기" Style="{StaticResource BtnSecondary}" FontSize="12"
+                                    Padding="10,4" Click="OnTraceToggle" ToolTip="추적 화면을 접고 평소의 검진 화면(후보 · 근거 · 점검)을 봐요. 띠의 [추적 화면 보기]로 돌아와요"/>
+                            <TextBlock x:Name="txtTraceTitle" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextStrong}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <ItemsControl x:Name="icTrace">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="3" Rows="2"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,8,8" Padding="12,9,6,8" CornerRadius="10" Background="{Binding Back}" BorderBrush="{Binding Edge}"
+                                            BorderThickness="{Binding EdgeWidth}">
+                                        <DockPanel>
+                                            <DockPanel DockPanel.Dock="Top" Margin="0,0,6,0">
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}" Foreground="{Binding StateBrush}" FontSize="12.5"
+                                                           FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="Bold" Foreground="{Binding TitleBrush}"/>
+                                            </DockPanel>
+                                            <TextBlock DockPanel.Dock="Top" Text="{Binding Question}" FontSize="11.5" Foreground="{StaticResource TextDim}"
+                                                       TextWrapping="Wrap" Margin="0,1,6,7"/>
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto" ScrollChanged="OnTraceScroll">
+                                                <ItemsControl ItemsSource="{Binding Lines}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <DockPanel Margin="0,0,6,5">
+                                                                <Border DockPanel.Dock="Left" Background="{Binding TagBack}" CornerRadius="3" Padding="4,0" Margin="0,1,6,0"
+                                                                        VerticalAlignment="Top" MinWidth="46">
+                                                                    <TextBlock Text="{Binding Tag}" Foreground="White" FontSize="10.5" FontWeight="SemiBold"
+                                                                               HorizontalAlignment="Center"/>
+                                                                </Border>
+                                                                <TextBlock Text="{Binding Text}" Foreground="{Binding Fore}" FontFamily="{Binding Font}"
+                                                                           FontWeight="{Binding Weight}" FontSize="12.5" TextWrapping="Wrap"/>
+                                                            </DockPanel>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Border>
             </Grid>
         </DockPanel>
 
         <!-- ══════════════════════ 오른쪽: 지금 할 점검 (모든 탭에서 그대로) ══════════════════════ -->
-        <Border Grid.Column="1" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+        <Border x:Name="pnlRight" Grid.Column="1" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
             <Grid>
                 <DockPanel>
                     <!-- 머리 -->
