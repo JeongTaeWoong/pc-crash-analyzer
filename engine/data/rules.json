@@ -360,6 +360,8 @@
      "advice": "멈춘 프로그램은 근거에 적힌 상대 프로그램의 응답(또는 종료·잠금 해제)을 기다리고 있었습니다. 멈춘 프로그램을 강제로 끄기 전에 상대 쪽을 먼저 끝내 보세요. 멈춘 프로그램이 바로 돌아오면 원인은 상대 프로그램이고, 하던 작업도 잃지 않습니다."},
     {"id": "app_busy_inspect", "label": "프로그램 안에서 CPU 를 쓰는 것 찾아 끄기", "action": "a_app_busy_inspect", "cost_seconds": 60, "reliability": 0.85, "categories": ["app_busy"], "symptoms": ["slow", "freeze"],
      "advice": "프로그램 전체를 끄기 전에, 그 안에서 무엇이 CPU 를 쓰는지 봅니다. 브라우저는 Shift+Esc(브라우저 작업 관리자)에서 CPU 가 가장 높은 줄 — 탭 또는 확장 프로그램 — 을 찾아 그 줄만 끝내 보세요. 바로 풀리면 그 탭·확장 프로그램이 원인입니다."},
+    {"id": "app_busy_stop", "label": "프로그램을 끝내고 PC 가 가벼워지는지 보기", "action": "a_stop_process", "cost_seconds": 90, "reliability": 0.9, "categories": ["app_busy"], "symptoms": ["slow", "freeze"],
+     "advice": "그 안의 탭·확장 프로그램을 찾아 끄기 어려우면 프로그램을 통째로 끝내 봅니다. 창이 있으면 먼저 정상 종료를 요청하니 저장할 것은 저장하세요. PC 가 바로 가벼워지면 그 프로그램 안의 작업이 원인이고, 끝낸 프로그램은 되돌리기로 다시 켤 수 있습니다."},
     {"id": "clean_boot", "label": "클린 부트(서드파티 전체 중지)", "action": "a_clean_boot", "cost_seconds": 480, "reliability": 0.92, "group": true, "categories": ["anticheat", "antivirus", "fin_security", "security_firewall", "overlay", "input_util", "other_sw"],
      "advice": "Microsoft 서비스를 제외한 모든 서비스와 시작 프로그램을 끄고 재부팅해 재현해 보세요. 소프트웨어 충돌 전체를 한 번에 가릅니다."},
     {"id": "rollback_gpu_driver_quick", "label": "GPU 드라이버 롤백(장치 관리자)", "action": "a_driver_rollback", "cost_seconds": 420, "reliability": 0.75, "categories": ["gpu_driver"],
