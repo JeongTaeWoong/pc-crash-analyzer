@@ -66,6 +66,8 @@ ExecOptions Options(bool planOnly, string? diagnosisFile)
         DiagnosisSha256 = diagnosisFile is not null && File.Exists(diagnosisFile) ? Approval.Sha256OfFile(diagnosisFile) : null,
         VerifyCommand = Opt("--verify-command"), VerifyArgs = Opt("--verify-args"), WatchSeconds = Math.Clamp(OptInt("--watch-sec", 20), 0, 300),
         CloseWaitMs = Math.Clamp(OptInt("--close-wait-sec", 8), 1, 60) * 1000, ForceKill = args.Contains("--force-kill"),
+        OnlyRoots = (Opt("--only-roots") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(x => int.TryParse(x, out int v) ? v : 0).Where(v => v > 0).ToArray() is { Length: > 0 } roots ? roots : null,
     };
 }
 var changes = new WindowsChangeOps();
@@ -237,6 +239,7 @@ internal sealed class DryOps(ISystemOps real) : ISystemOps
     public DateTimeOffset Now => real.Now;
     public int OwnPid => real.OwnPid;
     public IReadOnlyList<ProcInfo> FindByName(string name) => real.FindByName(name);
+    public IReadOnlyList<ProcInfo> FindByProduct(string product) => real.FindByProduct(product);   // 조회는 진짜로 (2026-12-06)
     public ProcInfo? Find(int pid) => real.Find(pid);
     public bool? WindowHung(int pid) => null;
     public bool Kill(int pid, out string? error) { error = null; return true; }

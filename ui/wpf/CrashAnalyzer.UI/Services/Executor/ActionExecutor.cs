@@ -44,6 +44,9 @@ public sealed class ActionExecutor
 
     private ISystemOps Ops(ExecEntry e) => e.DryRun ? _dry : _real;
 
+    /// <summary>같은 이름의 프로세스가 이보다 많으면 여러 프로세스로 된 프로그램으로 보고 이 실행기는 끄지 않는다(ce-exec 의 MaxTargets 와 같은 수).</summary>
+    public const int MaxSameNameProcesses = 8;
+
     private void Note(ExecEntry e, string kind, string text)
     {
         e.Events.Add(new ExecEvent { Time = DateTime.Now, Kind = kind, Text = text });
@@ -212,6 +215,11 @@ public sealed class ActionExecutor
                 Note(e, "info", name + " 는 실행 중이 아니라 끌 것이 없어요.");
                 return;
             }
+            // 2026-12-06: 브라우저처럼 프로세스가 여럿인 프로그램은 여기서 하나씩 끄지 않는다 — 딸린 프로세스까지 '다시 켤 것'으로 적혀
+            // 되돌릴 때 조각조각 켜진다. 그런 프로그램은 실행기(ce-exec)가 프로그램 단위로 끝내고(정상 종료 먼저) 한 번에 되돌린다.
+            if (procs.Count > MaxSameNameProcesses)
+                throw new ExecException(name + " 은(는) 프로세스가 " + procs.Count + "개인 프로그램이에요. 여기서 하나씩 끄면 원래대로 되돌릴 수 없어요 — " +
+                                        "[원인 추적 · 조치…]에서 실행해 주세요(프로그램 단위로 끝내고 되돌려요)");
             for (int i = 0; i < procs.Count; i++)
             {
                 ProcInfo p = procs[i];

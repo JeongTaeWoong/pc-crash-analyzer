@@ -248,7 +248,7 @@ public partial class MainWindow : Window
         //  - 사용자가 시연 메뉴로 일으킨 것(문제 일으키기 · 자동 진행)만 예전처럼 바로 검진 결과로 간다 — 사용자가 그것을 기다리고 있다.
         //  - 그 밖에는 열린 기록이 없고 [자동 검진]이 켜져 있을 때만 검진해 두되 탭은 바꾸지 않는다. 증상을 모르는 기록(단축키)은 증상 창을 띄우지 않고 알림 줄로.
         //  - 열린 기록이 있으면 알림 줄 + [블랙박스 기록] 탭의 "새 N" 으로만 알린다.
-        bool demo = _demoRunning || _autoPlay || _autoStarting;
+        bool demo = _demoRunning || _autoPlay || _autoStarting || _loopActive || DateTime.Now < _demoExpectUntil;
         if (demo && chkAutoDiagnose.IsChecked == true) { LoadSnapshot(path); return; }
         if (chkAutoDiagnose.IsChecked == true && !_diagnosedOnce && SymptomKnown(path))
         {
@@ -349,6 +349,9 @@ public partial class MainWindow : Window
     // ═══════════════════════ 시연: 문제 일으키기 (2026-11-18 추가) ═══════════════════════
 
     private bool _demoRunning;
+    // 시연 메뉴로 일으킨 문제의 기록을 기다리는 때 (2026-12-06). Godot 는 5초 만에 꺼지고 기록은 30초 뒤에 온다 — 그때는 _demoRunning 이 이미
+    // 꺼져 있어서, 이 앱에서 한 번이라도 검진한 뒤에는(12/5 ㉪: 보던 화면을 바꾸지 않는다) 시연의 기록이 열리지 않았다. 반복 시연의 둘째 바퀴가 여기서 멈췄다.
+    private DateTime _demoExpectUntil;
 
     /// <summary>버튼을 누르면 고를 수 있는 문제 목록을 띄운다</summary>
     private void OnDemoFault(object sender, RoutedEventArgs e)
@@ -365,6 +368,45 @@ public partial class MainWindow : Window
         menu.Items.Add(new Separator());
         string? godotRoot = _repoRoot is null ? null : DemoFaults.GodotRoot(_repoRoot);
         DemoFaults.DemoRoot = godotRoot;
+
+        // 반복 시연 (2026-12-06, 정태웅: "상용프로그램으로 · 크롬 및 기타 프로그램도 · 원복 기능으로 문제→탐지→조치→해결이 반복 · 중간에 멈춰서 확인")
+        bool busy = _demoRunning || _loopActive || _godotRepeat || _autoPlay;
+        menu.Items.Add(new MenuItem { Header = "반복 시연 — 실제 프로그램 (문제 → 탐지 → 진단 → 조치 → 해결 → 원복 → 다시)", IsEnabled = false });
+        var browsers = RealPrograms.Browsers();
+        foreach (var b in browsers)
+        {
+            var item = new MenuItem
+            {
+                Header = $"  반복: {b.Name} {b.Version} — 탭 하나가 CPU 를 계속 씀" + (b.Running ? "   (지금 켜져 있음)" : ""),
+                ToolTip = $"설치된 {b.Name} 을(를) 시연 전용 프로필로 켜요. 엔진이 진단하고, 실행기가 Lv1 로 끝낸 뒤 원복 지점대로 다시 켜요 — 그러면 문제가 다시 생겨 반복돼요." +
+                          (b.Running ? "\n이미 켜져 있는 창이 있으면 시작할 때 한 번 더 물어요." : ""),
+                IsEnabled = !busy,
+            };
+            item.Click += (_, _) => StartBrowserLoop(b);
+            menu.Items.Add(item);
+        }
+        if (browsers.Count == 0)
+            menu.Items.Add(new MenuItem { Header = "  반복: 브라우저(Chrome · Edge · Whale · Brave)를 찾지 못했어요", IsEnabled = false });
+        if (godotRoot is not null)
+        {
+            foreach (string loopMode in new[] { "headless", "editor" })
+            {
+                var item = new MenuItem
+                {
+                    Header = "  반복: Godot 4.3 이 꺼짐 → 업데이트 → 되돌리기 — " + DemoFaults.ModeKo(loopMode),
+                    ToolTip = "실제 프로그램의 알려진 버그예요. 수집기가 스스로 감지하고, 업데이트(시연용: '설치된 버전' 표시만 바꿈)로 고친 뒤 그 조치를 되돌려 다시 해요.",
+                    IsEnabled = !busy,
+                };
+                string m = loopMode;
+                item.Click += (_, _) =>
+                {
+                    if (DemoFaults.InstalledVersion(godotRoot) != DemoFaults.BuggyVersion) DemoFaults.SetInstalledVersion(godotRoot, DemoFaults.BuggyVersion);
+                    StartGodotLoop(DemoFaults.InstalledFault(godotRoot, m));
+                };
+                menu.Items.Add(item);
+            }
+        }
+        menu.Items.Add(new Separator());
         if (godotRoot is null)
         {
             menu.Items.Add(new MenuItem { Header = DemoFaults.Real[0].Label, ToolTip = "demo-godot 폴더가 없어요(저장소 옆에 두세요)", IsEnabled = false });
@@ -449,7 +491,10 @@ public partial class MainWindow : Window
         bdAutoPlay.Background = (Brush)FindResource("Accent");
         btnAutoClose.Visibility = Visibility.Collapsed;
         pbAutoWait.Visibility = Visibility.Visible;
+        HookDemoKeys();
+        pnlAutoCtl.Visibility = Visibility.Visible;   // 일시정지 · 한 단계 · 멈추기 (2026-12-06)
         AddAutoLog("Godot 4.3 이 꺼짐 (0xC0000005)");
+        LoopNote($"round {_loopRound} godot crashed");
         const int collectSec = 32;   // 수집기는 문제 뒤 30초 동안의 변화까지 모아서 저장한다 (+ 쓰기 시간)
         DateTime crashedAt = DateTime.Now;
 
@@ -464,7 +509,9 @@ public partial class MainWindow : Window
 
             int passed = (int)(DateTime.Now - crashedAt).TotalSeconds;
             SetAutoBanner(true);   // 검진 화면이 열리면서 띠를 숨겨도 다시 보이게
-            txtAutoHead.Text = "▶ 자동 진행 중 · " + (ready ? "검진 결과 정리" : "블랙박스 기록 저장");
+            if (_loopStop) { StopGodotAuto("반복 시연을 멈췄어요."); return; }   // 기다리는 동안 [■ 멈추기]를 눌렀다 (2026-12-06)
+            if (_godotRepeat) _loopStage = ready ? 3 : 2;
+            if (!_autoPaused) txtAutoHead.Text = _godotRepeat ? LoopHead() : "▶ 자동 진행 중 · " + (ready ? "검진 결과 정리" : "블랙박스 기록 저장");
             if (!ready)
             {
                 int left = Math.Max(0, collectSec - passed);
@@ -484,12 +531,14 @@ public partial class MainWindow : Window
             if (_sourcePath == seen) stable++;
             else { seen = _sourcePath; stable = 0; }
         }
+        _demoExpectUntil = default;   // 기다림은 여기까지 — 진행 중에 늦게 온 기록이 화면을 바꾸지 않게 (2026-12-06)
         if (stable < 12)
         {
             StopGodotAuto("Godot 검진 결과를 기다리다 멈췄어요. [최근 기록 열기]로 열고 직접 진행해 주세요.");
             return;
         }
         if (_autoPlay) return;
+        if (_loopStop) { StopGodotAuto("반복 시연을 멈췄어요."); return; }   // 기다리는 동안 [■ 멈추기]를 눌렀다 (2026-12-06)
 
         BringToFront();
         chkAutoDiagnose.IsChecked = false;   // 진행 중에 늦게 저장된 기록이 화면을 바꾸지 않게
@@ -498,6 +547,7 @@ public partial class MainWindow : Window
         OnNavMain(this, new RoutedEventArgs());
         _autoPlay = true;
         btnAutoPlay.Content = "■ 자동 진행 멈추기";
+        _godotAgain = false;
         try
         {
             await GodotAutoLoop(fault);
@@ -506,12 +556,22 @@ public partial class MainWindow : Window
         {
             chkAutoDiagnose.IsChecked = true;
         }
+        // 반복 시연 (2026-12-06): 조치를 되돌렸으면 같은 문제를 다시 일으킨다 — 다음 바퀴
+        if (_godotAgain && _godotRepeat && _godotRepeatFault is { } again)
+        {
+            _godotAgain = false;
+            _loopRound++;
+            RunDemoFault(again);
+        }
     }
+
+    private bool _godotAgain;   // 이번 바퀴를 되돌렸다 — 다음 바퀴를 시작한다
 
     private async Task GodotAutoLoop(DemoFault crashed)
     {
         string? root = DemoFaults.DemoRoot;
-        ShowAutoBanner("자동 진행 시작", "Godot 4.3 이 그림을 가져오다 꺼졌어요. 블랙박스 기록으로 원인을 찾고, 고칠 때까지 자동으로 진행해요.");
+        if (_godotRepeat) { _loopStage = 3; LoopNote($"round {_loopRound} stage 3 diagnosed top={(CandidatesNow() is { Count: > 0 } c0 ? CandidateName(Str(c0[0]?["id"])) : "")}"); LoopShot($"r{_loopRound}-3-진단"); }
+        ShowAutoBanner(_godotRepeat ? "③ 진단 — 수집기가 스스로 감지한 기록을 엔진이 검진했어요" : "자동 진행 시작", "Godot 4.3 이 그림을 가져오다 꺼졌어요. 블랙박스 기록으로 원인을 찾고, 고칠 때까지 자동으로 진행해요.");
         if (!await AutoWait(AutoStepMs)) { StopGodotAuto("자동 진행을 멈췄어요."); return; }
 
         int guard = 0;
@@ -539,16 +599,23 @@ public partial class MainWindow : Window
                 }
 
                 // 프로그램 업데이트 후 재현: 실행기가 4.3 → 4.5 로 바꾸고, Godot 를 다시 실행해 실제로 확인한다
-                ShowAutoBanner("점검: " + label, "오류가 Godot 자체 코드에서 났어요. 버그가 고쳐진 버전으로 바꾸고 같은 작업을 다시 해 봐요.");
+                if (_godotRepeat) { _loopStage = 4; LoopNote($"round {_loopRound} stage 4 action {automation}"); }
+                ShowAutoBanner((_godotRepeat ? "④ 조치 — " : "점검: ") + label, "오류가 Godot 자체 코드에서 났어요. 버그가 고쳐진 버전으로 바꾸고 같은 작업을 다시 해 봐요.");
                 if (!await AutoWait(AutoStepMs)) break;
                 await AutoPress(btnExecRun);
                 if (!_autoPlay) break;
+                // 되돌릴 때 쓸 기록: 이 조치의 실행 기록(앱 안 실행기) — 점검 결과를 알린 뒤에는 '지금 할 일'이 바뀌므로 지금 잡아 둔다 (2026-12-06)
+                var execTarget = CurrentExecTarget();
+                string? execSession = _session?.SessionPath;
                 await RunCurrentActionAsync();
+                _godotUpdateEntry = execTarget is { } et && execSession is not null ? _executor.Latest(execSession, et.Context) : null;
+                LoopShot($"r{_loopRound}-4-조치");
                 AddAutoLog("조치 실행: Godot " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " 업데이트");
                 if (!await AutoWait(AutoStepMs)) break;
 
                 DemoFault recheck = DemoFaults.InstalledFault(root, crashed.Mode == "headless" ? "headless" : "editor");
-                ShowAutoBanner("같은 작업 다시 해 보기 — Godot " + DemoFaults.InstalledVersion(root),
+                if (_godotRepeat) _loopStage = 5;
+                ShowAutoBanner((_godotRepeat ? "⑤ 해결 확인 — " : "") + "같은 작업 다시 해 보기 — Godot " + DemoFaults.InstalledVersion(root),
                                "같은 프로젝트를 다시 열어요. 20초 동안 꺼지지 않으면 그림을 문제없이 가져온 거예요.");
                 Action<string> progress = msg => Dispatcher.BeginInvoke(new Action(() => SetStatus(msg)));
                 int code;
@@ -564,6 +631,7 @@ public partial class MainWindow : Window
                 BringToFront();   // 다시 띄운 Godot 창을 닫은 뒤 앱을 앞으로
                 bool ok = code == 0;
                 AddAutoLog("다시 실행: " + (ok ? "꺼지지 않음" : $"또 꺼짐 (0x{code:X8})"));
+                LoopNote($"round {_loopRound} stage 5 rerun exit=0x{code:X8} installed={DemoFaults.InstalledVersion(root)}");
                 string answer = ok ? "증상이 사라졌어요" : "그대로예요";
                 ShowAutoBanner("결과 알리기 → '" + answer + "'",
                                ok ? "고친 버전에서는 같은 그림을 문제없이 가져왔어요. 원인은 Godot 4.3 자체의 버그예요."
@@ -589,6 +657,21 @@ public partial class MainWindow : Window
             }
             else if (status == "fixing")
             {
+                // 반복 시연 (2026-12-06): 조치를 되돌리고 다음 바퀴로. 정한 바퀴 수를 채웠거나 멈췄으면 여기서 끝낸다.
+                if (_godotRepeat && root is not null)
+                {
+                    if (await GodotLoopNextRound(root))
+                    {
+                        _godotAgain = true;
+                        _autoPlay = false;
+                        btnAutoPlay.Content = "▶ 자동 진행 (시연용)";
+                        return;
+                    }
+                    bool done = _loopMaxRounds > 0 && _loopRound >= _loopMaxRounds && !_loopStop;
+                    StopGodotAuto(done ? $"반복 시연 끝 — {_loopRound}바퀴를 돌았어요. 바퀴마다 꺼짐 → 감지 → 진단 → 업데이트 → 확인 → 되돌리기."
+                                       : "반복 시연을 멈췄어요.");
+                    return;
+                }
                 StopGodotAuto("자동 진행 끝 — 원인(Godot 4.3 버그)을 찾아 업데이트로 고쳤어요. 실제로는 한동안(60분 이상) 써 본 뒤 '재발 없음'으로 확인하면 해결로 끝나요.");
                 return;
             }
@@ -614,8 +697,12 @@ public partial class MainWindow : Window
 
     private void StopGodotAuto(string message)
     {
+        bool wasLoop = _godotRepeat;
+        bool good = message.Contains("업데이트로 고쳤어요") || message.StartsWith("반복 시연 끝");
+        if (wasLoop) message += GodotLoopCleanup();   // 반복 시연이 바꾼 것은 반복 시연이 돌려 둔다 (2026-12-06)
         StopAutoPlay(message);
-        if (message.Contains("업데이트로 고쳤어요")) bdAutoPlay.Background = (Brush)FindResource("Accent");
+        if (good) bdAutoPlay.Background = (Brush)FindResource("Accent");
+        if (wasLoop) EndGodotLoop(message, good || message.StartsWith("반복 시연을 멈췄어요"));   // 2026-12-06
     }
 
     private async void RunDemoFault(DemoFault fault)
@@ -648,12 +735,28 @@ public partial class MainWindow : Window
                 SetStatus("수집기 준비 중… (5초)");
                 await Task.Delay(5000);   // 수집기가 최근 상태를 모으기 시작할 시간
             }
+            _demoExpectUntil = DateTime.Now.AddSeconds(Math.Max(150, fault.ExpectSec + 90));   // 프로그램이 끝난 뒤에 오는 기록까지 (2026-12-06)
             chkAutoDiagnose.IsChecked = true;   // 새 기록이 생기면 바로 검진 결과로 넘어가게
             if (fault.Kind == "godot") PrepareGodotDemoMode();
             else _godotDemo = false;
             string? sourceBefore = _sourcePath;
             Activity("시연 시작: " + fault.Label);
             SetStatus($"시연: {fault.Label} — 약 {fault.ExpectSec}초 뒤 검진 결과가 나와요");
+            if (fault.Kind == "godot" && _godotRepeat)
+            {
+                // 반복 시연 (2026-12-06): 문제를 일으키는 동안에도 띠에 몇 바퀴째 · 어느 단계인지 보인다
+                _loopStage = 1;
+                bdAutoPlay.Background = (Brush)FindResource("Accent");
+                btnAutoClose.Visibility = Visibility.Collapsed;
+                pbAutoWait.Visibility = Visibility.Visible;
+                pnlAutoCtl.Visibility = Visibility.Visible;
+                SetAutoBanner(true);
+                txtAutoHead.Text = LoopHead();
+                txtAutoStep.Text = $"① 문제 발생 — Godot {DemoFaults.InstalledVersion(exe!)} 이(가) 그림을 가져오는 중…";
+                txtAutoWhy.Text = "실제 프로그램의 알려진 버그(godotengine/godot#98341)예요. 꺼지면 수집기가 스스로 감지해요 — 아무것도 누르지 않아요.";
+                LoopNote($"round {_loopRound} stage 1 run godot {DemoFaults.InstalledVersion(exe!)} mode={fault.Mode}");
+                LoopShot($"r{_loopRound}-1-문제");
+            }
 
             Action<string> progress = msg => Dispatcher.BeginInvoke(new Action(() => SetStatus(msg)));
             int code = fault.Kind == "godot"
@@ -679,6 +782,7 @@ public partial class MainWindow : Window
             {
                 SetStatus($"시연: {fault.Label} — 이번에는 꺼지지 않고 끝났어요(종료 코드 0). " +
                           (fault.Mode == "editor-drop" ? "그림을 넣기 전에 편집기를 닫았거나, " : "") + "이 PC 에서는 이 그림으로 버그가 나지 않았어요.");
+                if (_godotRepeat) StopGodotAuto("Godot 가 이번에는 꺼지지 않았어요 — 반복 시연을 멈춥니다.");
             }
             else if (fault.Kind == "godot")
             {
@@ -865,8 +969,8 @@ public partial class MainWindow : Window
     private async void LoadSnapshot(string path, bool auto = false)
     {
         if (_engine is null || _session is null) { SetStatus("엔진이 준비되지 않았습니다"); return; }
-        if (_autoPlay) StopAutoPlay("새 기록을 열어서 자동 진행을 멈췄어요");
-        if (!_autoStarting) SetAutoBanner(false);
+        if (_autoPlay && !_loopActive) StopAutoPlay("새 기록을 열어서 자동 진행을 멈췄어요");   // 반복 시연은 새 기록을 기다리던 중이다 (2026-12-06)
+        if (!_autoStarting && !_loopActive) SetAutoBanner(false);
         try
         {
             // 엔진은 자기 폴더(engine\build\Release)에서 실행되므로, 상대 경로(--open engine\data\...)는
@@ -2176,7 +2280,8 @@ public partial class MainWindow : Window
 
         // Lv1 은 자동 실행 (같은 대상은 한 번만)
         // Godot 시연 중에는 시연용 업데이트(자동 진행이 실행)만 실행하고, 다른 Lv1 조치는 자동 실행하지 않는다 (2026-11-18)
-        if (canRun && auto && level == 1 && entry is null && !_execBusy && !_godotDemo && _autoRanContexts.Add(session + "|" + context))
+        // 반복 시연(브라우저) 중에도 하지 않는다 — 그 조치는 실행기(ce-exec)가 프로그램 단위로 하고 되돌린다 (2026-12-06)
+        if (canRun && auto && level == 1 && entry is null && !_execBusy && !_godotDemo && !_loopActive && _autoRanContexts.Add(session + "|" + context))
             Dispatcher.BeginInvoke(new Action(() => OnExecRun(this, new RoutedEventArgs())));
     }
 
@@ -2332,6 +2437,8 @@ public partial class MainWindow : Window
         SetAutoBanner(true);
         btnAutoClose.Visibility = Visibility.Collapsed;
         pbAutoWait.Visibility = Visibility.Visible;
+        HookDemoKeys();
+        pnlAutoCtl.Visibility = Visibility.Visible;   // 일시정지 · 한 단계 · 멈추기 (2026-12-06)
         OnNavMain(this, new RoutedEventArgs());
 
         // 항상 처음부터 보여 주도록 기록을 새로 연다(이미 해결된 세션이면 바로 끝나 버리므로).
@@ -2440,7 +2547,10 @@ public partial class MainWindow : Window
     {
         _autoStepNo++;
         SetAutoBanner(true);
-        txtAutoHead.Text = "▶ 자동 진행 중 · " + _autoStepNo + "단계 · " + StageName() + "   (멈추기: 오른쪽 ■ 버튼)";
+        HookDemoKeys();
+        pnlAutoCtl.Visibility = Visibility.Visible;
+        _autoBannerFresh = true;       // 이 단계의 기다림이 끝나면 '단계마다 멈춤 · 한 단계'가 멈출 자리 (2026-12-06)
+        txtAutoHead.Text = LoopHeadActive ? LoopHead() : "▶ 자동 진행 중 · " + _autoStepNo + "단계 · " + StageName();
         txtAutoStep.Text = step;
         txtAutoWhy.Text = why;
         SetStatus("자동 진행 " + _autoStepNo + "단계: " + step);
@@ -2457,12 +2567,23 @@ public partial class MainWindow : Window
     /// <summary>남은 시간 막대를 줄이면서 기다린다. 도중에 멈추면 false.</summary>
     private async Task<bool> AutoWait(int ms)
     {
+        // 2026-12-06 (정태웅: "시연중간에 멈춰서 사람들이 확인할 수 있어야 함"): 멈춰 있으면 여기서 기다린다. '단계마다 멈춤'이나 [한 단계]면
+        // 새 단계를 보여 준 뒤(띠가 바뀐 뒤의 첫 기다림이 끝나면) 그 단계를 하기 전에 멈춘다.
+        bool fresh = _autoBannerFresh;
+        _autoBannerFresh = false;
         int steps = Math.Max(1, ms / 100);
         for (int i = 0; i <= steps; i++)
         {
             if (!_autoPlay) return false;
+            if (_autoPaused && !await AutoHoldIfPaused()) return false;
             pbAutoWait.Value = 1.0 - (double)i / steps;
             await Task.Delay(100);
+        }
+        if (fresh && (_autoStepMode || _autoOneStep) && _autoPlay)
+        {
+            _autoOneStep = false;
+            SetAutoPaused(true, _autoStepMode ? "단계마다 멈춤" : "한 단계");
+            if (!await AutoHoldIfPaused()) return false;
         }
         return _autoPlay;
     }
@@ -2609,6 +2730,11 @@ public partial class MainWindow : Window
     {
         _autoPlay = false;
         btnAutoPlay.Content = "▶ 자동 진행 (시연용)";
+        // 2026-12-06: 일시정지 · 한 단계 · 지금 PC 상태 정리
+        _autoPaused = false; _autoOneStep = false; _autoBannerFresh = false;
+        btnAutoPause.Content = "⏸ 일시정지 (F8)";
+        pnlAutoCtl.Visibility = Visibility.Collapsed;
+        if (!_godotRepeat) StopLoadMeter();
         SetStatus(message);
         Activity(message);
         if (bdAutoPlay.Visibility == Visibility.Visible)

@@ -227,9 +227,11 @@ def main():
         P(f"  → ②가 못 찾는 까닭은 조사 능력이 아니다. 사고가 끝나면 PC 에 남는 것이 없다. 같은 {len(live)}건에서 ③은 끝난 뒤의 기록으로 {la4[1]}/{la4[0]}(엔진만 {le[1]}/{le[0]}).")
     if idle:
         i_s = tally(cells(idle, f"CC:{S}"))
-        i4, ie = tally(cells(idle, f"A4:{H}")), tally(cells(idle, "engine"))
+        i4, i4s, ie = tally(cells(idle, f"A4:{H}")), tally(cells(idle, f"A4:{S}")), tally(cells(idle, "engine"))
+        missed = [NAME[r["scenario"]][0] for r, c in cells(idle, f"A4:{S}") if c.get("mark") != "top1"]
         ps = t(f"CC:{S}", only=SLOW)
-        P(f"- A-5b 켠 지 오래된 PC 에서(사고 전에 15~30분 켜 둠" + (f" · 사고가 표시된 때는 켠 지 {up_idle[0]:.0f}~{up_idle[-1]:.0f}분 뒤" if up_idle else "") + f" — 느려짐 {len(idle)}건): ② {i_s[1]}/{i_s[0]} · 틀린 지목 {i_s[2]}(방금 켠 PC 의 같은 종류 {ps[1]}/{ps[0]} · 틀린 지목 {ps[2]}). ③ {i4[1]}/{i4[0]}, 엔진만 {ie[1]}/{ie[0]}.")
+        P(f"- A-5b 켠 지 오래된 PC 에서(사고 전에 15~30분 켜 둠" + (f" · 사고가 표시된 때는 켠 지 {up_idle[0]:.0f}~{up_idle[-1]:.0f}분 뒤" if up_idle else "") + f" — 느려짐 {len(idle)}건): ② {i_s[1]}/{i_s[0]} · 틀린 지목 {i_s[2]}(방금 켠 PC 의 같은 종류 {ps[1]}/{ps[0]} · 틀린 지목 {ps[2]}). ③ Sonnet {i4s[1]}/{i4s[0]} · Haiku {i4[1]}/{i4[0]}"
+          + (f"(Sonnet 이 못 찾은 것: {' · '.join(missed)} — A-3 과 같은 종류)" if missed else "") + f", 엔진만 {ie[1]}/{ie[0]}.")
     P(f"- A-6 사용자가 \"쓰던 프로그램 이름\"까지 말해 주면(기록에 그 이름이 있는 {ccts[0]}건): ② {ccts[1]}/{ccts[0]}(Sonnet)" + (f" · {ccth[1]}/{ccth[0]}(Haiku)" if ccth[0] else "") + f", ① {a0ts[1]}/{a0ts[0]}(Sonnet) · {a0th[1]}/{a0th[0]}(Haiku). 느려짐 사고에는 말해 줄 이름이 없다(범인은 사용자가 쓰던 프로그램이 아니다).")
     unread = sum(1 for _, c in cells(rows, f"CCt:{S}") if c.get("mark") == "no_answer")
     if unread:
