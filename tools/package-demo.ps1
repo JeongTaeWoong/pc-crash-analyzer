@@ -184,8 +184,14 @@ if ($DemoKit) {
 
 # ---- launchers, guide -----------------------------------------------------------------------------------------------
 Copy-Item (Join-Path $tpl 'Start.bat'), (Join-Path $tpl 'Start-Admin.bat'), (Join-Path $tpl 'Check.bat'), (Join-Path $tpl 'Install.bat'), (Join-Path $tpl 'Uninstall.bat'), (Join-Path $tpl 'Install.ps1') $out
+# station launchers (2026-12-06): Station.bat uses labels, and cmd only finds labels reliably with CRLF line ends -
+# so they are written with CRLF here, whatever line ends the template has in this checkout
+foreach ($f in Get-ChildItem (Join-Path $tpl 'Station*.bat')) {
+    $t = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::ASCII)
+    [IO.File]::WriteAllText((Join-Path $out $f.Name), $t.Replace("`r`n", "`n").Replace("`n", "`r`n"), [Text.Encoding]::ASCII)
+}
 $commit = (& git -c safe.directory=* -C $root rev-parse --short HEAD | Out-String).Trim()
-$dirty = [bool](& git -c safe.directory=* -C $root status --porcelain -- collector engine ui | Out-String).Trim()
+$dirty = [bool](& git -c safe.directory=* -C $root status --porcelain -- collector engine ui executor tools | Out-String).Trim()
 $builtAt = Get-Date
 $readme = [IO.File]::ReadAllText((Join-Path $tpl 'README.txt'), [Text.Encoding]::UTF8)
 $readme = $readme.Replace('{VERSION}', $Version).Replace('{BUILT_AT}', $builtAt.ToString('yyyy-MM-dd HH:mm')).Replace('{COMMIT}', $(if ($dirty) { "$commit + uncommitted changes" } else { $commit })).Replace('{DEMO_SECTION}', $demoSection)

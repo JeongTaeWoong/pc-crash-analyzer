@@ -224,6 +224,7 @@ switch (mode)
         Console.WriteLine($"PARTNER={partner} PARTNER_PID={other.Id} KIND={kind}");
         uint ms = (uint)sec * 1000;
         var form = new System.Windows.Forms.Form { Text = cfg.TryGetValue("title", out var t3) ? t3 : appName, Width = 420, Height = 160 };
+        PlaceFromEnv(form);
         form.Shown += (_, _) =>
         {
             var hwnd = form.Handle;
@@ -323,6 +324,18 @@ switch (mode)
 }
 
 int Arg(int i, int def) => args.Length > i && int.TryParse(args[i], out var v) ? v : def;
+
+// 시연(스테이션, 2026-12-06): 창을 놓을 자리와 '늘 위'를 환경 변수로 받는다 — 진단 화면에 가리지 않게. 없으면 그대로.
+static void PlaceFromEnv(System.Windows.Forms.Form form)
+{
+    if (int.TryParse(Environment.GetEnvironmentVariable("FAULTLAB_WINDOW_X"), out int x) &&
+        int.TryParse(Environment.GetEnvironmentVariable("FAULTLAB_WINDOW_Y"), out int y))
+    {
+        form.StartPosition = System.Windows.Forms.FormStartPosition.Manual;
+        form.Location = new System.Drawing.Point(x, y);
+    }
+    if (Environment.GetEnvironmentVariable("FAULTLAB_WINDOW_TOPMOST") == "1") form.TopMost = true;
+}
 
 static void Mark(string label)
 {

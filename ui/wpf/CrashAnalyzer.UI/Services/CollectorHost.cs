@@ -109,5 +109,16 @@ public sealed class CollectorHost : IDisposable
         return true;
     }
 
+    /// <summary>반복 시연(2026-12-06): 이 프로그램은 사용자가 일부러 되풀이해 꺼뜨린다 — 수집기가 '같은 대상 1시간 6건' 상한에서 빼 두게 한다.
+    /// 수집기 표준 입력에 "repeat-ok 이름" 을 보낸다(ASCII 이름만). 수집기를 다시 켜면 풀리므로 바퀴마다 다시 보내도 된다.</summary>
+    public bool AllowRepeats(string exeName)
+    {
+        var p = _proc;
+        if (p is null || p.HasExited) return false;
+        p.StandardInput.WriteLine("repeat-ok " + exeName.Trim());
+        p.StandardInput.Flush();
+        return true;
+    }
+
     public void Dispose() => Stop();
 }

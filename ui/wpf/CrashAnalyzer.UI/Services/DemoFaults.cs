@@ -190,7 +190,7 @@ public static class DemoFaults
     /// <param name="surviveSec">0 보다 크면(자동 시연의 다시 확인): 편집기가 이 시간 동안 꺼지지 않으면 그림을 문제없이 가져온 것으로 보고
     /// 편집기를 닫은 뒤 0 을 돌려준다 (2026-11-18 추가)</param>
     public static async Task<int> RunGodotAsync(string godotRoot, DemoFault fault, Action<string> progress, CancellationToken ct = default,
-                                                int surviveSec = 0)
+                                                int surviveSec = 0, (int X, int Y, int W, int H)? place = null)
     {
         string exe = Path.Combine(godotRoot, fault.GodotExe);
         if (!File.Exists(exe)) throw new FileNotFoundException("Godot 실행 파일이 없어요: " + exe);
@@ -212,8 +212,10 @@ public static class DemoFaults
             ? new[] { "--headless", "--disable-crash-handler", "--path", work, "--import" }
             : new[] { "--editor", "--disable-crash-handler", "--path", work };
         for (int i = 0; i < args.Length; i++) psi.ArgumentList.Add(args[i]);
+        if (place is not null && fault.Mode != "headless") psi.ArgumentList.Add("--windowed");
         progress(fault.Label + " — 프로젝트를 여는 중…");
         using var p = Process.Start(psi) ?? throw new InvalidOperationException("Godot 를 시작하지 못했어요.");
+        if (place is { } pl && fault.Mode != "headless") _ = KeepWindowAt(p, pl);   // 반복 시연: 편집기 창을 진단 화면 옆에 둔다 (2026-12-07)
         if (dropMode)
         {
             // 편집기가 뜰 시간을 준 뒤 그림 폴더를 연다 (사용자가 여기서 Godot 로 끌어다 놓는다)
@@ -241,6 +243,31 @@ public static class DemoFaults
         }
         await p.WaitForExitAsync(ct).ConfigureAwait(false);
         return p.ExitCode;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int cmd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+    /// <summary>
+    /// 우리가 방금 띄운 프로그램의 창을 정한 자리에 둔다. Godot 편집기는 스스로 최대화해서 진단 화면을 덮는다 —
+    /// 처음 12초 동안 창이 생기거나 다시 커질 때마다 제자리로 돌린다(크기 · 자리만 바꾼다. 앞으로 가져오지 않는다).
+    /// </summary>
+    private static async Task KeepWindowAt(Process p, (int X, int Y, int W, int H) at)
+    {
+        try
+        {
+            for (int i = 0; i < 48; i++)
+            {
+                await Task.Delay(250).ConfigureAwait(false);
+                if (p.HasExited) return;
+                p.Refresh();
+                IntPtr h = p.MainWindowHandle;
+                if (h == IntPtr.Zero) continue;
+                ShowWindow(h, 9);                                                  // SW_RESTORE: 최대화를 푼다
+                SetWindowPos(h, IntPtr.Zero, at.X, at.Y, at.W, at.H, 0x0014);      // SWP_NOZORDER | SWP_NOACTIVATE
+            }
+        }
+        catch (Exception) { /* 창을 못 옮겨도 시연은 그대로 간다 */ }
     }
 
     /// <summary>svgTo 가 있으면 .svg 는 프로젝트가 아니라 그 폴더로 복사한다 (그림 직접 넣기용)</summary>
