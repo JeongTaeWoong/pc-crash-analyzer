@@ -196,6 +196,17 @@ public partial class App : Application
             int hi = Array.IndexOf(e.Args, "--step-hold");
             int holdSec = hi >= 0 && hi + 1 < e.Args.Length && int.TryParse(e.Args[hi + 1], out int hs) ? Math.Clamp(hs, 1, 600) : 0;
             if (holdSec > 0) { stepMode = true; win.AutoStepHoldMs = holdSec * 1000; }
+            // --demo-area <가로>x<세로>: 그 크기의 화면인 것처럼 창을 놓는다(발표 컴퓨터의 화면 크기로 미리 보기 — 예: 1920x1040)
+            int ai = Array.IndexOf(e.Args, "--demo-area");
+            if (ai >= 0 && ai + 1 < e.Args.Length && e.Args[ai + 1].Split('x') is { Length: 2 } wh
+                && double.TryParse(wh[0], out double aw) && double.TryParse(wh[1], out double ah) && aw >= 800 && ah >= 600)
+            {
+                var wa = SystemParameters.WorkArea;
+                win.DemoArea = new Rect(wa.Left, wa.Top, Math.Min(aw, wa.Width), Math.Min(ah, wa.Height));
+                win.WindowStartupLocation = WindowStartupLocation.Manual;
+                win.Left = wa.Left; win.Top = wa.Top;
+                win.Width = Math.Min(win.Width, win.DemoArea.Value.Width); win.Height = Math.Min(win.Height, win.DemoArea.Value.Height);
+            }
             win.SuppressDialogs = true;
             win.Loaded += async (_, _) =>
             {

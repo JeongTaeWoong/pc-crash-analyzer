@@ -35,6 +35,8 @@ public partial class MainWindow
     private string? _headBeforePause;
     /// <summary>단계마다 멈춤에서 머무는 시간(--step-hold). 0 이면 사람이 넘길 때까지 기다린다.</summary>
     public int AutoStepHoldMs { get; set; }
+    /// <summary>리허설(--demo-area WxH): 이 크기의 화면인 것처럼 창을 놓는다 — 발표 컴퓨터의 화면 크기로 미리 보기. 없으면 실제 작업 영역.</summary>
+    public Rect? DemoArea { get; set; }
     private bool _autoPauseByStep;     // 지금의 멈춤은 '단계마다 멈춤'이 건 것이다(사람이 F8 로 건 멈춤은 스스로 풀지 않는다)
     private bool _demoKeysHooked;
 
@@ -76,9 +78,10 @@ public partial class MainWindow
         btnAutoPause.Content = paused ? "▶ 계속 (F8)" : "⏸ 일시정지 (F8)";
         if (paused)
         {
-            _headBeforePause = txtAutoHead.Text;
+            _headBeforePause = FlatText(txtAutoHead);
             // 어느 단계에서 멈췄는지는 남긴다(보는 사람이 살펴보는 때가 바로 이때다)
             string where = _headBeforePause.StartsWith("▶ ") ? _headBeforePause[2..] : _headBeforePause;
+            if (where.StartsWith("반복 시연 · ")) where = where["반복 시연 · ".Length..];   // 멈춘 띠는 짧게: 몇 바퀴 · 어느 단계
             txtAutoHead.Text = "⏸ 일시정지" + (why is null ? "" : "(" + why + ")") + " · " + where;
             bdAutoPlay.Background = Ui.Hex("#8A5300");
             SetStatus("자동 진행을 잠시 멈췄어요 — 화면의 탭 · 근거 · 기록 폴더를 살펴볼 수 있어요. F8 계속 · F9 한 단계");
@@ -103,11 +106,23 @@ public partial class MainWindow
             if (held == 500 && _loopShotDir != null) LoopShot($"pause-r{_loopRound}-{_loopStage}");
             if (held >= AutoStepHoldMs)
             {
-                LoopNote($"step pause held {held} ms at: {txtAutoStep.Text}");
+                LoopNote($"step pause held {held} ms at: {FlatText(txtAutoStep)}");
                 SetAutoPaused(false);
             }
         }
         return _autoPlay;
+    }
+
+    /// <summary>띠의 글을 되읽을 때: 두 줄로 감기는 글은 한글 단어 줄바꿈(KoreanWordWrap)이 빈칸을 줄바꿈으로 바꿔 둔다 — 펴서 읽는다.</summary>
+    private static string FlatText(System.Windows.Controls.TextBlock tb) => (tb.Text ?? "").Replace("\r\n", " ").Replace('\n', ' ');
+
+    /// <summary>띠가 좁으면(창이 좁은 발표 컴퓨터) '방금 한 일' 칸을 접어 단계 이름 · 까닭에 자리를 준다 (2026-12-06 밤).</summary>
+    private void OnAutoBandSize(object sender, SizeChangedEventArgs e)
+    {
+        bool narrow = e.NewSize.Width < 900;
+        if (narrow == (bdAutoLog.Visibility != Visibility.Visible)) return;
+        bdAutoLog.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+        colAutoLog.Width = narrow ? new GridLength(0) : new GridLength(9, GridUnitType.Star);
     }
 
     /// <summary>F8 = 일시정지/계속, F9 = 한 단계. 자동 진행 띠가 보일 때만.</summary>
@@ -169,9 +184,14 @@ public partial class MainWindow
 
     private string LoopHead()
     {
+        // 단계 줄은 줄바꿈 없는 빈칸(U+00A0)으로 잇는다 — 좁은 띠에서 감길 때 단계 줄이 통째로 다음 줄로 간다 (2026-12-06 밤)
         var sb = new StringBuilder("▶ 반복 시연 · " + _loopRound + "바퀴 · ");
         for (int i = 0; i < LoopStages.Length; i++)
-            sb.Append(i + 1 == _loopStage ? "【" + "①②③④⑤⑥"[i] + LoopStages[i] + "】" : " " + "①②③④⑤⑥"[i] + LoopStages[i] + " ");
+        {
+            if (i > 0) sb.Append((char)0xA0);
+            string name = "①②③④⑤⑥"[i] + LoopStages[i];
+            sb.Append(i + 1 == _loopStage ? "【" + name + "】" : name);
+        }
         return sb.ToString();
     }
 
@@ -233,11 +253,12 @@ public partial class MainWindow
     /// <summary>화면이 넓으면 앱을 왼쪽에 두고 브라우저가 열릴 자리(오른쪽)를 돌려준다. 좁으면 그대로 두고 null.</summary>
     private (int X, int Y, int W, int H)? ArrangeForLoop()
     {
-        Rect wa = SystemParameters.WorkArea;
+        Rect wa = DemoArea ?? SystemParameters.WorkArea;
         if (wa.Width < 1800 || SuppressDialogs && _loopShotDir != null && Left < -1000) return null;
         _boundsBeforeLoop = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : null;
         WindowState = WindowState.Normal;
-        double appW = Math.Max(MinWidth, Math.Round(wa.Width * 0.60));
+        // 앱은 화면의 60%, 다만 머리줄(탭 · 점검 방식)이 잘리지 않는 폭(1340) 아래로는 줄이지 않는다 — 브라우저에는 적어도 500 을 남긴다 (2026-12-06 밤)
+        double appW = Math.Max(MinWidth, Math.Min(wa.Width - 500, Math.Max(1340, Math.Round(wa.Width * 0.60))));
         Left = wa.Left; Top = wa.Top; Width = appW; Height = wa.Height;
         // 브라우저의 창 위치 · 크기 인자는 화면 배율을 곱하기 전의 값으로 준다(배율이 다르면 조금 어긋날 수 있다 — 보기 좋게 놓는 것일 뿐이다)
         return ((int)(wa.Left + appW), (int)wa.Top, (int)(wa.Width - appW), (int)wa.Height);
