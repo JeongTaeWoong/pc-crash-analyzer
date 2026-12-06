@@ -106,7 +106,7 @@ public partial class MainWindow : Window
             }
 
             _collector = new CollectorHost(_repoRoot);
-            _collector.OutputLine += line => Dispatcher.Invoke(() => AppendLog(line));
+            _collector.OutputLine += line => Dispatcher.Invoke(() => { StationSeeCollectorLine(line); AppendLog(line); });
             _collector.NewDump += path => Dispatcher.Invoke(() => OnNewDump(path));
             _collector.Exited += code => Dispatcher.Invoke(() =>
             {
@@ -511,24 +511,35 @@ public partial class MainWindow : Window
         // 수집기가 기록을 저장하고 자동 검진이 끝날 때까지 기다린다 (최대 120초). 기록이 2개 생길 수 있어 6초 동안 바뀌지 않을 때까지 본다.
         string? seen = null;
         int stable = 0;
-        for (int i = 0; i < 240 && stable < 12; i++)
+        bool markedInstead = false;
+        int waitSec = collectSec;
+        for (int i = 0; i < 240 + (markedInstead ? GodotMarkAfterSec * 2 : 0) && stable < 12; i++)
         {
             await Task.Delay(500);
             bool ready = _sourcePath != null && _sourcePath != sourceBefore && _view != null && !_autoStarting &&
                          Str(_view["target_process"]).Contains("Godot", StringComparison.OrdinalIgnoreCase);
 
             int passed = (int)(DateTime.Now - crashedAt).TotalSeconds;
+            // 반복 시연: 꺼진 뒤 15초가 지나도 수집기가 기록을 시작하지 않았다 → '꺼졌어요' 표시를 대신 보낸다 (MainWindow.Station.cs)
+            if (_godotRepeat && !markedInstead && !ready && passed >= GodotMarkAfterSec && !CollectorSawThisCrash() && !_autoPaused)
+            {
+                markedInstead = GodotMarkInstead();
+                if (markedInstead) waitSec = passed + collectSec;   // 표시한 때부터 다시 30초를 모은다
+                else { StopGodotAuto("Windows 가 이 꺼짐을 기록하지 않았고, 수집기가 꺼져 있어 표시도 보내지 못했어요."); return; }
+            }
             SetAutoBanner(true);   // 검진 화면이 열리면서 띠를 숨겨도 다시 보이게
             if (_loopStop) { StopGodotAuto("반복 시연을 멈췄어요."); return; }   // 기다리는 동안 [■ 멈추기]를 눌렀다 (2026-12-06)
             if (_godotRepeat) _loopStage = ready ? 3 : 2;
             if (!_autoPaused) txtAutoHead.Text = _godotRepeat ? LoopHead() : "▶ 자동 진행 중 · " + (ready ? "검진 결과 정리" : "블랙박스 기록 저장");
             if (!ready)
             {
-                int left = Math.Max(0, collectSec - passed);
-                txtAutoStep.Text = left > 0 ? "블랙박스가 꺼진 순간 앞뒤 기록을 모으는 중… " + left + "초"
+                int left = Math.Max(0, waitSec - passed);
+                txtAutoStep.Text = left > 0 ? (markedInstead ? "블랙박스가 표시한 순간 앞뒤 기록을 모으는 중… " : "블랙박스가 꺼진 순간 앞뒤 기록을 모으는 중… ") + left + "초"
                                             : "기록을 저장하고 검진하는 중…";
-                txtAutoWhy.Text = "수집기는 프로그램이 꺼지기 전 몇 분과, 꺼진 뒤 30초 동안 무슨 일이 뒤따랐는지까지 함께 저장해요.";
-                pbAutoWait.Value = Math.Max(0, 1.0 - (double)passed / collectSec);
+                txtAutoWhy.Text = markedInstead
+                    ? "Windows 가 이 꺼짐을 오류 기록에 남기지 않아 수집기가 스스로 알 수 없었어요. 사용자가 단축키로 표시하는 것과 같은 '꺼졌어요' 표시를 반복 시연이 대신 보냈어요."
+                    : "수집기는 프로그램이 꺼지기 전 몇 분과, 꺼진 뒤 30초 동안 무슨 일이 뒤따랐는지까지 함께 저장해요.";
+                pbAutoWait.Value = Math.Max(0, 1.0 - (double)passed / waitSec);
             }
             else
             {
@@ -766,6 +777,9 @@ public partial class MainWindow : Window
                 // 반복 시연 (2026-12-06): 문제를 일으키는 동안에도 띠에 몇 바퀴째 · 어느 단계인지 보인다
                 _loopStage = 1;
                 RoundBegin("수집기가 스스로 감지(꺼짐)");
+                // 같은 프로그램을 일부러 되풀이해 꺼뜨린다 — 수집기의 '같은 대상 1시간 6건' 상한에서 이 Godot 만 빼 둔다(다시 켠 수집기에도 닿게 바퀴마다)
+                bool told = _collector.AllowRepeats(DemoFaults.DemoAppExe);
+                if (_loopRound == 1 || !told) LoopNote($"round {_loopRound} collector repeat-ok {DemoFaults.DemoAppExe} sent={told}");
                 bdAutoPlay.Background = (Brush)FindResource("Accent");
                 btnAutoClose.Visibility = Visibility.Collapsed;
                 pbAutoWait.Visibility = Visibility.Visible;
@@ -779,6 +793,7 @@ public partial class MainWindow : Window
             }
 
             Action<string> progress = msg => Dispatcher.BeginInvoke(new Action(() => SetStatus(msg)));
+            if (fault.Kind == "godot") _godotLaunchedAt = DateTime.Now;
             int code = fault.Kind == "godot"
                 ? await Task.Run(() => DemoFaults.RunGodotAsync(exe, fault, progress))
                 : await Task.Run(() => DemoFaults.RunAsync(exe, fault,

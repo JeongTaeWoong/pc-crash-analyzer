@@ -125,6 +125,33 @@ public partial class MainWindow
         UpdateRoundsSummary();
     }
 
+    // ─── Godot 의 꺼짐을 수집기가 스스로 알 수 없을 때 (2026-12-06 밤) ───
+    // Windows 가 그 꺼짐을 오류 기록(Application Error 1000)에 남기지 않는 PC · 실행 경로가 있다(이 PC 에서는 Git Bash 에서 띄운 경우).
+    // 그러면 관리자 권한이 없는 수집기는 알 길이 없다. 반복 시연은 꺼진 뒤 이만큼 기다려도 수집기가 기록을 시작하지 않으면,
+    // 사용자가 단축키로 '꺼졌어요'를 표시하는 것과 같은 표시를 대신 보내고, 바퀴 기록의 '탐지'에 그렇게 적는다.
+    private const int GodotMarkAfterSec = 15;
+    private DateTime _collectorMarkAt;       // 수집기가 마지막으로 기록을 시작한 때([mark] 줄)
+    private DateTime _godotLaunchedAt;       // 이번 바퀴의 Godot 를 띄운 때
+
+    private void StationSeeCollectorLine(string line)
+    {
+        if (line.StartsWith("[mark]", StringComparison.Ordinal)) _collectorMarkAt = DateTime.Now;
+    }
+
+    /// <summary>이번 바퀴의 꺼짐을 수집기가 이미 기록하기 시작했는가.</summary>
+    private bool CollectorSawThisCrash() => _collectorMarkAt >= _godotLaunchedAt && _godotLaunchedAt != default;
+
+    /// <summary>반복 시연이 '꺼졌어요' 표시를 대신 보낸다. 보냈으면 true.</summary>
+    private bool GodotMarkInstead()
+    {
+        bool ok = _collector?.Mark("app_crash " + DemoFaults.DemoAppExe) == true;
+        LoopNote($"round {_loopRound} no crash event from Windows within {GodotMarkAfterSec}s -> mark app_crash sent={ok}");
+        if (!ok) return false;
+        if (_roundNow is { } r) r.Detected = "'꺼졌어요' 표시(Windows 가 꺼짐을 기록하지 않아 반복 시연이 대신 보냄)";
+        AddAutoLog("Windows 가 이 꺼짐을 기록하지 않음 → '꺼졌어요' 표시를 대신 보냄");
+        return true;
+    }
+
     private void RoundSet(string? top = null, string? action = null, string? verified = null)
     {
         if (_roundNow is not { } r) return;

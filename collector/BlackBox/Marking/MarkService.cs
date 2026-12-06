@@ -24,6 +24,27 @@ public sealed class MarkService
     /// </summary>
     public const int AutoPerTargetPerHour = 6;
 
+    /// <summary>
+    /// 1시간 상한에서 빼 둔 대상(2026-12-06 — 반복 시연의 스테이션). 사용자가 같은 프로그램을 일부러 되풀이해 꺼뜨리는 동안에는
+    /// 그 프로그램의 자동 덤프를 6건에서 끊지 않는다(끊으면 7바퀴째부터 수집기가 꺼짐을 보고도 기록하지 않는다).
+    /// 표준 입력의 "repeat-ok 프로그램이름" 으로만 들어온다 — 설정 파일이나 수집기의 판단으로는 빠지지 않고, 수집기를 다시 켜면 비워진다.
+    /// 중복 제거(WER 후속 보고) · 쿨다운 병합 · denylist 는 그대로 적용된다.
+    /// </summary>
+    private readonly HashSet<string> _noHourlyLimit = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>이 프로그램을 1시간 상한에서 뺀다. 처음 빼는 것이면 true. 이름이 비었으면 아무것도 하지 않는다.</summary>
+    public bool AllowRepeats(string? processName)
+    {
+        var name = processName?.Trim();
+        if (string.IsNullOrEmpty(name)) return false;
+        if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name += ".exe";
+        bool added;
+        lock (_lock) added = _noHourlyLimit.Add(name);
+        if (added)
+            Console.WriteLine($"[config] {Json.Serialize(new { at = DateTimeOffset.Now, repeatOk = name, note = $"이 프로그램의 자동 덤프는 1시간 {AutoPerTargetPerHour}건 상한에서 뺀다(사용자가 일부러 되풀이 — 수집기를 다시 켜면 풀린다)" })}");
+        return added;
+    }
+
     private readonly RingBuffer _buffer;
     private readonly StateSnapshotter _snapshotter;
     private readonly DumpWriter _writer;
@@ -152,7 +173,7 @@ public sealed class MarkService
             var targetKey = t.ProcessName ?? t.Kind;
             if (!_autoByTarget.TryGetValue(targetKey, out var times)) _autoByTarget[targetKey] = times = new List<DateTimeOffset>();
             times.RemoveAll(x => now - x > TimeSpan.FromHours(1));
-            if (times.Count >= AutoPerTargetPerHour)
+            if (times.Count >= AutoPerTargetPerHour && !_noHourlyLimit.Contains(targetKey))
             {
                 Console.WriteLine($"[trigger] {Json.Serialize(new { receivedAt = t.ReceivedAt, kind = t.Kind, processName = t.ProcessName, suppressed = true, reason = $"같은 대상 1시간 {AutoPerTargetPerHour}건 초과(반복 크래시) — 덤프 생략" })}");
                 return;

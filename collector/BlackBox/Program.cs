@@ -150,6 +150,12 @@ while (true)
         markService.MarkManual("console", manual);
         continue;
     }
+    if (cmd.StartsWith("repeat-ok ", StringComparison.OrdinalIgnoreCase))
+    {
+        // repeat-ok <프로그램>: 그 프로그램의 자동 덤프를 1시간 6건 상한에서 뺀다(반복 시연의 스테이션이 보낸다 — 2026-12-06). 다시 켜면 풀린다.
+        markService.AllowRepeats(cmd[10..]);
+        continue;
+    }
     switch (cmd.ToLowerInvariant())
     {
         case "m":
@@ -177,7 +183,7 @@ while (true)
         case "":
             break;
         default:
-            Console.WriteLine("[help] m=마킹, m <증상> <대상>=지정 마킹(증상: slow freeze app_crash fps_drop …), s=통계, q=종료");
+            Console.WriteLine("[help] m=마킹, m <증상> <대상>=지정 마킹(증상: slow freeze app_crash fps_drop …), s=통계, repeat-ok <프로그램>=그 프로그램의 자동 덤프 1시간 상한 풀기(반복 시연), q=종료");
             break;
     }
 }

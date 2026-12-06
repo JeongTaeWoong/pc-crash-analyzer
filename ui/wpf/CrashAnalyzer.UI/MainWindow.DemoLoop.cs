@@ -828,7 +828,8 @@ public partial class MainWindow
                 "① Godot 4.3 이 그림을 가져오다 꺼집니다. ② 수집기가 스스로 감지해 기록합니다. ③ 엔진이 진단하고,\n" +
                 "④ 점검 '프로그램 업데이트 후 재현'을 실행합니다 — 시연용 조치라 PC 의 프로그램은 건드리지 않고 demo-godot 폴더의 '설치된 버전' 표시만 4.5 로 바꿉니다.\n" +
                 "⑤ 같은 작업을 다시 해서 꺼지지 않는지 확인하고, ⑥ 그 조치를 되돌립니다(4.3). 그러면 다시 꺼지므로 다음 바퀴로 갑니다.\n\n" +
-                "이 시연 동안 '자동으로 해 주세요'와 실제 실행(시험 실행 끔)으로 바뀝니다. 진행할까요?\n" +
+                "이 시연 동안 '자동으로 해 주세요'와 실제 실행(시험 실행 끔)으로 바뀝니다. 수집기는 같은 프로그램의 꺼짐을 1시간에 6건까지만 기록하는데,\n" +
+                "되풀이하는 동안에는 이 Godot 만 그 상한에서 뺍니다(수집기를 다시 켜면 풀립니다). 진행할까요?\n" +
                 "띠의 [⏸ 일시정지](F8) · [⏭ 한 단계](F9) · [■ 멈추기]로 언제든 멈출 수 있어요." + StationConsentNote(),
                 "반복 시연 — Godot", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes) return;
         _godotRepeat = true;
