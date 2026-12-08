@@ -32,6 +32,12 @@ std::string wheaComponent(const EventItem& e);  // WHEA 오류 부품: memory | 
 // 41 의 BugcheckCode 가 0이고, 앞뒤 10분 안에 블루스크린 흔적이 없을 때만 전원 문제의 근거로 쓴다.
 bool isPowerLossEvent(const Snapshot& s, const EventItem& e);
 bool hasNonZeroBugcheckCode(const std::string& subject);  // "BugcheckCode 278" → true
+// 2026-12-09: 41 의 subject 에서 블루스크린 코드(10진)를 읽는다. 없거나 0 이면 0.
+long long bugcheckCodeOf(const std::string& subject);
+// 블루스크린 코드의 계열: "hw"(하드웨어 오류 — 0x124 · 0x9C · 0x101 · 0x12B), "driver"(커널 드라이버 오류 — 0xD1 · 0x0A · 0x3B · 0x50 · 0x7E ·
+// 0xC4 · 0xD5 · 0x116 · 0x119 · 0x133 · 0x139), 그 밖은 "". 근거: Microsoft Learn 의 Bug Check Code Reference 각 항목의 설명.
+std::string bugcheckFamily(long long code);
+std::string bugcheckName(long long code);
 
 bool isKernelDump(const MiniDumpInfo& d);  // 블루스크린 커널 덤프인가
 int kernelDumpCount(const Snapshot& s);

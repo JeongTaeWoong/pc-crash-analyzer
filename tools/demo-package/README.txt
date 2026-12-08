@@ -39,12 +39,22 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
   - 남는 것: %LOCALAPPDATA%\PcCrashAnalyzer\demo (전용 프로필과 페이지), %LOCALAPPDATA%\PcCrashAnalyzer\ce-exec (조치 실행 기록). 지워도 됩니다.
 
   스테이션 (테스트컴 한 대가 케이스 하나를 사람 없이 계속 되풀이합니다)
-  - Station.bat 을 실행하고 번호를 고릅니다. 또는 케이스별 파일을 바로 실행합니다:
-      Station-1-Crash-Godot.bat    꺼짐    Godot 4.3 편집기가 그림을 가져오다 꺼짐 (실제 프로그램의 알려진 버그) -> 업데이트 -> 되돌리기
-                                           편집기 창이 진단 화면 옆에 실제로 떴다가 사라집니다.
-      Station-2-Slow-Chrome.bat    느려짐  Chrome 의 탭 하나가 CPU 를 계속 씀 -> 그 브라우저 끝내기 -> 되돌리기(다시 켜기)
-      Station-3-Slow-Edge.bat      느려짐  Edge 로 같은 것   (Whale, Brave 는 Station.bat whale / Station.bat brave)
-    스테이션은 실제 프로그램으로만 합니다(시험 프로그램을 쓰는 케이스는 스테이션에 넣지 않았습니다).
+  - Station.bat 을 실행하고 번호를 고릅니다. 또는 케이스별 파일을 바로 실행합니다(모두 실제 프로그램):
+      Station-1-Crash-Godot.bat           꺼짐    Godot 4.3 편집기가 그림을 가져오다 꺼짐 -> 4.5 로 업데이트 -> 되돌리기
+      Station-2-Crash-Blender.bat         꺼짐    Blender 5.1.0 이 배경 장면을 쓰는 장면을 렌더하다 꺼짐 -> 5.1.1 (다시 렌더해 그림이 나옴)
+      Station-3-Crash-NotepadPP.bat       꺼짐    Notepad++ 8.6.7 열 편집기 -> 8.6.8 (메뉴 조작을 시연이 대신 - 그 창에만 키를 보냄)
+      Station-4-Crash-Python.bat          꺼짐    Python 3.13.5 로케일 -> 3.13.6
+      Station-5-Slow-Chrome-RealPage.bat  느려짐  Chrome 으로 실제 공개 웹 페이지(WebGL Aquarium, 인터넷 필요) -> 끝내기 -> 다시 켜기
+      Station-6-TabCrash-Chrome.bat       꺼짐    Chrome 주소창에 Chrome 의 시험 주소 chrome://crash -> 그 탭이 꺼짐 -> 진단 -> 안내 -> 다시 열기
+      Station-7-Slow-Edge-RealPage.bat    느려짐  Edge 로 5 와 같은 것
+      Station-8-Slow-Chrome-OwnPage.bat   느려짐  Chrome 으로 우리가 만든 시험 페이지(코어마다 계산) - 5 의 페이지가 그 PC 를 바쁘게 하지 못할 때
+    프로그램은 모두 공식 배포판이고, 버그가 있는 판과 고친 판이 이 폴더의 demo-apps / demo-godot 에 들어 있습니다.
+    '업데이트'는 시연용입니다 - 이 폴더의 '설치된 버전' 표시만 바꿉니다(PC 에 깔린 프로그램은 건드리지 않습니다).
+  - 하드웨어(한 번짜리 - 발표자가 직접):
+      Hardware-1-PowerCut.bat      전원 차단의 순서 안내(플러그를 뽑거나 전원 버튼 4초) -> 다시 켜고 Hardware-After-Reboot.bat
+      Hardware-2-BlueScreen.bat    Microsoft 의 시험 도구 NotMyFault 로 블루스크린(관리자 권한. 처음 한 번 Microsoft 에서 내려받음) -> 저절로 다시 켜짐
+      Hardware-After-Reboot.bat    다시 켠 뒤: 수집기가 Windows 가 디스크에 적어 둔 기록(Kernel-Power 41 / BugCheck)을 읽고 -> 엔진 -> AI -> 안내
+    수집기의 메모리 기록(앞 5분)은 전원과 함께 사라집니다 - 남는 것은 Windows 의 기록뿐입니다. 조치는 안내만 합니다(수준 3 / 4).
   - 도는 동안 화면에는 "추적 화면"이 펴집니다: 여섯 칸(문제 -> 탐지 -> 진단 -> 조치 -> 해결 확인 -> 원복)에 그 단계에서 실제로 오간 것이 쌓입니다.
       문제       실행한 명령, 프로세스의 종료 코드
       탐지       수집기가 받은 Windows 오류 기록(또는 사용자의 표시), 표시 시각, 저장한 기록

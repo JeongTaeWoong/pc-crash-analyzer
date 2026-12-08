@@ -92,6 +92,9 @@ public partial class MainWindow
             }
             catch (Exception) { T(5, "Windows", "미니덤프 폴더를 읽지 못했어요(관리자 권한 필요할 수 있음)", "dim"); }
             RoundSet(verified: "다시 켠 뒤 정상 기록");
+            _loopStage = 6;
+            TraceNow(6);
+            T(6, "원복", "바꾼 것이 없어 되돌릴 것도 없어요(조치는 안내만 했어요)", "dim");
             LoopShot("r1-5-확인");
             end = "다시 켠 뒤의 검진 끝 — 수집기가 이번 부팅의 Windows 기록으로 사고를 기록했고, 엔진과 AI 가 진단했어요.";
             code = 0;

@@ -557,6 +557,7 @@ void addFromCrashModules(const Snapshot& s, const Rules& r, CandidateBag& bag) {
     }
   }
 
+  bool sawCulprit = false;   // 2026-12-09: 원인 드라이버를 미니덤프에서 읽었는가
   // (3) 블루스크린 커널 덤프의 원인 드라이버. 하드웨어 버그체크(0x124 등)는 드라이버 탓이 아니므로
   //     여기서 제외하고 하드웨어 후보 쪽 근거로 쓴다.
   for (std::size_t i = 0; i < s.minidumps.size(); i++) {
@@ -577,6 +578,25 @@ void addFromCrashModules(const Snapshot& s, const Rules& r, CandidateBag& bag) {
     const int idx = bag.get(cat, d.faulting_module, label);
     bag.addEvidence(idx, "fault", "블루스크린(" + d.bugcheck + ")의 원인 드라이버로 기록되었습니다.", 0.95,
                     d.time);
+    sawCulprit = true;
+  }
+
+  // (3-1) 2026-12-09: 원인 드라이버를 읽지 못했지만 Kernel-Power 41 의 블루스크린 코드가 커널 드라이버 오류 계열이면(0xD1 등),
+  //       이름 모를 '커널 드라이버' 후보 하나를 둔다 — 점검은 other_driver 의 것(최근 설치 · 업데이트한 드라이버 되돌리기).
+  //       실험실 가상 PC 의 NotMyFault 블루스크린(0xD1)이 이 후보 없이 '전원'(사전 비중)을 1순위로 내던 것을 고친다.
+  if (!sawCulprit) {
+    for (std::size_t i = 0; i < s.events.size(); i++) {
+      const EventItem& e = s.events[i];
+      if (!signals::isKernelPower41(e)) continue;
+      const long long code = signals::bugcheckCodeOf(e.subject);
+      if (signals::bugcheckFamily(code) != "driver") continue;
+      char hex[16];
+      std::snprintf(hex, sizeof(hex), "0x%llX", code);
+      const int idx = bag.get("other_driver", "kernel-driver-bugcheck", "커널 드라이버(블루스크린의 원인 — 이름은 미니덤프에)");
+      bag.addEvidence(idx, "fault", std::string("블루스크린 코드 ") + hex + " " + signals::bugcheckName(code) +
+                      " 은(는) 커널 드라이버가 잘못된 메모리에 접근할 때 나는 오류 계열입니다.", 0.9, e.time);
+      break;
+    }
   }
 }
 
