@@ -40,12 +40,13 @@ public sealed class TraceStage : INotifyPropertyChanged
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
         }
     }
-    public string StateText => _state switch { "now" => "● 지금", "done" => "✓ 끝남", "fail" => "✕ 막힘", _ => "대기" };
+    public string StateText => _state switch { "now" => "● 지금", "done" => "✓ 끝남", "fail" => "✕ 막힘", "info" => "", _ => "대기" };
     public Brush StateBrush => _state switch { "now" => Ui.Accent, "done" => Ui.DimFg, "fail" => Ui.Hex("#B4232A"), _ => Ui.FaintFg };
     public Brush Back => _state == "now" ? Ui.AccentSoft : Brushes.White;
     public Brush Edge => _state switch { "now" => Ui.Accent, "fail" => Ui.Hex("#B4232A"), _ => Ui.Track };
     public Thickness EdgeWidth => new(_state is "now" or "fail" ? 2 : 1);
     public Brush TitleBrush => _state == "wait" ? Ui.FaintFg : Ui.StrongFg;
+    public Brush BackInfo => Ui.Hex("#F4F6F5");
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 
@@ -53,17 +54,26 @@ public partial class MainWindow
 {
     private readonly ObservableCollection<TraceStage> _trace = new();
     private bool _traceOn;          // 이번 바퀴를 추적 화면에 적는 중
-    private int _traceStage;        // 지금 칸(1~6)
+    private int _traceStage;        // 지금 칸(칸 번호 1~7 — 단계 번호가 아니다. Card() 로 바꾼다)
+    private bool _traceAi;          // AI 단계 동안: 띠가 바뀌어도 AI 칸에 적는다
+
+    /// <summary>AI 칸(③ 엔진의 진단과 ④ 조치 사이 — 2026-12-09). T · TraceNow 에 단계 번호 대신 준다.</summary>
+    private const int AiCard = 100;
+
+    /// <summary>띠의 단계 번호(1~6)를 칸 번호로: ①②③ 은 그대로, AI 칸이 4, ④⑤⑥ 은 5 · 6 · 7. 8 은 요약 칸.</summary>
+    private static int Card(int stage) => stage == AiCard ? 4 : stage >= 4 ? stage + 1 : stage;
     private static readonly FontFamily TraceMono = new("Consolas, D2Coding, Malgun Gothic");
 
     private static readonly (string Title, string Question)[] TraceCards =
     {
         ("① 문제 발생", "무슨 일이 일어났나 — 실제 프로그램을 실제로 실행한다"),
         ("② 탐지", "어떻게 알았나 — 수집기(블랙박스)가 받은 것 · 저장한 것"),
-        ("③ 진단", "왜 그렇게 판단했나 — 엔진의 후보 순위와 후보마다의 근거 · 점수"),
+        ("③ 진단 · 엔진", "왜 그렇게 판단했나 — 규칙 엔진의 후보 순위와 근거 · 점수 (인터넷 없음 · 요금 0)"),
+        ("③+ AI · 웹", "AI(Claude)가 같은 기록을 다시 보고, 웹에서 알려진 버그와 고친 판을 찾는다"),
         ("④ 조치", "무엇을 했나 — 고른 조치 수준 안에서, 원복 지점을 먼저 적고"),
         ("⑤ 해결 확인", "정말 나았나 — 다시 실행하거나 다시 재서 확인"),
         ("⑥ 원복", "되돌리기 — 적어 둔 원복 지점대로. 그러면 문제가 다시 생긴다"),
+        ("이번 바퀴", "걸린 시간 · 판단 셋(엔진 · AI · 웹)의 요약 · AI 요금"),
     };
 
     /// <summary>새 바퀴: 여섯 칸을 비우고 추적 화면을 편다.</summary>
@@ -74,6 +84,11 @@ public partial class MainWindow
         icTrace.ItemsSource = _trace;
         _traceOn = true;
         _traceStage = 0;
+        _traceAi = false;
+        _sumEngine = _sumAi = _sumWeb = "";
+        _roundAiUsd = 0;
+        _trace[^1].State = "info";
+        TraceSummary();
         txtTraceTitle.Text = $"{_stationCase} — {_loopRound}바퀴째 추적" + (_roundsDone > 0 ? $"  (지난 바퀴: {StationTally()})" : "");
         TraceShowPage(true);
         TraceNow(1);
@@ -82,9 +97,12 @@ public partial class MainWindow
     /// <summary>지금 칸을 옮긴다. 앞 칸들은 '끝남'.</summary>
     private void TraceNow(int stage)
     {
-        if (!_traceOn || stage < 1 || stage > _trace.Count || stage == _traceStage) return;
+        if (_traceAi) stage = AiCard;
+        if (!_traceOn || stage < 1) return;
+        stage = Card(stage);
+        if (stage >= _trace.Count || stage <= _traceStage) return;   // 앞으로만 간다(AI 칸 뒤에 ③ 의 띠가 다시 와도 되돌아가지 않는다)
         _traceStage = stage;
-        for (int i = 0; i < _trace.Count; i++)
+        for (int i = 0; i < _trace.Count - 1; i++)
         {
             if (_trace[i].State == "fail") continue;
             _trace[i].State = i + 1 < stage ? "done" : i + 1 == stage ? "now" : "wait";
@@ -95,12 +113,14 @@ public partial class MainWindow
     private void T(int stage, string tag, string text, string tone = "")
     {
         if (!_traceOn || string.IsNullOrWhiteSpace(text)) return;
-        if (stage <= 0) stage = Math.Max(1, _traceStage);
+        if (_traceAi && stage > 0 && stage != 8) stage = AiCard;
+        stage = stage <= 0 ? Math.Max(1, _traceStage) : stage == 8 ? 8 : Card(stage);
         if (stage > _trace.Count) return;
         Brush tagBack = tag switch
         {
             "Windows" => Ui.Hex("#2B5FA8"), "수집기" => Ui.Hex("#0B7A55"), "엔진" => Ui.Hex("#6D4FC4"), "실행기" => Ui.Hex("#C97A2B"),
-            "사용자" => Ui.Hex("#8A5300"), "결과" => Ui.Hex("#17201B"), _ => Ui.Hex("#6B7770"),
+            "사용자" => Ui.Hex("#8A5300"), "결과" => Ui.Hex("#17201B"),
+            "AI" or "비교" => Ui.Hex("#B5477E"), "검색" or "읽음" or "출처" or "웹" => Ui.Hex("#1F7A8C"), _ => Ui.Hex("#6B7770"),
         };
         var lines = _trace[stage - 1].Lines;
         if (lines.Count > 0 && lines[^1].Text == text && lines[^1].Tag == tag) return;   // 같은 줄을 두 번 적지 않는다
@@ -118,14 +138,36 @@ public partial class MainWindow
     private void TraceFail(string why)
     {
         if (!_traceOn || _traceStage < 1) return;
-        T(_traceStage, "결과", "이 바퀴는 여기서 막혔어요 — " + why, "bad");
+        _trace[_traceStage - 1].Lines.Add(new TraceLine { Tag = "결과", Text = "이 바퀴는 여기서 막혔어요 — " + why, TagBack = Ui.Hex("#17201B"), Fore = Ui.Hex("#B4232A"),
+                                                         Font = new FontFamily("Malgun Gothic"), Weight = FontWeights.SemiBold });
         _trace[_traceStage - 1].State = "fail";
+        TraceSummary();
     }
 
     private void TraceSolved()
     {
         if (!_traceOn) return;
-        for (int i = 0; i < _trace.Count && i < 5; i++) if (_trace[i].State != "fail") _trace[i].State = "done";
+        for (int i = 0; i < _trace.Count && i < 6; i++) if (_trace[i].State != "fail") _trace[i].State = "done";
+        TraceSummary();
+    }
+
+    private string _sumEngine = "", _sumAi = "", _sumWeb = "";
+    private double _roundAiUsd;
+
+    /// <summary>요약 칸을 다시 쓴다: 바퀴 · 걸린 시간 · 엔진 · AI · 웹의 판단 · 요금.</summary>
+    private void TraceSummary()
+    {
+        if (!_traceOn || _trace.Count < 8) return;
+        var l = _trace[7].Lines;
+        l.Clear();
+        void Add(string tag, string text, string tone = "")
+            => l.Add(new TraceLine { Tag = tag, Text = text, TagBack = Ui.Hex("#6B7770"), Fore = tone == "dim" ? Ui.DimFg : Ui.StrongFg,
+                                     Font = new FontFamily("Malgun Gothic"), Weight = tone == "head" ? FontWeights.SemiBold : FontWeights.Normal });
+        Add("바퀴", $"{_loopRound}바퀴째 · {(DateTime.Now - _roundStartedAt).TotalSeconds:0}초 지남" + (_roundsDone > 0 ? $" · 지난 바퀴 {StationTally()}" : ""), "head");
+        if (_sumEngine.Length > 0) Add("엔진", _sumEngine);
+        if (_sumAi.Length > 0) Add("AI", _sumAi);
+        if (_sumWeb.Length > 0) Add("웹", _sumWeb);
+        Add("요금", $"이번 바퀴 AI {_roundAiUsd:0.000} 달러 · 이 스테이션 누계 {_stationAiUsd:0.00} 달러 (엔진은 0)", "dim");
     }
 
     /// <summary>칸에 줄이 더해져 넘치면 맨 아래(가장 새 줄)를 보인다. 사람이 위로 올려 읽는 중이면 그대로 둔다.</summary>
@@ -133,7 +175,7 @@ public partial class MainWindow
     {
         // ③ 진단은 맨 위(1순위와 그 근거)가 중요하다 — 그 칸은 내리지 않는다
         if (e.ExtentHeightChange > 0 && sender is System.Windows.Controls.ScrollViewer sv && !_autoPaused
-            && sv.DataContext is TraceStage st && !st.Title.StartsWith("③", StringComparison.Ordinal)) sv.ScrollToEnd();
+            && sv.DataContext is TraceStage st && !st.Title.StartsWith("③ 진단", StringComparison.Ordinal)) sv.ScrollToEnd();
     }
 
     private void OnTraceToggle(object sender, RoutedEventArgs e)
@@ -222,6 +264,7 @@ public partial class MainWindow
                         continue;
                     }
                     T(3, "엔진", $"1순위 {Num(c?["probability"]) * 100:0}%  {Str(c?["label"])}  (후보 {cands.Count}개 가운데 · 규칙 기반 · 인터넷 없음 · 요금 0)", "head");
+                    _sumEngine = $"1순위 {ShortName(Str(c?["label"]))} {Num(c?["probability"]) * 100:0}%";
                     if (ev != null)
                         for (int k = 0; k < ev.Count && k < 3; k++)
                             T(3, "근거", $"{Str(ev[k]?["detail"])}  (+{Num(ev[k]?["contribution"]):0.00})", "dim");

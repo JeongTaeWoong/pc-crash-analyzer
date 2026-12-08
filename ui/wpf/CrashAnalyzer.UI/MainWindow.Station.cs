@@ -106,7 +106,7 @@ public partial class MainWindow
     /// <summary>반복 시연이 끝났을 때(다 돌았든 멈췄든): 묻는 창 · 절전 요청을 처음대로.</summary>
     private void StationEnd()
     {
-        LoopNote($"SUMMARY rounds={_roundsDone} solved={_roundsSolved} blocked={_roundsDone - _roundsSolved} minutes={(DateTime.Now - _stationStartedAt).TotalMinutes:0.0}");
+        LoopNote($"SUMMARY rounds={_roundsDone} solved={_roundsSolved} blocked={_roundsDone - _roundsSolved} minutes={(DateTime.Now - _stationStartedAt).TotalMinutes:0.0} ai_usd={_stationAiUsd:0.0000}");
         if (_dialogsBeforeStation is { } before) { SuppressDialogs = before; _dialogsBeforeStation = null; }
         KeepAwake(false);
         UpdateRoundsSummary();

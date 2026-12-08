@@ -1,14 +1,39 @@
 {
   "note": "API budget, decided 2026-11-12 (docs/evaluation-design-v3.md section 8): 300 USD must last until the end of November. The reserve is spent only after the owner agrees - then a phase limit below is raised by hand and the change is written into the design document's change log.",
   "total_usd": 300,
-  "reserve_usd": 120,
+  "reserve_usd": 0,
   "phases": {
-    "pilot": { "limit_usd": 28, "until": "2026-11-23", "what": "pilot and development runs (prompt, rules, hard cases). Raised from 15 to 25 on 2026-11-15 by the owner: 10 USD moved here from exp_a. 25 -> 28 on 2026-11-16: the owner approved one more check (Sonnet under prompt p5 on the hard development cases plus its judging, about 2 USD) when the phase stood at 19.20 - the 80 % line of 25; 3 USD moved here from exp_a so that the run is not cut off at that line. 2026-11-19: the phase stood at 22.20, 0.20 below the 80 % line (22.40); the owner approved two more checks past that line - re-judging the 30 round-1 answers after one rubric sentence changed (about 1.2 USD) and prompt p6 on the development cases with its judging (about 0.7 USD). No money was moved and the limit stays 28; runs now stop at 24.60 instead of 22.40. Same day, at 24.12: the owner approved one more small check under the same stop line (three rubric sentences for no-fault answers, 16 answers judged again, about 0.3 USD)",
-               "past_80_until_usd": 24.6 },
-    "exp_a": { "limit_usd": 52, "until": "2026-11-30", "what": "judgment accuracy vs cost (A0-A6) on the frozen test set. 85 until 2026-11-15, 75 until 2026-11-16, 72 until 2026-12-03 (20 moved to supp). 2026-12-04 (test run after the freeze): A0/A3/A4 x 3 models spent 28.80; the owner then wrote that the total so far is about 37 USD against a cap of 200 and told to raise the stop line and run A2 with Haiku on all 66 cases (estimate 16.5). No money moved, the limit stays 52; runs now stop at the limit instead of the 80% line",
-               "past_80_until_usd": 52.0 },
-    "supp": { "limit_usd": 50, "until": "2026-12-11", "what": "supplementary DEVELOPMENT experiments after the 11/20 feedback (mentor deck 2026-11-26): Windows 10 re-run, browser / web-program cases, Sonnet under prompt p6, post-hoc agent comparison. Added 2026-12-03: the owner wrote that night, before going to sleep, that tests and API use are allowed in every direction (no sum named). 20 USD moved here from exp_a, the reserve is untouched; the assistant's own target for the night is 15 USD. Runs stop at the usual 80 % line (16 USD). NOT for the frozen test set - that run waits for the freeze and stays in exp_a. 2026-12-06: the phase stood at 15.59, 0.41 below the 80 % line; the owner approved the two checks that pass it (answers to docs/handoff.md section 7: '가. 진행' = prompt p7 checked on the development cases, '나. 다시 재기' = the known-fix lookup measured again with the program version and the user's one line; about 1 USD together). No money moved, the limit stays 20; runs now stop at 18. That line was passed the same day: Sonnet with web search cost 0.12-0.33 USD an answer, not the 0.05 the assistant had estimated, and the phase stopped at 18.17 (two development runs were cut at 61 and 64 of 118 cases). 2026-12-06 evening: the owner reopened the phase ('마. 다시 열기 아직 190$ 달러 남아있고, 발표는 5일남음' - no sum named). 30 USD moved here from exp_c, which was never charged (the lab work of that phase ran without API calls); limit 20 -> 50, until the presentation day. Runs stop at the usual 80 % line (40). Tools that can spend fast now take a per-run cap (--max-usd)." },
-    "exp_c": { "limit_usd": 35, "until": "2026-11-30", "what": "agent with action tools in lab guests, Lv3 included. 65 until 2026-12-06 (30 moved to supp; nothing was ever charged here)" },
-    "judge": { "limit_usd": 15, "until": "2026-11-30", "what": "rubric-based grading of explanations" }
+    "pilot": {
+      "limit_usd": 28,
+      "until": "2026-11-23",
+      "what": "pilot and development runs (prompt, rules, hard cases). Raised from 15 to 25 on 2026-11-15 by the owner: 10 USD moved here from exp_a. 25 -> 28 on 2026-11-16: the owner approved one more check (Sonnet under prompt p5 on the hard development cases plus its judging, about 2 USD) when the phase stood at 19.20 - the 80 % line of 25; 3 USD moved here from exp_a so that the run is not cut off at that line. 2026-11-19: the phase stood at 22.20, 0.20 below the 80 % line (22.40); the owner approved two more checks past that line - re-judging the 30 round-1 answers after one rubric sentence changed (about 1.2 USD) and prompt p6 on the development cases with its judging (about 0.7 USD). No money was moved and the limit stays 28; runs now stop at 24.60 instead of 22.40. Same day, at 24.12: the owner approved one more small check under the same stop line (three rubric sentences for no-fault answers, 16 answers judged again, about 0.3 USD)",
+      "past_80_until_usd": 24.6
+    },
+    "exp_a": {
+      "limit_usd": 52,
+      "until": "2026-11-30",
+      "what": "judgment accuracy vs cost (A0-A6) on the frozen test set. 85 until 2026-11-15, 75 until 2026-11-16, 72 until 2026-12-03 (20 moved to supp). 2026-12-04 (test run after the freeze): A0/A3/A4 x 3 models spent 28.80; the owner then wrote that the total so far is about 37 USD against a cap of 200 and told to raise the stop line and run A2 with Haiku on all 66 cases (estimate 16.5). No money moved, the limit stays 52; runs now stop at the limit instead of the 80% line",
+      "past_80_until_usd": 52.0
+    },
+    "supp": {
+      "limit_usd": 50,
+      "until": "2026-12-11",
+      "what": "supplementary DEVELOPMENT experiments after the 11/20 feedback (mentor deck 2026-11-26): Windows 10 re-run, browser / web-program cases, Sonnet under prompt p6, post-hoc agent comparison. Added 2026-12-03: the owner wrote that night, before going to sleep, that tests and API use are allowed in every direction (no sum named). 20 USD moved here from exp_a, the reserve is untouched; the assistant's own target for the night is 15 USD. Runs stop at the usual 80 % line (16 USD). NOT for the frozen test set - that run waits for the freeze and stays in exp_a. 2026-12-06: the phase stood at 15.59, 0.41 below the 80 % line; the owner approved the two checks that pass it (answers to docs/handoff.md section 7: '가. 진행' = prompt p7 checked on the development cases, '나. 다시 재기' = the known-fix lookup measured again with the program version and the user's one line; about 1 USD together). No money moved, the limit stays 20; runs now stop at 18. That line was passed the same day: Sonnet with web search cost 0.12-0.33 USD an answer, not the 0.05 the assistant had estimated, and the phase stopped at 18.17 (two development runs were cut at 61 and 64 of 118 cases). 2026-12-06 evening: the owner reopened the phase ('마. 다시 열기 아직 190$ 달러 남아있고, 발표는 5일남음' - no sum named). 30 USD moved here from exp_c, which was never charged (the lab work of that phase ran without API calls); limit 20 -> 50, until the presentation day. Runs stop at the usual 80 % line (40). Tools that can spend fast now take a per-run cap (--max-usd)."
+    },
+    "exp_c": {
+      "limit_usd": 35,
+      "until": "2026-11-30",
+      "what": "agent with action tools in lab guests, Lv3 included. 65 until 2026-12-06 (30 moved to supp; nothing was ever charged here)"
+    },
+    "judge": {
+      "limit_usd": 15,
+      "until": "2026-11-30",
+      "what": "rubric-based grading of explanations"
+    },
+    "final": {
+      "limit_usd": 170,
+      "until": "2026-12-11",
+      "what": "2026-12-09: the owner wrote that every credit must be spent by 12/18 (Console balance 181.78 USD that day) and decided '1. A 발표전 마무리 2. 모든 작업은 발표전에 마무리하는 방향' - A = AI steps (diagnosis + known-fix web lookup) shown live in the demo stations, then B = improving the known-fix web lookup and C = stronger models (Opus 5.5 / Fable 5.2) on DEVELOPMENT cases only (the frozen test set stays untouched - no answer from the owner on reusing it). The reserve (120) is released for this, so reserve_usd 0. Limit 170 leaves about 10 USD for spending the ledger does not see (the Console showed 7.5 USD more than the ledger on 12/9). Runs stop at the usual 80 % line (136) and the owner is told."
+    }
   }
 }

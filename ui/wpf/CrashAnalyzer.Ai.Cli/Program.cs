@@ -87,6 +87,7 @@ if (args[0] == "known-fix")
     Console.WriteLine(k.Found ? $"고친 판: {k.FixedIn} ({k.Program}, 설치된 판 {k.InstalledVersion ?? "모름"}, 확신 {k.Confidence})" : $"고친 판을 확인하지 못했습니다 ({k.Program}, 설치된 판 {k.InstalledVersion ?? "모름"}, 확신 {k.Confidence})");
     Console.WriteLine(k.HowToFix);
     foreach (var q in k.Queries) Console.WriteLine("검색어: " + q);
+    foreach (var f in k.Fetched ?? []) Console.WriteLine("읽은 페이지: " + f);
     foreach (var s in k.Sources) Console.WriteLine("출처: " + s);
     if (Arg("--json", "") is { Length: > 0 } kjp)
         File.WriteAllText(kjp, JsonSerializer.Serialize(new { result = k, version = KnownFixLookup.Version, sent_tail = ktext[kbase.Length..] },

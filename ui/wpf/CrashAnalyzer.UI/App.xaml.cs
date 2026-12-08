@@ -183,6 +183,8 @@ public partial class App : Application
         // --plan-only(브라우저): ④에서 실행기의 계획(plan — 아무것도 끝내지 않는다)만 받아 "무엇이 대상이 되는가"를 기록하고 끝낸다. 발표 PC 에서 먼저 해 보는 리허설.
         // 반복 시연(문제 → 탐지 → 진단 → 조치 → 해결 → 원복)을 시작 확인 창 없이 돌리고, 끝나면 기록을 남기고 닫는다 — 리허설 · 자가 검수용.
         // 이 인자를 준 것이 조치 수준(Lv1)을 고른 것이다. 창은 화면에 그대로 뜬다(브라우저도 실제로 켜진다).
+        // --no-ai (2026-12-09): 스테이션의 AI 단계(AI 진단 · 웹에서 고친 판 찾기)를 끈다
+        if (Array.IndexOf(e.Args, "--no-ai") >= 0) CrashAnalyzer.UI.MainWindow.StationAiOff = true;
         int dlIdx = Array.IndexOf(e.Args, "--demo-loop");
         if (dlIdx >= 0 && dlIdx + 1 < e.Args.Length)
         {

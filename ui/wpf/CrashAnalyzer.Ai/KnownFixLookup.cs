@@ -22,7 +22,8 @@ public sealed record KnownFixResult(
     long InputTokens,
     long OutputTokens,
     double CostUsd,
-    string? Detail = null);
+    string? Detail = null,
+    IReadOnlyList<string>? Fetched = null);   // 2026-12-09 (W3): web_fetch 로 직접 읽은 페이지 주소
 
 /// <summary>
 /// 알려진 해결책 찾기 (2026-12-06, 정태웅: "바. 넣기"). 진단이 프로그램을 짚은 뒤, 그 프로그램의 알려진 버그와 "고친 판"을 웹에서 찾는다.
@@ -34,12 +35,15 @@ public sealed record KnownFixResult(
 ///  - 지시문이 검색어에 프로그램 이름 · 판 · 모듈 · 예외 코드 · 오류 문구만 넣게 한다. 실제로 쓴 검색어는 결과에 담아 화면에 보인다.
 ///  - 고친 판을 확인하지 못하면 "확인하지 못함"으로 낸다. 판 번호를 지어내지 않게 지시문이 막는다.
 ///  - 출처는 http · https 주소만 받는다.
+///  - 2026-12-09 (정태웅: "A 발표전 마무리", 판 w3): 웹 페이지 읽기(web_fetch, 3번까지)를 더했다 — 검색으로 찾은 이슈 · 변경 기록을 직접 읽어
+///    고친 판을 확인한다. 12/9 의 스파이크: 검색만으로는 Godot 의 이슈 #98341 을 찾고도 고친 판을 확인하지 못했다(요약만 봄). 개발용 사례의 결과는 eval/web_fix.py W3.
 /// </summary>
 public static class KnownFixLookup
 {
     public static string System { get; } = Read("known-fix-prompt.txt");
     public static string Version { get; }
     public static int MaxUses { get; }
+    public static int FetchMaxUses { get; }
     public static int MaxTokens { get; }
     public static double SearchUsd { get; }
     public static string FileInfoHead { get; }
@@ -53,6 +57,7 @@ public static class KnownFixLookup
         var r = doc.RootElement;
         Version = r.GetProperty("version").GetString() ?? "";
         MaxUses = r.GetProperty("max_uses").GetInt32();
+        FetchMaxUses = r.TryGetProperty("fetch_max_uses", out var fm) ? fm.GetInt32() : 0;
         MaxTokens = r.GetProperty("max_tokens").GetInt32();
         SearchUsd = r.GetProperty("search_usd").GetDouble();
         FileInfoHead = r.GetProperty("file_info_head").GetString() ?? "";
@@ -100,7 +105,9 @@ public static class KnownFixLookup
                 Model = model,
                 MaxTokens = MaxTokens,
                 System = System,
-                Tools = [SubmitTool(), new ToolUnion(new WebSearchTool20260209 { MaxUses = MaxUses })],
+                Tools = FetchMaxUses > 0
+                    ? [SubmitTool(), new ToolUnion(new WebSearchTool20260209 { MaxUses = MaxUses }), new ToolUnion(new WebFetchTool20260209 { MaxUses = FetchMaxUses })]
+                    : [SubmitTool(), new ToolUnion(new WebSearchTool20260209 { MaxUses = MaxUses })],
                 Messages = [new UserMessageParam { Content = userText }],
             }, ct);
         }
@@ -114,6 +121,7 @@ public static class KnownFixLookup
 
         long inTok = msg.Usage.InputTokens, outTok = msg.Usage.OutputTokens;
         var queries = new List<string>();
+        var fetched = new List<string>();
         string? answerJson = null;
         foreach (ContentBlock block in msg.Content)
         {
@@ -124,6 +132,7 @@ public static class KnownFixLookup
                 {
                     using var qd = JsonDocument.Parse(input);
                     if (Str(qd.RootElement, "query") is { Length: > 0 } q) queries.Add(q);
+                    else if (Str(qd.RootElement, "url") is { Length: > 0 } fu) fetched.Add(fu);
                 }
                 catch (JsonException) { /* 검색어를 읽지 못하면 목록에 넣지 않는다 */ }
                 continue;
@@ -133,11 +142,11 @@ public static class KnownFixLookup
         int searches = queries.Count;
         double usd = Pricing.CostUsd(model, inTok, outTok) + searches * SearchUsd;
         string stop = msg.StopReason?.ToString() ?? "";
-        KnownFixResult Stop(string status) => new(status, false, null, null, null, [], null, null, queries, searches, model, inTok, outTok, usd);
+        KnownFixResult Stop(string status) => new(status, false, null, null, null, [], null, null, queries, searches, model, inTok, outTok, usd, null, fetched);
         if (stop.Contains("refusal", StringComparison.OrdinalIgnoreCase)) return Stop("refused");
         if (answerJson is null)
             return Stop(stop.Contains("max_tokens", StringComparison.OrdinalIgnoreCase) || stop.Contains("MaxTokens", StringComparison.OrdinalIgnoreCase) ? "truncated" : "no_answer");
-        return Parse(answerJson, queries, searches, model, inTok, outTok, usd);
+        return Parse(answerJson, queries, searches, model, inTok, outTok, usd) with { Fetched = fetched };
     }
 
     /// <summary>답 도구의 입력(JSON)을 결과로. 형식이 맞지 않으면 unparseable.</summary>

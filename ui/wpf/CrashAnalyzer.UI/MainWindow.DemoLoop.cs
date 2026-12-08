@@ -450,7 +450,9 @@ public partial class MainWindow
     private string StationConsentNote() => !_loopStation ? "" :
         "\n\n사람 없이 도는 방식(스테이션)이에요: 한 바퀴가 막히면 까닭을 [바퀴 기록]에 적고, 시연이 켠 것만 닫은 뒤 새 바퀴를 시작해요. " +
         $"물어야 하는 일(강제 종료 등)은 하지 않고 '막힘'으로 적어요. {StationMaxFailStreak}바퀴 연속으로 막히면 멈춰요. " +
-        "도는 동안 화면이 꺼지거나 절전으로 들어가지 않게 Windows 에 요청해요(설정은 바꾸지 않아요 — 앱을 닫으면 풀려요).";
+        "도는 동안 화면이 꺼지거나 절전으로 들어가지 않게 Windows 에 요청해요(설정은 바꾸지 않아요 — 앱을 닫으면 풀려요)." +
+        (StationAiOff ? "" : "\n\nAI 단계: 엔진의 진단 뒤에 등록된 API 키로 Claude 에 기록 요약과 엔진의 진단을 보내 다시 보게 하고, Godot 이면 웹에서 고친 판을 찾아요" +
+                             "(바퀴마다 몇 센트 — 요금은 추적 화면에 나와요). 키가 없거나 인터넷이 없으면 그 단계만 건너뛰어요.");
 
     /// <summary>시연 전용 프로필로 브라우저를 켜고 우리 창(뿌리 프로세스)을 찾는다. 못 하면 까닭.</summary>
     private async Task<string?> LaunchLoopBrowser(BrowserInfo b, string page, int workers, (int X, int Y, int W, int H)? place)
@@ -531,6 +533,7 @@ public partial class MainWindow
         RoundSet(top: $"{ShortName(top)} {topPct:0}%");
         LoopNote($"diagnosed top={top} {topPct:0.0}%{second} snapshot={_sourcePath}");
         if (!await AutoWait(AutoStepMs + 1500)) return (false, null);
+        if (!await StationAiAsync(godot: false)) return (false, null);   // 스테이션: AI 진단 (MainWindow.StationAi.cs — 2026-12-09)
 
         // 점검: 사람이 직접 하는 것은 넘기고, 이 시연이 켠 프로그램을 끝내는 점검이 오면 실행기에 넘긴다
         string checkId = "", automation = "", label = "";

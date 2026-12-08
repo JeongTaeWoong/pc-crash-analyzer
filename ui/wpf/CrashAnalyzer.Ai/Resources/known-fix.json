@@ -1,6 +1,7 @@
 {
- "version": "w2-2026-12-06",
+ "version": "w3-2026-12-09",
  "max_uses": 4,
+ "fetch_max_uses": 3,
  "max_tokens": 8000,
  "search_usd": 0.01,
  "file_info_head": "\n\n## 끝난 프로그램의 파일 정보 (수집기가 실행 파일에서 읽은 제품 이름 · 판)",
