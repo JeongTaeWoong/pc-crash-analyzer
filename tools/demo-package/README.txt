@@ -54,6 +54,7 @@ PC Crash Analyzer - 시연용 묶음 {VERSION}
       Hardware-1-PowerCut.bat      전원 차단의 순서 안내(플러그를 뽑거나 전원 버튼 4초) -> 다시 켜고 Hardware-After-Reboot.bat
       Hardware-2-BlueScreen.bat    Microsoft 의 시험 도구 NotMyFault 로 블루스크린(관리자 권한. 처음 한 번 Microsoft 에서 내려받음) -> 저절로 다시 켜짐
       Hardware-After-Reboot.bat    다시 켠 뒤: 수집기가 Windows 가 디스크에 적어 둔 기록(Kernel-Power 41 / BugCheck)을 읽고 -> 엔진 -> AI -> 안내
+                                   관리자 권한을 묻습니다(UAC 에서 [예]) - 블루스크린 파일(C:\Windows\Minidump)에서 원인 드라이버 이름을 읽으려고
     수집기의 메모리 기록(앞 5분)은 전원과 함께 사라집니다 - 남는 것은 Windows 의 기록뿐입니다. 조치는 안내만 합니다(수준 3 / 4).
   - 도는 동안 화면에는 "추적 화면"이 펴집니다: 여섯 칸(문제 -> 탐지 -> 진단 -> 조치 -> 해결 확인 -> 원복)에 그 단계에서 실제로 오간 것이 쌓입니다.
       문제       실행한 명령, 프로세스의 종료 코드

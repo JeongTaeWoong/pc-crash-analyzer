@@ -79,6 +79,13 @@ public partial class MainWindow
             LoopStage(4, $"④ 조치 — 엔진의 첫 점검: {label}" + (target.Length > 0 ? " → " + target : ""),
                       "전원 · 부품 · 커널 드라이버는 자동으로 고치지 않아요 — 수준 3(드라이버 변경 · 명시적 승인) · 수준 4(사람이 직접)의 안내만 해요.");
             T(4, "엔진", $"첫 점검 '{label}' — 조치 {(automation.Length > 0 ? automation : "(사람이 직접)")}", "raw");
+            // 2026-12-09: 1순위(예: myfault.sys)와 첫 점검(예: 전원)이 다를 때 왜 그런지 보이게 — 엔진의 점검 순서를 그대로 적는다
+            if (_diag?["plan"]?["steps"] is System.Text.Json.Nodes.JsonArray steps && steps.Count > 1)
+            {
+                T(4, "까닭", "엔진은 점검을 '해결까지 드는 시간의 기댓값'이 가장 짧은 순서로 늘어놓아요 — 1순위의 점검이 오래 걸리면, 몇 분짜리 점검으로 다른 후보를 먼저 지워요", "dim");
+                for (int i = 0; i < steps.Count && i < 3; i++)
+                    T(4, "순서", $"{i + 1}. {Str(steps[i]?["label"])} → {Str(steps[i]?["target"])} · 덮는 몫 {Num(steps[i]?["covered_probability"]) * 100:0}% · {Num(steps[i]?["cost_seconds"]) / 60:0.#}분", "raw");
+            }
             T(4, "안내", "하드웨어 · 커널 층의 조치는 이 시연에서 실행하지 않아요(수준 3 은 승인 전 호출 불가 · 수준 4 는 안내만)", "dim");
             RoundSet(action: "안내만(수준 3 · 4)");
             if (!await AutoWait(AutoStepMs + 1000)) return;
