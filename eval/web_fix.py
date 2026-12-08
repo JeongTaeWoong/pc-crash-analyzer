@@ -16,6 +16,8 @@ Conditions, same system prompt, same input (the product's A4 input: collector su
     W3  W2 + the web fetch server tool (2026-12-09, owner: "A 발표전 마무리" - the 12/9 spike on a demo station record: the
         search found github.com/godotengine/godot/issues/98341 but the model only saw the result snippet and could not confirm
         the fixed version). The note asks it to read the issue / change log page itself before writing fixed_in.
+    W3b W3 + one sentence on fixes that first shipped in a development build (12/9, after W3: the strong models read the
+        right Godot pages and still left fixed_in empty because 4.5-dev4 is a dev build). Tuned on these 7 cases - not a test.
     W3n W3 without the user's line (file information only) - what the product sends when the user writes nothing.
 Graded by code against the scenario's known_issue in lab/vm/scenarios.json (fixed_in, source). One case per known bug.
 
@@ -35,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 WEB_FIX_VERSION = "w2-2026-12-06"
-WEB_FIX_VERSION_W3 = "w3-2026-12-09"
+WEB_FIX_VERSION_W3 = "w3-2026-12-09b"        # the product sends W3b (12/9: 16/21 vs W3 14/21 with Haiku on the development cases)
 FETCH_MAX_USES = 3                        # web fetch has no fee of its own - the pages it reads are billed as input tokens
 SEARCH_USD = 0.01                         # 10 USD per 1,000 searches (web search tool page, fetched 2026-12-06)
 MAX_USES = 4
@@ -124,6 +126,10 @@ WEB_FETCH = {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": FETC
 NOTE_W3 = NOTE_W1 + (" 웹 페이지 읽기 도구(web_fetch)도 쓸 수 있습니다. 검색 결과에서 같은 증상의 이슈나 변경 기록을 찾으면 그 페이지를 web_fetch 로 직접 읽어, "
                      "고친 PR 과 그것이 들어간 판(마일스톤 · 릴리스)을 확인한 뒤 fixed_in 을 적습니다. 검색 결과의 짧은 요약만 보고 판을 정하지 않습니다. "
                      "읽을 페이지는 공식 저장소의 이슈 · PR, 제작사의 릴리스 노트를 먼저 고릅니다.")
+# W3b (2026-12-09, after W3 on the development cases): Opus 5.5 and Sonnet read the right Godot issue and PR but left fixed_in
+# empty because the fix first shipped in a development build (4.5-dev4) - the note says how to write that case down.
+NOTE_W3B = NOTE_W3 + (" 고친 것이 개발판(dev · alpha · beta · rc)에 처음 들어갔으면 그 판을 fixed_in 에 그대로 적고(지어내지 않습니다), "
+                       "how_to_fix_for_user 에는 그것을 포함하는 안정판이 있으면 그 판을, 없으면 개발판이라는 것을 적습니다.")
 
 
 def norm_ver(s: str) -> str:
@@ -239,9 +245,9 @@ def main() -> int:
             if run_usd >= args.max_usd:
                 print(f"this run's cap reached ({run_usd:.2f} of {args.max_usd:.2f} USD) - stop")
                 return 4
-            tools = [SUBMIT] + ([WEB_SEARCH] if cond in ("W1", "W2", "W3", "W3n") else []) + ([WEB_FETCH] if cond in ("W3", "W3n") else [])
-            system = SYSTEM + (NOTE_W3 if cond in ("W3", "W3n") else NOTE_W1 if cond in ("W1", "W2") else NOTE_W0)
-            content = text + (w2_section(c.id) if cond in ("W2", "W3") else file_info_section(c.id) if cond == "W3n" else "") + ASK
+            tools = [SUBMIT] + ([WEB_SEARCH] if cond in ("W1", "W2", "W3", "W3n", "W3b") else []) + ([WEB_FETCH] if cond in ("W3", "W3n", "W3b") else [])
+            system = SYSTEM + (NOTE_W3B if cond == "W3b" else NOTE_W3 if cond in ("W3", "W3n") else NOTE_W1 if cond in ("W1", "W2") else NOTE_W0)
+            content = text + (w2_section(c.id) if cond in ("W2", "W3", "W3b") else file_info_section(c.id) if cond == "W3n" else "") + ASK
             messages: list = [{"role": "user", "content": content}]
             usd, searches, fetches, turns, status, answer, nudged = 0.0, 0, 0, 0, "ok", None, False
             steps, queries = [], []

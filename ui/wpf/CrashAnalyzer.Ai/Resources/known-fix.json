@@ -1,5 +1,5 @@
 {
- "version": "w3-2026-12-09",
+ "version": "w3-2026-12-09b",
  "max_uses": 4,
  "fetch_max_uses": 3,
  "max_tokens": 8000,
