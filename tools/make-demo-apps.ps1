@@ -16,8 +16,9 @@ function Step([string]$m) { Write-Host ("[{0}] {1}" -f (Get-Date).ToString('HH:m
 
 function Copy-Dir([string]$from, [string]$to) {
     New-Item -ItemType Directory -Force $to | Out-Null
-    # debug symbols (*.pdb) and link libraries (*.lib) are not needed to run - Blender's alone are about 300 MB
-    & robocopy.exe $from $to /E /XF *.pdb *.lib /R:1 /W:1 /NJH /NJS /NFL /NDL /NP | Out-Null
+    # debug symbols (*.pdb) and link libraries (*.lib) are not needed to run - Blender's alone are about 300 MB.
+    # *.pem: Blender's own Python carries public CA bundles (certifi); the package check refuses .pem files and the render does not need them
+    & robocopy.exe $from $to /E /XF *.pdb *.lib *.pem /R:1 /W:1 /NJH /NJS /NFL /NDL /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "robocopy $from -> $to failed ($LASTEXITCODE)" }
 }
 function Expand-Inner([string]$zip, [string]$inner, [string]$to) {
