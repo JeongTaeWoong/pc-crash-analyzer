@@ -80,6 +80,13 @@ public static class RealPrograms
 
     /// <summary>시연 페이지의 제목. 브라우저 창의 제목이 이것으로 시작한다 — 우리가 켠 창을 찾는 표지다.</summary>
     public const string PageTitle = "오늘의 뉴스";
+    /// <summary>우리 창을 제목으로 찾을 때의 머리말. 실제 공개 페이지를 열 때(2026-12-09)는 빈 글 — 그때는 시각(since)과 프로필로만 가른다.</summary>
+    public static string TitlePrefix = PageTitle;
+
+    /// <summary>(가) 실제 공개 웹 페이지: Google 의 WebGL 표본 "Aquarium"(webglsamples.org) — 3D 그래픽으로 GPU · CPU 를 쓴다.</summary>
+    public const string RealHeavyPage = "https://webglsamples.org/aquarium/aquarium.html?numFish=30000&settings={globals:{fishSetting:0}}";
+    /// <summary>(나) 브라우저 자체의 고장 경로를 부르기 전에 열어 두는 평범한 공개 페이지.</summary>
+    public const string RealPlainPage = "https://www.wikipedia.org/";
 
     /// <summary>
     /// 우리가 켠 브라우저의 뿌리 프로세스: 그 이름의 프로세스 가운데 since 뒤에 시작했고 창 제목이 시연 페이지의 제목으로 시작하는 것.
@@ -95,7 +102,7 @@ public static class RealPrograms
                 {
                     try
                     {
-                        if (p.MainWindowHandle != IntPtr.Zero && p.StartTime >= since && p.MainWindowTitle.StartsWith(PageTitle, StringComparison.Ordinal)) return p.Id;
+                        if (p.MainWindowHandle != IntPtr.Zero && p.StartTime >= since && p.MainWindowTitle.StartsWith(TitlePrefix, StringComparison.Ordinal)) return p.Id;
                     }
                     catch (InvalidOperationException) { }                      // 그사이 끝났다
                     catch (System.ComponentModel.Win32Exception) { }           // 읽을 수 없는 프로세스(다른 사용자의 것)
@@ -180,7 +187,7 @@ public static class RealPrograms
             psi.ArgumentList.Add($"--window-position={r.X},{r.Y}");
             psi.ArgumentList.Add($"--window-size={r.W},{r.H}");
         }
-        psi.ArgumentList.Add(new Uri(pagePath).AbsoluteUri + $"?workers={workers}&start={startSec}");
+        psi.ArgumentList.Add(pagePath.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? pagePath : new Uri(pagePath).AbsoluteUri + $"?workers={workers}&start={startSec}");
         using var p = Process.Start(psi) ?? throw new InvalidOperationException(b.Name + " 을(를) 켜지 못했어요");
         return p.Id;
     }

@@ -6,7 +6,7 @@ namespace CeExec;
 public sealed record ProcInfo(int Pid, string Name, string? Path, string? CommandLine, DateTimeOffset? StartedAt, int? ParentPid = null, string? Product = null);
 
 /// <summary>PC 전체의 부하를 잠깐 잰 값 (2026-12-06). Target* 은 잴 때 넘긴 프로세스들의 몫(읽지 못하면 null).</summary>
-public sealed record LoadSample(double CpuPct, double MemoryPct, double AvailMb, double? TargetCpuPct, double? TargetPrivateMb);
+public sealed record LoadSample(double CpuPct, double MemoryPct, double AvailMb, double? TargetCpuPct, double? TargetPrivateMb, double? GpuPct = null);
 
 /// <summary>실행기가 PC 에 하는 일 전부. 여기 없는 일은 실행기가 할 수 없다(시험에서는 가짜로 바꿔 끼운다).</summary>
 public interface ISystemOps
@@ -406,11 +406,12 @@ public sealed class Executor
             // 느려짐: 끝내기 전에 PC 가 바빴으면(CPU 50% · 메모리 85% 이상 — 엔진이 "PC 전체가 바쁘다"고 보는 선과 같다) 끝낸 뒤를 재서 견준다.
             // 바쁘지 않았으면 견줄 것이 없다 — 확인하지 못한 것으로 두고 사람에게 묻는다(예전과 같다).
             string Line(string when, LoadSample x) => $"{when}: PC 전체 CPU {x.CpuPct:0}% · 메모리 {x.MemoryPct:0}%(남은 {x.AvailMb / 1024:0.0} GB)"
+                + (x.GpuPct is { } g ? $" · GPU {g:0}%" : "")
                 + (x.TargetCpuPct is { } tc ? $" — 그 가운데 대상 프로그램 CPU {tc:0}%" + (x.TargetPrivateMb is { } tm ? $" · 메모리 {tm / 1024:0.0} GB" : "") : "");
             r.VerifyDetails.Add(Line("끝내기 전", lb));
             r.LoadBefore = lb;
-            bool cpuWas = lb.CpuPct >= BusyCpuPct, memWas = lb.MemoryPct >= BusyMemoryPct;
-            if (cpuWas || memWas)
+            bool cpuWas = lb.CpuPct >= BusyCpuPct, memWas = lb.MemoryPct >= BusyMemoryPct, gpuWas = lb.GpuPct is >= BusyGpuPct;
+            if (cpuWas || memWas || gpuWas)
             {
                 _ops.Sleep(LoadSettleMs);
                 if (_ops.MeasureLoad(Array.Empty<int>(), LoadSampleMs) is { } la)
@@ -420,11 +421,12 @@ public sealed class Executor
                     r.LoadAfter = la;
                     bool cpuOk = !cpuWas || (la.CpuPct < BusyCpuPct && la.CpuPct <= lb.CpuPct - 15);
                     bool memOk = !memWas || (la.MemoryPct < BusyMemoryPct && la.MemoryPct <= lb.MemoryPct - 5);
-                    r.Verification = cpuOk && memOk ? "load_relieved" : "load_same";
+                    bool gpuOk = !gpuWas || (la.GpuPct is { } ga && ga < BusyGpuPct && ga <= lb.GpuPct!.Value - 15);
+                    r.Verification = cpuOk && memOk && gpuOk ? "load_relieved" : "load_same";
                     r.VerifiedAfterSec = Math.Round((_ops.Now - t0).TotalSeconds, 1);
                 }
             }
-            else r.VerifyDetails.Add("끝내기 전에도 PC 가 바쁘지 않았습니다(기준: CPU 50% · 메모리 85%) — 효과를 잴 수 없습니다.");
+            else r.VerifyDetails.Add("끝내기 전에도 PC 가 바쁘지 않았습니다(기준: CPU 50% · 메모리 85% · GPU 50%) — 효과를 잴 수 없습니다.");
         }
         _log("verified", new { r.Verification, r.VerifiedAfterSec, victim_pid = ctx.VictimPid, hung_before = before, details = r.VerifyDetails });
 
@@ -444,7 +446,7 @@ public sealed class Executor
     }
 
     /// <summary>"PC 가 바쁘다"고 보는 선 — 끝내기 전에 이 선을 넘었을 때만 끝낸 뒤와 견준다. 엔진 규칙의 "PC 전체의 50%"와 같은 값.</summary>
-    public const double BusyCpuPct = 50, BusyMemoryPct = 85;
+    public const double BusyCpuPct = 50, BusyMemoryPct = 85, BusyGpuPct = 50;   // GPU: 2026-12-09 (WebGL 같은 실제 웹 페이지의 느려짐)
     /// <summary>같은 프로그램이 여럿 떠 있을 때: 기록의 CPU 목록에서 가장 많이 쓴 덩어리의 이 비율보다 적게 쓴 덩어리는 대상에서 뺀다.</summary>
     public const double MinorCpuShare = 0.25;
     /// <summary>부하를 재는 시간과, 끝낸 뒤 재기 전에 가라앉기를 기다리는 시간.</summary>

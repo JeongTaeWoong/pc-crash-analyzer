@@ -31,8 +31,16 @@ public partial class MainWindow
     private static string? StationKey() => KeyStore.Load() ?? Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
 
     /// <summary>③ 엔진의 진단 뒤에 AI 단계. 끝까지 갔으면 true, 그사이 사용자가 멈췄으면 false.</summary>
-    private async Task<bool> StationAiAsync(bool godot)
+    private Task<bool> StationAiAsync(bool godot) =>
+        godot ? StationAiAsync(GodotUserNote, "Godot " + DemoFaults.FixedVersion) : StationAiAsync(null, null);
+
+    /// <summary>
+    /// ③ 엔진의 진단 뒤에 AI 단계. note 가 있으면(꺼진 실제 프로그램 — Godot · Blender · Notepad++ · Python) 이어서 고친 판 찾기도 한다.
+    /// fixedLabel = 시연이 올릴 판(예: "Blender 5.1.1"). 끝까지 갔으면 true, 그사이 사용자가 멈췄으면 false.
+    /// </summary>
+    private async Task<bool> StationAiAsync(string? note, string? fixedLabel)
     {
+        bool godot = note is not null;
         if (!_loopStation || _sourcePath is not { } snap || !File.Exists(snap)) return _autoPlay;
         TraceNow(AiCard);
         if (StationAiOff) { T(AiCard, "AI", "AI 단계 꺼짐(--no-ai) — 엔진의 진단만으로 갑니다", "dim"); return _autoPlay; }
@@ -44,7 +52,8 @@ public partial class MainWindow
             return _autoPlay;
         }
         string model = StationAiModel;
-        string baseText, note = godot ? GodotUserNote : "";
+        string baseText;
+        note ??= "";
         JsonElement snapRoot;
         string? engineName = CandidatesNow() is { Count: > 0 } c0 ? CandidateName(Str(c0[0]?["id"])) : null;
         try
@@ -122,7 +131,7 @@ public partial class MainWindow
             else if (k.Found)
             {
                 T(AiCard, "웹", $"알려진 버그 — 고친 판 {k.FixedIn} (확신 {k.Confidence})" + (k.Sources.Count > 0 ? $" · 출처 {ShortUrl(k.Sources[0])}" : ""), "good");
-                T(AiCard, "판단", $"엔진의 첫 점검 '업데이트 후 재현'과 맞아요 → 고친 것이 들어 있는 {DemoFaults.FixedVersion} 로 올려 다시 해 봅니다", "head");
+                T(AiCard, "판단", $"엔진이 낸 점검 '업데이트 후 재현'과 맞아요 → 고친 것이 들어 있는 {fixedLabel} 로 올려 다시 해 봅니다", "head");
                 _sumWeb = $"고친 판 {k.FixedIn}" + (k.Sources.Count > 0 ? $" ({ShortUrl(k.Sources[0])})" : "");
                 AddAutoLog($"웹: 고친 판 {k.FixedIn} ({k.Searches}번 검색 · {k.Fetched?.Count ?? 0}쪽 읽음)");
             }

@@ -143,6 +143,9 @@ public partial class MainWindow
     private readonly PcLoad _pcLoad = new();
     private DispatcherTimer? _loadTimer;
     private (double Cpu, double Mem)? _lastLoad;
+    private double? _lastGpu;          // PC 전체 GPU(3D) % — 2026-12-09, 실제 웹 페이지(WebGL)의 느려짐
+    private int _loadTicks;
+    private string _browserMode = "";  // "" = 우리가 만든 페이지 · "web" = 실제 공개 페이지(가) · "crash" = 브라우저 자체의 고장 경로(나)
 
     private void StartLoadMeter()
     {
@@ -153,8 +156,9 @@ public partial class MainWindow
         {
             if (_pcLoad.Sample() is not { } s) return;
             _lastLoad = (s.CpuPct, s.MemoryPct);
-            txtAutoLoad.Text = $"PC 전체 CPU {s.CpuPct:0}% · 메모리 {s.MemoryPct:0}%";
-            txtAutoLoad.Foreground = s.CpuPct >= 50 || s.MemoryPct >= 85 ? Ui.Hex("#FFD27A") : Brushes.White;
+            if (_loadTicks++ % 3 == 0) _ = Task.Run(PcLoad.GpuPct).ContinueWith(t => _lastGpu = t.Result);
+            txtAutoLoad.Text = $"PC 전체 CPU {s.CpuPct:0}% · 메모리 {s.MemoryPct:0}%" + (_lastGpu is { } g ? $" · GPU {g:0}%" : "");
+            txtAutoLoad.Foreground = s.CpuPct >= 50 || s.MemoryPct >= 85 || _lastGpu >= 50 ? Ui.Hex("#FFD27A") : Brushes.White;
         };
         _loadTimer.Start();
     }
@@ -297,9 +301,9 @@ public partial class MainWindow
     private int _loopBrowserPid;       // 우리가 켠(또는 실행기가 원복으로 다시 켠) 브라우저의 뿌리 프로세스
     private DateTime _loopSince;       // 이 시연이 브라우저를 처음 켠 때 — 끝낼 때 우리 창을 제목으로 다시 찾는 범위
 
-    private async void StartBrowserLoop(BrowserInfo b)
+    private async void StartBrowserLoop(BrowserInfo b, string mode = "")
     {
-        try { await BrowserLoopAsync(b); }
+        try { await BrowserLoopAsync(b, mode); }
         catch (Exception ex) { SetStatus("반복 시연을 진행하지 못했어요: " + ex.Message); LoopNote("ERROR " + ex); }
     }
 
@@ -339,8 +343,9 @@ public partial class MainWindow
         return (engine, ce);
     }
 
-    private async Task BrowserLoopAsync(BrowserInfo b)
+    private async Task BrowserLoopAsync(BrowserInfo b, string mode = "")
     {
+        _browserMode = mode;
         if (_demoRunning || _loopActive || _autoPlay || _godotRepeat) return;
         if (_repoRoot is null || _collector is null || _engine is null || _session is null) { SetStatus("엔진 · 수집기가 준비되지 않아 반복 시연을 시작할 수 없어요"); LoopFinishedCli("FAIL 엔진 · 수집기 없음", 1); return; }
         if (LoopTools(out string why) is not { } tools) { SetStatus("반복 시연을 시작할 수 없어요: " + why); LoopFinishedCli("FAIL " + why, 1); return; }
@@ -355,7 +360,9 @@ public partial class MainWindow
                 : "";
             var ask = MessageBox.Show(this,
                 $"반복 시연 — {b.Name} {b.Version}\n\n" +
-                $"① {b.Name} 을(를) 시연 전용 프로필로 켜고, 페이지 하나가 CPU 를 계속 쓰게 합니다(코어 {Environment.ProcessorCount}개 중 {workers}개 분량).\n" +
+                (mode == "web" ? $"① {b.Name} 을(를) 시연 전용 프로필로 켜고, 실제 공개 웹 페이지(WebGL Aquarium — Google 의 3D 표본)를 엽니다. 인터넷이 필요해요.\n"
+                 : mode == "crash" ? $"① {b.Name} 을(를) 시연 전용 프로필로 켜고 평범한 공개 페이지를 연 뒤, 주소창에 브라우저의 시험 주소 chrome://crash 를 칩니다(그 탭이 꺼져요 — 시연이 켠 창에만 키를 보내요).\n"
+                 : $"① {b.Name} 을(를) 시연 전용 프로필로 켜고, 페이지 하나가 CPU 를 계속 쓰게 합니다(코어 {Environment.ProcessorCount}개 중 {workers}개 분량).\n") +
                 "② 단축키(Ctrl+Shift+F12)와 같은 '느려요' 표시를 보내 블랙박스 기록을 남깁니다.\n" +
                 "③ 엔진이 진단하고, ④ 실행기가 Lv1(일시 조치)로 그 프로그램을 끝냅니다 — 원복 지점을 먼저 적고, 창에 정상 종료를 먼저 요청합니다.\n" +
                 "⑤ 끝낸 뒤 PC 부하를 다시 재서 확인하고, ⑥ 원복 지점대로 다시 켭니다. 그러면 문제가 다시 생기고 다음 바퀴로 갑니다.\n\n" +
@@ -372,7 +379,7 @@ public partial class MainWindow
         _loopBrowserPid = 0;
         string end = "반복 시연을 멈췄어요.";
         int code = 1;
-        StationBegin(b.Id, "느려짐 · " + b.Name);
+        StationBegin(mode.Length > 0 ? b.Id + "-" + mode : b.Id, (mode == "crash" ? "탭 꺼짐(브라우저의 시험 주소) · " : mode == "web" ? "느려짐(실제 웹 페이지) · " : "느려짐 · ") + b.Name);
         try
         {
             if (!_collector.IsRunning)
@@ -392,18 +399,22 @@ public partial class MainWindow
 
             _loopRound = 1;
             LoopStage(1, $"① 문제 만들기 — {b.Name} 을(를) 켜고 페이지 하나를 엽니다",
-                      $"설치된 {b.Name} 그대로예요(시연 전용 프로필). 페이지의 스크립트 {workers}개가 끝나지 않고 계산해요 — 오른쪽 위 'PC 전체 CPU'를 보세요.");
+                      mode == "web" ? $"설치된 {b.Name} 그대로예요(시연 전용 프로필). 실제 공개 웹 페이지(WebGL Aquarium)를 열어요 — 오른쪽 위 'PC 전체 CPU · GPU'를 보세요."
+                      : mode == "crash" ? $"설치된 {b.Name} 그대로예요(시연 전용 프로필). 평범한 공개 페이지를 열어 둔 뒤 브라우저의 시험 주소로 그 탭을 꺼뜨려요."
+                      : $"설치된 {b.Name} 그대로예요(시연 전용 프로필). 페이지의 스크립트 {workers}개가 끝나지 않고 계산해요 — 오른쪽 위 'PC 전체 CPU'를 보세요.");
             if (!await AutoWait(AutoStepMs)) return;
             // 처음 쓰는 전용 프로필이면 한 번 켰다 끈다 — 첫 실행 안내 창이 떠 있으면 조치의 정상 종료가 막힌다(RealPrograms 머리말)
             txtAutoWhy.Text = "시연 전용 프로필을 준비하는 중… (처음 한 번만 10초쯤)";
             string? warm = await Task.Run(() => RealPrograms.WarmUpIfNew(b));
             if (warm != null) { LoopNote("warm-up: " + warm); AppendLog("[반복 시연] " + warm); }
             if (!_autoPlay) return;
-            string page = RealPrograms.WritePage();
+            string page = mode == "web" ? RealPrograms.RealHeavyPage : mode == "crash" ? RealPrograms.RealPlainPage : RealPrograms.WritePage();
+            RealPrograms.TitlePrefix = mode == "" ? RealPrograms.PageTitle : "";
+            LoopNote($"page={page} mode={(mode == "" ? "own-page" : mode)}");
             if (await LaunchLoopBrowser(b, page, workers, place) is { } launchWhy) { end = launchWhy; return; }
 
-            (end, code) = await LoopRounds("사용자의 '느려요' 표시", "바퀴마다 문제 발생 → 탐지 → 진단 → 조치 → 해결 확인 → 원복.",
-                () => BrowserRound(b, tools),
+            (end, code) = await LoopRounds(mode == "crash" ? "수집기(브라우저 크래시 보고서) 또는 '꺼졌어요' 표시" : "사용자의 '느려요' 표시", "바퀴마다 문제 발생 → 탐지 → 진단 → 조치 → 해결 확인 → 원복.",
+                () => mode == "crash" ? BrowserCrashRound(b, page) : BrowserRound(b, tools),
                 async () =>
                 {
                     // 막힌 바퀴 뒤: 이 시연이 켠 창만 닫고(쓰던 창은 건드리지 않는다) 다시 켠다
@@ -437,6 +448,8 @@ public partial class MainWindow
             _demoRunning = false;
             btnDemoFault.IsEnabled = true;
             chkAutoDiagnose.IsChecked = true;
+            RealPrograms.TitlePrefix = RealPrograms.PageTitle;
+            _browserMode = "";
             RestoreBoundsAfterLoop();
             StopAutoPlay(end + (closed ? " 시연이 켠 창은 닫았어요." : ""));
             LoopShot("end");
@@ -490,14 +503,17 @@ public partial class MainWindow
         if (_loopRound > 1)
             LoopStage(1, $"① 문제 발생 — 다시 켜진 {b.Name} 의 탭이 CPU 를 쓰기 시작",
                       "되돌리기로 같은 페이지가 다시 열렸어요. 오른쪽 위 'PC 전체 CPU'가 다시 올라가는지 보세요.");
-        T(1, "지금", $"이 PC 에 깔려 있는 {b.Name}(실제 브라우저)의 탭 하나가 계산을 멈추지 않습니다 — 오른쪽 창", "head");
+        T(1, "지금", _browserMode == "web"
+            ? $"이 PC 에 깔려 있는 {b.Name}(실제 브라우저)로 실제 공개 웹 페이지(WebGL Aquarium — 3D 그래픽)를 엽니다 — 오른쪽 창"
+            : $"이 PC 에 깔려 있는 {b.Name}(실제 브라우저)의 탭 하나가 계산을 멈추지 않습니다 — 오른쪽 창", "head");
+        if (_browserMode == "web") T(1, "페이지", RealPrograms.RealHeavyPage + " — Google 이 만든 WebGL 표본(우리가 만든 페이지가 아님)", "raw");
         T(1, "실행", $"{Path.GetFileName(b.ExePath)} {b.Version} · 시연 전용 프로필 · pid {_loopBrowserPid}", "raw");
-        txtAutoWhy.Text = "PC 전체 CPU 가 50% 를 넘어 몇 초 이어질 때까지 기다려요(엔진과 실행기가 'PC 가 바쁘다'고 보는 선).";
+        txtAutoWhy.Text = "PC 전체 CPU 나 GPU 가 50% 를 넘어 몇 초 이어질 때까지 기다려요(엔진과 실행기가 'PC 가 바쁘다'고 보는 선).";
         int busy = await LoopWaitBusy(timeoutSec: 75, holdSec: 5);
         if (busy < 0) return (false, null);
         if (busy == 0)
             return (false, $"{b.Name} 을(를) 켰지만 PC 부하가 올라오지 않았어요(처음 실행 안내 창이 페이지를 가렸을 수 있어요). 그 창을 닫고 다시 해 주세요.");
-        AddAutoLog($"문제 발생: PC 전체 CPU {_lastLoad?.Cpu:0}%");
+        AddAutoLog($"문제 발생: PC 전체 CPU {_lastLoad?.Cpu:0}%" + (_lastGpu is { } gg ? $" · GPU {gg:0}%" : ""));
         T(1, "Windows", "느려짐은 Windows 이벤트 로그에 아무것도 남지 않아요 — 오류 창도 없어요", "dim");
         LoopNote("busy");
 
@@ -618,7 +634,9 @@ public partial class MainWindow
         string cpuLine = "", memLine = "", share = "";
         if (result["load_before"] is JsonNode lb && result["load_after"] is JsonNode la)
         {
-            cpuLine = $"PC 전체 CPU {Num(lb["cpu_pct"]):0}% → {Num(la["cpu_pct"]):0}%";
+            cpuLine = lb["gpu_pct"] is JsonNode gb && Num(gb) >= 50 && la["gpu_pct"] is JsonNode ga
+                ? $"PC 전체 GPU {Num(gb):0}% → {Num(ga):0}%"            // 실제 웹 페이지(WebGL)는 GPU 를 쓴다 — 2026-12-09
+                : $"PC 전체 CPU {Num(lb["cpu_pct"]):0}% → {Num(la["cpu_pct"]):0}%";
             memLine = $"메모리 {Num(lb["memory_pct"]):0}% → {Num(la["memory_pct"]):0}%";
             if (lb["target_cpu_pct"] is JsonNode tc) share = $" 끝내기 전 {b.Name} 의 몫은 CPU {Num(tc):0}%.";
         }
@@ -782,7 +800,7 @@ public partial class MainWindow
             if (!_autoPlay) return -1;
             if (_autoPaused && !await AutoHoldIfPaused()) return -1;
             await Task.Delay(500);
-            over = _lastLoad is { } l && l.Cpu >= 50 ? over + 1 : 0;
+            over = _lastLoad is { } l && (l.Cpu >= 50 || _lastGpu >= 50) ? over + 1 : 0;   // GPU: 2026-12-09
             pbAutoWait.Value = Math.Min(1.0, (double)over / (holdSec * 2));
             if (over >= holdSec * 2) return 1;
         }

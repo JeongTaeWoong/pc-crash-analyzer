@@ -1,6 +1,7 @@
 #include "ce/layer.hpp"
 
 #include <algorithm>
+#include <cstdio>
 
 #include "ce/signals.hpp"
 
@@ -136,6 +137,29 @@ LayerResult classifyLayer(const Snapshot& s, const Rules& r) {
       a.add(Layer::Driver, r.layerWeight("kernel_crash_driver_driver", 0), "event",
             "블루스크린(" + d.bugcheck + ")의 원인 드라이버가 " + d.faulting_module + "(으)로 기록되었습니다.",
             d.time);
+    }
+  }
+
+  // (2-1b) 2026-12-09: 미니덤프에서 원인을 읽지 못했으면 Kernel-Power 41 의 블루스크린 코드 계열로 가른다.
+  // 실험실 가상 PC 에서 Microsoft NotMyFault 로 만든 0xD1 블루스크린이 원인 드라이버 없이 '전원'(사전 비중)으로 기울던 것을 고친다.
+  if (!sawHwBugcheck && !sawDriverBugcheck) {
+    for (std::size_t i = 0; i < s.events.size(); i++) {
+      const EventItem& e = s.events[i];
+      if (!signals::isKernelPower41(e)) continue;
+      const long long code = signals::bugcheckCodeOf(e.subject);
+      const std::string fam = signals::bugcheckFamily(code);
+      if (fam.empty()) continue;
+      char hex[16];
+      std::snprintf(hex, sizeof(hex), "0x%llX", code);
+      const std::string label = std::string(hex) + " " + signals::bugcheckName(code);
+      if (fam == "hw") {
+        a.add(Layer::Hardware, r.layerWeight("hw_bugcheck_hw", 0), "event",
+              "블루스크린 코드 " + label + " — 하드웨어 오류 계열입니다.", e.time);
+      } else {
+        a.add(Layer::Driver, r.layerWeight("kernel_crash_driver_driver", 0), "event",
+              "블루스크린 코드 " + label + " — 커널 드라이버 오류 계열입니다(원인 드라이버의 이름은 미니덤프에 있습니다).", e.time);
+      }
+      break;
     }
   }
 

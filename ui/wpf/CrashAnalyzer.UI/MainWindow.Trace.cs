@@ -217,10 +217,14 @@ public partial class MainWindow
                 string what = kind switch
                 {
                     "crash-1000" => "Windows 오류 기록 'Application Error'(ID 1000)", "hang-1002" => "Windows 기록 'Application Hang'(ID 1002)",
+                    "power-41" => "Windows 기록 'Kernel-Power'(ID 41 — 정상 종료 없이 다시 켜짐)", "bsod-41" => "Windows 기록 'Kernel-Power'(ID 41 — 블루스크린 코드 있음)",
+                    "bsod-1001" => "Windows 기록 'BugCheck'(ID 1001 — 블루스크린)",
                     _ => "자동 감지 " + kind,
                 };
                 T(2, "Windows", $"{what} — 프로그램 {proc}" + (Str(t["exceptionCode"]) is { Length: > 0 } ec ? $" · 예외 코드 0x{ec}" : "") + (t["pid"] is JsonNode pid ? $" · pid {pid}" : ""), "raw");
-                T(2, "수집기", "그 기록을 구독하고 있다가 받았어요 → 스스로 표시(사람이 누른 것이 없어요)", "head");
+                T(2, "수집기", kind is "power-41" or "bsod-41" or "bsod-1001"
+                    ? "수집기를 켤 때 이번 부팅 뒤의 기록을 다시 읽어 받았어요 → 스스로 표시(사람이 누른 것이 없어요)" + (Str(t["note"]) is { Length: > 0 } nn ? " — " + nn : "")
+                    : "그 기록을 구독하고 있다가 받았어요 → 스스로 표시(사람이 누른 것이 없어요)", "head");
             }
             else if (line.StartsWith("[mark] ", StringComparison.Ordinal))
             {

@@ -31,6 +31,28 @@ public sealed class PcLoad
     }
 
     // FILETIME 은 100ns 단위의 64비트 값 — long 으로 그대로 받는다
+    /// <summary>
+    /// PC 전체 GPU 의 3D 엔진 사용률(%) — Windows 의 성능 카운터 "GPU Engine"(engtype_3D 인스턴스의 Utilization Percentage 합, 100 에서 자름)을
+    /// WMI(Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine)로 읽는다. 읽기만 한다. 읽지 못하면 null (2026-12-09).
+    /// </summary>
+    public static double? GpuPct()
+    {
+        try
+        {
+            using var q = new System.Management.ManagementObjectSearcher("root\\CIMV2",
+                "SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
+            double sum = 0; int n = 0;
+            foreach (System.Management.ManagementObject o in q.Get())
+                using (o)
+                {
+                    if (o["Name"] is string name && name.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase) && o["UtilizationPercentage"] is { } v)
+                    { sum += Convert.ToDouble(v); n++; }
+                }
+            return n == 0 ? null : Math.Round(Math.Min(100, sum), 0);
+        }
+        catch { return null; }
+    }
+
     [DllImport("kernel32.dll", SetLastError = true)] private static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
     [StructLayout(LayoutKind.Sequential)]
     private struct MEMORYSTATUSEX

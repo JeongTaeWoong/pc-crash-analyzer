@@ -106,7 +106,29 @@ public sealed class WindowsOps : ISystemOps
             double? targetCpu = pids.Count > 0 && read0 > 0 && read1 > 0
                 ? Math.Clamp(100.0 * Math.Max(0, t1 - t0) / (elapsedMs * Environment.ProcessorCount), 0, 100) : null;
             return new LoadSample(Math.Round(cpu, 1), mem.dwMemoryLoad, Math.Round(mem.ullAvailPhys / 1048576.0, 0),
-                                  targetCpu is { } tc ? Math.Round(tc, 1) : null, pids.Count > 0 && read1 > 0 ? Math.Round(privMb, 0) : null);
+                                  targetCpu is { } tc ? Math.Round(tc, 1) : null, pids.Count > 0 && read1 > 0 ? Math.Round(privMb, 0) : null, GpuPct());
+        }
+        catch { return null; }
+    }
+
+    /// <summary>
+    /// PC 전체 GPU 의 3D 엔진 사용률(%) — Windows 의 성능 카운터 "GPU Engine"(engtype_3D 인스턴스의 Utilization Percentage 합, 100 에서 자름)을
+    /// WMI(Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine)로 읽는다. 읽기만 한다. 읽지 못하면 null (2026-12-09).
+    /// </summary>
+    public static double? GpuPct()
+    {
+        try
+        {
+            using var q = new System.Management.ManagementObjectSearcher("root\\CIMV2",
+                "SELECT Name, UtilizationPercentage FROM Win32_PerfFormattedData_GPUPerformanceCounters_GPUEngine");
+            double sum = 0; int n = 0;
+            foreach (System.Management.ManagementObject o in q.Get())
+                using (o)
+                {
+                    if (o["Name"] is string name && name.Contains("engtype_3D", StringComparison.OrdinalIgnoreCase) && o["UtilizationPercentage"] is { } v)
+                    { sum += Convert.ToDouble(v); n++; }
+                }
+            return n == 0 ? null : Math.Round(Math.Min(100, sum), 0);
         }
         catch { return null; }
     }

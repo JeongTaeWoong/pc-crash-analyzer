@@ -281,6 +281,31 @@ public class ProgramTreeTests
     }
 
     [Fact]
+    public void A_busy_gpu_is_compared_the_same_way()
+    {
+        // 12/9: WebGL 같은 실제 웹 페이지는 CPU 가 아니라 GPU 를 쓴다 — GPU 50% 이상이면 끝낸 뒤 GPU 로 견준다
+        var ops = ExecutorTests.Pc();
+        AddBrowser(ops, 100, children: 6);
+        ops.LoadBefore = new LoadSample(18, 40, 9000, 12, 700, GpuPct: 97);
+        ops.LoadAfter = new LoadSample(9, 38, 9200, null, null, GpuPct: 4);
+        var (r, _, _) = Run(ops, EndSuspect, Slow);
+        Assert.Equal("load_relieved", r.Verification);
+        Assert.Contains("GPU 97%", r.VerifyDetails[0]);
+
+        var still = ExecutorTests.Pc();
+        AddBrowser(still, 100, children: 6);
+        still.LoadBefore = new LoadSample(18, 40, 9000, 12, 700, GpuPct: 97);
+        still.LoadAfter = new LoadSample(9, 38, 9200, null, null, GpuPct: 95);
+        Assert.Equal("load_same", Run(still, EndSuspect, Slow).R.Verification);
+
+        var idle = ExecutorTests.Pc();        // GPU 를 읽지 못한 PC(null)는 예전과 같다 — CPU · 메모리만
+        AddBrowser(idle, 100, children: 6);
+        idle.LoadBefore = new LoadSample(18, 40, 9000, 12, 700);
+        idle.LoadAfter = new LoadSample(9, 38, 9200, null, null);
+        Assert.Equal("not_verified", Run(idle, EndSuspect, Slow).R.Verification);
+    }
+
+    [Fact]
     public void Memory_pressure_is_compared_the_same_way()
     {
         var ops = ExecutorTests.Pc();

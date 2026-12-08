@@ -337,9 +337,23 @@ public partial class MainWindow
             StartHangLoop();
             return null;
         }
-        var b = RealPrograms.Find(what);
-        if (b is null) return $"브라우저 '{what}' 가 이 PC 에 없음 (있는 것: {string.Join(", ", RealPrograms.Browsers().Select(x => x.Id))})";
-        StartBrowserLoop(b);
+        if (what.Equals("after-reboot", StringComparison.OrdinalIgnoreCase))   // 2026-12-09: 전원 차단 · 블루스크린 뒤
+        {
+            StartAfterReboot();
+            return null;
+        }
+        if (DemoApps.Find(what) is { } app)   // 2026-12-09: blender · npp · python — 실제 프로그램의 알려진 버그
+        {
+            if (DemoApps.AppRoot(app) is null) return $"demo-apps\\{app.Id} 폴더(버그 판 · 고친 판)가 없음";
+            StartAppLoop(app);
+            return null;
+        }
+        // 2026-12-09: chrome-web = 실제 공개 웹 페이지(가) · chrome-crash = 브라우저 자체의 고장 경로(나). 접미사 없이는 우리가 만든 페이지
+        string mode = what.EndsWith("-web", StringComparison.OrdinalIgnoreCase) ? "web" : what.EndsWith("-crash", StringComparison.OrdinalIgnoreCase) ? "crash" : "";
+        string id = mode.Length > 0 ? what[..what.LastIndexOf('-')] : what;
+        var b = RealPrograms.Find(id);
+        if (b is null) return $"브라우저 '{id}' 가 이 PC 에 없음 (있는 것: {string.Join(", ", RealPrograms.Browsers().Select(x => x.Id))})";
+        StartBrowserLoop(b, mode);
         return null;
     }
 

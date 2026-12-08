@@ -111,6 +111,57 @@ bool isHardwareBugcheck(const std::string& bugcheck) {
          containsNoCase(bugcheck, "machine_check");
 }
 
+long long bugcheckCodeOf(const std::string& subject) {
+  const std::string key = "bugcheckcode";
+  const std::string low = toLower(subject);
+  const std::size_t at = low.find(key);
+  if (at == std::string::npos) return 0;
+  long long v = 0;
+  bool any = false;
+  for (std::size_t i = at + key.size(); i < low.size(); i++) {
+    const char c = low[i];
+    if (!any && (c == ' ' || c == ':' || c == '=')) continue;
+    if (c < '0' || c > '9') break;
+    v = v * 10 + (c - '0');
+    any = true;
+    if (v > 0xFFFFFFFFLL) return 0;
+  }
+  return v;
+}
+
+std::string bugcheckFamily(long long code) {
+  switch (code) {
+    case 0x124: case 0x9C: case 0x101: case 0x12B:
+      return "hw";
+    case 0xD1: case 0x0A: case 0x3B: case 0x50: case 0x7E: case 0xC4: case 0xD5:
+    case 0x116: case 0x119: case 0x133: case 0x139:
+      return "driver";
+    default:
+      return "";
+  }
+}
+
+std::string bugcheckName(long long code) {
+  switch (code) {
+    case 0x124: return "WHEA_UNCORRECTABLE_ERROR";
+    case 0x9C: return "MACHINE_CHECK_EXCEPTION";
+    case 0x101: return "CLOCK_WATCHDOG_TIMEOUT";
+    case 0x12B: return "FAULTY_HARDWARE_CORRUPTED_PAGE";
+    case 0xD1: return "DRIVER_IRQL_NOT_LESS_OR_EQUAL";
+    case 0x0A: return "IRQL_NOT_LESS_OR_EQUAL";
+    case 0x3B: return "SYSTEM_SERVICE_EXCEPTION";
+    case 0x50: return "PAGE_FAULT_IN_NONPAGED_AREA";
+    case 0x7E: return "SYSTEM_THREAD_EXCEPTION_NOT_HANDLED";
+    case 0xC4: return "DRIVER_VERIFIER_DETECTED_VIOLATION";
+    case 0xD5: return "DRIVER_PAGE_FAULT_IN_FREED_SPECIAL_POOL";
+    case 0x116: return "VIDEO_TDR_FAILURE";
+    case 0x119: return "VIDEO_SCHEDULER_INTERNAL_ERROR";
+    case 0x133: return "DPC_WATCHDOG_VIOLATION";
+    case 0x139: return "KERNEL_SECURITY_CHECK_FAILURE";
+    default: return "";
+  }
+}
+
 // 41 이벤트의 subject 에 "BugcheckCode 278" 처럼 0이 아닌 코드가 있으면 블루스크린 뒤 재부팅이다.
 bool hasNonZeroBugcheckCode(const std::string& subject) {
   const std::string key = "bugcheckcode";
