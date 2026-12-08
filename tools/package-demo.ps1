@@ -31,6 +31,7 @@ param(
     [switch]$DemoKit,
     [string]$DemoSource,
     [string]$FixedGodot,
+    [string]$DemoApps,          # 2026-12-09: folder made by tools\make-demo-apps.ps1 (Blender, Notepad++, Python - buggy and fixed official builds)
     [switch]$SkipEngineBuild,
     [switch]$NoZip
 )
@@ -182,11 +183,19 @@ if ($DemoKit) {
     $demoSection = [regex]::Replace($demoSection, "(?s)\{$drop\}.*?\{/$drop\}", '').Replace("{$keep}", '').Replace("{/$keep}", '')
 }
 
+# ---- real-bug programs for the stations (optional, 2026-12-09) ------------------------------------------------------
+if ($DemoApps) {
+    Step 'adding demo-apps (Blender, Notepad++, Python - buggy and fixed official builds)'
+    if (-not (Test-Path (Join-Path $DemoApps 'npp\buggy\notepad++.exe'))) { throw "not a demo-apps folder: $DemoApps (make it with tools\make-demo-apps.ps1)" }
+    & robocopy.exe $DemoApps (Join-Path $out 'demo-apps') /E /R:1 /W:1 /NJH /NJS /NFL /NDL /NP | Out-Null
+    if ($LASTEXITCODE -ge 8) { throw "copying demo-apps failed ($LASTEXITCODE)" }
+}
+
 # ---- launchers, guide -----------------------------------------------------------------------------------------------
 Copy-Item (Join-Path $tpl 'Start.bat'), (Join-Path $tpl 'Start-Admin.bat'), (Join-Path $tpl 'Check.bat'), (Join-Path $tpl 'Install.bat'), (Join-Path $tpl 'Uninstall.bat'), (Join-Path $tpl 'Install.ps1') $out
 # station launchers (2026-12-06): Station.bat uses labels, and cmd only finds labels reliably with CRLF line ends -
 # so they are written with CRLF here, whatever line ends the template has in this checkout
-foreach ($f in Get-ChildItem (Join-Path $tpl 'Station*.bat')) {
+foreach ($f in @(Get-ChildItem (Join-Path $tpl 'Station*.bat')) + @(Get-ChildItem (Join-Path $tpl 'Hardware*.bat'))) {
     $t = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::ASCII)
     [IO.File]::WriteAllText((Join-Path $out $f.Name), $t.Replace("`r`n", "`n").Replace("`n", "`r`n"), [Text.Encoding]::ASCII)
 }

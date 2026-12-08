@@ -322,18 +322,21 @@ public sealed class ActionExecutor
 
         if (op == "update" && DemoFaults.IsDemoUpdate(a.Automation))   // 2026-11-18 추가: 시연용 Godot 업데이트
         {
-            string root = DemoFaults.DemoRoot!;
+            string root = DemoFaults.DemoUpdateRoot(a.Automation)!;
+            // 2026-12-09: Blender · Notepad++ · Python 도 같은 방식(demo-apps 의 그 프로그램 폴더)
+            var app = DemoApps.OfRoot(root);
+            string name = app?.Name ?? "Godot", fixedVer = app?.FixedVer ?? DemoFaults.FixedVersion, folder = app is null ? "demo-godot" : "demo-apps\\" + app.Id;
             string before = DemoFaults.InstalledVersion(root);
-            if (before == DemoFaults.FixedVersion)
+            if (before == fixedVer)
             {
-                Note(e, "info", "Godot 는 이미 " + DemoFaults.FixedVersion + " 이라 바꿀 것이 없어요.");
+                Note(e, "info", name + " 는 이미 " + fixedVer + " 이라 바꿀 것이 없어요.");
                 return;
             }
-            Note(e, "info", "시연용 조치예요: PC 에 설치된 프로그램은 건드리지 않고, demo-godot 폴더의 '설치된 버전' 표시만 바꿔요.");
-            Step(e, new ExecStep { Kind = "demo_app_version", Target = root, Before = before, After = DemoFaults.FixedVersion, Detail = "Godot" },
-                "Godot " + before + " 사용 중",
-                () => { if (!ops.IsDryRun) DemoFaults.SetInstalledVersion(root, DemoFaults.FixedVersion); },
-                "Godot " + before + " → " + DemoFaults.FixedVersion + " 업데이트 (버그가 고쳐진 버전)");
+            Note(e, "info", "시연용 조치예요: PC 에 설치된 프로그램은 건드리지 않고, " + folder + " 폴더의 '설치된 버전' 표시만 바꿔요.");
+            Step(e, new ExecStep { Kind = "demo_app_version", Target = root, Before = before, After = fixedVer, Detail = name },
+                name + " " + before + " 사용 중",
+                () => { if (!ops.IsDryRun) DemoFaults.SetInstalledVersion(root, fixedVer); },
+                name + " " + before + " → " + fixedVer + " 업데이트 (버그가 고쳐진 버전)");
             return;
         }
 

@@ -125,6 +125,7 @@ public static class DemoFaults
 
     public static string InstalledVersion(string root)
     {
+        if (DemoApps.OfRoot(root) is { } app) return DemoApps.Installed(app, root);   // 2026-12-09: Blender · Notepad++ · Python
         try
         {
             string f = Path.Combine(root, "installed.txt");
@@ -134,8 +135,11 @@ public static class DemoFaults
         return BuggyVersion;
     }
 
-    public static void SetInstalledVersion(string root, string version) =>
+    public static void SetInstalledVersion(string root, string version)
+    {
+        if (DemoApps.OfRoot(root) is { } app) { DemoApps.SetInstalled(app, root, version); return; }   // 2026-12-09
         File.WriteAllText(Path.Combine(root, "installed.txt"), version == FixedVersion ? FixedVersion : BuggyVersion);
+    }
 
     /// <summary>지금 설치된 버전으로 실행하는 항목</summary>
     public static DemoFault InstalledFault(string root) => InstalledVersion(root) == FixedVersion ? Real[1] : Real[0];
@@ -165,14 +169,21 @@ public static class DemoFaults
     };
 
     /// <summary>update:Godot_v4.3-stable_win64.exe 처럼 시연용 Godot 를 고친 버전으로 바꾸는 조치인가</summary>
-    public static bool IsDemoUpdate(string automation)
+    public static bool IsDemoUpdate(string automation) => DemoUpdateRoot(automation) is not null;
+
+    /// <summary>
+    /// 시연용 업데이트의 대상 폴더: Godot 이면 demo-godot, Blender · Notepad++ · Python 이면 demo-apps 의 그 프로그램 폴더(2026-12-09). 아니면 null.
+    /// 바꾸는 것은 그 폴더의 '설치된 버전' 표시(installed.txt)뿐이다.
+    /// </summary>
+    public static string? DemoUpdateRoot(string automation)
     {
-        if (string.IsNullOrWhiteSpace(automation)) return false;
+        if (string.IsNullOrWhiteSpace(automation)) return null;
         string[] parts = automation.Split(':');
-        if (parts.Length < 2 || parts[0].Trim() != "update") return false;
+        if (parts.Length < 2 || parts[0].Trim() != "update") return null;
         string subject = Path.GetFileName(parts[1].Trim().Replace('/', '\\'));
-        if (!subject.Equals(DemoAppExe, StringComparison.OrdinalIgnoreCase)) return false;
-        return DemoRoot is not null && File.Exists(Path.Combine(DemoRoot, Real[1].GodotExe));
+        if (DemoApps.ForExe(subject) is { } app) return DemoApps.AppRoot(app);
+        if (!subject.Equals(DemoAppExe, StringComparison.OrdinalIgnoreCase)) return null;
+        return DemoRoot is not null && File.Exists(Path.Combine(DemoRoot, Real[1].GodotExe)) ? DemoRoot : null;
     }
 
     /// <summary>demo-godot 폴더: 환경 변수 CE_DEMO_GODOT → 저장소 옆 → 저장소 안</summary>
