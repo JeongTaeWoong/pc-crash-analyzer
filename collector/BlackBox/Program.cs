@@ -45,6 +45,14 @@ if (Array.IndexOf(args, "--hang-waits") is var hi && hi >= 0)
     Console.WriteLine(Json.Serialize(HangWaits.Summarize(replay, markedAt), indented: true));
     return;
 }
+if (Array.IndexOf(args, "--minidump") is var mdi && mdi >= 0)
+{
+    // 2026-12-09: 블루스크린 미니덤프 하나에서 코드 · 인자 · 원인 드라이버를 읽어 출력한다(KernelMinidump — 기록에 넣는 것과 같은 코드)
+    if (mdi + 1 >= args.Length || !File.Exists(args[mdi + 1])) { Console.Error.WriteLine("usage: BlackBox --minidump <file.dmp>"); Environment.ExitCode = 2; return; }
+    var md = KernelMinidump.Read(args[mdi + 1]);
+    Console.WriteLine(Json.Serialize(new { md.Status, bugcheck = $"0x{md.BugCheck:X}", @params = md.Params.Select(x => $"0x{x:X}").ToArray(), md.DriverCount, md.Culprit, md.Why }, indented: true));
+    return;
+}
 if (Array.IndexOf(args, "--watch-hung-windows") is var wi && wi >= 0)
 {
     // 응답 없는 창 소스만 켜서 N초 동안 무엇을 적는지 본다 (읽기 전용, 덤프 없음, 다른 소스 없음). 새 PC 에서 이 신호가 나오는지 확인하는 용도.

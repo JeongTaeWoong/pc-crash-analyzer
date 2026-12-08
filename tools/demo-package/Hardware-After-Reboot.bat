@@ -7,4 +7,10 @@ if not exist "app\CrashAnalyzerUI.exe" (
   pause
   exit /b 1
 )
+net session >nul 2>&1
+if errorlevel 1 (
+  rem the blue-screen file (C:\Windows\Minidump) can be read by administrators only - ask for the rights once (UAC)
+  powershell -NoProfile -Command "Start-Process -FilePath '%~dp0app\CrashAnalyzerUI.exe' -ArgumentList '--station','after-reboot' -Verb RunAs"
+  exit /b 0
+)
 start "" "app\CrashAnalyzerUI.exe" --station after-reboot %*

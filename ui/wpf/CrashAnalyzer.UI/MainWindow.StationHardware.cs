@@ -62,6 +62,7 @@ public partial class MainWindow
             if (rec == 0) { end = "이번 부팅 뒤에 전원 차단 · 블루스크린 기록이 없어요(정상 종료였거나, 수집기가 이미 읽어 둔 것)."; RoundEnd(false, end); return; }
             chkAutoDiagnose.IsChecked = false;
             BringToFront();
+            TraceKernelMinidump();
 
             // ③ 진단 + AI
             var cands = CandidatesNow();
@@ -116,5 +117,24 @@ public partial class MainWindow
             LoopFinishedCli((code == 0 ? "OK " : "STOP ") + end, code);
             StationForgetLog();
         }
+    }
+
+    /// <summary>수집기가 기록에 넣은 블루스크린 미니덤프의 판독(minidumps[] 또는 읽지 못한 까닭)을 ② 칸에 옮긴다 (2026-12-09).</summary>
+    private void TraceKernelMinidump()
+    {
+        try
+        {
+            if (_sourcePath is null || System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(_sourcePath)) is not System.Text.Json.Nodes.JsonNode s) return;
+            if (s["minidumps"] is System.Text.Json.Nodes.JsonArray rows && rows.Count > 0)
+                foreach (var r in rows)
+                {
+                    string mod = Str(r?["faulting_module"]);
+                    T(2, "수집기", $"미니덤프 판독 — 블루스크린 코드 {Str(r?["bugcheck"])}" + (mod.Length > 0 ? $" · 원인 드라이버 {mod}" : " · 원인 드라이버 모름")
+                        + (Str(r?["note"]) is { Length: > 0 } n ? $" ({n})" : ""), mod.Length > 0 ? "head" : "raw");
+                }
+            else if (s["minidump_status"] is System.Text.Json.Nodes.JsonNode ms)
+                T(2, "수집기", "미니덤프 못 읽음 — " + Str(ms["reason"]), "dim");
+        }
+        catch (Exception) { /* 기록을 읽지 못하면 적지 않는다 */ }
     }
 }

@@ -291,6 +291,42 @@ public static class EngineSnapshotBuilder
         if (sensorSamples.Count > 0)
             snapshot["sensors"] = new { samples = sensorSamples };
 
+        // 2026-12-09: 블루스크린 기록이면 Windows 의 미니덤프에서 블루스크린 코드와 원인 드라이버를 읽는다(KernelMinidump — 읽기만).
+        // C:\Windows\Minidump 는 관리자만 읽을 수 있다 — 권한이 없으면 그 사실을 기록에 남긴다(원칙 4 · 5).
+        if (kind is "bsod-41" or "bsod-1001")
+            AddKernelMinidumps(snapshot, markTime);
+
         return snapshot;
+    }
+
+    /// <summary>표시 시각 앞 1시간 ~ 뒤 10분에 쓰인 미니덤프를 읽어 엔진의 minidumps[](kind "kernel")로 넣는다.</summary>
+    public static void AddKernelMinidumps(Dictionary<string, object?> snapshot, DateTimeOffset markTime, string dir = @"C:\Windows\Minidump")
+    {
+        try
+        {
+            var files = new DirectoryInfo(dir).GetFiles("*.dmp")
+                .Where(f => f.LastWriteTime >= markTime.LocalDateTime.AddHours(-1) && f.LastWriteTime <= markTime.LocalDateTime.AddMinutes(10))
+                .OrderByDescending(f => f.LastWriteTime).Take(3).ToList();
+            var rows = new List<Dictionary<string, object>>();
+            foreach (var f in files)
+            {
+                var md = KernelMinidump.Read(f.FullName);
+                if (md.Status != "ok") continue;
+                var row = new Dictionary<string, object> { ["time"] = new DateTimeOffset(f.LastWriteTime), ["kind"] = "kernel", ["process"] = "System", ["bugcheck"] = $"0x{md.BugCheck:X}" };
+                if (md.Culprit != null) row["faulting_module"] = md.Culprit;
+                if (md.Why != null) row["note"] = md.Why;
+                rows.Add(row);
+            }
+            if (rows.Count > 0) snapshot["minidumps"] = rows;
+            else snapshot["minidump_status"] = new { status = "unavailable", reason = files.Count == 0 ? "그 시각의 미니덤프 파일이 없음" : "미니덤프를 읽지 못함" };
+        }
+        catch (UnauthorizedAccessException)
+        {
+            snapshot["minidump_status"] = new { status = "unavailable", reason = @"권한 필요: C:\Windows\Minidump 는 관리자만 읽을 수 있음 — 수집기를 관리자 권한으로 켜면 원인 드라이버를 읽는다" };
+        }
+        catch (Exception ex)
+        {
+            snapshot["minidump_status"] = new { status = "unavailable", reason = $"{ex.GetType().Name}: {ex.Message}" };
+        }
     }
 }
