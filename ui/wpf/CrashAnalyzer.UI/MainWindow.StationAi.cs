@@ -22,10 +22,11 @@ public partial class MainWindow
     private static string StationAiModel => Environment.GetEnvironmentVariable("CE_STATION_AI_MODEL") is { Length: > 0 } m ? m : "claude-haiku-5-5";
 
     /// <summary>
-    /// Godot 바퀴에서 사용자가 적는 한 줄을 시연이 대신 적는다 — 그때 화면에 보인 것만(편집기의 가져오기 창에 뜬 파일 이름). 원인은 적지 않는다.
+    /// Godot 바퀴에서 사용자가 적는 한 줄을 시연이 대신 적는다 — 사용자가 아는 것만(방금 한 일: 그림 파일을 새로 넣고 프로젝트를 열었다). 원인은 적지 않는다.
+    /// 개발용 측정(eval/web_fix.py W2 · W3)의 Godot 사례에 쓴 한 줄과 같은 뜻이다. 이 한 줄이 없으면(W3n) 7개 버그 모두 고친 판을 찾지 못했다(12/9).
     /// 추적 화면에 "시연이 대신 적음"으로 보인다.
     /// </summary>
-    private const string GodotUserNote = "Godot 에서 프로젝트를 여는 중에 에셋 가져오기 창에 icon.svg 가 보이다가 창이 그냥 꺼졌어요";
+    private const string GodotUserNote = "Godot 에서 프로젝트를 열자 에셋을 가져오는 중에 창이 그냥 꺼졌어요. 이번에 icon.svg 그림을 새로 넣었어요";
 
     private static string? StationKey() => KeyStore.Load() ?? Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
 
@@ -100,7 +101,7 @@ public partial class MainWindow
             // ⓑ 고친 판 찾기 (웹 검색 + 찾은 페이지 읽기)
             ShowAutoBanner("③+ 웹에서 근거 찾기 — AI 가 이 꺼짐이 알려진 버그인지, 어느 판에서 고쳐졌는지 찾습니다",
                            "검색어에는 프로그램 이름 · 판 · 오류 모양만 넣어요(사용자 이름 · 폴더는 넣지 않아요). 찾은 이슈 · 변경 기록은 직접 열어 읽고 고친 판을 확인해요.");
-            T(AiCard, "사용자", $"\"{note}\" (사용자가 적는 한 줄 — 시연이 대신 적음, 화면에 보인 것만)", "dim");
+            T(AiCard, "사용자", $"\"{note}\" (사용자가 적는 한 줄 — 시연이 대신 적음: 사용자가 아는 것만, 원인은 적지 않음)", "dim");
             KnownFixResult k;
             using (var cts = new CancellationTokenSource(TimeSpan.FromSeconds(180)))
             {

@@ -185,6 +185,9 @@ public partial class App : Application
         // 이 인자를 준 것이 조치 수준(Lv1)을 고른 것이다. 창은 화면에 그대로 뜬다(브라우저도 실제로 켜진다).
         // --no-ai (2026-12-09): 스테이션의 AI 단계(AI 진단 · 웹에서 고친 판 찾기)를 끈다
         if (Array.IndexOf(e.Args, "--no-ai") >= 0) CrashAnalyzer.UI.MainWindow.StationAiOff = true;
+        // --ai-model <모델 ID> (2026-12-09): 스테이션의 AI 단계에 쓸 모델(기본 claude-haiku-5-5)
+        if (Array.IndexOf(e.Args, "--ai-model") is var amIdx && amIdx >= 0 && amIdx + 1 < e.Args.Length)
+            Environment.SetEnvironmentVariable("CE_STATION_AI_MODEL", e.Args[amIdx + 1]);
         int dlIdx = Array.IndexOf(e.Args, "--demo-loop");
         if (dlIdx >= 0 && dlIdx + 1 < e.Args.Length)
         {
