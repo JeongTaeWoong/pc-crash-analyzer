@@ -596,6 +596,8 @@ public partial class MainWindow : Window
         if (_godotRepeat) { _loopStage = 3; LoopNote($"round {_loopRound} stage 3 diagnosed top={(CandidatesNow() is { Count: > 0 } c0 ? CandidateName(Str(c0[0]?["id"])) : "")}"); LoopShot($"r{_loopRound}-3-진단"); }
         ShowAutoBanner(_godotRepeat ? "③ 진단 — 수집기가 스스로 감지한 기록을 엔진이 검진했어요" : "자동 진행 시작", "Godot 4.3 이 그림을 가져오다 꺼졌어요. 블랙박스 기록으로 원인을 찾고, 고칠 때까지 자동으로 진행해요.");
         if (!await AutoWait(AutoStepMs)) { StopGodotAuto("자동 진행을 멈췄어요."); return; }
+        // 스테이션: 엔진 다음에 AI 진단과 웹에서 고친 판 찾기 (MainWindow.StationAi.cs — 2026-12-09)
+        if (_godotRepeat && !await StationAiAsync(godot: true)) { StopGodotAuto("자동 진행을 멈췄어요."); return; }
 
         int guard = 0;
         while (_autoPlay && guard++ < 20)
@@ -798,7 +800,7 @@ public partial class MainWindow : Window
                 LoopNote($"round {_loopRound} stage 1 run godot {DemoFaults.InstalledVersion(exe!)} mode={fault.Mode}");
                 T(1, "지금", "Godot 4.3(실제 게임 엔진 — 서명된 공식 배포판)으로 프로젝트를 엽니다" + (fault.Mode == "headless" ? "(창 없이)" : " — 오른쪽에 편집기 창이 뜹니다"), "head");
                 T(1, "실행", System.IO.Path.GetFileName(fault.GodotExe) + (fault.Mode == "headless" ? " --headless --path <프로젝트> --import" : " --editor --path <프로젝트>"), "raw");
-                T(1, "하는 일", "프로젝트를 열면서 그림 icon.svg 를 가져옵니다. 이 SVG 안에는 JPEG 사진이 들어 있어요 — 4.3 의 알려진 버그(godotengine/godot#98341)", "dim");
+                T(1, "하는 일", "시연이 준비한 프로젝트에는 JPEG 사진이 든 SVG 그림이 있어요 — Godot 4.3 이 이것을 가져오다 꺼지는 실제 버그를 일으켜요. 어떤 버그인지는 ③+ 에서 AI 가 웹에서 찾아요", "dim");
                 LoopShot($"r{_loopRound}-1-문제");
             }
 
@@ -2608,7 +2610,6 @@ public partial class MainWindow : Window
     {
         _autoLogNo++;
         _autoLog.Add("✓ " + _autoLogNo + ". " + line);
-        T(0, "결과", line, "good");
         while (_autoLog.Count > 3) _autoLog.RemoveAt(0);   // 띠에는 최근 3개만 (전체는 블랙박스 기록의 활동 목록)
         Activity("자동 진행: " + line);
     }

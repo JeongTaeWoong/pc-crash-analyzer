@@ -64,8 +64,10 @@ def outputs() -> dict[Path, str]:
     out = {
         # the known-fix lookup (2026-12-06, owner: "바. 넣기" - eval/web_fix.py condition W2): the instruction with the web
         # search note, and the settings and words the product shares with the harness
-        RES / "known-fix-prompt.txt": web_fix.SYSTEM + web_fix.NOTE_W1,
-        RES / "known-fix.json": json.dumps({"version": web_fix.WEB_FIX_VERSION, "max_uses": web_fix.MAX_USES, "max_tokens": web_fix.MAX_TOKENS,
+        # 2026-12-09 (owner: "A 발표전 마무리"): condition W3 - the same plus the web fetch tool and the note to read the page it found
+        RES / "known-fix-prompt.txt": web_fix.SYSTEM + web_fix.NOTE_W3B,
+        RES / "known-fix.json": json.dumps({"version": web_fix.WEB_FIX_VERSION_W3, "max_uses": web_fix.MAX_USES, "fetch_max_uses": web_fix.FETCH_MAX_USES,
+                                            "max_tokens": web_fix.MAX_TOKENS,
                                             "search_usd": web_fix.SEARCH_USD, "file_info_head": web_fix.FILE_INFO_HEAD, "note_head": web_fix.NOTE_HEAD,
                                             "ask": web_fix.ASK, "submit_tool": web_fix.SUBMIT}, ensure_ascii=False, indent=1),
         RES / "system-prompt.txt": SYSTEM,

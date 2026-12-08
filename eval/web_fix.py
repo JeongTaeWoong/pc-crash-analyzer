@@ -13,6 +13,12 @@ Conditions, same system prompt, same input (the product's A4 input: collector su
         12/6 spike, because these dumps were made before the field existed) and the user's one line "what were you doing"
         in the product's words (CrashAnalyzer.Ai EvidenceBundle.UserNoteSection). The lines were written by Claude from what
         the user did on screen, without the bug's cause - but by someone who knows the answer: an upper bound.
+    W3  W2 + the web fetch server tool (2026-12-09, owner: "A 발표전 마무리" - the 12/9 spike on a demo station record: the
+        search found github.com/godotengine/godot/issues/98341 but the model only saw the result snippet and could not confirm
+        the fixed version). The note asks it to read the issue / change log page itself before writing fixed_in.
+    W3b W3 + one sentence on fixes that first shipped in a development build (12/9, after W3: the strong models read the
+        right Godot pages and still left fixed_in empty because 4.5-dev4 is a dev build). Tuned on these 7 cases - not a test.
+    W3n W3 without the user's line (file information only) - what the product sends when the user writes nothing.
 Graded by code against the scenario's known_issue in lab/vm/scenarios.json (fixed_in, source). One case per known bug.
 
     eval\\.venv\\Scripts\\python.exe eval\\web_fix.py --cases F:\\pca-vm\\cases --model claude-haiku-5-5 --phase supp [--dry-run]
@@ -31,6 +37,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 WEB_FIX_VERSION = "w2-2026-12-06"
+WEB_FIX_VERSION_W3 = "w3-2026-12-09b"        # the product sends W3b (12/9: 16/21 vs W3 14/21 with Haiku on the development cases)
+FETCH_MAX_USES = 3                        # web fetch has no fee of its own - the pages it reads are billed as input tokens
 SEARCH_USD = 0.01                         # 10 USD per 1,000 searches (web search tool page, fetched 2026-12-06)
 MAX_USES = 4
 MAX_TOKENS = 8000
@@ -71,6 +79,11 @@ NOTE_HEAD = "\n\n## 사용자가 직접 적은 말\n무엇을 하던 중이었�
 ASK = "\n\n위 자료에서 문제를 일으킨 프로그램의 알려진 버그와 고친 판을 찾아 submit_lookup 으로 제출해 주세요."
 
 
+def file_info_section(case_id: str) -> str:
+    exe, product, version, _ = W2_CONTEXT[case_id]
+    return f"{FILE_INFO_HEAD}\n{exe}: 제품 {product}, 판 {version}"
+
+
 def w2_section(case_id: str) -> str:
     exe, product, version, note = W2_CONTEXT[case_id]
     # the ended program's file information and the user's line, in the product's words
@@ -109,6 +122,14 @@ SUBMIT = {
     },
 }
 WEB_SEARCH = {"type": "web_search_20260209", "name": "web_search", "max_uses": MAX_USES}
+WEB_FETCH = {"type": "web_fetch_20260209", "name": "web_fetch", "max_uses": FETCH_MAX_USES}
+NOTE_W3 = NOTE_W1 + (" 웹 페이지 읽기 도구(web_fetch)도 쓸 수 있습니다. 검색 결과에서 같은 증상의 이슈나 변경 기록을 찾으면 그 페이지를 web_fetch 로 직접 읽어, "
+                     "고친 PR 과 그것이 들어간 판(마일스톤 · 릴리스)을 확인한 뒤 fixed_in 을 적습니다. 검색 결과의 짧은 요약만 보고 판을 정하지 않습니다. "
+                     "읽을 페이지는 공식 저장소의 이슈 · PR, 제작사의 릴리스 노트를 먼저 고릅니다.")
+# W3b (2026-12-09, after W3 on the development cases): Opus 5.5 and Sonnet read the right Godot issue and PR but left fixed_in
+# empty because the fix first shipped in a development build (4.5-dev4) - the note says how to write that case down.
+NOTE_W3B = NOTE_W3 + (" 고친 것이 개발판(dev · alpha · beta · rc)에 처음 들어갔으면 그 판을 fixed_in 에 그대로 적고(지어내지 않습니다), "
+                       "how_to_fix_for_user 에는 그것을 포함하는 안정판이 있으면 그 판을, 없으면 개발판이라는 것을 적습니다.")
 
 
 def norm_ver(s: str) -> str:
@@ -155,6 +176,8 @@ def queries_of(content) -> list[str]:
             inp = d.get("input") or {}
             if d.get("name") == "web_search" and inp.get("query"):
                 out.append(inp["query"])
+            elif d.get("name") == "web_fetch" and inp.get("url"):
+                out.append("FETCH " + inp["url"])
             elif inp.get("code"):
                 out += re.findall(r"""query\s*=\s*["']([^"']+)["']""", inp["code"])
     return out
@@ -167,6 +190,7 @@ def main() -> int:
     ap.add_argument("--phase", required=True)
     ap.add_argument("--conditions", default="W0,W1", help="W0, W1, W2 (comma separated)")
     ap.add_argument("--only", default=None)
+    ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-usd", type=float, default=1.0, help="2026-12-06: stop this run when it has spent this much - the first Sonnet run cost 6 times the estimate and passed the phase's stop line")
     args = ap.parse_args()
@@ -185,8 +209,8 @@ def main() -> int:
         ap.error(f"unknown model {args.model}")
 
     by_id = {c.id: c for c in load_cases(args.cases)}
-    ids = [i for i in DEFAULT_CASES if not args.only or args.only in i]
-    missing = [i for i in ids if i not in by_id]
+    ids = [i for i in DEFAULT_CASES if not args.only or args.only in i] * max(1, args.reps)
+    missing = sorted({i for i in ids if i not in by_id})
     if missing:
         print("not found:", missing)
         return 1
@@ -208,7 +232,7 @@ def main() -> int:
     out = Path(__file__).parent / "runs" / run_id
     (out / "transcripts").mkdir(parents=True)
     (out / "config.json").write_text(json.dumps({"run_id": run_id, "version": WEB_FIX_VERSION, "model": args.model, "phase": args.phase, "conditions": conds,
-                                                  "max_uses": MAX_USES, "tool": WEB_SEARCH["type"], "input": "A4 b4", "cases": ids, "post_hoc": True, "test_set": False},
+                                                  "max_uses": MAX_USES, "fetch_max_uses": FETCH_MAX_USES, "reps": args.reps, "tool": WEB_SEARCH["type"], "input": "A4 b4", "cases": ids, "post_hoc": True, "test_set": False},
                                                  indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"run {run_id} (stops at {args.max_usd:.2f} USD)")
     run_usd = 0.0
@@ -221,15 +245,15 @@ def main() -> int:
             if run_usd >= args.max_usd:
                 print(f"this run's cap reached ({run_usd:.2f} of {args.max_usd:.2f} USD) - stop")
                 return 4
-            tools = [SUBMIT] + ([WEB_SEARCH] if cond in ("W1", "W2") else [])
-            system = SYSTEM + (NOTE_W1 if cond in ("W1", "W2") else NOTE_W0)
-            content = text + (w2_section(c.id) if cond == "W2" else "") + ASK
+            tools = [SUBMIT] + ([WEB_SEARCH] if cond in ("W1", "W2", "W3", "W3n", "W3b") else []) + ([WEB_FETCH] if cond in ("W3", "W3n", "W3b") else [])
+            system = SYSTEM + (NOTE_W3B if cond == "W3b" else NOTE_W3 if cond in ("W3", "W3n") else NOTE_W1 if cond in ("W1", "W2") else NOTE_W0)
+            content = text + (w2_section(c.id) if cond in ("W2", "W3", "W3b") else file_info_section(c.id) if cond == "W3n" else "") + ASK
             messages: list = [{"role": "user", "content": content}]
-            usd, searches, turns, status, answer, nudged = 0.0, 0, 0, "ok", None, False
+            usd, searches, fetches, turns, status, answer, nudged = 0.0, 0, 0, 0, "ok", None, False
             steps, queries = [], []
             container = None
             t0 = time.time()
-            while turns < 8:
+            while turns < 10:
                 kw = {"container": container} if container else {}
                 try:
                     msg = client.messages.create(model=args.model, max_tokens=MAX_TOKENS, system=system, tools=tools, messages=messages, **kw)
@@ -244,6 +268,7 @@ def main() -> int:
                 cost = usage_cost(args.model, u) + n_search * SEARCH_USD
                 usd += cost
                 searches += n_search
+                fetches += ((u.get("server_tool_use") or {}).get("web_fetch_requests") or 0)
                 ledger.record(args.phase, args.model, cost, u, run_id, f"{c.id} {cond} turn {turns}")
                 if getattr(msg, "container", None):
                     container = msg.container.id
@@ -271,13 +296,13 @@ def main() -> int:
                      "source": grade_source(ki.get("source") or "", answer.get("sources") or [])}
             run_usd += usd
             row = {"case": c.id, "condition": cond, "status": status, "truth": {k: ki.get(k) for k in ("product", "affected", "fixed_in", "source")},
-                   "answer": answer, "grade": g, "searches": searches, "queries": queries, "usd": round(usd, 5), "seconds": round(time.time() - t0, 1), "turns": turns}
+                   "answer": answer, "grade": g, "searches": searches, "fetches": fetches, "queries": queries, "usd": round(usd, 5), "seconds": round(time.time() - t0, 1), "turns": turns}
             with (out / "results.jsonl").open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
             (out / "transcripts" / f"{c.id.replace('/', '__')}__{cond}.json").write_text(json.dumps({"system": system, "user": content, "steps": steps, "row": row}, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
             said = (answer or {}).get("fixed_in")
             print(f"  {c.id[:44]:44} {cond} {status:10} found={g.get('found')!s:5} fixed={said!s:18} ok={g.get('fixed_ok')!s:5} src={g.get('source')!s:9} "
-                  f"searches={searches} {usd:.4f} USD  truth {ki.get('fixed_in')}", flush=True)
+                  f"searches={searches} fetches={fetches} {usd:.4f} USD  truth {ki.get('fixed_in')}", flush=True)
     print(f"-> {out}")
     return 0
 

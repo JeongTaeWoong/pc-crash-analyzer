@@ -144,7 +144,7 @@ public partial class AiWindow : Window
     private string Model => (cboModel.SelectedItem as ComboBoxItem)?.Tag as string ?? Pricing.Models[0].Id;
 
     /// <summary>평가 도구(eval/cases.py engine_output)와 같은 명령으로 엔진의 진단을 얻는다. 실패하면 null 과 그 까닭.</summary>
-    private static JsonDocument? EngineDiagnosis(string snapshotPath, out string? why)
+    internal static JsonDocument? EngineDiagnosis(string snapshotPath, out string? why)
     {
         why = null;
         try

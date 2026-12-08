@@ -538,7 +538,7 @@
                         </DockPanel>
                         <ItemsControl x:Name="icTrace">
                             <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate><UniformGrid Columns="3" Rows="2"/></ItemsPanelTemplate>
+                                <ItemsPanelTemplate><UniformGrid Columns="4" Rows="2"/></ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

@@ -2,6 +2,8 @@
 rem PC Crash Analyzer - station: this PC repeats ONE demo case unattended (for the spare PCs in the lab).
 rem   Station.bat            asks which case
 rem   Station.bat chrome     starts that case (godot | chrome | msedge | whale | brave) - real programs only
+rem   Station.bat godot --no-ai                  without the AI step (no API key or no internet on this PC)
+rem   Station.bat godot --ai-model claude-sonnet-5-5   another model for the AI step (default claude-haiku-5-5)
 rem The app asks once before it starts (that question is where you choose action level 1). After that nothing asks:
 rem a round that cannot finish is written to the round list as "blocked" and a new round starts. Three blocked rounds
 rem in a row stop the station. Stop it yourself with the [stop] button on the green band; F8 pauses, F9 goes one step.
@@ -33,4 +35,4 @@ if "%CASE%"=="" (
   exit /b 1
 )
 :run
-start "" "app\CrashAnalyzerUI.exe" --station %CASE%
+start "" "app\CrashAnalyzerUI.exe" --station %CASE% %2 %3 %4 %5

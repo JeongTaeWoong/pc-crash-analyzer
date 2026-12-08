@@ -12,8 +12,10 @@ public class KnownFixTests
     [Fact]
     public void The_settings_come_from_the_harness_export()
     {
-        Assert.StartsWith("w2-", KnownFixLookup.Version);
+        Assert.StartsWith("w3-", KnownFixLookup.Version);   // 2026-12-09: 웹 페이지 읽기(web_fetch)를 더한 판
         Assert.Equal(4, KnownFixLookup.MaxUses);
+        Assert.Equal(3, KnownFixLookup.FetchMaxUses);
+        Assert.Contains("web_fetch", KnownFixLookup.System);
         Assert.StartsWith("당신은 Windows PC 진단 도구의 '알려진 해결책 찾기' 단계입니다", KnownFixLookup.System);
         Assert.Contains("판 번호를 지어내지 않습니다", KnownFixLookup.System);
         Assert.Contains("검색어에는 프로그램 이름, 판, 모듈 이름, 예외 코드, 오류 문구만 넣습니다", KnownFixLookup.System);
