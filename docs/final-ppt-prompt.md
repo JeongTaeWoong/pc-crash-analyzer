@@ -325,7 +325,7 @@
 
 ## 7. 테스트컴(스테이션) 대본
 
-**쓰는 판**: 묶음 **2026.12.09.2** (`dist\PcCrashAnalyzer-2026.12.09.2-win-x64.zip`). 테스트컴마다 풀고 `Check.bat` → 앱의 [AI 설정]에 API 키 → `Station-1-Crash-Godot.bat`(또는 `Station-2-Slow-Chrome.bat`). 켜는 순서와 확인 목록은 `docs/presentation-cases.md` 1절 "스테이션".
+**쓰는 판**: 묶음 **2026.12.09.5** (`dist\PcCrashAnalyzer-2026.12.09.5-win-x64.zip`). 테스트컴마다 풀고 `Check.bat` → 앱의 [AI 설정]에 API 키 → `Station-1~8` · `Hardware-*.bat`(10대의 배치는 `docs/presentation-cases.md` 1절 "12/9 새벽(2)", 준비물은 `docs/test-pc-checklist.md`). 켜는 순서와 확인 목록은 `docs/presentation-cases.md` 1절 "스테이션".
 도는 동안 앱의 화면은 **추적 화면**(여덟 칸): ① 문제(실행한 명령 · 종료 코드) ② 탐지(Windows 오류 기록 · 표시 · 저장) ③ 진단 · 엔진(1순위 · 근거 · 점수) ③+ AI · 웹(AI 의 1순위 · 엔진과 같은지 · 검색어 · 읽은 이슈 페이지 · 고친 판) ④ 조치(원복 지점) ⑤ 해결 확인 ⑥ 원복 · 이번 바퀴(요금).
 
 **발표 중에 하는 말**(화면을 바꾸지 않는다)
