@@ -413,23 +413,40 @@ new[8] = s
 # ---------------- 10. 조치
 s = prs.slides.add_slide(CONTENT)
 page(s, "고치는 것은 사용자가 고른 만큼만 — 테스트컴이 지금 하는 일", 10,
-     "실행 전에 원복 지점을 남기고 나빠지면 스스로 되돌린다(실험실 27초) · 백신 예외 · 서비스 멈춤은 동의 뒤에만 · 이 PC 의 실제 장치로 수준 2 · 3 은 안 함",
+     "원복 지점 먼저 · 나빠지면 스스로 되돌림(실험실 27초) · 백신 예외는 동의 뒤에만 · 수준 2 · 3 은 실제 장치로 안 해 봄",
      "[목표 시간] 40초 (7:20~8:00)\n\n"
      "고르지 않은 조치는 하지 않습니다. 수준은 다섯이고 사용자가 시작할 때 고른 수준까지만 실행합니다. 실행 전에 되돌릴 지점을 남기고, 나빠지면 스스로 되돌립니다 — 실험실에서 27초였습니다. "
      "테스트컴의 Godot 은 바퀴마다 꺼지고, 수집기가 Windows 의 오류 기록을 받아 스스로 감지하고, 엔진이 1순위와 근거를 내고, AI 가 같은 기록을 다시 보고, 웹에서 그 버그의 이슈 페이지를 직접 읽어 '어느 판에서 고쳐졌는가'를 찾습니다. "
      "그다음 시연 묶음에 미리 받아 둔 고친 판으로 올려 다시 해 보고 되돌립니다 — 업데이트는 시연용 표시만 바꾸고, 화면에 그렇게 적혀 있습니다. "
      "Chrome 은 수준 1 로 그 브라우저만 끝내고 PC 부하로 확인합니다 — 증상이 사라진 것이지 브라우저를 고친 것은 아닙니다.\n\n"
-     "[근거] C-7, E-8, 부록 5.\n[시연 연결] 테스트컴을 가리킨다. 오른쪽 그림은 리허설 때 그 테스트컴의 추적 화면을 찍어 넣는다.")
+     "[근거] C-7, E-8, 부록 5.\n[시연 연결] 테스트컴을 가리킨다. " +
+     ("오른쪽 그림은 12/9 발표자 PC 에서 같은 묶음(2026.12.09.6)으로 돈 Godot 한 바퀴의 추적 화면이다(꺼짐 → 감지 → 진단 → AI · 웹 → 업데이트 → 확인, 2분 15초, AI 0.098달러). "
+      "③+ 칸: 웹에서 이슈 페이지 2쪽을 읽고 고친 판 4.5-dev4 — 시연 묶음의 4.5 와 다르다고 적는다. ④ 칸: 원복 지점 먼저, 업데이트는 시연용 표시. 테스트컴에서 찍은 것으로 바꿔도 된다."
+      if W3H.get("trace_png") else "오른쪽 그림은 리허설 때 그 테스트컴의 추적 화면을 찍어 넣는다."))
 steps = [("0", "관찰", "자동", A1), ("1", "일시 조치", "확인", A1), ("2", "설정 변경", "동의", A2), ("3", "시스템 변경", "승인", A2), ("4", "안내만", "실행 안 함", A2)]
+TRACE = W3H.get("trace_png")   # 12/9: the station's trace screen, taken on the owner's PC (one Godot round, package 2026.12.09.6)
+sp, sw = (0.98, 0.9) if TRACE else (1.12, 1.02)   # with the picture the staircase is narrower so the picture can be wider
 for i, (n, name, how, col) in enumerate(steps):
     hh = 1.0 + i * 0.62
-    x = 0.6 + i * 1.12
-    b = box(s, x, 6.45 - hh, 1.02, hh, fill=col, shape=MSO_SHAPE.RECTANGLE)
-    text(s, x, 6.45 - hh + 0.12, 1.02, 0.5, n, size=24, bold=True, color=BG1, align=PP_ALIGN.CENTER)
-    text(s, x - 0.05, 6.45 - hh - 0.75, 1.12, 0.7, [name, [(how, {"size": 12, "color": TX2})]], size=14, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
-ph = box(s, 6.5, 1.75, 6.23, 4.7, fill=BG2, line=A2, dash=True, name="추적 화면 그림 자리")
-text(s, 6.8, 3.4, 5.63, 1.4, ["추적 화면 그림(또는 20초 영상) 자리", [("리허설 때 테스트컴에서 찍어 넣는다(③+ AI · 웹 칸과 ④ 조치 칸)", {"size": 13, "color": TX2})]],
-     size=16, bold=True, color=A2, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, space=6)
+    x = 0.6 + i * sp
+    b = box(s, x, 6.45 - hh, sw, hh, fill=col, shape=MSO_SHAPE.RECTANGLE)
+    text(s, x, 6.45 - hh + 0.12, sw, 0.5, n, size=24, bold=True, color=BG1, align=PP_ALIGN.CENTER)
+    text(s, x - 0.04, 6.45 - hh - 0.75, sp, 0.7, [name, [(how, {"size": 12, "color": TX2})]], size=13 if TRACE else 14, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.BOTTOM)
+if TRACE:
+    from PIL import Image
+    iw, ih = Image.open(TRACE).size
+    bx, by, bw_, bh_ = 5.62, 1.75, 7.11, 4.4
+    scale = min(bw_ / iw, bh_ / ih)
+    pw_, ph_ = iw * scale, ih * scale
+    pic = s.shapes.add_picture(TRACE, I(bx + (bw_ - pw_) / 2), I(by), I(pw_), I(ph_))
+    pic.name = "추적 화면(테스트컴 Godot 한 바퀴)"
+    pic.line.color.theme_color = A2
+    pic.line.width = Pt(0.75)
+    text(s, bx, by + ph_ + 0.08, bw_, 0.35, W3H.get("trace_caption", "테스트컴의 추적 화면 — Godot 한 바퀴"), size=12, color=TX2, align=PP_ALIGN.CENTER)
+else:
+    ph = box(s, 6.5, 1.75, 6.23, 4.7, fill=BG2, line=A2, dash=True, name="추적 화면 그림 자리")
+    text(s, 6.8, 3.4, 5.63, 1.4, ["추적 화면 그림(또는 20초 영상) 자리", [("리허설 때 테스트컴에서 찍어 넣는다(③+ AI · 웹 칸과 ④ 조치 칸)", {"size": 13, "color": TX2})]],
+         size=16, bold=True, color=A2, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE, space=6)
 new[10] = s
 
 # ---------------- 11. 틀리는 곳과 다음
