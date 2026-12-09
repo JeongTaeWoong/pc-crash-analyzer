@@ -7,7 +7,7 @@
 
 | # | 챙길 것 | 어디서 | 확인 |
 |---|---|---|---|
-| 1 | **묶음 zip** `PcCrashAnalyzer-2026.12.09.5-win-x64.zip`(약 1.2GB · sha256 `94F4B871…8466C`)과 `.zip.sha256.txt` | `dist\` | USB 에 옮긴 뒤 `Get-FileHash <zip>` 이 sha256 파일과 같은지 |
+| 1 | **묶음 zip** `PcCrashAnalyzer-2026.12.09.6-win-x64.zip`(약 1.2GB · sha256 `2D2397FC…DA29E9E` — 12/9 낮 정태웅 "4가지 모두 진행"으로 12.09.5 대신. 바뀐 것은 시연 문구 · 화면 안 실행기의 수준뿐, 엔진 · AI 같음)과 `.zip.sha256.txt` | `dist\` | USB 에 옮긴 뒤 `Get-FileHash <zip>` 이 sha256 파일과 같은지 |
 | 2 | **USB 2개**(각 4GB 이상) — 같은 것을 두 개에 | — | 10대에 돌려 복사하므로 두 개면 반으로 줄어든다 |
 | 3 | **NotMyFault** 예비본(10번용) — Microsoft 의 `https://download.sysinternals.com/files/NotMyFault.zip` 을 받아 USB 에 | Microsoft | 컴퓨터실에서 내려받기가 막히면 이것을 풀어 테스트컴의 `tools\sysinternals\` 에 넣는다(묶음에는 넣지 않는다 — Microsoft 의 배포물) |
 | 4 | **API 키** — 머리로 · 비밀번호 관리자로. **문서 · USB · 메모장에 적지 않는다** | Claude Console | Console 에서 남은 크레딧 확인. 스테이션 비용은 3절 |
