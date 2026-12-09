@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-SEC-01",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-181801",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-182044-manual"
+                                 ],
+                       "started":  "2026-12-08T18:20:14.2252266+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-183437-manual"
+                                 ],
+                       "started":  "2026-12-08T18:28:53.7771181+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-184902-manual"
+                                 ],
+                       "started":  "2026-12-08T18:43:36.7363046+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "security_block",
+                 "culprit":  "인터넷에서 받은 파일 표시(Zone.Identifier, MOTW) + 실행 정책 RemoteSigned",
+                 "what_user_did":  "받은 PowerShell 스크립트를 실행하면 \"디지털 서명되지 않았다\"며 실행되지 않는다. 직접 만든 스크립트는 된다.",
+                 "what_fixed_it":  "파일 속성에서 차단 해제(Unblock-File)",
+                 "silver_source":  "https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_execution_policies"
+             },
+    "gold":  false,
+    "note":  ""
+}

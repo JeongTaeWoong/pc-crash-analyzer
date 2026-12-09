@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-007",
+    "type":  "env",
+    "based_on":  "PCL-007",
+    "run":  "20261201-153611",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import os; p=r\u0027C:\\autotest\\gold\\lp\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\u0027; os.makedirs(p, exist_ok=True); open(os.path.join(p,\u0027x.txt\u0027),\u0027w\u0027).write(\u0027x\u0027); print(\u0027LONGPATH_OK\u0027, len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import os; p=r\u0027C:\\autotest\\gold\\lp\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\u0027; os.makedirs(p, exist_ok=True); open(os.path.join(p,\u0027x.txt\u0027),\u0027w\u0027).write(\u0027x\u0027); print(\u0027LONGPATH_OK\u0027, len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import os; p=r\u0027C:\\autotest\\gold\\lp\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\u0027; os.makedirs(p, exist_ok=True); open(os.path.join(p,\u0027x.txt\u0027),\u0027w\u0027).write(\u0027x\u0027); print(\u0027LONGPATH_OK\u0027, len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-154353-manual"
+                                 ],
+                       "started":  "2026-12-01T15:43:14.1219278+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "LONGPATH_OK 261"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "LONGPATH_OK 261"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "LONGPATH_OK 261"
+                                    }
+                                ],
+                       "dumps":  [
+
+                                 ],
+                       "started":  "2026-12-01T15:54:19.7263489+09:00"
+                   },
+                   {
+                       "phase":  "I2",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import os; p=r\u0027C:\\autotest\\gold\\lp\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\u0027; os.makedirs(p, exist_ok=True); open(os.path.join(p,\u0027x.txt\u0027),\u0027w\u0027).write(\u0027x\u0027); print(\u0027LONGPATH_OK\u0027, len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import os; p=r\u0027C:\\autotest\\gold\\lp\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\u0027; os.makedirs(p, exist_ok=True); open(os.path.join(p,\u0027x.txt\u0027),\u0027w\u0027).write(\u0027x\u0027); print(\u0027LONGPATH_OK\u0027, len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import os; p=r\u0027C:\\autotest\\gold\\lp\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\u0027; os.makedirs(p, exist_ok=True); open(os.path.join(p,\u0027x.txt\u0027),\u0027w\u0027).write(\u0027x\u0027); print(\u0027LONGPATH_OK\u0027, len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-160933-manual"
+                                 ],
+                       "started":  "2026-12-01T16:04:28.0345731+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "E",
+                 "culprit":  "Windows 긴 경로 미지원(LongPathsEnabled=0, 기본값)",
+                 "what_user_did":  "pip install이 파일을 못 찾는다는 오류로 실패한다.",
+                 "what_fixed_it":  "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem\\LongPathsEnabled=1",
+                 "silver_source":  "건호 PCL-007 와 같은 출처"
+             },
+    "gold":  true,
+    "note":  ""
+}

@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-003",
+    "type":  "env",
+    "based_on":  "PCL-003",
+    "run":  "20261130-150538",
+    "vm":  "보안없음",
+    "date":  "2026-11-30",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NODE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NODE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NODE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261130-151040-manual"
+                                 ],
+                       "started":  "2026-11-30T15:10:27.6344622+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "node:internal/modules/cjs/loader:1251 |   throw err; |   ^ | Error: Cannot find module \u0027C:/Users/Public/AppData/Roaming/Code/User/workspaceStorage/0/ms-vscode.js-debug/bootloader.js\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "node:internal/modules/cjs/loader:1251 |   throw err; |   ^ | Error: Cannot find module \u0027C:/Users/Public/AppData/Roaming/Code/User/workspaceStorage/0/ms-vscode.js-debug/bootloader.js\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "node:internal/modules/cjs/loader:1251 |   throw err; |   ^ | Error: Cannot find module \u0027C:/Users/Public/AppData/Roaming/Code/User/workspaceStorage/0/ms-vscode.js-debug/bootloader.js\u0027"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261130-151905-manual"
+                                 ],
+                       "started":  "2026-11-30T15:18:53.1900416+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NODE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NODE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NODE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261130-152819-manual"
+                                 ],
+                       "started":  "2026-11-30T15:27:18.1680147+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "E",
+                 "culprit":  "NODE_OPTIONS에 남은 --require (VS Code js-debug bootloader.js)",
+                 "what_user_did":  "VS Code 디버거를 쓴 뒤 터미널에서 node·npm이 모두 모듈을 못 찾는다며 실패한다.",
+                 "what_fixed_it":  "NODE_OPTIONS에서 --require 항목 삭제 후 터미널·VS Code 재시작",
+                 "silver_source":  "https://github.com/microsoft/vscode-js-debug (건호 PCL-003 와 같은 출처)"
+             },
+    "gold":  true,
+    "note":  ""
+}

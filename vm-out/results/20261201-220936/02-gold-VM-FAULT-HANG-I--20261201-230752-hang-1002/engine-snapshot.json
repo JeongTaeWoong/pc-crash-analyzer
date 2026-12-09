@@ -1,0 +1,741 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261201-230752-hang-1002",
+  "marked_at": "2026-12-01T23:07:52.8582337+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1002
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "freeze",
+    "target_process": "MediaIndexer.exe",
+    "scope": "single_app",
+    "started_at": "2026-12-01T23:07:52.2991387+09:00",
+    "faulting_modules": []
+  },
+  "significance": {
+    "score": 100,
+    "tier": "major",
+    "tags": [
+      "user-facing",
+      "third-party-module"
+    ]
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 57,
+    "cpu_samples": 57,
+    "commit_slope_pct_per_hour": 8.01,
+    "commit_pct_now": 32.33,
+    "avail_mb_slope_per_min": -15.53,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 8804,
+        "name": "tiworker",
+        "samples": 38,
+        "privMBNow": 158,
+        "privMBStart": 63.2,
+        "privSlopeMBPerMin": 0.99,
+        "privR2": 0.01,
+        "handleSlopePerMin": 1.91,
+        "cpuAvg": 9.9,
+        "cpuSamples": 38
+      },
+      {
+        "pid": 8700,
+        "name": "PcBlackBox",
+        "samples": 57,
+        "privMBNow": 72.8,
+        "privMBStart": 33,
+        "privSlopeMBPerMin": 0.35,
+        "privR2": 0.4,
+        "handleSlopePerMin": 1.07,
+        "cpuAvg": 0.6,
+        "cpuSamples": 57
+      },
+      {
+        "pid": 4588,
+        "name": "svchost",
+        "samples": 25,
+        "privMBNow": 12.2,
+        "privMBStart": 10.8,
+        "privSlopeMBPerMin": 0.25,
+        "privR2": 0.41,
+        "handleSlopePerMin": 3.66,
+        "cpuAvg": 0.6,
+        "cpuSamples": 25
+      },
+      {
+        "pid": 4440,
+        "name": "MsMpEng",
+        "samples": 57,
+        "privMBNow": 332.7,
+        "privMBStart": 290.3,
+        "privSlopeMBPerMin": 0.22,
+        "privR2": 0.03,
+        "handleSlopePerMin": -1.32,
+        "cpuAvg": 16.4,
+        "cpuSamples": 57
+      },
+      {
+        "pid": 8464,
+        "name": "svchost",
+        "samples": 55,
+        "privMBNow": 21.7,
+        "privMBStart": 10.6,
+        "privSlopeMBPerMin": 0.09,
+        "privR2": 0.28,
+        "handleSlopePerMin": 27.11,
+        "cpuAvg": 0.1,
+        "cpuSamples": 55
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 4440,
+        "name": "MsMpEng",
+        "samples": 57,
+        "privMBNow": 332.7,
+        "privMBStart": 290.3,
+        "privSlopeMBPerMin": 0.22,
+        "privR2": 0.03,
+        "handleSlopePerMin": -1.32,
+        "cpuAvg": 16.4,
+        "cpuSamples": 57
+      },
+      {
+        "pid": 5508,
+        "name": "svchost",
+        "samples": 45,
+        "privMBNow": 49.1,
+        "privMBStart": 22.8,
+        "privSlopeMBPerMin": -0.06,
+        "privR2": 0,
+        "handleSlopePerMin": -0.82,
+        "cpuAvg": 15.3,
+        "cpuSamples": 45
+      },
+      {
+        "pid": 8804,
+        "name": "tiworker",
+        "samples": 38,
+        "privMBNow": 158,
+        "privMBStart": 63.2,
+        "privSlopeMBPerMin": 0.99,
+        "privR2": 0.01,
+        "handleSlopePerMin": 1.91,
+        "cpuAvg": 9.9,
+        "cpuSamples": 38
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 57,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": -6.1,
+        "cpuAvg": 5.8,
+        "cpuSamples": 57
+      },
+      {
+        "pid": 3632,
+        "name": "SearchIndexer",
+        "samples": 39,
+        "privMBNow": 12.4,
+        "privMBStart": 11.8,
+        "privSlopeMBPerMin": -0.01,
+        "privR2": 0.01,
+        "handleSlopePerMin": -0.9,
+        "cpuAvg": 1.4,
+        "cpuSamples": 39
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MpDefenderCoreService",
+    "svchost",
+    "VGAuthService",
+    "vm3dservice",
+    "svchost",
+    "vmtoolsd",
+    "MsMpEng",
+    "svchost",
+    "svchost",
+    "vm3dservice",
+    "svchost",
+    "explorer",
+    "AggregatorHost",
+    "ShellHost",
+    "dllhost",
+    "WmiPrvSE",
+    "svchost",
+    "msdtc",
+    "CrossDeviceResume",
+    "StartMenuExperienceHost",
+    "RuntimeBroker",
+    "Widgets",
+    "svchost",
+    "svchost",
+    "WidgetService",
+    "ctfmon",
+    "TabTip",
+    "powershell",
+    "DefenderAiPlatformHost",
+    "svchost",
+    "conhost",
+    "svchost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "PcBlackBox",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "SearchIndexer",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "svchost",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "svchost",
+    "backgroundTaskHost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "RuntimeBroker",
+    "MpCmdRun",
+    "MpCmdRun",
+    "conhost",
+    "conhost",
+    "smartscreen",
+    "svchost",
+    "audiodg",
+    "MediaIndexer",
+    "conhost",
+    "conhost"
+  ],
+  "modules": [
+    {
+      "process": "MediaIndexer.exe",
+      "name": "MediaIndexer.exe",
+      "path": "C:\\Program Files\\Oreum Labs\\MediaLibrary\\MediaIndexer.exe",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "hostfxr.dll",
+      "path": "C:\\Program Files\\dotnet\\host\\fxr\\8.0.34\\hostfxr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "hostpolicy.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\hostpolicy.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "coreclr.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\coreclr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Private.CoreLib.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Private.CoreLib.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "clrjit.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\clrjit.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "FaultLab.dll",
+      "path": "C:\\Program Files\\Oreum Labs\\MediaLibrary\\FaultLab.dll",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Runtime.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Collections.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Diagnostics.Process.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Diagnostics.Process.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.ComponentModel.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Text.Encoding.Extensions.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Text.Encoding.Extensions.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Console.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Console.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Runtime.InteropServices.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.InteropServices.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Windows.Forms.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Windows.Forms.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Drawing.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Drawing.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Collections.Specialized.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.Specialized.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Threading.Thread.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.Thread.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Linq.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Linq.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Threading.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Drawing.Common.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Drawing.Common.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Diagnostics.TraceSource.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Diagnostics.TraceSource.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "Microsoft.Win32.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\Microsoft.Win32.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.ComponentModel.EventBasedAsync.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.EventBasedAsync.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "Accessibility.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\Accessibility.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "Microsoft.Win32.SystemEvents.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\Microsoft.Win32.SystemEvents.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Memory.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Memory.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.Collections.NonGeneric.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.NonGeneric.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "MediaIndexer.exe",
+      "name": "System.ComponentModel.TypeConverter.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.TypeConverter.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Runtime - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Windows Desktop Runtime - 8.0.34 (x64)",
+      "version": "64.136.61676"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host FX Resolver - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-01T23:07:22.9699074+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "MediaIndexer.exe",
+      "faulting_module": "2cd5"
+    },
+    {
+      "time": "2026-12-01T23:07:23.0201313+09:00",
+      "id": 1002,
+      "provider": "Application Hang",
+      "subject": "MediaIndexer.exe"
+    },
+    {
+      "time": "2026-12-01T23:07:52.8524235+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "MediaIndexer.exe",
+      "faulting_module": "2cd5"
+    },
+    {
+      "time": "2026-12-01T23:07:52.857798+09:00",
+      "id": 1002,
+      "provider": "Application Hang",
+      "subject": "MediaIndexer.exe"
+    }
+  ]
+}

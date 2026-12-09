@@ -1,0 +1,113 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-11-26T16:07:14.9539094+09:00",
+  "kind": "hang-1001",
+  "trigger": {
+    "primary": {
+      "ReceivedAt": "2026-11-26T16:07:14.9502171+09:00",
+      "Log": "Application",
+      "EventId": 1001,
+      "Provider": "Windows Error Reporting",
+      "EventTime": "2026-11-26T16:07:13.9249839+09:00",
+      "Message": "오류 버킷 1198454414184100532, 유형 5 이벤트 이름: AppHangB1 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: UpdateNotifier.exe P2: 1.0.0.0 P3: 67fe0000 P4: 2cd5 P5: 133120 P6:  P7:  P8:  P9:  P10:   첨부 파일: \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.b4ee1a17-818c-4b76-9a8f-d16657cd289a.tmp.WERInternalMetadata.xml \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.c1143d46-d577-493d-b6a3-6e4b1f45e83b.tmp.csv \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.f2a12d51-1afd-4a28-9144-59a871d47ad5.tmp.txt \\\\?\\%USERPROFILE%\\AppData\\Local\\Temp\\WER.5cc2fb50-1afd-498e-a1b8-cc7f24da5642.tmp.appcompat.txt \\\\?\\%USERPROFILE%\\AppData\\Local\\Temp\\WER.93ead370-b928-4664-9bde-a64a640f0984.tmp.version.xml \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.f847f372-09bc-4f60-9314-0f89a959bb02.tmp.xml  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\Critical_UpdateNotifier.e_45c6ebc241b89f135d425ea33a939dd6c1953d1_a68bbc8f_01b48536-de76-4666-b60f-e4d0cee27c34  분석 기호:  해결 방법 재확인: 0 보고서 ID: 1617...",
+      "ProcessName": "UpdateNotifier.exe",
+      "Pid": null,
+      "FaultingModule": "2cd5",
+      "Kind": "hang-1001",
+      "WerEventType": "AppHangB1",
+      "ExceptionCode": null,
+      "FaultingModulePath": null,
+      "ReportId": null,
+      "Class": {
+        "Kind": "hang-1001",
+        "SymptomType": "freeze",
+        "Scope": "single_app",
+        "BaseScore": 60,
+        "Note": "WER 응답 없음 보고 — 1002와 중복 제거 대상",
+        "IsTrigger": true
+      },
+      "RecordId": 749
+    },
+    "mergedWithinCooldown": [
+      {
+        "ReceivedAt": "2026-11-26T16:07:14.954592+09:00",
+        "Log": "Application",
+        "EventId": 1002,
+        "Provider": "Application Hang",
+        "EventTime": "2026-11-26T16:07:14.3271645+09:00",
+        "Message": "프로그램 UpdateNotifier.exe 버전 1.0.0.0이(가) Windows와의 상호 작용을 중지하고 닫혔습니다. 문제에 대한 추가 정보가 있는지 확인하려면 보안 및 유지 관리 제어판에서 문제 기록을 확인하세요. ",
+        "ProcessName": "UpdateNotifier.exe",
+        "Pid": 8836,
+        "FaultingModule": null,
+        "Kind": "hang-1002",
+        "WerEventType": null,
+        "ExceptionCode": null,
+        "FaultingModulePath": "C:\\Program Files\\Haneul Biz\\Update\\UpdateNotifier.exe",
+        "ReportId": "1617bbf3-53d7-41ae-8d2d-96f5d800c7af",
+        "Class": {
+          "Kind": "hang-1002",
+          "SymptomType": "freeze",
+          "Scope": "single_app",
+          "BaseScore": 60,
+          "Note": "Application Hang",
+          "IsTrigger": true
+        },
+        "RecordId": 750
+      }
+    ]
+  },
+  "significance": {
+    "Score": 70,
+    "Tier": "major",
+    "Tags": [],
+    "Factors": {
+      "base": 60,
+      "unknownModule": 10
+    }
+  },
+  "window": {
+    "from": "2026-11-26T16:02:14.9539094+09:00",
+    "to": "2026-11-26T16:07:44.9539094+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 1901,
+    "approxBytes": 1938552
+  },
+  "eventsInDump": 1736
+}

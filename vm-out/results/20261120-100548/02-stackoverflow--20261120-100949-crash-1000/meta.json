@@ -1,0 +1,89 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-11-20T10:09:49.9075961+09:00",
+  "kind": "crash-1000",
+  "trigger": {
+    "ReceivedAt": "2026-11-20T10:09:49.9026281+09:00",
+    "Log": "Application",
+    "EventId": 1000,
+    "Provider": "Application Error",
+    "EventTime": "2026-11-20T10:09:49.1906476+09:00",
+    "Message": "오류 있는 응용 프로그램 이름: powershell.exe, 버전: 10.0.26100.9278, 타임스탬프로: 0xa30b7c74 오류 있는 모듈 이름: unknown, 버전: 0.0.0.0, 타임스탬프: 0x00000000 예외 코드: 0xc00000fd 오류 오프셋: 0x00007ffebec28017 오류 처리 ID: 0x1678 오류 응용 프로그램 시작 시간: 0x1DD788BD49202C7 Faulting 응용 프로그램 경로: C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe Faulting 모듈 경로: unknown Report Id: 1cc03e54-17ce-45c5-9c7c-9dd0cabd7c4f Faulting 패키지 전체 이름:  Faulting 패키지 상대 응용 프로그램 ID:  ",
+    "ProcessName": "powershell.exe",
+    "Pid": 5752,
+    "FaultingModule": "unknown",
+    "Kind": "crash-1000",
+    "WerEventType": null,
+    "ExceptionCode": "c00000fd",
+    "FaultingModulePath": "unknown",
+    "ReportId": "1cc03e54-17ce-45c5-9c7c-9dd0cabd7c4f",
+    "Class": {
+      "Kind": "crash-1000",
+      "SymptomType": "app_crash",
+      "Scope": "single_app",
+      "BaseScore": 30,
+      "Note": "Application Error",
+      "IsTrigger": true
+    },
+    "RecordId": 629
+  },
+  "significance": {
+    "Score": 40,
+    "Tier": "minor",
+    "Tags": [
+      "third-party-module",
+      "short-lived"
+    ],
+    "Factors": {
+      "base": 30,
+      "thirdPartyModule": 20,
+      "lifetime": -20,
+      "nativeFault": 10
+    }
+  },
+  "window": {
+    "from": "2026-11-20T10:04:49.9075961+09:00",
+    "to": "2026-11-20T10:10:19.9075961+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 3614,
+    "approxBytes": 2251348
+  },
+  "eventsInDump": 3614
+}

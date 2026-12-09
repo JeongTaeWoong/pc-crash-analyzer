@@ -1,0 +1,42 @@
+﻿13:09:36  시작: gap 360 | solve bug real-git-maintenance | solve bug real-sqlite-explain | shutdown
+13:09:37  PC: 송민석  사용자: ms864  관리자: True
+13:10:02  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+13:10:02  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+13:10:23  블랙박스 실행 중 (PID 3272)
+13:10:23  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+13:10:24  전송 일시중지: 켜짐(좋음)
+13:10:24  [해결 방안 시도] bug real-git-maintenance : baseline, retry, compat, reinstall, clean-temp, update, remove
+13:10:24  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+13:12:03  [01-sol-real-git-maintenance-baseline] 시작
+13:12:04    [방안] 원래 상태(문제 재현)
+13:12:04    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+13:12:22    [git-2.47.0] SHA-256 일치
+13:12:50    [git-2.47.0] 준비됨: C:\Tools\Git
+13:12:50    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:12:57    종료 코드 0xc0000005 (7초) · 기대: 꺼짐, 범인 git.exe
+13:13:32    결과: 기록 생김 -> 20261207-131254-crash-1000
+13:13:32      문제 다시 생김: 예
+13:13:33  다음 시나리오까지 360 초
+13:19:33  [02-sol-real-git-maintenance-retry] 시작
+13:19:33    [방안] 다시 실행
+13:19:33    [git-2.47.0] 이미 있음
+13:19:33    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:19:33    종료 코드 0x00000080 (0초) · 기대: 꺼짐, 범인 git.exe
+13:22:08    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+13:22:09      문제 다시 생김: 아니오 -> 효과 있음
+13:22:11  다음 시나리오까지 360 초
+13:28:13  [03-sol-real-git-maintenance-compat] 시작
+13:28:14    [방안] 호환성 모드(Windows 8)로 실행
+13:28:18      호환성 모드 설정: C:\Tools\Git\cmd\git.exe
+13:28:19    [git-2.47.0] 이미 있음
+13:28:20    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:29:42    종료 코드 0x00000080 (80초) · 기대: 꺼짐, 범인 git.exe
+13:29:43      호환성 모드 되돌림
+13:32:16    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+13:32:16      문제 다시 생김: 아니오 -> 효과 있음
+13:32:18  다음 시나리오까지 360 초
+13:38:18  [04-sol-real-git-maintenance-reinstall] 시작
+13:38:22    [방안] 같은 판 다시 설치
+13:38:53      설치 표시를 지워 다시 내려받아 새로 설치하게 함
+13:38:55    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+13:39:43    [git-2.47.0] SHA-256 일치

@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-ENV-05",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261203-145247",
+    "vm":  "보안없음",
+    "date":  "2026-12-03",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "TMP_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "TMP_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "TMP_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261203-153149-manual"
+                                 ],
+                       "started":  "2026-12-03T15:31:38.4404236+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "지정된 경로를 찾을 수 없습니다."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "지정된 경로를 찾을 수 없습니다."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "지정된 경로를 찾을 수 없습니다."
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261203-154024-manual"
+                                 ],
+                       "started":  "2026-12-03T15:40:10.9719359+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "TMP_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "TMP_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "TMP_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261203-154844-manual"
+                                 ],
+                       "started":  "2026-12-03T15:48:30.7760608+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "E",
+                 "culprit":  "TEMP·TMP 환경 변수가 없는 폴더를 가리킴(정리 프로그램이 폴더를 지움·이전 설정 잔존)",
+                 "what_user_did":  "설치 프로그램·앱이 임시 파일을 만들지 못한다며 실패한다.",
+                 "what_fixed_it":  "TEMP·TMP 를 %USERPROFILE%\\AppData\\Local\\Temp 로 되돌리기",
+                 "silver_source":  "https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-gettemppathw"
+             },
+    "gold":  true,
+    "note":  ""
+}

@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-PERM-02",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261205-164939",
+    "vm":  "보안없음",
+    "date":  "2026-12-05",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261205-165223-manual"
+                                 ],
+                       "started":  "2026-12-05T16:52:12.5379891+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\conf\\\\settings.json\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\conf\\\\settings.json\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\conf\\\\settings.json\u0027"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261205-170045-manual"
+                                 ],
+                       "started":  "2026-12-05T17:00:35.6818237+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261205-170934-manual"
+                                 ],
+                       "started":  "2026-12-05T17:08:56.4123903+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "permission",
+                 "culprit":  "설정 파일에 읽기 전용 속성이 걸림(백업·복사 과정에서)",
+                 "what_user_did":  "프로그램 설정을 바꿔도 저장이 안 되고 오류가 난다.",
+                 "what_fixed_it":  "파일 속성에서 읽기 전용 해제",
+                 "silver_source":  "https://learn.microsoft.com/windows-server/administration/windows-commands/attrib"
+             },
+    "gold":  true,
+    "note":  ""
+}

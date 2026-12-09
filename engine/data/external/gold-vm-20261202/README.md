@@ -1,4 +1,4 @@
-# gold-vm-20261202 — VM에서 재현한 골드 26건
+# gold-vm-20261202 — VM에서 재현한 골드 29건
 
 건호의 `gold-20261125`(실제 PC 10건)와 같은 기준(C 대조·I 주입·F 해결, 단계마다 반복)으로 **VMware 가상 PC**에서 만든 사례다.
 만든 도구: `lab/vmware/gold.ps1`(VM 안 시험) → `lab/vmware/make-gold.py`(이 폴더).
@@ -6,7 +6,7 @@
 - **평가 전용**이다. 이 사례로 엔진 규칙이나 지시문을 맞추지 않는다.
 - 실제 PC가 아니라 가상 PC다. 그래픽·센서·하드웨어 신호는 실제와 다르다. 실제 PC 골드(`gold-20261125`)와 섞어 세지 않고 따로 보고한다.
 - 건호 사례를 다시 한 것은 id 앞에 `VM-`을 붙였고 `based_on`에 원래 id가 있다. 증상·원인·해결 문구는 원래 줄을 따른다.
-- 건호 골드와 다른 점: 단계마다 블랙박스(참여자판 0.9.0) 수동 기록을 남겨 **덤프가 있다**(`repro.dumps`). 덤프는 `vm-out/`(git 제외)에만 있다.
+- 건호 골드와 다른 점: 단계마다 블랙박스(참여자판 0.9.0) 수동 기록을 남겨 **덤프가 있다**(`repro.dumps`). 덤프 폴더마다 요약(`meta.json`, `engine-snapshot.json`)은 git 에 있고, 원본(`events.json`, `snapshot.json`, 멈춤 화면 사진)은 용량(약 190MB) 때문에 git 에서 빼고 노트북에만 둔다.
 - `confidence`: 건호 사례를 따른 것은 원래 값, 실제 버그는 `official`(공개 이슈·변경 기록), 넣은 문제는 `controlled`.
 - `-BANK`가 붙은 id는 은행 보안 프로그램 6종이 깔린 VM에서 같은 사례를 한 것이다.
 
@@ -39,11 +39,20 @@
 | VM-FAULT-HANG | MediaIndexer.exe (Oreum Labs/MediaLibrary) | C 3/3 정상·I 3/3 증상·F 3/3 정상 |
 | VM-PERM-01 | 폴더에 쓰기 거부 권한(Everyone 거부)이 걸림(보안 도구·잘못된 권한 정리) | C 3/3 정상·I 3/3 증상·F 3/3 정상 |
 | VM-PERM-02 | 설정 파일에 읽기 전용 속성이 걸림(백업·복사 과정에서) | C 3/3 정상·I 3/3 증상·F 3/3 정상 |
+| VM-SEC-02 | PowerShell 실행 정책이 Restricted(보안 도구·정리 스크립트가 바꿔 둠) | C 3/3 정상·I 3/3 증상·F 3/3 정상 |
+| VM-STATE-01 | 꺼진 git(또는 편집기·백업 도구)이 남긴 .git\index.lock | C 3/3 정상·I 3/3 증상·F 3/3 정상 |
+| VM-STATE-02 | 사용자 .gitconfig 가 깨짐(편집 중 저장 실패·도구가 잘못 씀) | C 3/3 정상·I 3/3 증상·F 3/3 정상 |
 
 ## 골드 아님 (기대와 다른 단계가 있음 — jsonl 에 넣지 않음)
 | id | VM | 재현 | 원인 |
 |---|---|---|---|
 | VM-PCS-032 | 보안없음 | C 3/3 정상·I 0/3 증상·F 3/3 정상 | Windows Defender 제어된 폴더 액세스(CFA) |
+| VM-SEC-01 | 보안없음 | C 3/3 정상·I 3/3 증상·F 0/3 정상 | 인터넷에서 받은 파일 표시(Zone.Identifier, MOTW) + 실행 정책 RemoteSigned |
+| VM-SEC-03 | 보안없음 | C 3/3 정상·I 0/3 증상·F 3/3 정상 | 소프트웨어 제한 정책(SRP) 경로 규칙이 그 폴더의 프로그램을 막음(회사·보안 도구 정책 잔존) |
+| VM-SYS-01 | 보안없음 | C 3/3 정상·I 1/3 증상·F 1/3 정상 | PC 시계가 크게 틀어짐(배터리 방전·시간 동기화 꺼짐) -> 인증서 기간 검사 실패 |
+| VM-SYS-02 | 보안없음 | C 0/3 정상·I 3/3 증상·F 0/3 정상 | 문서 폴더 위치(User Shell Folders\Personal)가 없는 폴더를 가리킴(OneDrive 백업을 끈 뒤 남은 경로) |
+| VM-SYS-03 | 보안없음 | C 3/3 정상·I 3/3 증상·F 0/3 정상 | 인쇄 스풀러 서비스가 꺼져 있음(최적화 도구·보안 권고로 꺼 둠) |
+| VM-UPD-01 | 보안없음 | C 0/3 정상·I 3/3 증상·F 0/3 정상 | 루트 인증서가 갱신되지 않음(Windows 루트 인증서 자동 업데이트가 꺼져 새 인증 기관 ISRG Root X1 이 없음) |
 
 ## 알아 둘 점
 - **VM-PCL-001 은 건호 PCL-001 과 주입 값이 다르다.** 건호는 `_JAVA_OPTIONS=-Xms16g`(실제 메모리 할당 실패)였고, VM 에서는 이 값이 가상 PC 의 페이지 파일을 16GB 키워 노트북 디스크를 채워서 `-Xms2g -Xmx1g`(남은 힙 옵션끼리 어긋나 JVM 이 바로 실패)로 바꿨다. 원인(남은 `_JAVA_OPTIONS`)과 해결(삭제)은 같고 증상 문구만 다르다.
@@ -54,6 +63,14 @@
 
 - **12/05 추가 10건(id 가 VM-ENV·VM-CONF·VM-PERM 로 시작)은 건호 사례에 없는 종류**다(`based_on` 없음). `cause_category`: 남은 설정·환경 변수 `E`, 프로그램끼리 자원 다툼 `resource_conflict`(포트·파일 잠금), 보안 차단 `security_block`(방화벽 규칙), 권한 `permission`(폴더 거부·읽기 전용). 출처(`silver_source`)는 그 동작을 설명한 공식 문서다(실제 사용자 사례 글이 아님).
 - 추가 10건 재현 중 바꾼 것: VM-ENV-05 는 PowerShell 임시 파일 만들기로는 증상이 안 나서 cmd 가 `%TEMP%` 에 파일을 쓰는 방식으로, VM-CONF-01 은 처음에 IPv4 만 잡아 node(IPv6)와 충돌하지 않아 IPv4·IPv6 둘 다 잡게, VM-CONF-03 은 한 번 VM 인터넷이 끊겨 건너뛴 뒤 다시 함.
+
+- **12/08 추가 3건(VM-SEC-02, VM-STATE-01, VM-STATE-02)도 건호 사례에 없는 종류**다. `cause_category`: 보안 정책 차단 `security_block`(PowerShell 실행 정책 Restricted), 꺼진 프로그램이 남긴 흔적 `stale_state`(git `index.lock`), 깨진 설정 파일 `corrupt_config`(`.gitconfig`).
+- 12/08 에 같이 시도했지만 골드가 아닌 것(위 '골드 아님' 표)과 이유:
+  - VM-SEC-03(소프트웨어 제한 정책): Windows 11 VM 에서 경로 규칙을 넣어도 실행이 막히지 않았다(I 0/3). 재현 안 됨.
+  - VM-SYS-01(시계 3년 앞당김): 연결이 실패한 것이 1/3 뿐이다. VMware 가 VM 시계를 다시 맞춘 것으로 보이나 확인하지 못했다.
+  - VM-SYS-02(문서 폴더 위치): VM 의 원래 문서 폴더 경로부터 없는 폴더라 정상이어야 하는 C 단계가 실패했다. 시험 준비의 문제라 다시 한다.
+  - VM-SEC-01(인터넷 표시), VM-SYS-03(인쇄 스풀러): I 단계 증상은 3/3 났지만 F 단계 확인이 시간 초과로 끝났다. 원인을 확인 중이고 다시 한다.
+  - VM-UPD-01(루트 인증서 미갱신): 그 시간 동안 VM 이 시험 사이트 이름을 찾지 못해(DNS) C 단계부터 실패했다. VM-UPD-02(.NET 옛 TLS 설정)는 인터넷이 안 돼 건너뛰어 표에도 없다. 둘 다 다시 한다.
 
 ## 형식
 `gold_dataset.jsonl`은 건호 골드와 같은 필드에 `based_on`, `repro.dumps`(단계별 덤프 경로), PCL-007 의 `repro.reinject_fail`(I2)을 더했다.

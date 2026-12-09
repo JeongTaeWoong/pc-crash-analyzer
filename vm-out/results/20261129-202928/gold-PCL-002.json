@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-002",
+    "type":  "env",
+    "based_on":  "PCL-002",
+    "run":  "20261129-202928",
+    "vm":  "보안없음",
+    "date":  "2026-11-29",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261129-205835-manual"
+                                 ],
+                       "started":  "2026-11-29T20:58:25.1891689+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261129-210659-manual"
+                                 ],
+                       "started":  "2026-11-29T21:06:46.4766043+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261129-211517-manual"
+                                 ],
+                       "started":  "2026-11-29T21:15:05.6806255+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "E",
+                 "culprit":  "PYTHONHOME 환경 변수(이전 설치 경로를 가리킴)",
+                 "what_user_did":  "Python을 새로 설치했는데 실행하자마자 치명 오류로 종료된다.",
+                 "what_fixed_it":  "PYTHONHOME·PYTHONPATH 삭제(사용자·시스템 변수 모두 확인)",
+                 "silver_source":  "https://bugs.python.org/issue (건호 PCL-002 와 같은 출처)"
+             },
+    "gold":  false,
+    "note":  ""
+}

@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-ENV-02",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261202-190934",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d\tHEAD"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d\tHEAD"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d\tHEAD"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-194133-manual"
+                                 ],
+                       "started":  "2026-12-02T19:41:15.1493763+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: unable to access \u0027https://github.com/octocat/Hello-World/\u0027: schannel: failed to open CA file \u0027C:\\ProgramData\\OldCorp\\certs\\corp-ca.pem\u0027: Unknown error 3 (0x00000003)"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: unable to access \u0027https://github.com/octocat/Hello-World/\u0027: schannel: failed to open CA file \u0027C:\\ProgramData\\OldCorp\\certs\\corp-ca.pem\u0027: Unknown error 3 (0x00000003)"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: unable to access \u0027https://github.com/octocat/Hello-World/\u0027: schannel: failed to open CA file \u0027C:\\ProgramData\\OldCorp\\certs\\corp-ca.pem\u0027: Unknown error 3 (0x00000003)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-195007-manual"
+                                 ],
+                       "started":  "2026-12-02T19:49:45.1041420+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d\tHEAD"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d\tHEAD"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d\tHEAD"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-195827-manual"
+                                 ],
+                       "started":  "2026-12-02T19:58:13.1691630+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "E",
+                 "culprit":  "GIT_SSL_CAINFO 환경 변수가 지워진 인증서 파일을 가리킴(예전 회사·학교 인증서 설정 잔존)",
+                 "what_user_did":  "git clone·fetch 가 인증서 오류로 실패한다. 다른 PC에서는 된다.",
+                 "what_fixed_it":  "환경 변수에서 GIT_SSL_CAINFO 삭제(또는 있는 인증서 파일로 고치기)",
+                 "silver_source":  "https://git-scm.com/docs/git-config#Documentation/git-config.txt-httpsslCAInfo"
+             },
+    "gold":  true,
+    "note":  ""
+}

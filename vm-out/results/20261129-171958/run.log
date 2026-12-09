@@ -1,0 +1,87 @@
+﻿17:19:58  시작: gap 360 | fixcheck bug real-python-setlocale update fixed-python-setlocale | fixcheck bug real-git-maintenance update fixed-git-maintenance | fixcheck bug real-ahk-alttab update fixed-ahk-alttab | shutdown
+17:19:58  PC: 송민석  사용자: ms864  관리자: True
+17:20:12  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+17:20:12  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+17:20:35  블랙박스 실행 중 (PID 7464)
+17:20:35  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+17:20:36  전송 일시중지: 켜짐(좋음)
+17:20:37  준비 시간: 블랙박스가 켜진 지 22 초, 98 초 더 기다림
+17:22:15  [01-fix-real-python-setlocale] 시작
+17:22:15    [1/3] 문제 재현: bug real-python-setlocale
+17:22:15    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+17:22:18    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+17:22:18    [python-3.13.5] 준비됨: C:\Tools\Python313
+17:22:18    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+17:22:22    종료 코드 0xc0000409 (4초) · 기대: 꺼짐, 범인 python.exe
+17:22:57    결과: 기록 생김 -> 20261129-172219-crash-1000
+17:22:57    조치 전 문제: 있음
+17:22:57    조치 전 기록과 겹치지 않게 360 초 기다림
+17:28:59    [2/3] 조치: 고친 판으로 업데이트 (fixed-python-setlocale)
+17:29:09    [3/3] 다시 확인: 같은 작업을 고친 판으로 실행
+17:29:18    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+17:29:37    [python-3.13.6] SHA-256 일치
+17:29:52    [python-3.13.6] 준비됨: C:\Tools\Python313
+17:29:52    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+17:29:54    종료 코드 0x00000001 (2초) · 기대: 정상 종료(고친 판)
+17:30:07    수동 기록: Ctrl+Shift+F12 보냄
+17:32:18    결과: 기록 생김 -> 20261129-173004-manual
+17:32:18    조치 뒤 문제: 없음 -> 해결: 됨
+17:32:24  다음 시나리오까지 360 초
+17:38:27  [02-fix-real-git-maintenance] 시작
+17:38:41    [1/3] 문제 재현: bug real-git-maintenance
+17:38:42    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+17:38:54    [git-2.47.0] SHA-256 일치
+17:42:17    [git-2.47.0] 준비됨: C:\Tools\Git
+17:42:17    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+17:42:34    종료 코드 0xc0000005 (17초) · 기대: 꺼짐, 범인 git.exe
+17:43:09    결과: 기록 생김 -> 20261129-174229-crash-1000
+17:43:09    조치 전 문제: 있음
+17:43:10    조치 전 기록과 겹치지 않게 360 초 기다림
+17:49:13    [2/3] 조치: 고친 판으로 업데이트 (fixed-git-maintenance)
+17:49:20    [3/3] 다시 확인: 같은 작업을 고친 판으로 실행
+17:50:06    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+17:50:48    [git-2.47.0.2] SHA-256 일치
+17:58:20    [git-2.47.0.2] 준비됨: C:\Tools\Git
+17:58:20    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+17:58:28    종료 코드 0x00000080 (7초) · 기대: 정상 종료(고친 판)
+17:58:36    수동 기록: Ctrl+Shift+F12 보냄
+18:00:59    결과: 기록 생김 -> 20261129-175835-manual
+18:00:59    조치 뒤 문제: 없음 -> 해결: 됨
+18:02:46    ★ 예상 밖 문제 [c1] app-crash git.exe git.exe
+18:02:47      Application 1000: 오류 있는 응용 프로그램 이름: git.exe, 버전: 2.47.0.1, 타임스탬프로: 0x6704f323
+18:02:48      -> 다시 재현해 보고, 은행 보안 모듈이 관련되면 끄고 다시 확인합니다
+18:02:48  [c1] 다시 재현해 보기 : fixcheck bug real-git-maintenance update fixed-git-maintenance (360 초 뒤)
+18:08:48    [1/3] 문제 재현: bug real-git-maintenance
+18:08:48    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+18:08:51    [git-2.47.0] SHA-256 일치
+18:09:54    [git-2.47.0] 준비됨: C:\Tools\Git
+18:09:54    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+18:09:57    종료 코드 0x00000080 (3초) · 기대: 꺼짐, 범인 git.exe
+18:12:26    결과: 기록 생김 -> 20261129-181141-crash-1001
+18:12:36    조치 전 문제: 있음
+18:12:37    조치 전 기록과 겹치지 않게 360 초 기다림
+18:18:40    [2/3] 조치: 고친 판으로 업데이트 (fixed-git-maintenance)
+18:18:41    [3/3] 다시 확인: 같은 작업을 고친 판으로 실행
+18:18:59    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+18:19:13    [git-2.47.0.2] SHA-256 일치
+18:24:26    [git-2.47.0.2] 준비됨: C:\Tools\Git
+18:24:26    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+18:24:32    종료 코드 0x00000080 (6초) · 기대: 정상 종료(고친 판)
+18:24:42    수동 기록: Ctrl+Shift+F12 보냄
+18:26:55    결과: 기록 생김 -> 20261129-182440-manual
+18:27:17    조치 뒤 문제: 없음 -> 해결: 됨
+18:27:43  [c1] 같은 문제: 안 생김
+18:27:44  [c1] 다시 해 보니 안 생김(우연) -> 조치 안 함
+18:27:45  다음 시나리오까지 360 초
+18:39:37  [03-fix-real-ahk-alttab] 시작
+18:39:38    [1/3] 문제 재현: bug real-ahk-alttab
+18:51:53    [ahk-2.0.29] AutoHotkey 2.0.29 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.29.zip
+18:53:02    [ahk-2.0.29] SHA-256 일치
+18:55:22    [ahk-2.0.29] 준비됨: C:\Tools\AutoHotkey
+18:55:23    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+18:59:57    90 초가 지나도 안 끝나서 강제 종료
+19:14:12    종료 코드 0xffffffff (1,130초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+19:14:28    결과: 기록 생김 -> 20261129-185208-crash-1001
+19:14:28    결과: 기록 생김 -> 20261129-185327-crash-1001
+19:14:28    조치 전 문제: 있음
+19:14:28    조치 전 기록과 겹치지 않게 360 초 기다림

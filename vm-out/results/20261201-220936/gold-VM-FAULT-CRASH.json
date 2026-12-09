@@ -1,0 +1,106 @@
+﻿{
+    "id":  "VM-FAULT-CRASH",
+    "type":  "fault",
+    "based_on":  "",
+    "run":  "20261201-220936",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-221501-manual"
+                                 ],
+                       "started":  "2026-12-01T22:11:51.7412050+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "2/3",
+                       "fail":  "1/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0xffffffff",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0xffffffff",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xe0434352",
+                                        "out":  ""
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-223707-crash-1000"
+                                 ],
+                       "started":  "2026-12-01T22:23:13.5251683+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-224711-manual"
+                                 ],
+                       "started":  "2026-12-01T22:46:59.7066064+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "app_bug",
+                 "culprit":  "DocSyncAgent.exe (Dalmaru Soft/DocSync)",
+                 "what_user_did":  "A program ends with an unhandled exception the moment it starts",
+                 "what_fixed_it":  "그 프로그램 지우기",
+                 "silver_source":  "",
+                 "fault":  "crash-start"
+             },
+    "gold":  false,
+    "note":  ""
+}

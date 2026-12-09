@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-STATE-01",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-204922",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-213133-crash-1001"
+                                 ],
+                       "started":  "2026-12-08T21:30:34.9028411+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: Unable to create \u0027C:/autotest/gold/repo/.git/index.lock\u0027: File exists. | Another git process seems to be running in this repository, e.g. | an editor opened by \u0027git commit\u0027. Please make sure all processes | are terminated then try again. If it still fails, a git process"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: Unable to create \u0027C:/autotest/gold/repo/.git/index.lock\u0027: File exists. | Another git process seems to be running in this repository, e.g. | an editor opened by \u0027git commit\u0027. Please make sure all processes | are terminated then try again. If it still fails, a git process"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: Unable to create \u0027C:/autotest/gold/repo/.git/index.lock\u0027: File exists. | Another git process seems to be running in this repository, e.g. | an editor opened by \u0027git commit\u0027. Please make sure all processes | are terminated then try again. If it still fails, a git process"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-213900-manual"
+                                 ],
+                       "started":  "2026-12-08T21:38:14.4359023+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-214719-manual"
+                                 ],
+                       "started":  "2026-12-08T21:47:06.8457246+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "stale_state",
+                 "culprit":  "꺼진 git(또는 편집기·백업 도구)이 남긴 .git\\index.lock",
+                 "what_user_did":  "git add·commit 이 \"Another git process seems to be running\"이라며 실패한다. 실행 중인 git 은 없다.",
+                 "what_fixed_it":  ".git\\index.lock 삭제",
+                 "silver_source":  "https://git-scm.com/docs/gitrepository-layout"
+             },
+    "gold":  true,
+    "note":  ""
+}

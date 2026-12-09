@@ -1,0 +1,109 @@
+﻿{
+    "id":  "VM-BUG-AHK",
+    "type":  "bug",
+    "based_on":  "",
+    "run":  "20261201-210932",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-ahk-alttab"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-ahk-alttab"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-ahk-alttab"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-211227-manual"
+                                 ],
+                       "started":  "2026-12-01T21:11:52.7289637+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc000041d",
+                                        "out":  "real-ahk-alttab"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc000041d",
+                                        "out":  "real-ahk-alttab"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc000041d",
+                                        "out":  "real-ahk-alttab"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-212108-crash-1000",
+                                     "20261201-212130-crash-1000",
+                                     "20261201-212153-crash-1000"
+                                 ],
+                       "started":  "2026-12-01T21:20:38.4114648+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-ahk-alttab"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-ahk-alttab"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-ahk-alttab"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-213017-manual"
+                                 ],
+                       "started":  "2026-12-01T21:28:31.9758553+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "app_bug",
+                 "culprit":  "AutoHotkey64.exe",
+                 "what_user_did":  "Real program bug: AutoHotkey 2.0.29 crashes when an \u0027a \u0026 b::AltTabMenu\u0027 hotkey fires",
+                 "what_fixed_it":  "업데이트: AutoHotkey 2.0.30",
+                 "silver_source":  "https://www.autohotkey.com/docs/v2/ChangeLog.htm",
+                 "bug":  "real-ahk-alttab",
+                 "fixed":  "fixed-ahk-alttab"
+             },
+    "gold":  true,
+    "note":  ""
+}

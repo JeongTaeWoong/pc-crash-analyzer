@@ -1,0 +1,118 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-12-01T21:21:53.1359106+09:00",
+  "kind": "crash-1000",
+  "trigger": {
+    "primary": {
+      "ReceivedAt": "2026-12-01T21:21:53.1351691+09:00",
+      "Log": "Application",
+      "EventId": 1000,
+      "Provider": "Application Error",
+      "EventTime": "2026-12-01T21:21:52.6866978+09:00",
+      "Message": "오류 있는 응용 프로그램 이름: AutoHotkey64.exe, 버전: 2.0.29.0, 타임스탬프로: 0x6ac0bbbc 오류 있는 모듈 이름: AutoHotkey64.exe, 버전: 2.0.29.0, 타임스탬프: 0x6ac0bbbc 예외 코드: 0xc0000005 오류 오프셋: 0x0000000000013923 오류 처리 ID: 0x2140 오류 응용 프로그램 시작 시간: 0x1DD818E82ED590D Faulting 응용 프로그램 경로: C:\\Tools\\AutoHotkey\\AutoHotkey64.exe Faulting 모듈 경로: C:\\Tools\\AutoHotkey\\AutoHotkey64.exe Report Id: a1bdc027-f06f-4729-b4aa-fc1ff7831d54 Faulting 패키지 전체 이름:  Faulting 패키지 상대 응용 프로그램 ID:  ",
+      "ProcessName": "AutoHotkey64.exe",
+      "Pid": 8512,
+      "FaultingModule": "AutoHotkey64.exe",
+      "Kind": "crash-1000",
+      "WerEventType": null,
+      "ExceptionCode": "c0000005",
+      "FaultingModulePath": "C:\\Tools\\AutoHotkey\\AutoHotkey64.exe",
+      "ReportId": "a1bdc027-f06f-4729-b4aa-fc1ff7831d54",
+      "Class": {
+        "Kind": "crash-1000",
+        "SymptomType": "app_crash",
+        "Scope": "single_app",
+        "BaseScore": 30,
+        "Note": "Application Error",
+        "IsTrigger": true
+      },
+      "RecordId": 713
+    },
+    "mergedWithinCooldown": [
+      {
+        "ReceivedAt": "2026-12-01T21:21:55.5957452+09:00",
+        "Log": "Application",
+        "EventId": 1000,
+        "Provider": "Application Error",
+        "EventTime": "2026-12-01T21:21:55.2394328+09:00",
+        "Message": "오류 있는 응용 프로그램 이름: AutoHotkey64.exe, 버전: 2.0.29.0, 타임스탬프로: 0x6ac0bbbc 오류 있는 모듈 이름: AutoHotkey64.exe, 버전: 2.0.29.0, 타임스탬프: 0x6ac0bbbc 예외 코드: 0xc000041d 오류 오프셋: 0x0000000000013923 오류 처리 ID: 0x2140 오류 응용 프로그램 시작 시간: 0x1DD818E82ED590D Faulting 응용 프로그램 경로: C:\\Tools\\AutoHotkey\\AutoHotkey64.exe Faulting 모듈 경로: C:\\Tools\\AutoHotkey\\AutoHotkey64.exe Report Id: ddcd9ba1-e471-4929-8c03-fd17ac6ae8b3 Faulting 패키지 전체 이름:  Faulting 패키지 상대 응용 프로그램 ID:  ",
+        "ProcessName": "AutoHotkey64.exe",
+        "Pid": 8512,
+        "FaultingModule": "AutoHotkey64.exe",
+        "Kind": "crash-1000",
+        "WerEventType": null,
+        "ExceptionCode": "c000041d",
+        "FaultingModulePath": "C:\\Tools\\AutoHotkey\\AutoHotkey64.exe",
+        "ReportId": "ddcd9ba1-e471-4929-8c03-fd17ac6ae8b3",
+        "Class": {
+          "Kind": "crash-1000",
+          "SymptomType": "app_crash",
+          "Scope": "single_app",
+          "BaseScore": 30,
+          "Note": "Application Error",
+          "IsTrigger": true
+        },
+        "RecordId": 715
+      }
+    ]
+  },
+  "significance": {
+    "Score": 75,
+    "Tier": "major",
+    "Tags": [
+      "third-party-module",
+      "recurred-5x-7d"
+    ],
+    "Factors": {
+      "base": 30,
+      "thirdPartyModule": 20,
+      "recurrence": 15,
+      "nativeFault": 10
+    }
+  },
+  "window": {
+    "from": "2026-12-01T21:16:53.1359106+09:00",
+    "to": "2026-12-01T21:22:23.1359106+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 1816,
+    "approxBytes": 1802430
+  },
+  "eventsInDump": 1317
+}

@@ -1,0 +1,62 @@
+14:10:03 chose '동의함' in 'nProtect Online Security V1.0 설치'
+14:10:04 pressed '설치' in 'nProtect Online Security V1.0 설치' (BM_CLICK)
+14:10:06 pressed '설치' in 'nProtect Online Security V1.0 설치' (BM_CLICK)
+14:10:07 pressed '설치' in 'nProtect Online Security V1.0 설치' (WM_COMMAND)
+14:10:28 nothing pressed for 20 s - controls now:
+14:10:29 window 'nProtect Online Security V1.0 설치 ' class=#32770 pid=4992
+14:10:30    Button [disabled] '< 뒤로'
+14:10:32    Button [disabled] '닫음'
+14:10:33    Button [disabled] '취소'
+14:10:34    Static ''
+14:10:34    Static ''
+14:10:34    Static 'INCA Internet Co.,Ltd. '
+14:10:35    Static [disabled] 'INCA Internet Co.,Ltd.'
+14:10:35    Static ''
+14:10:35    Static '설치중'
+14:10:36    Static 'nProtect Online Security V1.0(을)를 설치하는 동안 잠시 기다려 주세요.'
+14:10:36    Static ''
+14:10:37    #32770 ''
+14:10:37    msctls_progress32 ''
+14:10:37    Static '폴더 생성: C:\Program Files (x86)\INCAInternet\nProtect Online Security\npk'
+14:10:37    SysListView32 ''
+14:10:37    SysHeader32 ''
+14:10:43 screenshot \\vmware-host\Shared Folders\vm-out\results\20261126-140907\stuck-p4992-141041.png
+14:10:48 nothing pressed for 20 s - controls now:
+14:10:48 window 'nProtect Online Security V1.0 설치 ' class=#32770 pid=4992
+14:10:48    Button [disabled] '< 뒤로'
+14:10:48    Button [disabled] '닫음'
+14:10:48    Button [disabled] '취소'
+14:10:48    Static ''
+14:10:49    Static ''
+14:10:49    Static 'INCA Internet Co.,Ltd. '
+14:10:49    Static [disabled] 'INCA Internet Co.,Ltd.'
+14:10:49    Static ''
+14:10:49    Static '설치중'
+14:10:49    Static 'nProtect Online Security V1.0(을)를 설치하는 동안 잠시 기다려 주세요.'
+14:10:50    Static ''
+14:10:50    #32770 ''
+14:10:50    msctls_progress32 ''
+14:10:50    Static '압축 해제: npcnpnins_inglife.npx'
+14:10:50    SysListView32 ''
+14:10:50    SysHeader32 ''
+14:10:51 screenshot \\vmware-host\Shared Folders\vm-out\results\20261126-140907\stuck-p4992-141050.png
+14:11:09 nothing pressed for 20 s - controls now:
+14:11:09 window 'nProtect Online Security V1.0 설치 ' class=#32770 pid=4992
+14:11:09    Button [disabled] '< 뒤로'
+14:11:09    Button [disabled] '닫음'
+14:11:09    Button [disabled] '취소'
+14:11:09    Static ''
+14:11:09    Static ''
+14:11:09    Static 'INCA Internet Co.,Ltd. '
+14:11:09    Static [disabled] 'INCA Internet Co.,Ltd.'
+14:11:09    Static ''
+14:11:09    Static '설치중'
+14:11:09    Static 'nProtect Online Security V1.0(을)를 설치하는 동안 잠시 기다려 주세요.'
+14:11:10    Static ''
+14:11:10    #32770 ''
+14:11:10    msctls_progress32 ''
+14:11:10    Static '압축 해제: nosxplatform.ocx'
+14:11:10    SysListView32 ''
+14:11:10    SysHeader32 ''
+14:11:11 screenshot \\vmware-host\Shared Folders\vm-out\results\20261126-140907\stuck-p4992-141110.png
+14:11:44 installer and its children have exited (4 clicks)

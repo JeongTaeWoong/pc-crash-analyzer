@@ -1,0 +1,61 @@
+﻿15:05:38  시작: gap 360 | gold PCL-003 | gold PCL-004 | shutdown
+15:05:38  PC: 송민석  사용자: ms864  관리자: True
+15:05:48  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+15:05:48  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+15:06:12  블랙박스 실행 중 (PID 9524)
+15:06:12  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+15:06:15  전송 일시중지: 켜짐(좋음)
+15:06:15  준비 시간: 블랙박스가 켜진 지 24 초, 96 초 더 기다림
+15:07:51  [01-gold-PCL-003] 시작
+15:07:52    [골드 PCL-003] 준비
+15:07:52    [node-22.6.0] Node.js 22.6.0 내려받기: https://nodejs.org/dist/v22.6.0/node-v22.6.0-win-x64.zip
+15:08:19    [node-22.6.0] SHA-256 일치
+15:10:25    [node-22.6.0] 준비됨: C:\Tools\Node22
+15:10:27    [골드 PCL-003] C 단계 (정상이어야 함)
+15:10:30      C1: 정상 코드 0x00000000 NODE_OK
+15:10:33      C2: 정상 코드 0x00000000 NODE_OK
+15:10:37      C3: 정상 코드 0x00000000 NODE_OK
+15:12:52    결과: 기록 생김 -> 20261130-151040-manual
+15:12:52    [골드 PCL-003] C 단계 기대대로 (정상 3/3)
+15:12:53    [골드 PCL-003] 단계 사이 360 초(기록 창이 섞이지 않게)
+15:18:53    [골드 PCL-003] I 단계 (증상이 나야 함)
+15:18:55      I1: 증상 코드 0x00000001 node:internal/modules/cjs/loader:1251 |   throw err; |   ^ | Error: Cannot find module 'C:/Users/Public/AppData/Roaming/Code/User/workspaceStorage/0/ms-vscode.js-debug/bootloader.js'
+15:18:58      I2: 증상 코드 0x00000001 node:internal/modules/cjs/loader:1251 |   throw err; |   ^ | Error: Cannot find module 'C:/Users/Public/AppData/Roaming/Code/User/workspaceStorage/0/ms-vscode.js-debug/bootloader.js'
+15:19:02      I3: 증상 코드 0x00000001 node:internal/modules/cjs/loader:1251 |   throw err; |   ^ | Error: Cannot find module 'C:/Users/Public/AppData/Roaming/Code/User/workspaceStorage/0/ms-vscode.js-debug/bootloader.js'
+15:21:16    결과: 기록 생김 -> 20261130-151905-manual
+15:21:16    [골드 PCL-003] I 단계 기대대로 (정상 0/3)
+15:21:16    [골드 PCL-003] 단계 사이 360 초(기록 창이 섞이지 않게)
+15:27:18    [골드 PCL-003] F 단계 (정상이어야 함)
+15:27:44      F1: 정상 코드 0x00000000 NODE_OK
+15:28:12      F2: 정상 코드 0x00000000 NODE_OK
+15:28:16      F3: 정상 코드 0x00000000 NODE_OK
+15:30:29    결과: 기록 생김 -> 20261130-152819-manual
+15:30:30    [골드 PCL-003] F 단계 기대대로 (정상 3/3)
+15:30:38    [골드 PCL-003] 결과: 골드(C·I·F 모두 기대대로)
+15:31:42  다음 시나리오까지 360 초
+15:37:44  [02-gold-PCL-004] 시작
+15:37:56    [골드 PCL-004] 준비
+15:38:04    [node-22.6.0] 이미 있음
+15:38:11    [골드 PCL-004] C 단계 (정상이어야 함)
+15:39:39      C1: 정상 코드 0x00000000 SPAWN_OK
+15:40:31      C2: 정상 코드 0x00000000 SPAWN_OK
+15:41:05      C3: 정상 코드 0x00000000 SPAWN_OK
+15:42:58    결과: 기록 생김 -> 20261130-154218-crash-1001
+15:42:58    [골드 PCL-004] C 단계 기대대로 (정상 3/3)
+15:42:58    [골드 PCL-004] 단계 사이 360 초(기록 창이 섞이지 않게)
+15:48:58    [골드 PCL-004] I 단계 (증상이 나야 함)
+15:49:00      I1: 증상 코드 0x00000003 SPAWN_FAIL ENOENT spawn cmd ENOENT
+15:49:03      I2: 증상 코드 0x00000003 SPAWN_FAIL ENOENT spawn cmd ENOENT
+15:49:06      I3: 증상 코드 0x00000003 SPAWN_FAIL ENOENT spawn cmd ENOENT
+15:51:18    결과: 기록 생김 -> 20261130-154910-manual
+15:51:18    [골드 PCL-004] I 단계 기대대로 (정상 0/3)
+15:51:18    [골드 PCL-004] 단계 사이 360 초(기록 창이 섞이지 않게)
+15:57:18    [골드 PCL-004] F 단계 (정상이어야 함)
+15:57:18      F1: 정상 코드 0x00000000 SPAWN_OK
+15:57:21      F2: 정상 코드 0x00000000 SPAWN_OK
+15:57:24      F3: 정상 코드 0x00000000 SPAWN_OK
+15:59:39    결과: 기록 생김 -> 20261130-155728-manual
+15:59:39    [골드 PCL-004] F 단계 기대대로 (정상 3/3)
+15:59:39    [골드 PCL-004] 결과: 골드(C·I·F 모두 기대대로)
+15:59:39  끝: 시나리오 2개, 기록이 생긴 것 2개
+15:59:39  VM 을 끕니다.

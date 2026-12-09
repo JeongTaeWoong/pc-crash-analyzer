@@ -1,0 +1,78 @@
+﻿14:39:26  시작: bug real-python-setlocale | bug real-git-maintenance | bug real-ahk-alttab | bug real-node-rmsync | bug real-node-cpsync | bug fixed-python-setlocale | bug fixed-git-maintenance | bug fixed-ahk-alttab | shutdown
+14:39:26  PC: 송민석  사용자: ms864  관리자: True
+14:39:34  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+14:39:35  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+14:39:59  블랙박스 실행 중 (PID 6556)
+14:39:59  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+14:40:01  전송 일시중지: 켜짐(좋음)
+14:40:01  준비 시간: 블랙박스가 켜진 지 23 초, 97 초 더 기다림
+14:41:38  [01-real-python-setlocale] 시작
+14:41:38    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+14:41:51    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+14:41:52    [python-3.13.5] 준비됨: C:\Tools\Python313
+14:41:52    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+14:42:48    종료 코드 0xc0000409 (55초) · 기대: 꺼짐, 범인 python.exe
+14:42:53    결과: 기록 생김 -> 20261126-144201-crash-1000
+14:42:54  다음 시나리오까지 60 초
+14:43:56  [02-real-git-maintenance] 시작
+14:44:38    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+14:45:38    [git-2.47.0] SHA-256 일치
+14:47:01    [git-2.47.0] 준비됨: C:\Tools\Git
+14:47:01    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+14:47:08    종료 코드 0xc0000005 (7초) · 기대: 꺼짐, 범인 git.exe
+14:47:43    결과: 기록 생김 -> 20261126-144706-crash-1000
+14:47:43  다음 시나리오까지 60 초
+14:48:43  [03-real-ahk-alttab] 시작
+14:48:44    [ahk-2.0.29] AutoHotkey 2.0.29 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.29.zip
+14:48:46    [ahk-2.0.29] SHA-256 일치
+14:48:48    [ahk-2.0.29] 준비됨: C:\Tools\AutoHotkey
+14:48:48    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+14:49:16    종료 코드 0xc000041d (28초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+14:49:46    결과: 기록 생김 -> 20261126-144911-crash-1000
+14:49:46  다음 시나리오까지 60 초
+14:50:47  [04-real-node-rmsync] 시작
+14:50:47    [node-23.3.0] Node.js 23.3.0 내려받기: https://nodejs.org/dist/v23.3.0/node-v23.3.0-win-x64.zip
+14:51:01    [node-23.3.0] SHA-256 일치
+14:52:23    [node-23.3.0] 준비됨: C:\Tools\Node23
+14:52:23    실행: C:\Tools\Node23\node.exe C:\Work\site-tools\build-index.js
+14:52:27    종료 코드 0xc0000005 (3초) · 기대: 꺼짐, 범인 node.exe
+14:52:32    수동 기록: Ctrl+Shift+F12 보냄
+14:54:49    결과: 기록 생김 -> 20261126-145232-manual
+14:54:49  다음 시나리오까지 60 초
+14:55:51  [05-real-node-cpsync] 시작
+14:55:57    [node-22.6.0] Node.js 22.6.0 내려받기: https://nodejs.org/dist/v22.6.0/node-v22.6.0-win-x64.zip
+14:56:33    [node-22.6.0] SHA-256 일치
+14:58:42    [node-22.6.0] 준비됨: C:\Tools\Node22
+14:58:42    실행: C:\Tools\Node22\node.exe C:\Work\model-tools\copy-model.js
+14:58:51    종료 코드 0xc0000005 (8초) · 기대: 꺼짐, 범인 node.exe
+14:58:59    수동 기록: Ctrl+Shift+F12 보냄
+15:01:11    결과: 기록 생김 -> 20261126-145858-manual
+15:01:16  다음 시나리오까지 60 초
+15:02:21  [06-fixed-python-setlocale] 시작
+15:02:29    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+15:04:44    [python-3.13.6] SHA-256 일치
+15:06:15    [python-3.13.6] 준비됨: C:\Tools\Python313
+15:06:16    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+15:06:18    종료 코드 0x00000001 (3초) · 기대: 정상 종료(고친 판)
+15:06:27    수동 기록: Ctrl+Shift+F12 보냄
+15:08:39    결과: 기록 생김 -> 20261126-150625-manual
+15:08:39  다음 시나리오까지 60 초
+15:09:39  [07-fixed-git-maintenance] 시작
+15:09:50    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+15:13:52    [git-2.47.0.2] SHA-256 일치
+15:14:14    [git-2.47.0.2] 준비됨: C:\Tools\Git
+15:14:14    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+15:14:16    종료 코드 0x00000080 (2초) · 기대: 정상 종료(고친 판)
+15:14:23    수동 기록: Ctrl+Shift+F12 보냄
+15:16:33    결과: 기록 생김 -> 20261126-151422-manual
+15:16:34  다음 시나리오까지 60 초
+15:17:34  [08-fixed-ahk-alttab] 시작
+15:17:43    [ahk-2.0.30] AutoHotkey 2.0.30 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.30.zip
+15:17:49    [ahk-2.0.30] SHA-256 일치
+15:18:20    [ahk-2.0.30] 준비됨: C:\Tools\AutoHotkey
+15:18:20    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+15:18:55    종료 코드 0x00000000 (35초) · 기대: 정상 종료(고친 판)
+15:19:02    수동 기록: Ctrl+Shift+F12 보냄
+15:20:23    결과: 기록 생김 -> 20261126-151943-crash-1001
+15:20:26  끝: 시나리오 8개, 기록이 생긴 것 8개
+15:20:26  VM 을 끕니다.

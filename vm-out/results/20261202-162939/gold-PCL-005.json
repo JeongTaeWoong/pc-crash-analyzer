@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-005",
+    "type":  "env",
+    "based_on":  "PCL-005",
+    "run":  "20261202-162939",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-183020-manual"
+                                 ],
+                       "started":  "2026-12-02T18:29:54.4490025+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 서버에 연결할 수 없습니다."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 서버에 연결할 수 없습니다."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 서버에 연결할 수 없습니다."
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-183846-manual"
+                                 ],
+                       "started":  "2026-12-02T18:38:26.3621009+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-184704-manual"
+                                 ],
+                       "started":  "2026-12-02T18:46:53.0368131+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "E",
+                 "culprit":  "Windows 수동 프록시 설정 잔존(VPN·프록시 도구가 남김)",
+                 "what_user_did":  "런처·게임이 서버에 접속하지 못한다. 브라우저도 일부 사이트가 안 열린다.",
+                 "what_fixed_it":  "Windows 설정 \u003e 프록시 \u003e 수동 프록시 끄기(필요하면 netsh winhttp reset proxy)",
+                 "silver_source":  "건호 PCL-005 와 같은 출처"
+             },
+    "gold":  true,
+    "note":  ""
+}

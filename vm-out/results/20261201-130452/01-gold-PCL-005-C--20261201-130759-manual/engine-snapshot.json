@@ -1,0 +1,315 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261201-130759-manual",
+  "marked_at": "2026-12-01T13:07:59.1772807+09:00",
+  "trigger": {
+    "kind": "hotkey"
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "unknown",
+    "target_process": "",
+    "scope": "unknown",
+    "started_at": "2026-12-01T13:07:59.1772807+09:00",
+    "faulting_modules": []
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 2,
+    "cpu_samples": 2,
+    "commit_slope_pct_per_hour": null,
+    "commit_pct_now": 24.96,
+    "avail_mb_slope_per_min": null,
+    "gpu_dedicated_mb_slope_per_min": null,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [],
+    "top_cpu_60": []
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MpDefenderCoreService",
+    "svchost",
+    "vm3dservice",
+    "svchost",
+    "VGAuthService",
+    "vmtoolsd",
+    "svchost",
+    "svchost",
+    "MsMpEng",
+    "svchost",
+    "svchost",
+    "sihost",
+    "vm3dservice",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "AggregatorHost",
+    "dllhost",
+    "WmiPrvSE",
+    "svchost",
+    "explorer",
+    "msdtc",
+    "svchost",
+    "svchost",
+    "ShellHost",
+    "StartMenuExperienceHost",
+    "Widgets",
+    "RuntimeBroker",
+    "svchost",
+    "CrossDeviceResume",
+    "svchost",
+    "svchost",
+    "audiodg",
+    "WidgetService",
+    "ctfmon",
+    "TabTip",
+    "WmiPrvSE",
+    "powershell",
+    "svchost",
+    "conhost",
+    "TextInputHost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "smartscreen",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "WmiPrvSE",
+    "svchost",
+    "taskhostw",
+    "SearchIndexer",
+    "vmtoolsd",
+    "PcBlackBox",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "MicrosoftEdgeUpdate",
+    "WmiApSrv",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "RuntimeBroker",
+    "RuntimeBroker",
+    "RuntimeBroker",
+    "RuntimeBroker",
+    "svchost",
+    "MicrosoftEdge_X64_158.0.4370.45_157.0.4341.60",
+    "setup"
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-11-18T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ]
+}

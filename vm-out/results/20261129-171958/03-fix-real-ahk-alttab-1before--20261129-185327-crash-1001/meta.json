@@ -1,0 +1,84 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-11-29T18:53:27.9591354+09:00",
+  "kind": "crash-1001",
+  "trigger": {
+    "ReceivedAt": "2026-11-29T18:53:27.9547101+09:00",
+    "Log": "Application",
+    "EventId": 1001,
+    "Provider": "Windows Error Reporting",
+    "EventTime": "2026-11-29T18:53:25.4496052+09:00",
+    "Message": "오류 버킷 2080328275661165069, 유형 5 이벤트 이름: StoreAgentDownloadFailure1 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: Update;MoUpdateOrchestratorUserScan-MoUsoCoreWorker-SearchForAllUpdatesWithUpdateOptionsAsync P2: 80010002 P3: 26300 P4: 9457 P5: Windows.Desktop P6: 4 P7:  P8:  P9:  P10:   첨부 파일: \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.fb16b569-33fd-4d21-ae52-28be46bf0c47.tmp.WERInternalMetadata.xml  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\NonCritical_Update;MoUpdateO_dfdd84deabc89359d95fc096b9965e5d4008b71_00000000_fe8e296a-c36f-424a-873e-1f8d5624a321  분석 기호:  해결 방법 재확인: 0 보고서 ID: fe8e296a-c36f-424a-873e-1f8d5624a321 보고서 상태: 268435456 해시된 패킷: d0f45883c501b5228cdecf8b6efc120d Cab Guid: 0",
+    "ProcessName": "Update;MoUpdateOrchestratorUserScan-MoUsoCoreWorker-SearchForAllUpdatesWithUpdateOptionsAsync",
+    "Pid": null,
+    "FaultingModule": "9457",
+    "Kind": "crash-1001",
+    "WerEventType": "StoreAgentDownloadFailure1",
+    "ExceptionCode": null,
+    "FaultingModulePath": null,
+    "ReportId": null,
+    "Class": {
+      "Kind": "crash-1001",
+      "SymptomType": "app_crash",
+      "Scope": "single_app",
+      "BaseScore": 20,
+      "Note": "WER 미분류 유형(StoreAgentDownloadFailure1) — 보수적으로 트리거, 낮은 점수",
+      "IsTrigger": true
+    },
+    "RecordId": 807
+  },
+  "significance": {
+    "Score": 30,
+    "Tier": "minor",
+    "Tags": [],
+    "Factors": {
+      "base": 20,
+      "unknownModule": 10
+    }
+  },
+  "window": {
+    "from": "2026-11-29T18:48:27.9591354+09:00",
+    "to": "2026-11-29T18:53:57.9591354+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 142,
+    "approxBytes": 506406
+  },
+  "eventsInDump": 140
+}

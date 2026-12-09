@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCS-032",
+    "type":  "env",
+    "based_on":  "PCS-032",
+    "run":  "20261201-171617",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-181835-manual"
+                                 ],
+                       "started":  "2026-12-01T18:15:06.0090102+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-182724-manual"
+                                 ],
+                       "started":  "2026-12-01T18:27:07.3461327+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-183706-manual"
+                                 ],
+                       "started":  "2026-12-01T18:36:19.0311681+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "M3",
+                 "culprit":  "Windows Defender 제어된 폴더 액세스(CFA)",
+                 "what_user_did":  "문서 폴더에 세이브 파일을 쓰는 앱을 CFA를 켠 상태로 실행했다. 오류 창 없이 저장만 실패했다.",
+                 "what_fixed_it":  "Windows 보안 \u003e 랜섬웨어 방지 \u003e 제어된 폴더 액세스를 통해 앱 허용(또는 CFA 끄기)",
+                 "silver_source":  "https://forums.ageofempires.com/t/unable-to-save-delete-saved-games-or-change-settings-when-windows-10-controlled-folder-access-is-enabled-for-documents-folder/179653"
+             },
+    "gold":  false,
+    "note":  ""
+}

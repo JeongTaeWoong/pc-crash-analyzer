@@ -1,0 +1,13 @@
+﻿00:14:09  시작: gap 360 | solve bug real-node-rmsync | solve bug real-obs-audio-media | shutdown
+00:14:09  PC: 송민석  사용자: ms864  관리자: True
+00:14:55  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+00:14:56  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+00:15:19  블랙박스 실행 중 (PID 5308)
+00:15:19  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+00:15:21  전송 일시중지: 켜짐(좋음)
+00:15:40  [해결 방안 시도] bug real-node-rmsync : baseline, retry, compat, reinstall, clean-temp, remove
+00:15:46  준비 시간: 블랙박스가 켜진 지 48 초, 72 초 더 기다림
+00:16:58  [01-sol-real-node-rmsync-baseline] 시작
+00:16:59    [방안] 원래 상태(문제 재현)
+00:16:59    [node-23.3.0] Node.js 23.3.0 내려받기: https://nodejs.org/dist/v23.3.0/node-v23.3.0-win-x64.zip
+00:17:03    [node-23.3.0] SHA-256 일치

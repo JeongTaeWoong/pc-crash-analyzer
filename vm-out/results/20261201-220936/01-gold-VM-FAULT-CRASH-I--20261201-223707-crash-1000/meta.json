@@ -1,0 +1,87 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-12-01T22:37:07.5955643+09:00",
+  "kind": "crash-1000",
+  "trigger": {
+    "ReceivedAt": "2026-12-01T22:37:04.4012163+09:00",
+    "Log": "Application",
+    "EventId": 1000,
+    "Provider": "Application Error",
+    "EventTime": "2026-12-01T22:37:03.090137+09:00",
+    "Message": "오류 있는 응용 프로그램 이름: DocSyncAgent.exe, 버전: 1.0.0.0, 타임스탬프로: 0x67fe0000 오류 있는 모듈 이름: KERNELBASE.dll, 버전: 10.0.26100.9444, 타임스탬프: 0x28606b21 예외 코드: 0xe0434352 오류 오프셋: 0x00000000000c41ca 오류 처리 ID: 0x21B0 오류 응용 프로그램 시작 시간: 0x1DD8198F51F53B2 Faulting 응용 프로그램 경로: C:\\Program Files\\Dalmaru Soft\\DocSync\\DocSyncAgent.exe Faulting 모듈 경로: C:\\WINDOWS\\System32\\KERNELBASE.dll Report Id: 178ffeee-6418-40d6-b456-c2370c952386 Faulting 패키지 전체 이름:  Faulting 패키지 상대 응용 프로그램 ID:  ",
+    "ProcessName": "DocSyncAgent.exe",
+    "Pid": 8624,
+    "FaultingModule": "KERNELBASE.dll",
+    "Kind": "crash-1000",
+    "WerEventType": null,
+    "ExceptionCode": "e0434352",
+    "FaultingModulePath": "C:\\WINDOWS\\System32\\KERNELBASE.dll",
+    "ReportId": "178ffeee-6418-40d6-b456-c2370c952386",
+    "Class": {
+      "Kind": "crash-1000",
+      "SymptomType": "app_crash",
+      "Scope": "single_app",
+      "BaseScore": 30,
+      "Note": "Application Error",
+      "IsTrigger": true
+    },
+    "RecordId": 732
+  },
+  "significance": {
+    "Score": 75,
+    "Tier": "major",
+    "Tags": [
+      "user-facing"
+    ],
+    "Factors": {
+      "base": 30,
+      "userFacing": 30,
+      "lifetime": 15
+    }
+  },
+  "window": {
+    "from": "2026-12-01T22:32:07.5955643+09:00",
+    "to": "2026-12-01T22:37:37.5955643+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 569,
+    "approxBytes": 1395568
+  },
+  "eventsInDump": 536
+}

@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-004",
+    "type":  "env",
+    "based_on":  "PCL-004",
+    "run":  "20261130-150538",
+    "vm":  "보안없음",
+    "date":  "2026-11-30",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SPAWN_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SPAWN_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SPAWN_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261130-154218-crash-1001"
+                                 ],
+                       "started":  "2026-11-30T15:38:11.9320642+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "SPAWN_FAIL ENOENT spawn cmd ENOENT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "SPAWN_FAIL ENOENT spawn cmd ENOENT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "SPAWN_FAIL ENOENT spawn cmd ENOENT"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261130-154910-manual"
+                                 ],
+                       "started":  "2026-11-30T15:48:58.2308870+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SPAWN_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SPAWN_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SPAWN_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261130-155728-manual"
+                                 ],
+                       "started":  "2026-11-30T15:57:18.2452015+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "E",
+                 "culprit":  "PATH에서 C:\\Windows\\System32 누락",
+                 "what_user_did":  "npm start·테스트 도구가 cmd를 띄우지 못하고 바로 실패한다.",
+                 "what_fixed_it":  "PATH에 C:\\Windows\\System32 추가(또는 ComSpec 확인)",
+                 "silver_source":  "건호 PCL-004 와 같은 출처"
+             },
+    "gold":  true,
+    "note":  ""
+}

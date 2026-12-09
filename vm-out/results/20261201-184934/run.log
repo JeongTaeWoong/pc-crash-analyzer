@@ -1,0 +1,133 @@
+﻿18:49:34  시작: gap 360 | gold VM-BUG-PY | gold VM-BUG-GIT | shutdown
+18:49:34  PC: 송민석  사용자: ms864  관리자: True
+18:49:44  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+18:49:44  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+18:50:07  블랙박스 실행 중 (PID 9436)
+18:50:07  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+18:50:09  전송 일시중지: 켜짐(좋음)
+18:50:10  준비 시간: 블랙박스가 켜진 지 23 초, 97 초 더 기다림
+18:53:05  [01-gold-VM-BUG-PY] 시작
+18:53:06    [골드 VM-BUG-PY] C 단계 (정상이어야 함)
+18:53:06    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+18:53:07    [python-3.13.6] SHA-256 일치
+20:03:39    [python-3.13.6] 준비됨: C:\Tools\Python313
+20:03:40    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:03:40    종료 코드 0x00000001 (1초) · 기대: 정상 종료(고친 판)
+20:03:48    수동 기록: Ctrl+Shift+F12 보냄
+20:03:48      C1: 정상 코드 0x00000001 fixed-python-setlocale
+20:03:53    [python-3.13.6] 이미 있음
+20:03:53    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:03:54    종료 코드 0x00000001 (0초) · 기대: 정상 종료(고친 판)
+20:03:59    수동 기록: Ctrl+Shift+F12 보냄
+20:03:59      C2: 정상 코드 0x00000001 fixed-python-setlocale
+20:04:02    [python-3.13.6] 이미 있음
+20:04:02    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:04:03    종료 코드 0x00000001 (0초) · 기대: 정상 종료(고친 판)
+20:04:08    수동 기록: Ctrl+Shift+F12 보냄
+20:04:08      C3: 정상 코드 0x00000001 fixed-python-setlocale
+20:05:57    결과: 기록 생김 -> 20261201-200347-manual
+20:05:57    [골드 VM-BUG-PY] C 단계 기대대로 (정상 3/3)
+20:05:57    [골드 VM-BUG-PY] 단계 사이 360 초(기록 창이 섞이지 않게)
+20:11:57    [골드 VM-BUG-PY] I 단계 (증상이 나야 함)
+20:11:57    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+20:12:00    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+20:12:00    [python-3.13.5] 준비됨: C:\Tools\Python313
+20:12:00    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:12:14    종료 코드 0xc0000409 (13초) · 기대: 꺼짐, 범인 python.exe
+20:12:14      I1: 증상 코드 0xc0000409 real-python-setlocale
+20:12:17    [python-3.13.5] 이미 있음
+20:12:17    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:12:20    종료 코드 0xc0000409 (3초) · 기대: 꺼짐, 범인 python.exe
+20:12:20      I2: 증상 코드 0xc0000409 real-python-setlocale
+20:12:23    [python-3.13.5] 이미 있음
+20:12:23    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:12:26    종료 코드 0xc0000409 (3초) · 기대: 꺼짐, 범인 python.exe
+20:12:26      I3: 증상 코드 0xc0000409 real-python-setlocale
+20:12:41    결과: 기록 생김 -> 20261201-201204-crash-1000
+20:12:41    [골드 VM-BUG-PY] I 단계 기대대로 (정상 0/3)
+20:12:41    [골드 VM-BUG-PY] 단계 사이 360 초(기록 창이 섞이지 않게)
+20:18:41    [골드 VM-BUG-PY] F 단계 (정상이어야 함)
+20:18:41    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+20:18:41    [python-3.13.6] SHA-256 일치
+20:18:44    [python-3.13.6] 준비됨: C:\Tools\Python313
+20:18:44    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:18:45    종료 코드 0x00000001 (1초) · 기대: 정상 종료(고친 판)
+20:18:50    수동 기록: Ctrl+Shift+F12 보냄
+20:18:50      F1: 정상 코드 0x00000001 fixed-python-setlocale
+20:18:53    [python-3.13.6] 이미 있음
+20:18:53    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:18:54    종료 코드 0x00000001 (0초) · 기대: 정상 종료(고친 판)
+20:18:59    수동 기록: Ctrl+Shift+F12 보냄
+20:18:59      F2: 정상 코드 0x00000001 fixed-python-setlocale
+20:19:02    [python-3.13.6] 이미 있음
+20:19:02    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:19:02    종료 코드 0x00000001 (0초) · 기대: 정상 종료(고친 판)
+20:19:07    수동 기록: Ctrl+Shift+F12 보냄
+20:19:07      F3: 정상 코드 0x00000001 fixed-python-setlocale
+20:20:56    결과: 기록 생김 -> 20261201-201850-manual
+20:20:56    [골드 VM-BUG-PY] F 단계 기대대로 (정상 3/3)
+20:20:56    [골드 VM-BUG-PY] 결과: 골드(C·I·F 모두 기대대로)
+20:20:56  다음 시나리오까지 360 초
+20:26:57  [02-gold-VM-BUG-GIT] 시작
+20:27:01    [골드 VM-BUG-GIT] C 단계 (정상이어야 함)
+20:27:04    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+20:27:11    [git-2.47.0.2] SHA-256 일치
+20:30:38    [git-2.47.0.2] 준비됨: C:\Tools\Git
+20:30:38    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:30:42    종료 코드 0x00000000 (4초) · 기대: 정상 종료(고친 판)
+20:30:48    수동 기록: Ctrl+Shift+F12 보냄
+20:30:49      C1: 정상 코드 0x00000000 fixed-git-maintenance
+20:30:53    [git-2.47.0.2] 이미 있음
+20:30:53    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:30:55    종료 코드 0x00000000 (2초) · 기대: 정상 종료(고친 판)
+20:31:01    수동 기록: Ctrl+Shift+F12 보냄
+20:31:01      C2: 정상 코드 0x00000000 fixed-git-maintenance
+20:31:04    [git-2.47.0.2] 이미 있음
+20:31:04    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:31:05    종료 코드 0x00000000 (1초) · 기대: 정상 종료(고친 판)
+20:31:10    수동 기록: Ctrl+Shift+F12 보냄
+20:31:10      C3: 정상 코드 0x00000000 fixed-git-maintenance
+20:32:58    결과: 기록 생김 -> 20261201-203048-manual
+20:32:58    [골드 VM-BUG-GIT] C 단계 기대대로 (정상 3/3)
+20:32:58    [골드 VM-BUG-GIT] 단계 사이 360 초(기록 창이 섞이지 않게)
+20:38:59    [골드 VM-BUG-GIT] I 단계 (증상이 나야 함)
+20:38:59    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+20:39:01    [git-2.47.0] SHA-256 일치
+20:39:26    [git-2.47.0] 준비됨: C:\Tools\Git
+20:39:26    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:39:30    종료 코드 0xc0000005 (5초) · 기대: 꺼짐, 범인 git.exe
+20:39:30      I1: 증상 코드 0xc0000005 real-git-maintenance
+20:39:33    [git-2.47.0] 이미 있음
+20:39:33    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:39:34    종료 코드 0x00000080 (0초) · 기대: 꺼짐, 범인 git.exe
+20:39:34      I2: 정상 코드 0x00000080 real-git-maintenance
+20:39:37    [git-2.47.0] 이미 있음
+20:39:37    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:39:38    종료 코드 0x00000080 (0초) · 기대: 꺼짐, 범인 git.exe
+20:39:38      I3: 정상 코드 0x00000080 real-git-maintenance
+20:40:06    결과: 기록 생김 -> 20261201-203928-crash-1000
+20:40:06    [골드 VM-BUG-GIT] I 단계 기대와 다름 (정상 2/3)
+20:40:06    [골드 VM-BUG-GIT] 단계 사이 360 초(기록 창이 섞이지 않게)
+20:46:07    [골드 VM-BUG-GIT] F 단계 (정상이어야 함)
+20:46:07    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+20:46:08    [git-2.47.0.2] SHA-256 일치
+20:46:24    [git-2.47.0.2] 준비됨: C:\Tools\Git
+20:46:24    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:46:25    종료 코드 0x00000080 (1초) · 기대: 정상 종료(고친 판)
+20:46:31    수동 기록: Ctrl+Shift+F12 보냄
+20:46:31      F1: 정상 코드 0x00000080 fixed-git-maintenance
+20:46:34    [git-2.47.0.2] 이미 있음
+20:46:34    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:46:35    종료 코드 0x00000080 (0초) · 기대: 정상 종료(고친 판)
+20:46:40    수동 기록: Ctrl+Shift+F12 보냄
+20:46:40      F2: 정상 코드 0x00000080 fixed-git-maintenance
+20:46:43    [git-2.47.0.2] 이미 있음
+20:46:43    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+20:46:43    종료 코드 0x00000080 (0초) · 기대: 정상 종료(고친 판)
+20:46:48    수동 기록: Ctrl+Shift+F12 보냄
+20:46:48      F3: 정상 코드 0x00000080 fixed-git-maintenance
+20:48:37    결과: 기록 생김 -> 20261201-204630-manual
+20:48:37    [골드 VM-BUG-GIT] F 단계 기대대로 (정상 3/3)
+20:48:37    [골드 VM-BUG-GIT] 결과: 골드 아님 - 기대와 다른 단계 있음
+20:48:37  끝: 시나리오 2개, 기록이 생긴 것 2개
+20:48:37  VM 을 끕니다.

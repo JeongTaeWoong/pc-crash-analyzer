@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-SEC-02",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-181801",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-190016-manual"
+                                 ],
+                       "started":  "2026-12-08T18:59:16.9712399+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-191355-manual"
+                                 ],
+                       "started":  "2026-12-08T19:08:29.4341851+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PS_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-192426-manual"
+                                 ],
+                       "started":  "2026-12-08T19:22:27.7118578+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "security_block",
+                 "culprit":  "PowerShell 실행 정책이 Restricted(보안 도구·정리 스크립트가 바꿔 둠)",
+                 "what_user_did":  "모든 PowerShell 스크립트(.ps1)가 \"이 시스템에서 스크립트를 실행할 수 없다\"며 실행되지 않는다.",
+                 "what_fixed_it":  "Set-ExecutionPolicy RemoteSigned -Scope CurrentUser",
+                 "silver_source":  "https://learn.microsoft.com/powershell/module/microsoft.powershell.security/set-executionpolicy"
+             },
+    "gold":  true,
+    "note":  ""
+}

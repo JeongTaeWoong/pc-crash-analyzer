@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-006",
+    "type":  "env",
+    "based_on":  "PCL-006",
+    "run":  "20261201-130452",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    }
+                                ],
+                       "dumps":  [
+
+                                 ],
+                       "started":  "2026-12-01T13:54:02.2898211+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "CScript 오류: 이 컴퓨터는 Windows Script Host로 액세스 할 수 없습니다. 관리자에게 자세한 사항을 문의하십시오."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "CScript 오류: 이 컴퓨터는 Windows Script Host로 액세스 할 수 없습니다. 관리자에게 자세한 사항을 문의하십시오."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "CScript 오류: 이 컴퓨터는 Windows Script Host로 액세스 할 수 없습니다. 관리자에게 자세한 사항을 문의하십시오."
+                                    }
+                                ],
+                       "dumps":  [
+
+                                 ],
+                       "started":  "2026-12-01T14:10:24.5973342+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "WSH_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "WSH_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "WSH_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-142522-manual"
+                                 ],
+                       "started":  "2026-12-01T14:22:34.2385790+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "E",
+                 "culprit":  "Windows Script Host 비활성화(…\\Windows Script Host\\Settings\\Enabled=0)",
+                 "what_user_did":  "설치 프로그램이나 로그인 스크립트가 WSH 비활성 메시지를 띄우고 멈춘다.",
+                 "what_fixed_it":  "HKCU·HKLM의 Settings\\Enabled 값을 1로 하거나 삭제",
+                 "silver_source":  "건호 PCL-006 와 같은 출처"
+             },
+    "gold":  false,
+    "note":  ""
+}

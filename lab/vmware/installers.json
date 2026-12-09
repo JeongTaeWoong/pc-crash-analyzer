@@ -1,0 +1,14 @@
+{
+  "note": "boot.ps1 의 install 시나리오가 쓰는 목록 (2026-11-23). url 은 은행·제조사 공식 주소. signer 는 전자서명 주체(Subject)에 들어 있어야 하는 이름(정규식) - 맞지 않으면 설치하지 않는다. args 는 무인 설치 인자(모르면 비워 두고 auto-click.ps1 이 버튼을 누른다).",
+  "modules": {
+    "astx":     { "name": "AhnLab Safe Transaction (개인 방화벽·키보드 보안)", "url": "https://safetx.ahnlab.com/master/win/default/all/astx_setup.exe", "signer": "AhnLab", "args": "", "source": "안랩 배포 주소(winehq 버그 기록에 남은 공식 주소)" },
+    "nprotect": { "name": "nProtect Online Security (키보드 보안·방화벽)", "url": "https://supdate.nprotect.net/nprotect/nos_service/windows/install/nos_setup.exe", "signer": "INCA", "args": "", "source": "잉카인터넷 배포 주소" },
+    "nxkey":    { "name": "TouchEn nxKey (키보드 보안, 커널 드라이버)", "url": "https://download.raonsecure.com/TouchEnnxKey/current/TouchEn_nxKey_Installer_FK_S_64bit.exe", "signer": "Raon|RAON|라온", "args": "", "source": "안랩 ASEC 보안 업데이트 권고에 실린 라온시큐어 공식 주소" },
+    "anysign":  { "name": "AnySign4PC (공동인증서 전자서명)", "url": "https://download.softforum.co.kr/Published/AnySign/v1.1.4.4/AnySign_Installer.exe", "signer": "Hancom|HANCOM|SoftForum|SOFTFORUM|한컴|소프트포럼", "args": "", "source": "안랩 ASEC 보안 업데이트 권고에 실린 소프트포럼(한컴위드) 공식 주소" },
+    "ipinside": { "name": "IPinside LWS Agent (PC 정보 수집)", "url": "https://spot.wooribank.com/pot/jcc?withyou=CQSCT0083&__ID=c007279&sdiv=SD_SEC&filePath=/IPinside/&fileName=I3GManager.exe", "signer": "Interezen|INTEREZEN|인터리젠", "args": "", "source": "우리은행 보안프로그램 안내 페이지" },
+    "veraport": { "name": "Veraport (통합 설치 관리)", "url": "https://spot.wooribank.com/pot/jcc?withyou=CQSCT0062&__ID=c007279&sdiv=SD_SEC&fileName=veraport20-x64.exe&filePath=/veraport/", "signer": "Wizvera|WIZVERA|위즈베라", "args": "", "source": "우리은행 보안프로그램 안내 페이지" }
+  },
+  "bundles": {
+    "bank": ["ipinside", "nprotect", "astx", "nxkey", "anysign", "veraport"]
+  }
+}

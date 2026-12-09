@@ -1,0 +1,513 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261205-200516-crash-1000",
+  "marked_at": "2026-12-05T20:05:16.3045322+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1000
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "app_crash",
+    "target_process": "python.exe",
+    "scope": "single_app",
+    "started_at": "2026-12-05T20:05:15.2079144+09:00",
+    "faulting_modules": [
+      "ucrtbase.dll"
+    ]
+  },
+  "significance": {
+    "score": 35,
+    "tier": "minor",
+    "tags": [
+      "recurred-3x-7d",
+      "short-lived"
+    ]
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 25,
+    "cpu_samples": 25,
+    "commit_slope_pct_per_hour": 72.84,
+    "commit_pct_now": 43.44,
+    "avail_mb_slope_per_min": -121.94,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 4200,
+        "name": "MsMpEng",
+        "samples": 25,
+        "privMBNow": 448.5,
+        "privMBStart": 287.5,
+        "privSlopeMBPerMin": 7.65,
+        "privR2": 0.91,
+        "handleSlopePerMin": -0.47,
+        "cpuAvg": 24.2,
+        "cpuSamples": 25
+      },
+      {
+        "pid": 9108,
+        "name": "svchost",
+        "samples": 22,
+        "privMBNow": 57,
+        "privMBStart": 19.9,
+        "privSlopeMBPerMin": 6.53,
+        "privR2": 0.17,
+        "handleSlopePerMin": 6.74,
+        "cpuAvg": 15,
+        "cpuSamples": 22
+      },
+      {
+        "pid": 7352,
+        "name": "TiWorker",
+        "samples": 11,
+        "privMBNow": 127.2,
+        "privMBStart": 115.2,
+        "privSlopeMBPerMin": 3.79,
+        "privR2": 0.05,
+        "handleSlopePerMin": 10.13,
+        "cpuAvg": 8.2,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 1556,
+        "name": "PcBlackBox",
+        "samples": 25,
+        "privMBNow": 79,
+        "privMBStart": 36.1,
+        "privSlopeMBPerMin": 2.04,
+        "privR2": 0.87,
+        "handleSlopePerMin": 3.67,
+        "cpuAvg": 0.4,
+        "cpuSamples": 25
+      },
+      {
+        "pid": 692,
+        "name": "svchost",
+        "samples": 17,
+        "privMBNow": 22.2,
+        "privMBStart": 13.5,
+        "privSlopeMBPerMin": 0.36,
+        "privR2": 0.42,
+        "handleSlopePerMin": 104.05,
+        "cpuAvg": 0.3,
+        "cpuSamples": 17
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 4200,
+        "name": "MsMpEng",
+        "samples": 25,
+        "privMBNow": 448.5,
+        "privMBStart": 287.5,
+        "privSlopeMBPerMin": 7.65,
+        "privR2": 0.91,
+        "handleSlopePerMin": -0.47,
+        "cpuAvg": 24.2,
+        "cpuSamples": 25
+      },
+      {
+        "pid": 9108,
+        "name": "svchost",
+        "samples": 22,
+        "privMBNow": 57,
+        "privMBStart": 19.9,
+        "privSlopeMBPerMin": 6.53,
+        "privR2": 0.17,
+        "handleSlopePerMin": 6.74,
+        "cpuAvg": 15,
+        "cpuSamples": 22
+      },
+      {
+        "pid": 7352,
+        "name": "TiWorker",
+        "samples": 11,
+        "privMBNow": 127.2,
+        "privMBStart": 115.2,
+        "privSlopeMBPerMin": 3.79,
+        "privR2": 0.05,
+        "handleSlopePerMin": 10.13,
+        "cpuAvg": 8.2,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 25,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": -8.22,
+        "cpuAvg": 6.4,
+        "cpuSamples": 25
+      },
+      {
+        "pid": 3904,
+        "name": "searchindexer",
+        "samples": 10,
+        "privMBNow": 14.1,
+        "privMBStart": 11.6,
+        "privSlopeMBPerMin": 0.18,
+        "privR2": 0.55,
+        "handleSlopePerMin": 5.43,
+        "cpuAvg": 1.8,
+        "cpuSamples": 10
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MpDefenderCoreService",
+    "svchost",
+    "VGAuthService",
+    "svchost",
+    "vmtoolsd",
+    "svchost",
+    "vm3dservice",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MsMpEng",
+    "vm3dservice",
+    "taskhostw",
+    "svchost",
+    "AggregatorHost",
+    "explorer",
+    "dllhost",
+    "svchost",
+    "WmiPrvSE",
+    "svchost",
+    "ShellHost",
+    "msdtc",
+    "StartMenuExperienceHost",
+    "SearchHost",
+    "RuntimeBroker",
+    "svchost",
+    "CrossDeviceResume",
+    "Widgets",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "WidgetService",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "ctfmon",
+    "TabTip",
+    "DefenderAiPlatformHost",
+    "svchost",
+    "WmiPrvSE",
+    "powershell",
+    "svchost",
+    "conhost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "svchost",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "PcBlackBox",
+    "SearchIndexer",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "vmtoolsd",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "MpCmdRun",
+    "MpCmdRun",
+    "conhost",
+    "conhost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "TrustedInstaller",
+    "TiWorker",
+    "fodhelper",
+    "SearchProtocolHost",
+    "smartscreen",
+    "svchost"
+  ],
+  "modules": [
+    {
+      "process": "python.exe",
+      "name": "python.exe",
+      "path": "C:\\Tools\\Python313\\python.exe",
+      "company": "Python Software Foundation",
+      "microsoft_signed": false,
+      "version": "3.13.5"
+    },
+    {
+      "process": "python.exe",
+      "name": "vcruntime140.dll",
+      "path": "C:\\Tools\\Python313\\vcruntime140.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "14.42.34438.0"
+    },
+    {
+      "process": "python.exe",
+      "name": "python313.dll",
+      "path": "C:\\Tools\\Python313\\python313.dll",
+      "company": "Python Software Foundation",
+      "microsoft_signed": false,
+      "version": "3.13.5"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.61"
+    },
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.61"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-05T20:05:16.285442+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "python.exe",
+      "faulting_module": "ucrtbase.dll"
+    },
+    {
+      "time": "2026-12-05T20:05:32.3797856+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "python.exe",
+      "faulting_module": "ucrtbase.dll"
+    },
+    {
+      "time": "2026-12-05T20:05:34.5409563+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "10.0.26100.9971:1",
+      "faulting_module": "428"
+    },
+    {
+      "time": "2026-12-05T20:05:34.5453167+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "10.0.26100.9971:1",
+      "faulting_module": "428"
+    },
+    {
+      "time": "2026-12-05T20:05:38.9441762+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "10.0.26100.9971:1",
+      "faulting_module": "428"
+    }
+  ]
+}

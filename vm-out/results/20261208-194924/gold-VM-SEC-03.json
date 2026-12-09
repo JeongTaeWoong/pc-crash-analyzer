@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-SEC-03",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-194924",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-195211-manual"
+                                 ],
+                       "started":  "2026-12-08T19:51:54.8146154+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-200057-manual"
+                                 ],
+                       "started":  "2026-12-08T20:00:47.0745212+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-201006-manual"
+                                 ],
+                       "started":  "2026-12-08T20:09:06.9183975+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "security_block",
+                 "culprit":  "소프트웨어 제한 정책(SRP) 경로 규칙이 그 폴더의 프로그램을 막음(회사·보안 도구 정책 잔존)",
+                 "what_user_did":  "특정 폴더에 둔 프로그램만 \"그룹 정책에 의해 차단되었습니다\"라며 실행되지 않는다.",
+                 "what_fixed_it":  "소프트웨어 제한 정책에서 그 경로 규칙 삭제",
+                 "silver_source":  "https://learn.microsoft.com/windows-server/identity/software-restriction-policies/software-restriction-policies"
+             },
+    "gold":  false,
+    "note":  ""
+}

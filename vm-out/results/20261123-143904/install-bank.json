@@ -1,0 +1,31 @@
+﻿{
+    "services":  [
+                     "AnySign4PC Launcher",
+                     "SafeTransactionSVC"
+                 ],
+    "drivers":  [
+                    "AhnRghNt",
+                    "AMonCDW8",
+                    "AntiStealth_SafeTransaction",
+                    "AntiStealth_SafeTransactionF",
+                    "ATamptNt_SafeTransaction",
+                    "Cdm2DrNt",
+                    "HSBDrv64",
+                    "JRSKD24",
+                    "MeDCoreD_SafeTransaction",
+                    "MeDVpDrv_SafeTransaction",
+                    "Mkd2Bthf",
+                    "Mkd2Nadr",
+                    "Mkd3kfNt",
+                    "TNFwNt_SafeTransaction",
+                    "TNNipsNt_SafeTransaction",
+                    "TSFltDrv_SafeTransaction"
+                ],
+    "apps":  [
+                 "AhnLab Safe Transaction",
+                 "AnySign4PC 1.1.5.1",
+                 "IPinside Agent",
+                 "TouchEn nxKey with E2E for 64bit",
+                 "Veraport(보안모듈 관리 프로그램) - 2,8,5,1 - x64"
+             ]
+}

@@ -1,0 +1,19 @@
+﻿13:00:43  시작: gap 360 | gold VM-BUG-AHK | gold VM-BUG-SQLITE | gold VM-FAULT-CRASH | gold VM-FAULT-HANG | gold VM-FAULT-CPU | shutdown
+13:00:43  PC: 송민석  사용자: ms864  관리자: True
+13:00:56  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+13:00:56  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+13:01:21  블랙박스 실행 중 (PID 976)
+13:01:21  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+13:01:22  전송 일시중지: 켜짐(좋음)
+13:01:24  준비 시간: 블랙박스가 켜진 지 23 초, 97 초 더 기다림
+13:03:01  [01-gold-VM-BUG-AHK] 시작
+13:03:06  다음 시나리오까지 360 초
+13:09:06  [02-gold-VM-BUG-SQLITE] 시작
+13:09:07  다음 시나리오까지 360 초
+13:15:07  [03-gold-VM-FAULT-CRASH] 시작
+13:15:07  다음 시나리오까지 360 초
+13:21:11  [04-gold-VM-FAULT-HANG] 시작
+13:21:49  다음 시나리오까지 360 초
+13:27:50  [05-gold-VM-FAULT-CPU] 시작
+13:27:52  끝: 시나리오 5개, 기록이 생긴 것 0개
+13:27:52  VM 을 끕니다.

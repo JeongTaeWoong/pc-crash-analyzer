@@ -1,0 +1,107 @@
+﻿{
+    "id":  "VM-BUG-PY",
+    "type":  "bug",
+    "based_on":  "",
+    "run":  "20261201-184934",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000001",
+                                        "out":  "fixed-python-setlocale"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000001",
+                                        "out":  "fixed-python-setlocale"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000001",
+                                        "out":  "fixed-python-setlocale"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-200347-manual"
+                                 ],
+                       "started":  "2026-12-01T18:53:06.2329297+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000409",
+                                        "out":  "real-python-setlocale"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000409",
+                                        "out":  "real-python-setlocale"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000409",
+                                        "out":  "real-python-setlocale"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-201204-crash-1000"
+                                 ],
+                       "started":  "2026-12-01T20:11:57.2950607+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000001",
+                                        "out":  "fixed-python-setlocale"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000001",
+                                        "out":  "fixed-python-setlocale"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000001",
+                                        "out":  "fixed-python-setlocale"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-201850-manual"
+                                 ],
+                       "started":  "2026-12-01T20:18:41.4058043+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "app_bug",
+                 "culprit":  "python.exe",
+                 "what_user_did":  "Real program bug: CPython 3.13.5 ends abruptly on locale.setlocale() with a long locale name",
+                 "what_fixed_it":  "업데이트: Python 3.13.6",
+                 "silver_source":  "https://github.com/python/cpython/issues/137273",
+                 "bug":  "real-python-setlocale",
+                 "fixed":  "fixed-python-setlocale"
+             },
+    "gold":  true,
+    "note":  ""
+}

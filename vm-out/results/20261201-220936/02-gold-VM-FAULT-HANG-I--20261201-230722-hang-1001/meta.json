@@ -1,0 +1,113 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-12-01T23:07:22.9833025+09:00",
+  "kind": "hang-1001",
+  "trigger": {
+    "primary": {
+      "ReceivedAt": "2026-12-01T23:07:22.9611733+09:00",
+      "Log": "Application",
+      "EventId": 1001,
+      "Provider": "Windows Error Reporting",
+      "EventTime": "2026-12-01T23:07:21.9419579+09:00",
+      "Message": "오류 버킷 2261257083709788782, 유형 5 이벤트 이름: AppHangB1 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: MediaIndexer.exe P2: 1.0.0.0 P3: 67fe0000 P4: 2cd5 P5: 133120 P6:  P7:  P8:  P9:  P10:   첨부 파일: \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.8e2b3154-d166-46da-ad4f-e68517a37e6b.tmp.WERInternalMetadata.xml \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.c1488821-0d68-405e-bcd0-79765de9a72b.tmp.csv \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.dd06850d-8a9a-4f9d-972d-f227386987b2.tmp.txt \\\\?\\%USERPROFILE%\\AppData\\Local\\Temp\\WER.d74f80d9-90d4-409c-ad02-649ee9653048.tmp.appcompat.txt \\\\?\\%USERPROFILE%\\AppData\\Local\\Temp\\WER.d3938e2e-4bfe-4cb7-b33f-a55542790356.tmp.version.xml \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.ebce1f56-0b96-44e5-abaf-baf501180c50.tmp.xml  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\Critical_MediaIndexer.exe_98ac34bf6ce46723a889395a44a91cabe21733f_85c84ed0_58577f85-aaf4-4afa-8606-44316ab9f8d2  분석 기호:  해결 방법 재확인: 0 보고서 ID: a07622...",
+      "ProcessName": "MediaIndexer.exe",
+      "Pid": null,
+      "FaultingModule": "2cd5",
+      "Kind": "hang-1001",
+      "WerEventType": "AppHangB1",
+      "ExceptionCode": null,
+      "FaultingModulePath": null,
+      "ReportId": null,
+      "Class": {
+        "Kind": "hang-1001",
+        "SymptomType": "freeze",
+        "Scope": "single_app",
+        "BaseScore": 60,
+        "Note": "WER 응답 없음 보고 — 1002와 중복 제거 대상",
+        "IsTrigger": true
+      },
+      "RecordId": 746
+    },
+    "mergedWithinCooldown": [
+      {
+        "ReceivedAt": "2026-12-01T23:07:22.9960091+09:00",
+        "Log": "Application",
+        "EventId": 1002,
+        "Provider": "Application Hang",
+        "EventTime": "2026-12-01T23:07:22.6860652+09:00",
+        "Message": "프로그램 MediaIndexer.exe 버전 1.0.0.0이(가) Windows와의 상호 작용을 중지하고 닫혔습니다. 문제에 대한 추가 정보가 있는지 확인하려면 보안 및 유지 관리 제어판에서 문제 기록을 확인하세요. ",
+        "ProcessName": "MediaIndexer.exe",
+        "Pid": 1296,
+        "FaultingModule": null,
+        "Kind": "hang-1002",
+        "WerEventType": null,
+        "ExceptionCode": null,
+        "FaultingModulePath": "C:\\Program Files\\Oreum Labs\\MediaLibrary\\MediaIndexer.exe",
+        "ReportId": "a07622f2-4779-446a-af7d-a0a6dc063080",
+        "Class": {
+          "Kind": "hang-1002",
+          "SymptomType": "freeze",
+          "Scope": "single_app",
+          "BaseScore": 60,
+          "Note": "Application Hang",
+          "IsTrigger": true
+        },
+        "RecordId": 747
+      }
+    ]
+  },
+  "significance": {
+    "Score": 70,
+    "Tier": "major",
+    "Tags": [],
+    "Factors": {
+      "base": 60,
+      "unknownModule": 10
+    }
+  },
+  "window": {
+    "from": "2026-12-01T23:02:22.9833025+09:00",
+    "to": "2026-12-01T23:07:52.9833025+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 1512,
+    "approxBytes": 1796064
+  },
+  "eventsInDump": 1491
+}

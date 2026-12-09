@@ -1,0 +1,113 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-11-30T14:32:24.3446602+09:00",
+  "kind": "crash-1001",
+  "trigger": {
+    "primary": {
+      "ReceivedAt": "2026-11-30T14:32:24.3430985+09:00",
+      "Log": "Application",
+      "EventId": 1001,
+      "Provider": "Windows Error Reporting",
+      "EventTime": "2026-11-30T14:32:23.3349118+09:00",
+      "Message": "오류 버킷 , 유형 0 이벤트 이름: StoreAgentInstallFailure1 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: Update;ScanForUpdatesForUser-taskhostw-SearchForAllUpdatesWithUpdateOptionsAsync P2: 80073d02 P3: 26300 P4: 9457 P5: Windows.Desktop P6: 1 P7:  P8:  P9:  P10:   첨부 파일:  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\NonCritical_Update;ScanForUp_7e615323b22110d6f76dffb37e32a4b384b0ff72_00000000_b0b0e792-2bd4-4213-acc5-658cb04c7286  분석 기호:  해결 방법 재확인: 0 보고서 ID: b0b0e792-2bd4-4213-acc5-658cb04c7286 보고서 상태: 4 해시된 패킷:  Cab Guid: 0",
+      "ProcessName": "Update;ScanForUpdatesForUser-taskhostw-SearchForAllUpdatesWithUpdateOptionsAsync",
+      "Pid": null,
+      "FaultingModule": "9457",
+      "Kind": "crash-1001",
+      "WerEventType": "StoreAgentInstallFailure1",
+      "ExceptionCode": null,
+      "FaultingModulePath": null,
+      "ReportId": null,
+      "Class": {
+        "Kind": "crash-1001",
+        "SymptomType": "app_crash",
+        "Scope": "single_app",
+        "BaseScore": 20,
+        "Note": "WER 미분류 유형(StoreAgentInstallFailure1) — 보수적으로 트리거, 낮은 점수",
+        "IsTrigger": true
+      },
+      "RecordId": 721
+    },
+    "mergedWithinCooldown": [
+      {
+        "ReceivedAt": "2026-11-30T14:32:25.6960852+09:00",
+        "Log": "Application",
+        "EventId": 1001,
+        "Provider": "Windows Error Reporting",
+        "EventTime": "2026-11-30T14:32:24.7835494+09:00",
+        "Message": "오류 버킷 1347330996856563300, 유형 5 이벤트 이름: StoreAgentInstallFailure1 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: Update;ScanForUpdatesForUser-taskhostw-SearchForAllUpdatesWithUpdateOptionsAsync P2: 80073d02 P3: 26300 P4: 9457 P5: Windows.Desktop P6: 1 P7:  P8:  P9:  P10:   첨부 파일: \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.e39a80a1-ce00-4751-8496-39d493a613a5.tmp.WERInternalMetadata.xml  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\NonCritical_Update;ScanForUp_7e615323b22110d6f76dffb37e32a4b384b0ff72_00000000_b0b0e792-2bd4-4213-acc5-658cb04c7286  분석 기호:  해결 방법 재확인: 0 보고서 ID: b0b0e792-2bd4-4213-acc5-658cb04c7286 보고서 상태: 268435456 해시된 패킷: b0c2b92e9b202b7642b2ae6736822664 Cab Guid: 0",
+        "ProcessName": "Update;ScanForUpdatesForUser-taskhostw-SearchForAllUpdatesWithUpdateOptionsAsync",
+        "Pid": null,
+        "FaultingModule": "9457",
+        "Kind": "crash-1001",
+        "WerEventType": "StoreAgentInstallFailure1",
+        "ExceptionCode": null,
+        "FaultingModulePath": null,
+        "ReportId": null,
+        "Class": {
+          "Kind": "crash-1001",
+          "SymptomType": "app_crash",
+          "Scope": "single_app",
+          "BaseScore": 20,
+          "Note": "WER 미분류 유형(StoreAgentInstallFailure1) — 보수적으로 트리거, 낮은 점수",
+          "IsTrigger": true
+        },
+        "RecordId": 722
+      }
+    ]
+  },
+  "significance": {
+    "Score": 30,
+    "Tier": "minor",
+    "Tags": [],
+    "Factors": {
+      "base": 20,
+      "unknownModule": 10
+    }
+  },
+  "window": {
+    "from": "2026-11-30T14:27:24.3446602+09:00",
+    "to": "2026-11-30T14:32:54.3446602+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 1130,
+    "approxBytes": 1559262
+  },
+  "eventsInDump": 1108
+}

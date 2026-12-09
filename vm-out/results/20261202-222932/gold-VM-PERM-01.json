@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-PERM-01",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261202-222932",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-230125-manual"
+                                 ],
+                       "started":  "2026-12-02T23:00:11.8317737+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\docs\\\\save.txt\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\docs\\\\save.txt\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\docs\\\\save.txt\u0027"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-231002-manual"
+                                 ],
+                       "started":  "2026-12-02T23:09:53.1200235+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-231826-manual"
+                                 ],
+                       "started":  "2026-12-02T23:18:13.5499264+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "permission",
+                 "culprit":  "폴더에 쓰기 거부 권한(Everyone 거부)이 걸림(보안 도구·잘못된 권한 정리)",
+                 "what_user_did":  "특정 폴더에만 저장이 안 된다. 관리자 권한으로 해도 같다.",
+                 "what_fixed_it":  "폴더 속성 \u003e 보안에서 거부 항목 삭제",
+                 "silver_source":  "https://learn.microsoft.com/windows-server/administration/windows-commands/icacls"
+             },
+    "gold":  true,
+    "note":  ""
+}

@@ -1,0 +1,136 @@
+﻿21:09:32  시작: gap 360 | gold VM-BUG-AHK | gold VM-BUG-SQLITE | shutdown
+21:09:32  PC: 송민석  사용자: ms864  관리자: True
+21:09:47  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+21:09:48  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+21:10:12  블랙박스 실행 중 (PID 1420)
+21:10:12  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+21:10:13  전송 일시중지: 켜짐(좋음)
+21:10:13  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+21:11:52  [01-gold-VM-BUG-AHK] 시작
+21:11:52    [골드 VM-BUG-AHK] C 단계 (정상이어야 함)
+21:11:52    [ahk-2.0.30] AutoHotkey 2.0.30 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.30.zip
+21:11:54    [ahk-2.0.30] SHA-256 일치
+21:11:57    [ahk-2.0.30] 준비됨: C:\Tools\AutoHotkey
+21:11:57    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:12:22    종료 코드 0x00000000 (25초) · 기대: 정상 종료(고친 판)
+21:12:28    수동 기록: Ctrl+Shift+F12 보냄
+21:12:28      C1: 정상 코드 0x00000000 fixed-ahk-alttab
+21:12:31    [ahk-2.0.30] 이미 있음
+21:12:31    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:12:53    종료 코드 0x00000000 (22초) · 기대: 정상 종료(고친 판)
+21:12:58    수동 기록: Ctrl+Shift+F12 보냄
+21:12:58      C2: 정상 코드 0x00000000 fixed-ahk-alttab
+21:13:01    [ahk-2.0.30] 이미 있음
+21:13:01    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:13:24    종료 코드 0x00000000 (22초) · 기대: 정상 종료(고친 판)
+21:13:29    수동 기록: Ctrl+Shift+F12 보냄
+21:13:29      C3: 정상 코드 0x00000000 fixed-ahk-alttab
+21:14:38    결과: 기록 생김 -> 20261201-211227-manual
+21:14:38    [골드 VM-BUG-AHK] C 단계 기대대로 (정상 3/3)
+21:14:38    [골드 VM-BUG-AHK] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:20:38    [골드 VM-BUG-AHK] I 단계 (증상이 나야 함)
+21:20:38    [ahk-2.0.29] AutoHotkey 2.0.29 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.29.zip
+21:20:40    [ahk-2.0.29] SHA-256 일치
+21:20:45    [ahk-2.0.29] 준비됨: C:\Tools\AutoHotkey
+21:20:45    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:21:34    종료 코드 0xc000041d (49초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:21:34      I1: 증상 코드 0xc000041d real-ahk-alttab
+21:21:37    [ahk-2.0.29] 이미 있음
+21:21:37    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:21:57    종료 코드 0xc000041d (20초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:21:57      I2: 증상 코드 0xc000041d real-ahk-alttab
+21:22:00    [ahk-2.0.29] 이미 있음
+21:22:00    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:22:20    종료 코드 0xc000041d (20초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:22:20      I3: 증상 코드 0xc000041d real-ahk-alttab
+21:22:29    결과: 기록 생김 -> 20261201-212108-crash-1000
+21:22:29    결과: 기록 생김 -> 20261201-212130-crash-1000
+21:22:29    결과: 기록 생김 -> 20261201-212153-crash-1000
+21:22:29    [골드 VM-BUG-AHK] I 단계 기대대로 (정상 0/3)
+21:22:29    [골드 VM-BUG-AHK] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:28:31    [골드 VM-BUG-AHK] F 단계 (정상이어야 함)
+21:28:39    [ahk-2.0.30] AutoHotkey 2.0.30 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.30.zip
+21:28:47    [ahk-2.0.30] SHA-256 일치
+21:29:37    [ahk-2.0.30] 준비됨: C:\Tools\AutoHotkey
+21:29:37    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:30:09    종료 코드 0x00000000 (31초) · 기대: 정상 종료(고친 판)
+21:30:19    수동 기록: Ctrl+Shift+F12 보냄
+21:30:20      F1: 정상 코드 0x00000000 fixed-ahk-alttab
+21:30:28    [ahk-2.0.30] 이미 있음
+21:30:28    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:30:51    종료 코드 0x00000000 (23초) · 기대: 정상 종료(고친 판)
+21:30:58    수동 기록: Ctrl+Shift+F12 보냄
+21:30:59      F2: 정상 코드 0x00000000 fixed-ahk-alttab
+21:31:04    [ahk-2.0.30] 이미 있음
+21:31:04    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:31:32    종료 코드 0x00000000 (28초) · 기대: 정상 종료(고친 판)
+21:31:41    수동 기록: Ctrl+Shift+F12 보냄
+21:31:42      F3: 정상 코드 0x00000000 fixed-ahk-alttab
+21:32:25    결과: 기록 생김 -> 20261201-213017-manual
+21:32:25    [골드 VM-BUG-AHK] F 단계 기대대로 (정상 3/3)
+21:32:25    [골드 VM-BUG-AHK] 결과: 골드(C·I·F 모두 기대대로)
+21:32:52  다음 시나리오까지 360 초
+21:38:52  [02-gold-VM-BUG-SQLITE] 시작
+21:38:52    [골드 VM-BUG-SQLITE] C 단계 (정상이어야 함)
+21:38:53    [sqlite-3.40.0] SQLite CLI 3.40.0 내려받기: https://www.sqlite.org/2022/sqlite-tools-win32-x86-3400000.zip
+21:38:58    [sqlite-3.40.0] 공개된 SHA-256·서명이 없음 - 공식 https 주소에서 받음, SHA-256 2EACA056B4BDFEB21900B828D91E8D96CDC263DC8FB5017EB1CCF56940A9036B
+21:38:59    [sqlite-3.40.0] 준비됨: C:\Tools\SQLite
+21:38:59    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:39:13    종료 코드 0x00000000 (14초) · 기대: 정상 종료(고친 판)
+21:39:21    수동 기록: Ctrl+Shift+F12 보냄
+21:39:21      C1: 정상 코드 0x00000000 fixed-sqlite-explain
+21:39:25    [sqlite-3.40.0] 이미 있음
+21:39:25    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:39:27    종료 코드 0x00000000 (2초) · 기대: 정상 종료(고친 판)
+21:39:32    수동 기록: Ctrl+Shift+F12 보냄
+21:39:32      C2: 정상 코드 0x00000000 fixed-sqlite-explain
+21:39:36    [sqlite-3.40.0] 이미 있음
+21:39:36    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:39:37    종료 코드 0x00000000 (1초) · 기대: 정상 종료(고친 판)
+21:39:42    수동 기록: Ctrl+Shift+F12 보냄
+21:39:42      C3: 정상 코드 0x00000000 fixed-sqlite-explain
+21:41:36    결과: 기록 생김 -> 20261201-213919-manual
+21:41:36    [골드 VM-BUG-SQLITE] C 단계 기대대로 (정상 3/3)
+21:41:36    [골드 VM-BUG-SQLITE] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:47:36    [골드 VM-BUG-SQLITE] I 단계 (증상이 나야 함)
+21:47:36    [sqlite-3.39.4] SQLite CLI 3.39.4 내려받기: https://www.sqlite.org/2022/sqlite-tools-win32-x86-3390400.zip
+21:47:42    [sqlite-3.39.4] 공개된 SHA-256·서명이 없음 - 공식 https 주소에서 받음, SHA-256 5FAF62F2C75B32ED9B795607FD29E82E6105BC8AEEB1E13DC80E67BE373C5ED3
+21:47:43    [sqlite-3.39.4] 준비됨: C:\Tools\SQLite
+21:47:43    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:47:56    종료 코드 0xc0000005 (13초) · 기대: 꺼짐, 범인 sqlite3.exe
+21:47:56      I1: 증상 코드 0xc0000005 real-sqlite-explain
+21:47:59    [sqlite-3.39.4] 이미 있음
+21:47:59    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:48:13    종료 코드 0xc0000005 (14초) · 기대: 꺼짐, 범인 sqlite3.exe
+21:48:14      I2: 증상 코드 0xc0000005 real-sqlite-explain
+21:48:17    [sqlite-3.39.4] 이미 있음
+21:48:17    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:48:33    종료 코드 0xc0000005 (16초) · 기대: 꺼짐, 범인 sqlite3.exe
+21:48:33      I3: 증상 코드 0xc0000005 real-sqlite-explain
+21:48:43    결과: 기록 생김 -> 20261201-214748-crash-1000
+21:48:43    결과: 기록 생김 -> 20261201-214805-crash-1000
+21:48:44    [골드 VM-BUG-SQLITE] I 단계 기대대로 (정상 0/3)
+21:48:44    [골드 VM-BUG-SQLITE] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:54:44    [골드 VM-BUG-SQLITE] F 단계 (정상이어야 함)
+21:54:44    [sqlite-3.40.0] SQLite CLI 3.40.0 내려받기: https://www.sqlite.org/2022/sqlite-tools-win32-x86-3400000.zip
+21:54:50    [sqlite-3.40.0] 공개된 SHA-256·서명이 없음 - 공식 https 주소에서 받음, SHA-256 2EACA056B4BDFEB21900B828D91E8D96CDC263DC8FB5017EB1CCF56940A9036B
+21:54:50    [sqlite-3.40.0] 준비됨: C:\Tools\SQLite
+21:54:50    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:54:50    종료 코드 0x00000000 (0초) · 기대: 정상 종료(고친 판)
+21:54:55    수동 기록: Ctrl+Shift+F12 보냄
+21:54:56      F1: 정상 코드 0x00000000 fixed-sqlite-explain
+21:54:59    [sqlite-3.40.0] 이미 있음
+21:54:59    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:54:59    종료 코드 0x00000000 (0초) · 기대: 정상 종료(고친 판)
+21:55:04    수동 기록: Ctrl+Shift+F12 보냄
+21:55:04      F2: 정상 코드 0x00000000 fixed-sqlite-explain
+21:55:07    [sqlite-3.40.0] 이미 있음
+21:55:07    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\SQLite\sqlite3.exe :memory: < C:\Work\db\explain-limit.sql"
+21:55:08    종료 코드 0x00000000 (0초) · 기대: 정상 종료(고친 판)
+21:55:13    수동 기록: Ctrl+Shift+F12 보냄
+21:55:13      F3: 정상 코드 0x00000000 fixed-sqlite-explain
+21:57:01    결과: 기록 생김 -> 20261201-215455-manual
+21:57:01    [골드 VM-BUG-SQLITE] F 단계 기대대로 (정상 3/3)
+21:57:01    [골드 VM-BUG-SQLITE] 결과: 골드(C·I·F 모두 기대대로)
+21:57:01  끝: 시나리오 2개, 기록이 생긴 것 2개
+21:57:01  VM 을 끕니다.

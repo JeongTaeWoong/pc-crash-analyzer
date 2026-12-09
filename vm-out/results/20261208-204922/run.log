@@ -1,0 +1,60 @@
+﻿20:49:22  시작: gap 360 | gold VM-SYS-03 | gold VM-STATE-01 | shutdown
+20:49:23  PC: 송민석  사용자: ms864  관리자: True
+20:49:34  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+20:49:35  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+20:49:56  블랙박스 실행 중 (PID 8436)
+20:49:58  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+20:50:04  전송 일시중지: 켜짐(좋음)
+20:50:05  준비 시간: 블랙박스가 켜진 지 29 초, 91 초 더 기다림
+20:51:36  [01-gold-VM-SYS-03] 시작
+20:51:36    [골드 VM-SYS-03] 준비
+20:51:39    [골드 VM-SYS-03] C 단계 (정상이어야 함)
+20:51:48      C1: 정상 코드 0x00000000 PRN_OK 1
+20:52:01      C2: 정상 코드 0x00000000 PRN_OK 1
+20:52:11      C3: 정상 코드 0x00000000 PRN_OK 1
+20:54:29    결과: 기록 생김 -> 20261208-205217-manual
+20:54:30    [골드 VM-SYS-03] C 단계 기대대로 (정상 3/3)
+20:54:30    [골드 VM-SYS-03] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:00:30    [골드 VM-SYS-03] I 단계 (증상이 나야 함)
+21:00:34      I1: 증상 코드 0x00000003 PRN_FAIL 스풀러 서비스에 연결할 수 없습니다. 스풀러 서비스가 실행 중인지 확인하십시오.
+21:00:41      I2: 증상 코드 0x00000003 PRN_FAIL 스풀러 서비스에 연결할 수 없습니다. 스풀러 서비스가 실행 중인지 확인하십시오.
+21:00:49      I3: 증상 코드 0x00000003 PRN_FAIL 스풀러 서비스에 연결할 수 없습니다. 스풀러 서비스가 실행 중인지 확인하십시오.
+21:03:06    결과: 기록 생김 -> 20261208-210053-manual
+21:03:06    [골드 VM-SYS-03] I 단계 기대대로 (정상 0/3)
+21:03:06    [골드 VM-SYS-03] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:09:08    [골드 VM-SYS-03] F 단계 (정상이어야 함)
+21:10:48      F1: 증상 코드 0xfffffffe TIMEOUT
+21:12:27      F2: 증상 코드 0xfffffffe TIMEOUT
+21:14:01      F3: 증상 코드 0xfffffffe TIMEOUT
+21:16:23    결과: 기록 생김 -> 20261208-211408-manual
+21:16:23    [골드 VM-SYS-03] F 단계 기대와 다름 (정상 0/3)
+21:16:28    [골드 VM-SYS-03] 결과: 골드 아님 - 기대와 다른 단계 있음
+21:16:54  다음 시나리오까지 360 초
+21:22:54  [02-gold-VM-STATE-01] 시작
+21:22:54    [골드 VM-STATE-01] 준비
+21:22:54    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+21:23:04    [git-2.47.0.2] SHA-256 일치
+21:30:25    [git-2.47.0.2] 준비됨: C:\Tools\Git
+21:30:34    [골드 VM-STATE-01] C 단계 (정상이어야 함)
+21:30:35      C1: 정상 코드 0x00000000 
+21:30:39      C2: 정상 코드 0x00000000 
+21:30:45      C3: 정상 코드 0x00000000 
+21:32:13    결과: 기록 생김 -> 20261208-213133-crash-1001
+21:32:14    [골드 VM-STATE-01] C 단계 기대대로 (정상 3/3)
+21:32:14    [골드 VM-STATE-01] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:38:14    [골드 VM-STATE-01] I 단계 (증상이 나야 함)
+21:38:48      I1: 증상 코드 0x00000080 fatal: Unable to create 'C:/autotest/gold/repo/.git/index.lock': File exists. | Another git process seems to be running in this repository, e.g. | an editor opened by 'git commit'. Please make sure all processes | are terminated then try again. If it still fails, a git process
+21:38:53      I2: 증상 코드 0x00000080 fatal: Unable to create 'C:/autotest/gold/repo/.git/index.lock': File exists. | Another git process seems to be running in this repository, e.g. | an editor opened by 'git commit'. Please make sure all processes | are terminated then try again. If it still fails, a git process
+21:38:57      I3: 증상 코드 0x00000080 fatal: Unable to create 'C:/autotest/gold/repo/.git/index.lock': File exists. | Another git process seems to be running in this repository, e.g. | an editor opened by 'git commit'. Please make sure all processes | are terminated then try again. If it still fails, a git process
+21:41:06    결과: 기록 생김 -> 20261208-213900-manual
+21:41:06    [골드 VM-STATE-01] I 단계 기대대로 (정상 0/3)
+21:41:06    [골드 VM-STATE-01] 단계 사이 360 초(기록 창이 섞이지 않게)
+21:47:06    [골드 VM-STATE-01] F 단계 (정상이어야 함)
+21:47:07      F1: 정상 코드 0x00000000 
+21:47:12      F2: 정상 코드 0x00000000 
+21:47:15      F3: 정상 코드 0x00000000 
+21:49:26    결과: 기록 생김 -> 20261208-214719-manual
+21:49:26    [골드 VM-STATE-01] F 단계 기대대로 (정상 3/3)
+21:49:26    [골드 VM-STATE-01] 결과: 골드(C·I·F 모두 기대대로)
+21:49:26  끝: 시나리오 2개, 기록이 생긴 것 2개
+21:49:26  VM 을 끕니다.

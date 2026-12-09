@@ -1,0 +1,88 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-12-01T23:07:52.8582337+09:00",
+  "kind": "hang-1002",
+  "trigger": {
+    "ReceivedAt": "2026-12-01T23:07:52.8533427+09:00",
+    "Log": "Application",
+    "EventId": 1002,
+    "Provider": "Application Hang",
+    "EventTime": "2026-12-01T23:07:52.2991387+09:00",
+    "Message": "프로그램 MediaIndexer.exe 버전 1.0.0.0이(가) Windows와의 상호 작용을 중지하고 닫혔습니다. 문제에 대한 추가 정보가 있는지 확인하려면 보안 및 유지 관리 제어판에서 문제 기록을 확인하세요. ",
+    "ProcessName": "MediaIndexer.exe",
+    "Pid": 6028,
+    "FaultingModule": null,
+    "Kind": "hang-1002",
+    "WerEventType": null,
+    "ExceptionCode": null,
+    "FaultingModulePath": "C:\\Program Files\\Oreum Labs\\MediaLibrary\\MediaIndexer.exe",
+    "ReportId": "731391b6-dcc5-4d13-9e1b-5f622d870382",
+    "Class": {
+      "Kind": "hang-1002",
+      "SymptomType": "freeze",
+      "Scope": "single_app",
+      "BaseScore": 60,
+      "Note": "Application Hang",
+      "IsTrigger": true
+    },
+    "RecordId": 749
+  },
+  "significance": {
+    "Score": 100,
+    "Tier": "major",
+    "Tags": [
+      "user-facing",
+      "third-party-module"
+    ],
+    "Factors": {
+      "base": 60,
+      "userFacing": 30,
+      "thirdPartyModule": 20
+    }
+  },
+  "window": {
+    "from": "2026-12-01T23:02:52.8582337+09:00",
+    "to": "2026-12-01T23:08:22.8582337+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 1549,
+    "approxBytes": 1812286
+  },
+  "eventsInDump": 1528
+}

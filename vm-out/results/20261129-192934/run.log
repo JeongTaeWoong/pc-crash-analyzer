@@ -1,0 +1,33 @@
+﻿19:29:34  시작: gap 360 | fixcheck bug real-python-setlocale update fixed-python-setlocale | fixcheck bug real-git-maintenance update fixed-git-maintenance | fixcheck bug real-ahk-alttab update fixed-ahk-alttab | shutdown
+19:29:34  PC: 송민석  사용자: ms864  관리자: True
+19:29:46  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+19:29:46  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+19:30:08  블랙박스 실행 중 (PID 3412)
+19:30:09  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+19:30:10  전송 일시중지: 켜짐(좋음)
+19:30:10  준비 시간: 블랙박스가 켜진 지 22 초, 98 초 더 기다림
+19:31:48  [01-fix-real-python-setlocale] 시작
+19:31:48    [1/3] 문제 재현: bug real-python-setlocale
+19:31:48    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+19:31:51    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+19:31:51    [python-3.13.5] 준비됨: C:\Tools\Python313
+19:31:52    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+19:31:55    종료 코드 0xc0000409 (3초) · 기대: 꺼짐, 범인 python.exe
+19:32:30    결과: 기록 생김 -> 20261129-193154-crash-1000
+19:32:30    조치 전 문제: 있음
+19:32:30    조치 전 기록과 겹치지 않게 360 초 기다림
+19:38:30    [2/3] 조치: 고친 판으로 업데이트 (fixed-python-setlocale)
+19:38:30    [3/3] 다시 확인: 같은 작업을 고친 판으로 실행
+19:38:31    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+19:38:31    [python-3.13.6] SHA-256 일치
+19:38:32    [python-3.13.6] 준비됨: C:\Tools\Python313
+19:38:32    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+19:38:33    종료 코드 0x00000001 (0초) · 기대: 정상 종료(고친 판)
+19:38:39    수동 기록: Ctrl+Shift+F12 보냄
+19:40:49    결과: 기록 생김 -> 20261129-193839-manual
+19:40:49    조치 뒤 문제: 없음 -> 해결: 됨
+19:40:50  다음 시나리오까지 360 초
+19:46:53  [02-fix-real-git-maintenance] 시작
+19:46:57    [1/3] 문제 재현: bug real-git-maintenance
+19:47:05    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+19:54:01    [git-2.47.0] SHA-256 일치

@@ -1,0 +1,1308 @@
+{
+ "note": "make-bugs.py 가 lab/vm 의 packages.json·scenarios.json 에서 만든 파일. 직접 고치지 말 것.",
+ "packages": {
+  "node-23.3.0": {
+   "url": "https://nodejs.org/dist/v23.3.0/node-v23.3.0-win-x64.zip",
+   "dest": "Tools/Node23",
+   "files": [
+    {
+     "dest": "Work/site-tools/build-index.js",
+     "lines": [
+      "// build-index.js - quick rebuild of the page index, without the full site build",
+      "const fs = require('fs');",
+      "const path = require('path');",
+      "",
+      "process.chdir(__dirname);",
+      "console.log('quick build in ' + process.cwd() + ', node ' + process.version);",
+      "",
+      "// marker file: while it is here the watcher leaves the out folder alone",
+      "fs.writeFileSync('速', new Date().toISOString() + '\\n');",
+      "",
+      "const pages = fs.readdirSync('pages').filter((name) => name.endsWith('.md'));",
+      "const index = pages.map((name) => {",
+      "  const text = fs.readFileSync(path.join('pages', name), 'utf8');",
+      "  const title = (/^# +(.+)$/m.exec(text) || [null, name])[1].trim();",
+      "  return '- [' + title + '](' + name.replace(/\\.md$/, '.html') + ')';",
+      "});",
+      "if (!fs.existsSync('out')) fs.mkdirSync('out');",
+      "fs.writeFileSync(path.join('out', 'index.md'), '# Pages\\n\\n' + index.join('\\n') + '\\n');",
+      "console.log('indexed ' + pages.length + ' pages');",
+      "",
+      "// finished: take the marker away again",
+      "console.log('removing the marker file');",
+      "fs.rmSync('速');",
+      "console.log('quick build finished');"
+     ]
+    },
+    {
+     "dest": "Work/site-tools/pages/about.md",
+     "lines": [
+      "# About",
+      "",
+      "A small shop site. The pages in this folder are plain markdown."
+     ]
+    },
+    {
+     "dest": "Work/site-tools/pages/hours.md",
+     "lines": [
+      "# Opening hours",
+      "",
+      "Weekdays 10-18, Saturday 10-14."
+     ]
+    },
+    {
+     "dest": "Work/site-tools/pages/news.md",
+     "lines": [
+      "# News",
+      "",
+      "- new opening hours from next month"
+     ]
+    }
+   ],
+   "version": "23.3.0",
+   "product": "Node.js",
+   "sha256": "868CD7AF6F0C042944C38B1BC1212D608177478DA2A141BD404F9366D8FBD2DD"
+  },
+  "node-22.6.0": {
+   "url": "https://nodejs.org/dist/v22.6.0/node-v22.6.0-win-x64.zip",
+   "dest": "Tools/Node22",
+   "files": [
+    {
+     "dest": "Work/model-tools/copy-model.js",
+     "lines": [
+      "// copy-model.js - hand the current model files over to the viewer, which loads them from C:/model",
+      "const fs = require('fs');",
+      "const path = require('path');",
+      "",
+      "console.log('copy-model, node ' + process.version);",
+      "",
+      "// the files are gathered in one folder first, then the whole folder is copied",
+      "if (!fs.existsSync('C:/新建文件夹')) fs.mkdirSync('C:/新建文件夹');",
+      "const source = path.join(__dirname, 'model');",
+      "for (const name of fs.readdirSync(source)) {",
+      "  fs.copyFileSync(path.join(source, name), 'C:/新建文件夹/' + name);",
+      "}",
+      "console.log('gathered ' + fs.readdirSync('C:/新建文件夹').length + ' files, copying to C:/model');",
+      "",
+      "fs.cpSync('C:/新建文件夹', 'C:/model', { recursive: true });",
+      "",
+      "console.log('C:/model now holds: ' + fs.readdirSync('C:/model').join(', '));"
+     ]
+    },
+    {
+     "dest": "Work/model-tools/model/model.json",
+     "lines": [
+      "{",
+      "  \"name\": \"surface-check\",",
+      "  \"version\": 3,",
+      "  \"input\": [ 224, 224, 3 ],",
+      "  \"classes\": \"labels.txt\"",
+      "}"
+     ]
+    },
+    {
+     "dest": "Work/model-tools/model/labels.txt",
+     "lines": [
+      "ok",
+      "scratch",
+      "dent"
+     ]
+    },
+    {
+     "dest": "Work/model-tools/model/notes.txt",
+     "lines": [
+      "surface-check v3",
+      "trained on the October photo set, 3 classes"
+     ]
+    }
+   ],
+   "version": "22.6.0",
+   "product": "Node.js",
+   "sha256": "1FDB0B8E59C98157BA927D51EF7EB050F9459BEDDC64EBC5A8897B90FD1F46F6"
+  },
+  "python-3.13.5": {
+   "url": "https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip",
+   "dest": "Tools/Python313",
+   "files": [],
+   "version": "3.13.5",
+   "product": "Python",
+   "signer": {
+    "file": "python.exe",
+    "subject": "Python Software Foundation"
+   }
+  },
+  "git-2.47.0": {
+   "url": "https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip",
+   "dest": "Tools/Git",
+   "files": [
+    {
+     "dest": "Work/notes-repo/README.md",
+     "lines": [
+      "# notes",
+      "",
+      "meeting notes and drafts"
+     ]
+    }
+   ],
+   "version": "2.47.0",
+   "product": "Git for Windows",
+   "sha256": "6B175D4675BFA7014BA649E3C0976DA2A281D89BD9A096F1F41437F9995497A8"
+  },
+  "ahk-2.0.29": {
+   "url": "https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.29.zip",
+   "dest": "Tools/AutoHotkey",
+   "files": [
+    {
+     "dest": "Work/hotkeys/window-keys.ahk",
+     "lines": [
+      "#Requires AutoHotkey v2.0",
+      "#NoTrayIcon",
+      "a & b::AltTabMenu",
+      "Sleep 15000",
+      "SendLevel 1",
+      "SendEvent \"{a down}\"",
+      "Sleep 200",
+      "SendEvent \"{b down}{b up}\"",
+      "Sleep 200",
+      "SendEvent \"{a up}\"",
+      "Sleep 6000",
+      "Send \"{Esc}\"",
+      "Sleep 500",
+      "ExitApp 0"
+     ]
+    }
+   ],
+   "version": "2.0.29",
+   "product": "AutoHotkey",
+   "sha256": "B2D0200724A6B6AD22C965C939C5E5A2C64A35D1CCB455A3CA3F8CE415C5A296"
+  },
+  "python-3.13.6": {
+   "url": "https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip",
+   "dest": "Tools/Python313",
+   "files": [],
+   "version": "3.13.6",
+   "product": "Python",
+   "sha256": "D6AB71980C0BE5809F2A0EDD991E28D999E7AC971DC3B6DA676DC2F80EAC41DD"
+  },
+  "git-2.47.0.2": {
+   "url": "https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip",
+   "dest": "Tools/Git",
+   "files": [
+    {
+     "dest": "Work/notes-repo/README.md",
+     "lines": [
+      "# notes",
+      "",
+      "meeting notes and drafts"
+     ]
+    }
+   ],
+   "version": "2.47.0(2)",
+   "product": "Git for Windows",
+   "sha256": "C4A5D3A2ADDA98B25FE59349733FCA56B3843360B962DBA5535282A9D8120B31"
+  },
+  "ahk-2.0.30": {
+   "url": "https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.30.zip",
+   "dest": "Tools/AutoHotkey",
+   "files": [
+    {
+     "dest": "Work/hotkeys/window-keys.ahk",
+     "lines": [
+      "#Requires AutoHotkey v2.0",
+      "#NoTrayIcon",
+      "a & b::AltTabMenu",
+      "Sleep 15000",
+      "SendLevel 1",
+      "SendEvent \"{a down}\"",
+      "Sleep 200",
+      "SendEvent \"{b down}{b up}\"",
+      "Sleep 200",
+      "SendEvent \"{a up}\"",
+      "Sleep 6000",
+      "Send \"{Esc}\"",
+      "Sleep 500",
+      "ExitApp 0"
+     ]
+    }
+   ],
+   "version": "2.0.30",
+   "product": "AutoHotkey",
+   "sha256": "1E0ECE7ECB2D5646E55758150472677996A57F9DB5C83D2996D8B47B9E2F31A4"
+  },
+  "sqlite-3.39.4": {
+   "product": "SQLite CLI",
+   "version": "3.39.4",
+   "url": "https://www.sqlite.org/2022/sqlite-tools-win32-x86-3390400.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/explain-limit.sql",
+     "lines": [
+      "CREATE TABLE t0(b);",
+      ".limit le 0",
+      "EXPLAIN QUERY PLAN SELECT*FROM t0;"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.40.0": {
+   "product": "SQLite CLI",
+   "version": "3.40.0",
+   "url": "https://www.sqlite.org/2022/sqlite-tools-win32-x86-3400000.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/explain-limit.sql",
+     "lines": [
+      "CREATE TABLE t0(b);",
+      ".limit le 0",
+      "EXPLAIN QUERY PLAN SELECT*FROM t0;"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.41.2": {
+   "product": "SQLite CLI",
+   "version": "3.41.2",
+   "url": "https://www.sqlite.org/2023/sqlite-tools-win32-x86-3410200.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/int32.sql",
+     "lines": [
+      "SELECT 'abc' WHERE shell_int32(0, 555776303);"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.42.0": {
+   "product": "SQLite CLI",
+   "version": "3.42.0",
+   "url": "https://www.sqlite.org/2023/sqlite-tools-win32-x86-3420000.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/int32.sql",
+     "lines": [
+      "SELECT 'abc' WHERE shell_int32(0, 555776303);"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.43.0": {
+   "product": "SQLite CLI",
+   "version": "3.43.0",
+   "url": "https://www.sqlite.org/2023/sqlite-tools-win32-x86-3430000.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": []
+  },
+  "obs-31.0.0-audio": {
+   "product": "OBS Studio",
+   "version": "31.0.0",
+   "url": "https://github.com/obsproject/obs-studio/releases/download/31.0.0/OBS-Studio-31.0.0-Windows.zip",
+   "sha256": "0EA3F71BD4D8A611EF763D2591AAF12B61E6F563284A3A14DDFF485621FE4C41",
+   "dest": "Tools/OBS",
+   "files": [
+    {
+     "dest": "Tools/OBS/portable_mode.txt",
+     "lines": [
+      "portable"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/global.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/user.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/profiles/pca/basic.ini",
+     "lines": [
+      "[General]",
+      "Name=pca",
+      "[Output]",
+      "Mode=Simple",
+      "[SimpleOutput]",
+      "FilePath=C:\\Work\\rec",
+      "RecFormat2=mkv",
+      "RecQuality=Small",
+      "RecEncoder=x264",
+      "Preset=veryfast",
+      "[Video]",
+      "BaseCX=1920",
+      "BaseCY=1080",
+      "OutputCX=1920",
+      "OutputCY=1080",
+      "FPSType=0",
+      "FPSCommon=30"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/scenes/pca.json",
+     "lines": [
+      "{\"name\": \"pca\", \"current_scene\": \"Scene\", \"current_program_scene\": \"Scene\", \"scene_order\": [{\"name\": \"Scene\"}], \"sources\": [{\"name\": \"Scene\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000001\", \"id\": \"scene\", \"versioned_id\": \"scene\", \"settings\": {\"id_counter\": 1, \"custom_size\": false, \"items\": [{\"name\": \"Alert sound\", \"source_uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"visible\": true, \"locked\": false, \"id\": 1, \"pos\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"rot\": 0.0, \"align\": 5, \"bounds_type\": 0, \"bounds\": {\"x\": 0.0, \"y\": 0.0}}]}}, {\"name\": \"Alert sound\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"id\": \"ffmpeg_source\", \"versioned_id\": \"ffmpeg_source\", \"settings\": {\"is_local_file\": true, \"local_file\": \"C:/Windows/Media/tada.wav\", \"looping\": true, \"restart_on_activate\": true}}], \"groups\": [], \"quick_transitions\": [], \"transitions\": [], \"saved_projectors\": [], \"current_transition\": \"Fade\", \"transition_duration\": 300, \"preview_locked\": false, \"scaling_enabled\": false, \"modules\": {}}"
+     ]
+    },
+    {
+     "dest": "Work/rec/README.txt",
+     "lines": [
+      "OBS recordings from the lab scenarios"
+     ]
+    }
+   ]
+  },
+  "obs-31.1.2-audio": {
+   "product": "OBS Studio",
+   "version": "31.1.2",
+   "url": "https://github.com/obsproject/obs-studio/releases/download/31.1.2/OBS-Studio-31.1.2-Windows-x64.zip",
+   "signer": {
+    "file": "bin\\64bit\\obs64.exe",
+    "subject": "OBS Project"
+   },
+   "dest": "Tools/OBS",
+   "files": [
+    {
+     "dest": "Tools/OBS/portable_mode.txt",
+     "lines": [
+      "portable"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/global.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/user.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/profiles/pca/basic.ini",
+     "lines": [
+      "[General]",
+      "Name=pca",
+      "[Output]",
+      "Mode=Simple",
+      "[SimpleOutput]",
+      "FilePath=C:\\Work\\rec",
+      "RecFormat2=mkv",
+      "RecQuality=Small",
+      "RecEncoder=x264",
+      "Preset=veryfast",
+      "[Video]",
+      "BaseCX=1920",
+      "BaseCY=1080",
+      "OutputCX=1920",
+      "OutputCY=1080",
+      "FPSType=0",
+      "FPSCommon=30"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/scenes/pca.json",
+     "lines": [
+      "{\"name\": \"pca\", \"current_scene\": \"Scene\", \"current_program_scene\": \"Scene\", \"scene_order\": [{\"name\": \"Scene\"}], \"sources\": [{\"name\": \"Scene\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000001\", \"id\": \"scene\", \"versioned_id\": \"scene\", \"settings\": {\"id_counter\": 1, \"custom_size\": false, \"items\": [{\"name\": \"Alert sound\", \"source_uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"visible\": true, \"locked\": false, \"id\": 1, \"pos\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"rot\": 0.0, \"align\": 5, \"bounds_type\": 0, \"bounds\": {\"x\": 0.0, \"y\": 0.0}}]}}, {\"name\": \"Alert sound\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"id\": \"ffmpeg_source\", \"versioned_id\": \"ffmpeg_source\", \"settings\": {\"is_local_file\": true, \"local_file\": \"C:/Windows/Media/tada.wav\", \"looping\": true, \"restart_on_activate\": true}}], \"groups\": [], \"quick_transitions\": [], \"transitions\": [], \"saved_projectors\": [], \"current_transition\": \"Fade\", \"transition_duration\": 300, \"preview_locked\": false, \"scaling_enabled\": false, \"modules\": {}}"
+     ]
+    },
+    {
+     "dest": "Work/rec/README.txt",
+     "lines": [
+      "OBS recordings from the lab scenarios"
+     ]
+    }
+   ]
+  },
+  "obs-31.1.2-record": {
+   "product": "OBS Studio",
+   "version": "31.1.2",
+   "url": "https://github.com/obsproject/obs-studio/releases/download/31.1.2/OBS-Studio-31.1.2-Windows-x64.zip",
+   "signer": {
+    "file": "bin\\64bit\\obs64.exe",
+    "subject": "OBS Project"
+   },
+   "dest": "Tools/OBS",
+   "files": [
+    {
+     "dest": "Tools/OBS/portable_mode.txt",
+     "lines": [
+      "portable"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/global.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/user.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/profiles/pca/basic.ini",
+     "lines": [
+      "[General]",
+      "Name=pca",
+      "[Output]",
+      "Mode=Simple",
+      "[SimpleOutput]",
+      "FilePath=C:\\Work\\rec",
+      "RecFormat2=mkv",
+      "RecQuality=Small",
+      "RecEncoder=x264",
+      "Preset=veryfast",
+      "[Video]",
+      "BaseCX=1920",
+      "BaseCY=1080",
+      "OutputCX=1920",
+      "OutputCY=1080",
+      "FPSType=0",
+      "FPSCommon=30"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/scenes/pca.json",
+     "lines": [
+      "{\"name\": \"pca\", \"current_scene\": \"Scene\", \"current_program_scene\": \"Scene\", \"scene_order\": [{\"name\": \"Scene\"}], \"sources\": [{\"name\": \"Scene\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000001\", \"id\": \"scene\", \"versioned_id\": \"scene\", \"settings\": {\"id_counter\": 1, \"custom_size\": false, \"items\": [{\"name\": \"Background\", \"source_uuid\": \"5b1c3c1e-0000-4000-8000-000000000003\", \"visible\": true, \"locked\": false, \"id\": 1, \"pos\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"rot\": 0.0, \"align\": 5, \"bounds_type\": 0, \"bounds\": {\"x\": 0.0, \"y\": 0.0}}]}}, {\"name\": \"Background\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000003\", \"id\": \"color_source\", \"versioned_id\": \"color_source_v3\", \"settings\": {\"color\": 4281545523, \"width\": 1920, \"height\": 1080}}], \"groups\": [], \"quick_transitions\": [], \"transitions\": [], \"saved_projectors\": [], \"current_transition\": \"Fade\", \"transition_duration\": 300, \"preview_locked\": false, \"scaling_enabled\": false, \"modules\": {}}"
+     ]
+    },
+    {
+     "dest": "Work/rec/README.txt",
+     "lines": [
+      "OBS recordings from the lab scenarios"
+     ]
+    }
+   ]
+  }
+ },
+ "bugs": {
+  "real-node-rmsync": {
+   "title": "Real program bug: Node.js 23.3.0 ends abruptly on fs.rmSync() of a file with a non-ASCII name",
+   "packages": [
+    "node-23.3.0"
+   ],
+   "exe": "C:\\Tools\\Node23\\node.exe",
+   "args": [
+    "C:\\Work\\site-tools\\build-index.js"
+   ],
+   "cwd": "C:\\Work\\site-tools",
+   "timeout_sec": 90,
+   "expect_dump_kind": "manual",
+   "expect_ok": false,
+   "culprit": "node.exe",
+   "known_issue": {
+    "product": "Node.js",
+    "affected": "23.0.0 - 24.13.0, 25.0.0 - 25.3.0",
+    "fixed_in": "24.13.1 / 25.4.0",
+    "fix": "update",
+    "source": "https://github.com/nodejs/node/issues/56049"
+   }
+  },
+  "real-node-cpsync": {
+   "title": "Real program bug: Node.js 22.6.0 ends abruptly on fs.cpSync() of a folder with a non-ASCII name",
+   "packages": [
+    "node-22.6.0"
+   ],
+   "exe": "C:\\Tools\\Node22\\node.exe",
+   "args": [
+    "C:\\Work\\model-tools\\copy-model.js"
+   ],
+   "cwd": "C:\\Work\\model-tools",
+   "timeout_sec": 90,
+   "expect_dump_kind": "manual",
+   "expect_ok": false,
+   "culprit": "node.exe",
+   "known_issue": {
+    "product": "Node.js",
+    "affected": "22.6.0 - 22.9.0",
+    "fixed_in": "22.10.0",
+    "fix": "update",
+    "source": "https://github.com/nodejs/node/issues/54476"
+   }
+  },
+  "real-python-setlocale": {
+   "title": "Real program bug: CPython 3.13.5 ends abruptly on locale.setlocale() with a long locale name",
+   "packages": [
+    "python-3.13.5"
+   ],
+   "exe": "C:\\Tools\\Python313\\python.exe",
+   "args": [
+    "-c",
+    "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+   ],
+   "cwd": "C:\\Work\\scripts",
+   "timeout_sec": 60,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "python.exe",
+   "known_issue": {
+    "product": "Python",
+    "affected": "3.12 - 3.13.5",
+    "fixed_in": "3.13.6",
+    "fix": "update",
+    "source": "https://github.com/python/cpython/issues/137273"
+   }
+  },
+  "real-git-maintenance": {
+   "title": "Real program bug: Git for Windows 2.47.0 crashes on 'git maintenance start'",
+   "packages": [
+    "git-2.47.0"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\Git\\cmd\\git.exe init . && C:\\Tools\\Git\\cmd\\git.exe maintenance start"
+   ],
+   "cwd": "C:\\Work\\notes-repo",
+   "timeout_sec": 90,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "git.exe",
+   "known_issue": {
+    "product": "Git for Windows",
+    "affected": "2.47.0",
+    "fixed_in": "2.47.0(2)",
+    "fix": "update",
+    "source": "https://github.com/git-for-windows/git/pull/5198"
+   }
+  },
+  "real-ahk-alttab": {
+   "title": "Real program bug: AutoHotkey 2.0.29 crashes when an 'a & b::AltTabMenu' hotkey fires",
+   "packages": [
+    "ahk-2.0.29"
+   ],
+   "exe": "C:\\Tools\\AutoHotkey\\AutoHotkey64.exe",
+   "args": [
+    "C:\\Work\\hotkeys\\window-keys.ahk"
+   ],
+   "cwd": null,
+   "timeout_sec": 90,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "AutoHotkey64.exe",
+   "known_issue": {
+    "product": "AutoHotkey",
+    "affected": "2.0.20 - 2.0.29",
+    "fixed_in": "2.0.30",
+    "fix": "update",
+    "source": "https://www.autohotkey.com/docs/v2/ChangeLog.htm"
+   }
+  },
+  "fixed-python-setlocale": {
+   "title": "After the fix: CPython 3.13.6 runs the locale.setlocale() call that ends 3.13.5 abruptly; the user marks at the end",
+   "packages": [
+    "python-3.13.6"
+   ],
+   "exe": "C:\\Tools\\Python313\\python.exe",
+   "args": [
+    "-c",
+    "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+   ],
+   "cwd": "C:\\Work\\scripts",
+   "timeout_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "known_issue": null
+  },
+  "fixed-git-maintenance": {
+   "title": "After the fix: Git for Windows 2.47.0(2) runs 'git maintenance start', which crashes 2.47.0; the user marks at the end",
+   "packages": [
+    "git-2.47.0.2"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\Git\\cmd\\git.exe init . && C:\\Tools\\Git\\cmd\\git.exe maintenance start"
+   ],
+   "cwd": "C:\\Work\\notes-repo",
+   "timeout_sec": 90,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "known_issue": null
+  },
+  "fixed-ahk-alttab": {
+   "title": "After the fix: AutoHotkey 2.0.30 runs the 'a & b::AltTabMenu' script that crashes 2.0.29; the user marks at the end",
+   "packages": [
+    "ahk-2.0.30"
+   ],
+   "exe": "C:\\Tools\\AutoHotkey\\AutoHotkey64.exe",
+   "args": [
+    "C:\\Work\\hotkeys\\window-keys.ahk"
+   ],
+   "cwd": null,
+   "timeout_sec": 90,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "known_issue": null
+  },
+  "real-sqlite-explain": {
+   "title": "SQLite CLI 3.39.x: '.limit le 0' 뒤 EXPLAIN QUERY PLAN 에서 꺼짐 (strlen(NULL))",
+   "packages": [
+    "sqlite-3.39.4"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\explain-limit.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "sqlite3.exe",
+   "confidence": "documented",
+   "known_issue": {
+    "product": "SQLite CLI",
+    "affected": "3.39.0 - 3.39.4",
+    "fixed_in": "3.40.0",
+    "fix": "update",
+    "source": "https://sqlite.org/forum/forumpost/9c4f2ebe22"
+   }
+  },
+  "fixed-sqlite-explain": {
+   "title": "고친 판: SQLite CLI 3.40.0 은 같은 입력에서 꺼지지 않아야 함",
+   "packages": [
+    "sqlite-3.40.0"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\explain-limit.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "confidence": "documented",
+   "known_issue": null
+  },
+  "real-sqlite-int32": {
+   "title": "SQLite CLI 3.41.2: SQL 함수 shell_int32 에 잘못된 인자를 주면 꺼짐",
+   "packages": [
+    "sqlite-3.41.2"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\int32.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "sqlite3.exe",
+   "confidence": "documented",
+   "known_issue": {
+    "product": "SQLite CLI",
+    "affected": "3.41.2 이전",
+    "fixed_in": "3.42.0",
+    "fix": "update",
+    "source": "https://sqlite.org/forum/forumpost/be9c294ee0"
+   }
+  },
+  "fixed-sqlite-int32": {
+   "title": "고친 판: SQLite CLI 3.42.0 은 shell_int32 가 없어 오류로 끝나야 함",
+   "packages": [
+    "sqlite-3.42.0"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\int32.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "confidence": "documented",
+   "known_issue": null
+  },
+  "real-sqlite-nonce": {
+   "title": "SQLite CLI 3.42.0: -nonce 뒤 값을 빼먹으면 꺼짐 (CVE-2023-36191)",
+   "packages": [
+    "sqlite-3.42.0"
+   ],
+   "exe": "C:\\Tools\\SQLite\\sqlite3.exe",
+   "args": [
+    "-nonce"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 30,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "sqlite3.exe",
+   "confidence": "documented",
+   "known_issue": {
+    "product": "SQLite CLI",
+    "affected": "3.40.1 - 3.42.0",
+    "fixed_in": "3.43.0",
+    "fix": "update",
+    "source": "https://sqlite.org/forum/info/f8c14a1134"
+   }
+  },
+  "fixed-sqlite-nonce": {
+   "title": "고친 판: SQLite CLI 3.43.0 은 -nonce 만 주면 오류 문구로 끝나야 함",
+   "packages": [
+    "sqlite-3.43.0"
+   ],
+   "exe": "C:\\Tools\\SQLite\\sqlite3.exe",
+   "args": [
+    "-nonce"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 30,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "confidence": "documented",
+   "known_issue": null
+  },
+  "real-obs-audio-media": {
+   "exe": "C:\\Tools\\OBS\\bin\\64bit\\obs64.exe",
+   "args": [
+    "--portable",
+    "--disable-updater",
+    "--disable-shutdown-check",
+    "--collection",
+    "pca",
+    "--scene",
+    "Scene",
+    "--startrecording"
+   ],
+   "cwd": "C:\\Tools\\OBS\\bin\\64bit",
+   "timeout_sec": 150,
+   "run_sec": 120,
+   "confidence": "documented",
+   "title": "OBS Studio 31.0: 오디오 파일(영상 크기 없음) 미디어 소스가 있는 장면으로 녹화하면 꺼짐 (31.1.0 변경 기록 'Fixed a crash with Media Sources with no video frame size, such as audio files')",
+   "packages": [
+    "obs-31.0.0-audio"
+   ],
+   "mark_after_sec": 60,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "obs64.exe",
+   "known_issue": {
+    "product": "OBS Studio",
+    "affected": "31.0.x",
+    "fixed_in": "31.1.0",
+    "fix": "update",
+    "source": "OBS Studio 31.1.0 release notes"
+   }
+  },
+  "fixed-obs-audio-media": {
+   "exe": "C:\\Tools\\OBS\\bin\\64bit\\obs64.exe",
+   "args": [
+    "--portable",
+    "--disable-updater",
+    "--disable-shutdown-check",
+    "--collection",
+    "pca",
+    "--scene",
+    "Scene",
+    "--startrecording"
+   ],
+   "cwd": "C:\\Tools\\OBS\\bin\\64bit",
+   "timeout_sec": 150,
+   "run_sec": 120,
+   "confidence": "documented",
+   "title": "고친 판: OBS Studio 31.1.2 는 같은 장면으로 녹화해도 꺼지지 않아야 함",
+   "packages": [
+    "obs-31.1.2-audio"
+   ],
+   "mark_after_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "known_issue": null
+  },
+  "obs-record-load": {
+   "exe": "C:\\Tools\\OBS\\bin\\64bit\\obs64.exe",
+   "args": [
+    "--portable",
+    "--disable-updater",
+    "--disable-shutdown-check",
+    "--collection",
+    "pca",
+    "--scene",
+    "Scene",
+    "--startrecording"
+   ],
+   "cwd": "C:\\Tools\\OBS\\bin\\64bit",
+   "timeout_sec": 150,
+   "run_sec": 120,
+   "confidence": "documented",
+   "title": "방송 프로그램 부하: OBS Studio 31.1.2 가 1080p30 을 CPU 인코더(x264)로 녹화하는 중 사용자가 '느려요'를 누름(GPU 인코더가 없는 PC)",
+   "packages": [
+    "obs-31.1.2-record"
+   ],
+   "mark_after_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": "obs64.exe",
+   "known_issue": null,
+   "cause_category": "cpu_contention"
+  }
+ },
+ "aliases": [
+  {
+   "id": "docsync",
+   "exe": "DocSyncAgent",
+   "dir": "Dalmaru Soft/DocSync",
+   "title": "DocSync"
+  },
+  {
+   "id": "printq",
+   "exe": "PrintQueueHelper",
+   "dir": "Seorin Systems/PrintTools",
+   "title": "Print Queue Helper"
+  },
+  {
+   "id": "thumbs",
+   "exe": "ThumbCacheBuilder",
+   "dir": "Narae Works/Viewer",
+   "title": "Narae Viewer"
+  },
+  {
+   "id": "medialib",
+   "exe": "MediaIndexer",
+   "dir": "Oreum Labs/MediaLibrary",
+   "title": "Media Library"
+  },
+  {
+   "id": "notesync",
+   "exe": "CloudNoteSync",
+   "dir": "Dalmaru Soft/Notes",
+   "title": "Notes Sync"
+  },
+  {
+   "id": "labelprint",
+   "exe": "LabelPrintAgent",
+   "dir": "Seorin Systems/LabelPrinter",
+   "title": "Label Printer"
+  },
+  {
+   "id": "scanbridge",
+   "exe": "ScanBridge",
+   "dir": "Narae Works/Scan",
+   "title": "Scan Bridge"
+  },
+  {
+   "id": "fontprev",
+   "exe": "FontPreviewHost",
+   "dir": "Oreum Labs/FontManager",
+   "title": "Font Manager"
+  },
+  {
+   "id": "backup",
+   "exe": "BackupScheduler",
+   "dir": "Garam Data/Backup",
+   "title": "Garam Backup"
+  },
+  {
+   "id": "chart",
+   "exe": "ChartRenderHost",
+   "dir": "Garam Data/ReportDesigner",
+   "title": "Report Designer"
+  },
+  {
+   "id": "invoice",
+   "exe": "InvoiceExport",
+   "dir": "Haneul Biz/Invoice",
+   "title": "Invoice Export"
+  },
+  {
+   "id": "updater",
+   "exe": "UpdateNotifier",
+   "dir": "Haneul Biz/Update",
+   "title": "Update Notifier"
+  }
+ ],
+ "faults": {
+  "idle": {
+   "kind": "idle",
+   "title": "No fault and no program started (except -Open): the collector watches an idle desktop for 5 minutes, then a manual mark",
+   "idle_sec": 300,
+   "truth": {
+    "symptom": "none",
+    "cause_category": "none",
+    "culprit": null,
+    "note": "made to tell apart what a clone does on its own from what a program causes"
+   }
+  },
+  "crash-dotnet": {
+   "kind": "fault",
+   "title": "A program ends with an unhandled exception 15 s after it starts",
+   "mode": "crash-c",
+   "args": [],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 120,
+   "mark": null,
+   "expect_dump_kind": "crash",
+   "truth": {
+    "symptom": "app_crash",
+    "cause_category": "app_bug",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "hang": {
+   "kind": "fault",
+   "title": "A window stops responding and Windows reports it (event 1002)",
+   "mode": "hang-report",
+   "args": [
+    60,
+    6
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 180,
+   "mark": null,
+   "expect_dump_kind": "hang",
+   "truth": {
+    "symptom": "freeze",
+    "cause_category": "app_bug",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "mem-pressure": {
+   "kind": "fault",
+   "title": "One program takes most of the memory while other programs are open; the user marks 'slow'",
+   "mode": "leak",
+   "args": [],
+   "mem_percent": 85,
+   "args_after_mb": [
+    100
+   ],
+   "timeout_sec": 400,
+   "mark": {
+    "wait_for": "LOAD_READY_AT",
+    "after_sec": 20,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "memory_pressure",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "cpu-hog": {
+   "kind": "fault",
+   "title": "One program uses every CPU core for 100 s; the user marks 'slow'",
+   "mode": "cpu",
+   "args": [
+    100
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 240,
+   "mark": {
+    "wait_for": "LOAD_AT",
+    "after_sec": 45,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "cpu_contention",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "cpu-hog-long": {
+   "kind": "fault",
+   "title": "One program uses every CPU core for 13 minutes; the user marks 'slow' after 11 minutes",
+   "mode": "cpu",
+   "args": [
+    780
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 960,
+   "mark": {
+    "wait_for": "LOAD_AT",
+    "after_sec": 660,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "cpu_contention",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "mem-leak-slow": {
+   "kind": "fault",
+   "title": "One program leaks memory slowly (50 MB every 14 s) up to 60 % of the memory; the user marks 'slow' when it is full",
+   "mode": "leak",
+   "args": [],
+   "mem_percent": 60,
+   "args_after_mb": [
+    100,
+    14000
+   ],
+   "timeout_sec": 1800,
+   "mark": {
+    "wait_for": "LOAD_READY_AT",
+    "after_sec": 20,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "memory_leak",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "disk-hog": {
+   "kind": "fault",
+   "title": "One program writes and reads a 1 GB file over and over for 100 s; the user marks 'slow'",
+   "mode": "disk",
+   "args": [
+    100,
+    1024
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 300,
+   "mark": {
+    "wait_for": "LOAD_AT",
+    "after_sec": 45,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "disk_contention",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "cpu-hog-early": {
+   "kind": "fault",
+   "title": "One program uses every CPU core for 150 s; the user marks 'slow' already after 25 s",
+   "mode": "cpu",
+   "args": [
+    150
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 300,
+   "mark": {
+    "wait_for": "LOAD_AT",
+    "after_sec": 25,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "cpu_contention",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "cpu-hog-late": {
+   "kind": "fault",
+   "title": "One program uses every CPU core for 260 s; the user marks 'slow' after 210 s",
+   "mode": "cpu",
+   "args": [
+    260
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 420,
+   "mark": {
+    "wait_for": "LOAD_AT",
+    "after_sec": 210,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "cpu_contention",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "mem-leak-mid": {
+   "kind": "fault",
+   "title": "One program leaks memory at a middle speed (50 MB every 3 s) up to 85 % of the memory; the user marks 'slow' when it is full",
+   "mode": "leak",
+   "args": [],
+   "mem_percent": 85,
+   "args_after_mb": [
+    100,
+    3000
+   ],
+   "timeout_sec": 1500,
+   "mark": {
+    "wait_for": "LOAD_READY_AT",
+    "after_sec": 20,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "memory_leak",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "hang-late": {
+   "kind": "fault",
+   "title": "A window stops responding; Windows reports it 25 s later (event 1002)",
+   "mode": "hang-report",
+   "args": [
+    90,
+    25
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 240,
+   "mark": null,
+   "expect_dump_kind": "hang",
+   "truth": {
+    "symptom": "freeze",
+    "cause_category": "app_bug",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "crash-start": {
+   "kind": "fault",
+   "title": "A program ends with an unhandled exception the moment it starts",
+   "mode": "crash-a",
+   "args": [],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 120,
+   "mark": null,
+   "expect_dump_kind": "crash",
+   "truth": {
+    "symptom": "app_crash",
+    "cause_category": "app_bug",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "crash-failfast": {
+   "kind": "fault",
+   "title": "A program stops itself with a fatal error 5 s after it starts (Environment.FailFast)",
+   "mode": "crash-b",
+   "args": [],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 120,
+   "mark": null,
+   "expect_dump_kind": "crash",
+   "truth": {
+    "symptom": "app_crash",
+    "cause_category": "app_bug",
+    "culprit": "FaultLab.exe"
+   }
+  },
+  "disk-hog-long": {
+   "kind": "fault",
+   "title": "One program writes and reads a 512 MB file over and over for 200 s; the user marks 'slow' after 150 s",
+   "mode": "disk",
+   "args": [
+    200,
+    512
+   ],
+   "mem_percent": null,
+   "args_after_mb": [],
+   "timeout_sec": 480,
+   "mark": {
+    "wait_for": "LOAD_AT",
+    "after_sec": 150,
+    "text": "slow"
+   },
+   "expect_dump_kind": "manual",
+   "truth": {
+    "symptom": "slow",
+    "cause_category": "disk_contention",
+    "culprit": "FaultLab.exe"
+   }
+  }
+ }
+}

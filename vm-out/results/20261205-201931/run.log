@@ -1,0 +1,139 @@
+﻿20:19:31  시작: gap 360 | solve bug real-python-setlocale | solve bug real-ahk-alttab | shutdown
+20:19:31  PC: 송민석  사용자: ms864  관리자: True
+20:19:41  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+20:19:41  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+20:20:02  블랙박스 실행 중 (PID 9752)
+20:20:03  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+20:20:03  전송 일시중지: 켜짐(좋음)
+20:20:03  [해결 방안 시도] bug real-python-setlocale : baseline, retry, compat, reinstall, clean-temp, update, remove
+20:20:03  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+20:21:42  [01-sol-real-python-setlocale-baseline] 시작
+20:21:43    [방안] 원래 상태(문제 재현)
+20:21:43    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+20:21:46    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+20:21:47    [python-3.13.5] 준비됨: C:\Tools\Python313
+20:21:47    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:21:59    종료 코드 0xc0000409 (13초) · 기대: 꺼짐, 범인 python.exe
+20:22:27    결과: 기록 생김 -> 20261205-202150-crash-1000
+20:22:27      문제 다시 생김: 예
+20:22:28  다음 시나리오까지 360 초
+20:28:28  [02-sol-real-python-setlocale-retry] 시작
+20:28:28    [방안] 다시 실행
+20:28:28    [python-3.13.5] 이미 있음
+20:28:28    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:28:31    종료 코드 0xc0000409 (3초) · 기대: 꺼짐, 범인 python.exe
+20:29:06    결과: 기록 생김 -> 20261205-202829-crash-1000
+20:29:06      문제 다시 생김: 예 -> 효과 없음
+20:29:06  다음 시나리오까지 360 초
+20:35:08  [03-sol-real-python-setlocale-compat] 시작
+20:35:11    [방안] 호환성 모드(Windows 8)로 실행
+20:35:13      호환성 모드 설정: C:\Tools\Python313\python.exe
+20:35:18    [python-3.13.5] 이미 있음
+20:35:19    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:35:49    종료 코드 0xc0000409 (29초) · 기대: 꺼짐, 범인 python.exe
+20:35:50      호환성 모드 되돌림
+20:36:21    결과: 기록 생김 -> 20261205-203528-crash-1000
+20:36:26      문제 다시 생김: 예 -> 효과 없음
+20:37:08  다음 시나리오까지 360 초
+20:43:11  [04-sol-real-python-setlocale-reinstall] 시작
+20:43:12    [방안] 같은 판 다시 설치
+20:43:15      설치 표시를 지워 다시 내려받아 새로 설치하게 함
+20:43:16    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+20:43:29    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+20:43:30    [python-3.13.5] 준비됨: C:\Tools\Python313
+20:43:30    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:43:50    종료 코드 0xc0000409 (20초) · 기대: 꺼짐, 범인 python.exe
+20:44:16    결과: 기록 생김 -> 20261205-204336-crash-1000
+20:44:16      문제 다시 생김: 예 -> 효과 없음
+20:44:17  다음 시나리오까지 360 초
+20:50:18  [05-sol-real-python-setlocale-clean-temp] 시작
+20:50:18    [방안] 임시 파일 정리
+20:50:26      사용자·Windows 임시 폴더 비움
+20:50:26    [python-3.13.5] 이미 있음
+20:50:26    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:51:00    종료 코드 0xc0000409 (33초) · 기대: 꺼짐, 범인 python.exe
+20:51:07    결과: 기록 생김 -> 20261205-205030-crash-1000
+20:51:07      문제 다시 생김: 예 -> 효과 없음
+20:51:08  다음 시나리오까지 360 초
+20:57:09  [06-sol-real-python-setlocale-update] 시작
+20:57:09    [방안] 고친(최신) 판으로 업데이트
+20:57:09      고친 판으로 실행: fixed-python-setlocale
+20:57:09    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+20:57:09    [python-3.13.6] SHA-256 일치
+20:57:11    [python-3.13.6] 준비됨: C:\Tools\Python313
+20:57:11    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:57:11    종료 코드 0x00000001 (1초) · 기대: 정상 종료(고친 판)
+20:57:18    수동 기록: Ctrl+Shift+F12 보냄
+20:59:48    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+20:59:48      문제 다시 생김: 아니오 -> 효과 있음
+20:59:49  다음 시나리오까지 360 초
+21:05:49  [07-sol-real-python-setlocale-remove] 시작
+21:05:49    [방안] 프로그램 지우기
+21:05:49      지움 -> 해결(대가: 프로그램을 못 씀)
+21:05:49  [해결 방안 시도] bug real-ahk-alttab : baseline, retry, compat, reinstall, clean-temp, update, remove
+21:05:49  다음 시나리오까지 360 초
+21:11:49  [08-sol-real-ahk-alttab-baseline] 시작
+21:11:50    [방안] 원래 상태(문제 재현)
+21:11:50    [ahk-2.0.29] AutoHotkey 2.0.29 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.29.zip
+21:11:52    [ahk-2.0.29] SHA-256 일치
+21:11:54    [ahk-2.0.29] 준비됨: C:\Tools\AutoHotkey
+21:11:54    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:12:16    종료 코드 0xc000041d (22초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:14:46    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+21:14:46      문제 다시 생김: 예
+21:14:47  다음 시나리오까지 360 초
+21:20:47  [09-sol-real-ahk-alttab-retry] 시작
+21:20:47    [방안] 다시 실행
+21:20:47    [ahk-2.0.29] 이미 있음
+21:20:47    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:21:08    종료 코드 0xc000041d (21초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:23:38    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+21:23:38      문제 다시 생김: 예 -> 효과 없음
+21:23:38  다음 시나리오까지 360 초
+21:29:38  [10-sol-real-ahk-alttab-compat] 시작
+21:29:39    [방안] 호환성 모드(Windows 8)로 실행
+21:29:39      호환성 모드 설정: C:\Tools\AutoHotkey\AutoHotkey64.exe
+21:29:39    [ahk-2.0.29] 이미 있음
+21:29:39    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:30:00    종료 코드 0xc000041d (21초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:30:00      호환성 모드 되돌림
+21:32:30    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+21:32:30      문제 다시 생김: 예 -> 효과 없음
+21:32:30  다음 시나리오까지 360 초
+21:38:30  [11-sol-real-ahk-alttab-reinstall] 시작
+21:38:30    [방안] 같은 판 다시 설치
+21:38:30      설치 표시를 지워 다시 내려받아 새로 설치하게 함
+21:38:30    [ahk-2.0.29] AutoHotkey 2.0.29 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.29.zip
+21:38:33    [ahk-2.0.29] SHA-256 일치
+21:38:34    [ahk-2.0.29] 준비됨: C:\Tools\AutoHotkey
+21:38:35    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:38:56    종료 코드 0xc000041d (21초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:41:26    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+21:41:26      문제 다시 생김: 예 -> 효과 없음
+21:41:26  다음 시나리오까지 360 초
+21:47:26  [12-sol-real-ahk-alttab-clean-temp] 시작
+21:47:26    [방안] 임시 파일 정리
+21:47:26      사용자·Windows 임시 폴더 비움
+21:47:26    [ahk-2.0.29] 이미 있음
+21:47:27    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:47:47    종료 코드 0xc000041d (21초) · 기대: 꺼짐, 범인 AutoHotkey64.exe
+21:50:18    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+21:50:18      문제 다시 생김: 예 -> 효과 없음
+21:50:18  다음 시나리오까지 360 초
+21:56:18  [13-sol-real-ahk-alttab-update] 시작
+21:56:18    [방안] 고친(최신) 판으로 업데이트
+21:56:18      고친 판으로 실행: fixed-ahk-alttab
+21:56:18    [ahk-2.0.30] AutoHotkey 2.0.30 내려받기: https://www.autohotkey.com/download/2.0/AutoHotkey_2.0.30.zip
+21:56:20    [ahk-2.0.30] SHA-256 일치
+21:56:22    [ahk-2.0.30] 준비됨: C:\Tools\AutoHotkey
+21:56:22    실행: C:\Tools\AutoHotkey\AutoHotkey64.exe C:\Work\hotkeys\window-keys.ahk
+21:56:45    종료 코드 0x00000000 (23초) · 기대: 정상 종료(고친 판)
+21:56:50    수동 기록: Ctrl+Shift+F12 보냄
+21:59:21    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+21:59:21      문제 다시 생김: 아니오 -> 효과 있음
+21:59:21  다음 시나리오까지 360 초
+22:05:21  [14-sol-real-ahk-alttab-remove] 시작
+22:05:21    [방안] 프로그램 지우기
+22:05:21      지움 -> 해결(대가: 프로그램을 못 씀)
+22:05:21  끝: 시나리오 14개, 기록이 생긴 것 5개
+22:05:21  VM 을 끕니다.

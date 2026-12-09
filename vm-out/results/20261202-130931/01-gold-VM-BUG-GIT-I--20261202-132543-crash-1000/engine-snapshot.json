@@ -1,0 +1,549 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261202-132543-crash-1000",
+  "marked_at": "2026-12-02T13:25:43.7936544+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1000
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "app_crash",
+    "target_process": "git.exe",
+    "scope": "single_app",
+    "started_at": "2026-12-02T13:25:42.7655993+09:00",
+    "faulting_modules": [
+      "git.exe"
+    ]
+  },
+  "significance": {
+    "score": 55,
+    "tier": "minor",
+    "tags": [
+      "third-party-module",
+      "recurred-2x-7d",
+      "short-lived"
+    ]
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 15,
+    "cpu_samples": 15,
+    "commit_slope_pct_per_hour": 38.16,
+    "commit_pct_now": 32.27,
+    "avail_mb_slope_per_min": -59.54,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 4384,
+        "name": "MsMpEng",
+        "samples": 15,
+        "privMBNow": 366.9,
+        "privMBStart": 289.4,
+        "privSlopeMBPerMin": 3.45,
+        "privR2": 0.63,
+        "handleSlopePerMin": 5.31,
+        "cpuAvg": 7.9,
+        "cpuSamples": 15
+      },
+      {
+        "pid": 3288,
+        "name": "svchost",
+        "samples": 13,
+        "privMBNow": 52.3,
+        "privMBStart": 11.2,
+        "privSlopeMBPerMin": 2.72,
+        "privR2": 0.48,
+        "handleSlopePerMin": 22.57,
+        "cpuAvg": 1.5,
+        "cpuSamples": 13
+      },
+      {
+        "pid": 4964,
+        "name": "PcBlackBox",
+        "samples": 15,
+        "privMBNow": 60.3,
+        "privMBStart": 34.2,
+        "privSlopeMBPerMin": 1.78,
+        "privR2": 0.86,
+        "handleSlopePerMin": 9.52,
+        "cpuAvg": 0.6,
+        "cpuSamples": 15
+      },
+      {
+        "pid": 100,
+        "name": "Registry",
+        "samples": 10,
+        "privMBNow": 13.5,
+        "privMBStart": 5.6,
+        "privSlopeMBPerMin": 0.86,
+        "privR2": 0.67,
+        "handleSlopePerMin": 0,
+        "cpuAvg": 0,
+        "cpuSamples": 10
+      },
+      {
+        "pid": 4180,
+        "name": "svchost",
+        "samples": 10,
+        "privMBNow": 23.7,
+        "privMBStart": 16.8,
+        "privSlopeMBPerMin": 0.67,
+        "privR2": 0.49,
+        "handleSlopePerMin": 123.38,
+        "cpuAvg": 0.7,
+        "cpuSamples": 10
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 4384,
+        "name": "MsMpEng",
+        "samples": 15,
+        "privMBNow": 366.9,
+        "privMBStart": 289.4,
+        "privSlopeMBPerMin": 3.45,
+        "privR2": 0.63,
+        "handleSlopePerMin": 5.31,
+        "cpuAvg": 7.9,
+        "cpuSamples": 15
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 15,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": 6.15,
+        "cpuAvg": 3,
+        "cpuSamples": 15
+      },
+      {
+        "pid": 3288,
+        "name": "svchost",
+        "samples": 13,
+        "privMBNow": 52.3,
+        "privMBStart": 11.2,
+        "privSlopeMBPerMin": 2.72,
+        "privR2": 0.48,
+        "handleSlopePerMin": 22.57,
+        "cpuAvg": 1.5,
+        "cpuSamples": 13
+      },
+      {
+        "pid": 8864,
+        "name": "svchost",
+        "samples": 13,
+        "privMBNow": 14.1,
+        "privMBStart": 10.6,
+        "privSlopeMBPerMin": 0.13,
+        "privR2": 0.03,
+        "handleSlopePerMin": 4.46,
+        "cpuAvg": 1,
+        "cpuSamples": 13
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "MpDefenderCoreService",
+    "svchost",
+    "VGAuthService",
+    "svchost",
+    "vm3dservice",
+    "vmtoolsd",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MsMpEng",
+    "vm3dservice",
+    "svchost",
+    "explorer",
+    "dllhost",
+    "ShellHost",
+    "AggregatorHost",
+    "svchost",
+    "WmiPrvSE",
+    "msdtc",
+    "svchost",
+    "SearchHost",
+    "StartMenuExperienceHost",
+    "RuntimeBroker",
+    "CrossDeviceResume",
+    "svchost",
+    "Widgets",
+    "svchost",
+    "msedgewebview2",
+    "svchost",
+    "msedgewebview2",
+    "WidgetService",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "ctfmon",
+    "TabTip",
+    "DefenderAiPlatformHost",
+    "powershell",
+    "conhost",
+    "svchost",
+    "svchost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "svchost",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "WmiPrvSE",
+    "svchost",
+    "SearchIndexer",
+    "PcBlackBox",
+    "vmtoolsd",
+    "svchost",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "MicrosoftEdgeUpdate",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "smartscreen",
+    "svchost",
+    "setup",
+    "taskhostw",
+    "svchost",
+    "TrustedInstaller",
+    "svchost",
+    "TiWorker",
+    "fodhelper",
+    "audiodg",
+    "CopilotUndockedHost_X64_158.0.4370.45_157.0.4341.60",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost"
+  ],
+  "modules": [
+    {
+      "process": "git.exe",
+      "name": "git.exe",
+      "path": "C:\\Tools\\Git\\mingw64\\bin\\git.exe",
+      "company": "The Git Development Community",
+      "microsoft_signed": false,
+      "version": "2.47.0.windows.1"
+    },
+    {
+      "process": "git.exe",
+      "name": "libiconv-2.dll",
+      "path": "C:\\Tools\\Git\\mingw64\\bin\\libiconv-2.dll",
+      "company": "Free Software Foundation",
+      "microsoft_signed": false,
+      "version": "1.17"
+    },
+    {
+      "process": "git.exe",
+      "name": "libintl-8.dll",
+      "path": "C:\\Tools\\Git\\mingw64\\bin\\libintl-8.dll",
+      "company": "Free Software Foundation",
+      "microsoft_signed": false,
+      "version": "0.22.5"
+    },
+    {
+      "process": "git.exe",
+      "name": "libpcre2-8-0.dll",
+      "path": "C:\\Tools\\Git\\mingw64\\bin\\libpcre2-8-0.dll"
+    },
+    {
+      "process": "git.exe",
+      "name": "libwinpthread-1.dll",
+      "path": "C:\\Tools\\Git\\mingw64\\bin\\libwinpthread-1.dll",
+      "company": "MinGW-W64 Project. All rights reserved.",
+      "microsoft_signed": false,
+      "version": "1, 0, 0, 0"
+    },
+    {
+      "process": "git.exe",
+      "name": "zlib1.dll",
+      "path": "C:\\Tools\\Git\\mingw64\\bin\\zlib1.dll"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-02T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-11-18T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-02T13:21:19.1026459+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "setup.exe",
+      "faulting_module": "0x21f"
+    },
+    {
+      "time": "2026-12-02T13:21:19.1165772+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "setup.exe",
+      "faulting_module": "0x21f"
+    },
+    {
+      "time": "2026-12-02T13:25:43.7818927+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "git.exe",
+      "faulting_module": "git.exe"
+    },
+    {
+      "time": "2026-12-02T13:25:50.3062567+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "git.exe",
+      "faulting_module": "git.exe"
+    },
+    {
+      "time": "2026-12-02T13:25:55.1830682+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "git.exe",
+      "faulting_module": "git.exe"
+    },
+    {
+      "time": "2026-12-02T13:25:58.3315457+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "git.exe",
+      "faulting_module": "git.exe"
+    },
+    {
+      "time": "2026-12-02T13:26:01.9558502+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "git.exe",
+      "faulting_module": "git.exe"
+    },
+    {
+      "time": "2026-12-02T13:26:05.0225623+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "git.exe",
+      "faulting_module": "git.exe"
+    }
+  ]
+}

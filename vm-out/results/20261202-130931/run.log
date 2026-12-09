@@ -1,0 +1,74 @@
+﻿13:09:31  시작: gap 360 | gold VM-BUG-GIT | gold VM-FAULT-CRASH | gold PCL-006 | gold PCL-008 | gold PCL-005 | shutdown
+13:09:31  PC: 송민석  사용자: ms864  관리자: True
+13:09:51  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+13:09:51  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+13:10:13  블랙박스 실행 중 (PID 4964)
+13:10:13  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+13:10:14  전송 일시중지: 켜짐(좋음)
+13:10:14  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+13:11:53  [01-gold-VM-BUG-GIT] 시작
+13:11:53    [골드 VM-BUG-GIT] C 단계 (정상이어야 함)
+13:11:53    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+13:13:21    [git-2.47.0.2] SHA-256 일치
+13:13:53    [git-2.47.0.2] 준비됨: C:\Tools\Git
+13:13:53    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:14:01    종료 코드 0x00000000 (7초) · 기대: 정상 종료(고친 판)
+13:14:08    수동 기록: Ctrl+Shift+F12 보냄
+13:14:08      C1: 정상 코드 0x00000000 fixed-git-maintenance
+13:14:11    [git-2.47.0.2] 이미 있음
+13:14:11    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:14:14    종료 코드 0x00000000 (3초) · 기대: 정상 종료(고친 판)
+13:14:20    수동 기록: Ctrl+Shift+F12 보냄
+13:14:20      C2: 정상 코드 0x00000000 fixed-git-maintenance
+13:14:23    [git-2.47.0.2] 이미 있음
+13:14:23    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:14:23    종료 코드 0x00000000 (0초) · 기대: 정상 종료(고친 판)
+13:14:28    수동 기록: Ctrl+Shift+F12 보냄
+13:14:28      C3: 정상 코드 0x00000000 fixed-git-maintenance
+13:16:17    결과: 기록 생김 -> 20261202-131407-manual
+13:16:17    [골드 VM-BUG-GIT] C 단계 기대대로 (정상 3/3)
+13:16:17    [골드 VM-BUG-GIT] 단계 사이 360 초(기록 창이 섞이지 않게)
+13:22:17    [골드 VM-BUG-GIT] I 단계 (증상이 나야 함)
+13:22:17    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+13:23:48    [git-2.47.0] SHA-256 일치
+13:25:39    [git-2.47.0] 준비됨: C:\Tools\Git
+13:25:39    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:25:49    종료 코드 0xc0000005 (10초) · 기대: 꺼짐, 범인 git.exe
+13:25:49      I1: 증상 코드 0xc0000005 real-git-maintenance
+13:25:53    [git-2.47.0] 이미 있음
+13:25:53    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:25:57    종료 코드 0xc0000005 (4초) · 기대: 꺼짐, 범인 git.exe
+13:25:57      I2: 증상 코드 0xc0000005 real-git-maintenance
+13:26:00    [git-2.47.0] 이미 있음
+13:26:00    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:26:04    종료 코드 0xc0000005 (4초) · 기대: 꺼짐, 범인 git.exe
+13:26:04      I3: 증상 코드 0xc0000005 real-git-maintenance
+13:26:23    결과: 기록 생김 -> 20261202-132543-crash-1000
+13:26:23    [골드 VM-BUG-GIT] I 단계 기대대로 (정상 0/3)
+13:26:23    [골드 VM-BUG-GIT] 단계 사이 360 초(기록 창이 섞이지 않게)
+13:32:24    [골드 VM-BUG-GIT] F 단계 (정상이어야 함)
+13:32:24    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+13:40:14    [git-2.47.0.2] SHA-256 일치
+13:41:19    [git-2.47.0.2] 준비됨: C:\Tools\Git
+13:41:19    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:41:22    종료 코드 0x00000000 (3초) · 기대: 정상 종료(고친 판)
+13:41:28    수동 기록: Ctrl+Shift+F12 보냄
+13:41:29      F1: 정상 코드 0x00000000 fixed-git-maintenance
+13:41:32    [git-2.47.0.2] 이미 있음
+13:41:32    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:41:34    종료 코드 0x00000000 (1초) · 기대: 정상 종료(고친 판)
+13:41:39    수동 기록: Ctrl+Shift+F12 보냄
+13:41:39      F2: 정상 코드 0x00000000 fixed-git-maintenance
+13:41:42    [git-2.47.0.2] 이미 있음
+13:41:42    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+13:41:44    종료 코드 0x00000000 (2초) · 기대: 정상 종료(고친 판)
+13:41:49    수동 기록: Ctrl+Shift+F12 보냄
+13:41:49      F3: 정상 코드 0x00000000 fixed-git-maintenance
+13:43:38    결과: 기록 생김 -> 20261202-134128-manual
+13:43:38    [골드 VM-BUG-GIT] F 단계 기대대로 (정상 3/3)
+13:43:38    [골드 VM-BUG-GIT] 결과: 골드(C·I·F 모두 기대대로)
+13:43:40  다음 시나리오까지 360 초
+13:49:41  [02-gold-VM-FAULT-CRASH] 시작
+13:50:07    [골드 VM-FAULT-CRASH] C 단계 (정상이어야 함)
+13:51:08      C1: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+13:52:11      C2: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)

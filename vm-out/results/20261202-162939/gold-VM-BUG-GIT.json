@@ -1,0 +1,107 @@
+﻿{
+    "id":  "VM-BUG-GIT",
+    "type":  "bug",
+    "based_on":  "",
+    "run":  "20261202-162939",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-git-maintenance"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-git-maintenance"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-git-maintenance"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-163327-manual"
+                                 ],
+                       "started":  "2026-12-02T16:31:58.4651928+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000005",
+                                        "out":  "real-git-maintenance"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000005",
+                                        "out":  "real-git-maintenance"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000005",
+                                        "out":  "real-git-maintenance"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-164247-crash-1000"
+                                 ],
+                       "started":  "2026-12-02T16:41:44.1207578+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-git-maintenance"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-git-maintenance"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-git-maintenance"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-170119-manual"
+                                 ],
+                       "started":  "2026-12-02T16:49:26.4635548+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "app_bug",
+                 "culprit":  "git.exe",
+                 "what_user_did":  "Real program bug: Git for Windows 2.47.0 crashes on \u0027git maintenance start\u0027",
+                 "what_fixed_it":  "업데이트: Git for Windows 2.47.0(2)",
+                 "silver_source":  "https://github.com/git-for-windows/git/pull/5198",
+                 "bug":  "real-git-maintenance",
+                 "fixed":  "fixed-git-maintenance"
+             },
+    "gold":  true,
+    "note":  ""
+}

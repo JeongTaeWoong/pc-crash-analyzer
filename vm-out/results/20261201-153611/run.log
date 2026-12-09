@@ -1,0 +1,60 @@
+﻿15:36:13  시작: gap 360 | gold PCL-007 | gold PCL-008 | shutdown
+15:36:13  PC: 송민석  사용자: ms864  관리자: True
+15:37:16  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+15:37:18  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+15:37:44  블랙박스 실행 중 (PID 5736)
+15:37:45  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+15:37:51  전송 일시중지: 켜짐(좋음)
+15:37:57  준비 시간: 블랙박스가 켜진 지 33 초, 87 초 더 기다림
+15:39:28  [01-gold-PCL-007] 시작
+15:39:30    [골드 PCL-007] 준비
+15:39:32    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+15:39:42    [python-3.13.6] SHA-256 일치
+15:40:58    [python-3.13.6] 준비됨: C:\Tools\Python313
+15:43:14    [골드 PCL-007] I 단계 (증상이 나야 함)
+15:43:25      I1: 증상 코드 0x00000001 Traceback (most recent call last): |   File "<string>", line 1, in <module> |     import os; p=r'C:\autotest\gold\lp\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'; os.makedirs(p, exist_ok=True); open(os.path.join(p,'x.txt'),'w').write('x'); print('LONGPATH_OK', len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+15:43:30      I2: 증상 코드 0x00000001 Traceback (most recent call last): |   File "<string>", line 1, in <module> |     import os; p=r'C:\autotest\gold\lp\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'; os.makedirs(p, exist_ok=True); open(os.path.join(p,'x.txt'),'w').write('x'); print('LONGPATH_OK', len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+15:43:35      I3: 증상 코드 0x00000001 Traceback (most recent call last): |   File "<string>", line 1, in <module> |     import os; p=r'C:\autotest\gold\lp\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'; os.makedirs(p, exist_ok=True); open(os.path.join(p,'x.txt'),'w').write('x'); print('LONGPATH_OK', len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+15:47:16    결과: 기록 생김 -> 20261201-154353-manual
+15:47:48    [골드 PCL-007] I 단계 기대대로 (정상 0/3)
+15:48:02    [골드 PCL-007] 단계 사이 360 초(기록 창이 섞이지 않게)
+15:54:19    [골드 PCL-007] F 단계 (정상이어야 함)
+15:54:38      F1: 정상 코드 0x00000000 LONGPATH_OK 261
+15:54:46      F2: 정상 코드 0x00000000 LONGPATH_OK 261
+15:55:00      F3: 정상 코드 0x00000000 LONGPATH_OK 261
+15:57:47    결과: 기록 없음 (150 초 안에 새 덤프가 안 생김)
+15:58:00    [골드 PCL-007] F 단계 기대대로 (정상 3/3)
+15:58:15    [골드 PCL-007] 단계 사이 360 초(기록 창이 섞이지 않게)
+16:04:30    [골드 PCL-007] I2 단계 (증상이 나야 함)
+16:06:14      I21: 증상 코드 0x00000001 Traceback (most recent call last): |   File "<string>", line 1, in <module> |     import os; p=r'C:\autotest\gold\lp\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'; os.makedirs(p, exist_ok=True); open(os.path.join(p,'x.txt'),'w').write('x'); print('LONGPATH_OK', len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+16:07:50      I22: 증상 코드 0x00000001 Traceback (most recent call last): |   File "<string>", line 1, in <module> |     import os; p=r'C:\autotest\gold\lp\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'; os.makedirs(p, exist_ok=True); open(os.path.join(p,'x.txt'),'w').write('x'); print('LONGPATH_OK', len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+16:09:24      I23: 증상 코드 0x00000001 Traceback (most recent call last): |   File "<string>", line 1, in <module> |     import os; p=r'C:\autotest\gold\lp\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'; os.makedirs(p, exist_ok=True); open(os.path.join(p,'x.txt'),'w').write('x'); print('LONGPATH_OK', len(p)) |                                                                                                                                                                                                                                                                                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+16:12:24    결과: 기록 생김 -> 20261201-160933-manual
+16:12:43    [골드 PCL-007] I2 단계 기대대로 (정상 0/3)
+16:13:18    [골드 PCL-007] 결과: 골드(C·I·F 모두 기대대로)
+16:19:24  다음 시나리오까지 360 초
+16:25:34  [02-gold-PCL-008] 시작
+16:25:39    [골드 PCL-008] 준비
+16:26:22    [골드 PCL-008] C 단계 (정상이어야 함)
+16:28:21      C1: 증상 코드 0xfffffffe TIMEOUT
+16:29:22      C2: 증상 코드 0xfffffffe TIMEOUT
+16:30:20      C3: 증상 코드 0xfffffffe TIMEOUT
+16:33:00    결과: 기록 생김 -> 20261201-163031-manual
+16:33:01    [골드 PCL-008] C 단계 기대와 다름 (정상 0/3)
+16:33:01    [골드 PCL-008] 단계 사이 360 초(기록 창이 섞이지 않게)
+16:39:08    [골드 PCL-008] I 단계 (증상이 나야 함)
+16:40:10      I1: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+16:40:32      I2: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+16:41:08      I3: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+16:43:26    결과: 기록 생김 -> 20261201-164114-manual
+16:43:26    [골드 PCL-008] I 단계 기대대로 (정상 0/3)
+16:43:27    [골드 PCL-008] 단계 사이 360 초(기록 창이 섞이지 않게)
+16:49:29    [골드 PCL-008] F 단계 (정상이어야 함)
+16:51:17      F1: 증상 코드 0xfffffffe TIMEOUT
+16:52:13      F2: 증상 코드 0xfffffffe TIMEOUT
+16:53:02      F3: 증상 코드 0xfffffffe TIMEOUT
+16:55:52    결과: 기록 생김 -> 20261201-165310-manual
+16:55:53    [골드 PCL-008] F 단계 기대와 다름 (정상 0/3)
+16:55:56    [골드 PCL-008] 결과: 골드 아님 - 기대와 다른 단계 있음
+16:58:16  끝: 시나리오 2개, 기록이 생긴 것 2개
+16:58:18  VM 을 끕니다.

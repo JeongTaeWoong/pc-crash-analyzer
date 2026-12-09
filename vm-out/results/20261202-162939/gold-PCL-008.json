@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-008",
+    "type":  "env",
+    "based_on":  "PCL-008",
+    "run":  "20261202-162939",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-180439-manual"
+                                 ],
+                       "started":  "2026-12-02T18:04:28.3156997+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 서버에 연결할 수 없습니다."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 서버에 연결할 수 없습니다."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 서버에 연결할 수 없습니다."
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-181317-manual"
+                                 ],
+                       "started":  "2026-12-02T18:12:49.8801467+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-182135-manual"
+                                 ],
+                       "started":  "2026-12-02T18:21:23.9551987+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "E",
+                 "culprit":  "hosts 파일의 리디렉션 항목(다른 프로그램·광고 차단·악성코드가 추가)",
+                 "what_user_did":  "런처 로그인이 계속 실패한다.",
+                 "what_fixed_it":  "hosts에서 해당 도메인 줄 삭제 후 DNS 캐시 비우기",
+                 "silver_source":  "건호 PCL-008 와 같은 출처"
+             },
+    "gold":  true,
+    "note":  ""
+}

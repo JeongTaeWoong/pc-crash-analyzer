@@ -1,0 +1,543 @@
+{
+ "note": "lab/vm 에 없는, 공개 버그 보고(포럼·GitHub·CVE)에서 고른 실제 버그. make-bugs.py 가 bugs.json 에 합친다. 2026-11-26 송민석. 아직 우리가 재현하지 않은 것은 confidence=documented. SQLite 공식 배포본은 SHA3-256 만 공개하고 exe 에 전자서명이 없어, verify=https-official(공식 https 주소에서만 받고 SHA-256 을 기록)로 둔다.",
+ "packages": {
+  "sqlite-3.39.4": {
+   "product": "SQLite CLI",
+   "version": "3.39.4",
+   "url": "https://www.sqlite.org/2022/sqlite-tools-win32-x86-3390400.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/explain-limit.sql",
+     "lines": [
+      "CREATE TABLE t0(b);",
+      ".limit le 0",
+      "EXPLAIN QUERY PLAN SELECT*FROM t0;"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.40.0": {
+   "product": "SQLite CLI",
+   "version": "3.40.0",
+   "url": "https://www.sqlite.org/2022/sqlite-tools-win32-x86-3400000.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/explain-limit.sql",
+     "lines": [
+      "CREATE TABLE t0(b);",
+      ".limit le 0",
+      "EXPLAIN QUERY PLAN SELECT*FROM t0;"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.41.2": {
+   "product": "SQLite CLI",
+   "version": "3.41.2",
+   "url": "https://www.sqlite.org/2023/sqlite-tools-win32-x86-3410200.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/int32.sql",
+     "lines": [
+      "SELECT 'abc' WHERE shell_int32(0, 555776303);"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.42.0": {
+   "product": "SQLite CLI",
+   "version": "3.42.0",
+   "url": "https://www.sqlite.org/2023/sqlite-tools-win32-x86-3420000.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": [
+    {
+     "dest": "Work/db/int32.sql",
+     "lines": [
+      "SELECT 'abc' WHERE shell_int32(0, 555776303);"
+     ]
+    }
+   ]
+  },
+  "sqlite-3.43.0": {
+   "product": "SQLite CLI",
+   "version": "3.43.0",
+   "url": "https://www.sqlite.org/2023/sqlite-tools-win32-x86-3430000.zip",
+   "dest": "Tools/SQLite",
+   "verify": "https-official",
+   "files": []
+  },
+  "obs-31.0.0-audio": {
+   "product": "OBS Studio",
+   "version": "31.0.0",
+   "url": "https://github.com/obsproject/obs-studio/releases/download/31.0.0/OBS-Studio-31.0.0-Windows.zip",
+   "sha256": "0EA3F71BD4D8A611EF763D2591AAF12B61E6F563284A3A14DDFF485621FE4C41",
+   "dest": "Tools/OBS",
+   "files": [
+    {
+     "dest": "Tools/OBS/portable_mode.txt",
+     "lines": [
+      "portable"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/global.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/user.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/profiles/pca/basic.ini",
+     "lines": [
+      "[General]",
+      "Name=pca",
+      "[Output]",
+      "Mode=Simple",
+      "[SimpleOutput]",
+      "FilePath=C:\\Work\\rec",
+      "RecFormat2=mkv",
+      "RecQuality=Small",
+      "RecEncoder=x264",
+      "Preset=veryfast",
+      "[Video]",
+      "BaseCX=1920",
+      "BaseCY=1080",
+      "OutputCX=1920",
+      "OutputCY=1080",
+      "FPSType=0",
+      "FPSCommon=30"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/scenes/pca.json",
+     "lines": [
+      "{\"name\": \"pca\", \"current_scene\": \"Scene\", \"current_program_scene\": \"Scene\", \"scene_order\": [{\"name\": \"Scene\"}], \"sources\": [{\"name\": \"Scene\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000001\", \"id\": \"scene\", \"versioned_id\": \"scene\", \"settings\": {\"id_counter\": 1, \"custom_size\": false, \"items\": [{\"name\": \"Alert sound\", \"source_uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"visible\": true, \"locked\": false, \"id\": 1, \"pos\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"rot\": 0.0, \"align\": 5, \"bounds_type\": 0, \"bounds\": {\"x\": 0.0, \"y\": 0.0}}]}}, {\"name\": \"Alert sound\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"id\": \"ffmpeg_source\", \"versioned_id\": \"ffmpeg_source\", \"settings\": {\"is_local_file\": true, \"local_file\": \"C:/Windows/Media/tada.wav\", \"looping\": true, \"restart_on_activate\": true}}], \"groups\": [], \"quick_transitions\": [], \"transitions\": [], \"saved_projectors\": [], \"current_transition\": \"Fade\", \"transition_duration\": 300, \"preview_locked\": false, \"scaling_enabled\": false, \"modules\": {}}"
+     ]
+    },
+    {
+     "dest": "Work/rec/README.txt",
+     "lines": [
+      "OBS recordings from the lab scenarios"
+     ]
+    }
+   ]
+  },
+  "obs-31.1.2-audio": {
+   "product": "OBS Studio",
+   "version": "31.1.2",
+   "url": "https://github.com/obsproject/obs-studio/releases/download/31.1.2/OBS-Studio-31.1.2-Windows-x64.zip",
+   "signer": {
+    "file": "bin\\64bit\\obs64.exe",
+    "subject": "OBS Project"
+   },
+   "dest": "Tools/OBS",
+   "files": [
+    {
+     "dest": "Tools/OBS/portable_mode.txt",
+     "lines": [
+      "portable"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/global.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/user.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/profiles/pca/basic.ini",
+     "lines": [
+      "[General]",
+      "Name=pca",
+      "[Output]",
+      "Mode=Simple",
+      "[SimpleOutput]",
+      "FilePath=C:\\Work\\rec",
+      "RecFormat2=mkv",
+      "RecQuality=Small",
+      "RecEncoder=x264",
+      "Preset=veryfast",
+      "[Video]",
+      "BaseCX=1920",
+      "BaseCY=1080",
+      "OutputCX=1920",
+      "OutputCY=1080",
+      "FPSType=0",
+      "FPSCommon=30"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/scenes/pca.json",
+     "lines": [
+      "{\"name\": \"pca\", \"current_scene\": \"Scene\", \"current_program_scene\": \"Scene\", \"scene_order\": [{\"name\": \"Scene\"}], \"sources\": [{\"name\": \"Scene\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000001\", \"id\": \"scene\", \"versioned_id\": \"scene\", \"settings\": {\"id_counter\": 1, \"custom_size\": false, \"items\": [{\"name\": \"Alert sound\", \"source_uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"visible\": true, \"locked\": false, \"id\": 1, \"pos\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"rot\": 0.0, \"align\": 5, \"bounds_type\": 0, \"bounds\": {\"x\": 0.0, \"y\": 0.0}}]}}, {\"name\": \"Alert sound\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000002\", \"id\": \"ffmpeg_source\", \"versioned_id\": \"ffmpeg_source\", \"settings\": {\"is_local_file\": true, \"local_file\": \"C:/Windows/Media/tada.wav\", \"looping\": true, \"restart_on_activate\": true}}], \"groups\": [], \"quick_transitions\": [], \"transitions\": [], \"saved_projectors\": [], \"current_transition\": \"Fade\", \"transition_duration\": 300, \"preview_locked\": false, \"scaling_enabled\": false, \"modules\": {}}"
+     ]
+    },
+    {
+     "dest": "Work/rec/README.txt",
+     "lines": [
+      "OBS recordings from the lab scenarios"
+     ]
+    }
+   ]
+  },
+  "obs-31.1.2-record": {
+   "product": "OBS Studio",
+   "version": "31.1.2",
+   "url": "https://github.com/obsproject/obs-studio/releases/download/31.1.2/OBS-Studio-31.1.2-Windows-x64.zip",
+   "signer": {
+    "file": "bin\\64bit\\obs64.exe",
+    "subject": "OBS Project"
+   },
+   "dest": "Tools/OBS",
+   "files": [
+    {
+     "dest": "Tools/OBS/portable_mode.txt",
+     "lines": [
+      "portable"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/global.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/user.ini",
+     "lines": [
+      "[General]",
+      "FirstRun=false",
+      "LastVersion=520093696",
+      "EnableAutoUpdates=false",
+      "WarnBeforeStoppingRecord=false",
+      "ConfirmOnExit=false",
+      "[Basic]",
+      "Profile=pca",
+      "ProfileDir=pca",
+      "SceneCollection=pca",
+      "SceneCollectionFile=pca",
+      "ConfigOnNewProfile=false"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/profiles/pca/basic.ini",
+     "lines": [
+      "[General]",
+      "Name=pca",
+      "[Output]",
+      "Mode=Simple",
+      "[SimpleOutput]",
+      "FilePath=C:\\Work\\rec",
+      "RecFormat2=mkv",
+      "RecQuality=Small",
+      "RecEncoder=x264",
+      "Preset=veryfast",
+      "[Video]",
+      "BaseCX=1920",
+      "BaseCY=1080",
+      "OutputCX=1920",
+      "OutputCY=1080",
+      "FPSType=0",
+      "FPSCommon=30"
+     ]
+    },
+    {
+     "dest": "Tools/OBS/config/obs-studio/basic/scenes/pca.json",
+     "lines": [
+      "{\"name\": \"pca\", \"current_scene\": \"Scene\", \"current_program_scene\": \"Scene\", \"scene_order\": [{\"name\": \"Scene\"}], \"sources\": [{\"name\": \"Scene\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000001\", \"id\": \"scene\", \"versioned_id\": \"scene\", \"settings\": {\"id_counter\": 1, \"custom_size\": false, \"items\": [{\"name\": \"Background\", \"source_uuid\": \"5b1c3c1e-0000-4000-8000-000000000003\", \"visible\": true, \"locked\": false, \"id\": 1, \"pos\": {\"x\": 0.0, \"y\": 0.0}, \"scale\": {\"x\": 1.0, \"y\": 1.0}, \"rot\": 0.0, \"align\": 5, \"bounds_type\": 0, \"bounds\": {\"x\": 0.0, \"y\": 0.0}}]}}, {\"name\": \"Background\", \"uuid\": \"5b1c3c1e-0000-4000-8000-000000000003\", \"id\": \"color_source\", \"versioned_id\": \"color_source_v3\", \"settings\": {\"color\": 4281545523, \"width\": 1920, \"height\": 1080}}], \"groups\": [], \"quick_transitions\": [], \"transitions\": [], \"saved_projectors\": [], \"current_transition\": \"Fade\", \"transition_duration\": 300, \"preview_locked\": false, \"scaling_enabled\": false, \"modules\": {}}"
+     ]
+    },
+    {
+     "dest": "Work/rec/README.txt",
+     "lines": [
+      "OBS recordings from the lab scenarios"
+     ]
+    }
+   ]
+  }
+ },
+ "bugs": {
+  "real-sqlite-explain": {
+   "title": "SQLite CLI 3.39.x: '.limit le 0' 뒤 EXPLAIN QUERY PLAN 에서 꺼짐 (strlen(NULL))",
+   "packages": [
+    "sqlite-3.39.4"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\explain-limit.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "sqlite3.exe",
+   "confidence": "documented",
+   "known_issue": {
+    "product": "SQLite CLI",
+    "affected": "3.39.0 - 3.39.4",
+    "fixed_in": "3.40.0",
+    "fix": "update",
+    "source": "https://sqlite.org/forum/forumpost/9c4f2ebe22"
+   }
+  },
+  "fixed-sqlite-explain": {
+   "title": "고친 판: SQLite CLI 3.40.0 은 같은 입력에서 꺼지지 않아야 함",
+   "packages": [
+    "sqlite-3.40.0"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\explain-limit.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "confidence": "documented",
+   "known_issue": null
+  },
+  "real-sqlite-int32": {
+   "title": "SQLite CLI 3.41.2: SQL 함수 shell_int32 에 잘못된 인자를 주면 꺼짐",
+   "packages": [
+    "sqlite-3.41.2"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\int32.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "sqlite3.exe",
+   "confidence": "documented",
+   "known_issue": {
+    "product": "SQLite CLI",
+    "affected": "3.41.2 이전",
+    "fixed_in": "3.42.0",
+    "fix": "update",
+    "source": "https://sqlite.org/forum/forumpost/be9c294ee0"
+   }
+  },
+  "fixed-sqlite-int32": {
+   "title": "고친 판: SQLite CLI 3.42.0 은 shell_int32 가 없어 오류로 끝나야 함",
+   "packages": [
+    "sqlite-3.42.0"
+   ],
+   "exe": "C:\\Windows\\System32\\cmd.exe",
+   "args": [
+    "/c",
+    "C:\\Tools\\SQLite\\sqlite3.exe :memory: < C:\\Work\\db\\int32.sql"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "confidence": "documented",
+   "known_issue": null
+  },
+  "real-sqlite-nonce": {
+   "title": "SQLite CLI 3.42.0: -nonce 뒤 값을 빼먹으면 꺼짐 (CVE-2023-36191)",
+   "packages": [
+    "sqlite-3.42.0"
+   ],
+   "exe": "C:\\Tools\\SQLite\\sqlite3.exe",
+   "args": [
+    "-nonce"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 30,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "sqlite3.exe",
+   "confidence": "documented",
+   "known_issue": {
+    "product": "SQLite CLI",
+    "affected": "3.40.1 - 3.42.0",
+    "fixed_in": "3.43.0",
+    "fix": "update",
+    "source": "https://sqlite.org/forum/info/f8c14a1134"
+   }
+  },
+  "fixed-sqlite-nonce": {
+   "title": "고친 판: SQLite CLI 3.43.0 은 -nonce 만 주면 오류 문구로 끝나야 함",
+   "packages": [
+    "sqlite-3.43.0"
+   ],
+   "exe": "C:\\Tools\\SQLite\\sqlite3.exe",
+   "args": [
+    "-nonce"
+   ],
+   "cwd": "C:\\Work\\db",
+   "timeout_sec": 30,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "confidence": "documented",
+   "known_issue": null
+  },
+  "real-obs-audio-media": {
+   "exe": "C:\\Tools\\OBS\\bin\\64bit\\obs64.exe",
+   "args": [
+    "--portable",
+    "--disable-updater",
+    "--disable-shutdown-check",
+    "--collection",
+    "pca",
+    "--scene",
+    "Scene",
+    "--startrecording"
+   ],
+   "cwd": "C:\\Tools\\OBS\\bin\\64bit",
+   "timeout_sec": 150,
+   "run_sec": 120,
+   "confidence": "documented",
+   "title": "OBS Studio 31.0: 오디오 파일(영상 크기 없음) 미디어 소스가 있는 장면으로 녹화하면 꺼짐 (31.1.0 변경 기록 'Fixed a crash with Media Sources with no video frame size, such as audio files')",
+   "packages": [
+    "obs-31.0.0-audio"
+   ],
+   "mark_after_sec": 60,
+   "expect_dump_kind": "crash",
+   "expect_ok": false,
+   "culprit": "obs64.exe",
+   "known_issue": {
+    "product": "OBS Studio",
+    "affected": "31.0.x",
+    "fixed_in": "31.1.0",
+    "fix": "update",
+    "source": "OBS Studio 31.1.0 release notes"
+   }
+  },
+  "fixed-obs-audio-media": {
+   "exe": "C:\\Tools\\OBS\\bin\\64bit\\obs64.exe",
+   "args": [
+    "--portable",
+    "--disable-updater",
+    "--disable-shutdown-check",
+    "--collection",
+    "pca",
+    "--scene",
+    "Scene",
+    "--startrecording"
+   ],
+   "cwd": "C:\\Tools\\OBS\\bin\\64bit",
+   "timeout_sec": 150,
+   "run_sec": 120,
+   "confidence": "documented",
+   "title": "고친 판: OBS Studio 31.1.2 는 같은 장면으로 녹화해도 꺼지지 않아야 함",
+   "packages": [
+    "obs-31.1.2-audio"
+   ],
+   "mark_after_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": null,
+   "known_issue": null
+  },
+  "obs-record-load": {
+   "exe": "C:\\Tools\\OBS\\bin\\64bit\\obs64.exe",
+   "args": [
+    "--portable",
+    "--disable-updater",
+    "--disable-shutdown-check",
+    "--collection",
+    "pca",
+    "--scene",
+    "Scene",
+    "--startrecording"
+   ],
+   "cwd": "C:\\Tools\\OBS\\bin\\64bit",
+   "timeout_sec": 150,
+   "run_sec": 120,
+   "confidence": "documented",
+   "title": "방송 프로그램 부하: OBS Studio 31.1.2 가 1080p30 을 CPU 인코더(x264)로 녹화하는 중 사용자가 '느려요'를 누름(GPU 인코더가 없는 PC)",
+   "packages": [
+    "obs-31.1.2-record"
+   ],
+   "mark_after_sec": 60,
+   "expect_dump_kind": "manual",
+   "expect_ok": true,
+   "culprit": "obs64.exe",
+   "known_issue": null,
+   "cause_category": "cpu_contention"
+  }
+ }
+}

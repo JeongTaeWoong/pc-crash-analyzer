@@ -1,0 +1,106 @@
+﻿{
+    "id":  "VM-FAULT-CPU",
+    "type":  "fault",
+    "based_on":  "",
+    "run":  "20261202-122034",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-122555-manual"
+                                 ],
+                       "started":  "2026-12-02T12:22:44.4659258+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000000",
+                                        "out":  "부하 표식 봄"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000000",
+                                        "out":  "부하 표식 봄"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000000",
+                                        "out":  "부하 표식 봄"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-124330-manual"
+                                 ],
+                       "started":  "2026-12-02T12:34:09.2001517+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-125433-manual"
+                                 ],
+                       "started":  "2026-12-02T12:54:24.0884691+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "slow",
+                 "cause_category":  "cpu_contention",
+                 "culprit":  "CloudNoteSync.exe (Dalmaru Soft/Notes)",
+                 "what_user_did":  "One program uses every CPU core for 100 s; the user marks \u0027slow\u0027",
+                 "what_fixed_it":  "그 프로그램 지우기",
+                 "silver_source":  "",
+                 "fault":  "cpu-hog"
+             },
+    "gold":  true,
+    "note":  ""
+}

@@ -1,0 +1,108 @@
+﻿{
+    "id":  "VM-BUG-SQLITE",
+    "type":  "bug",
+    "based_on":  "",
+    "run":  "20261201-210932",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-sqlite-explain"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-sqlite-explain"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-sqlite-explain"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-213919-manual"
+                                 ],
+                       "started":  "2026-12-01T21:38:52.9648234+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000005",
+                                        "out":  "real-sqlite-explain"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000005",
+                                        "out":  "real-sqlite-explain"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xc0000005",
+                                        "out":  "real-sqlite-explain"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-214748-crash-1000",
+                                     "20261201-214805-crash-1000"
+                                 ],
+                       "started":  "2026-12-01T21:47:36.8328558+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-sqlite-explain"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-sqlite-explain"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "fixed-sqlite-explain"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-215455-manual"
+                                 ],
+                       "started":  "2026-12-01T21:54:44.2093440+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "app_bug",
+                 "culprit":  "sqlite3.exe",
+                 "what_user_did":  "SQLite CLI 3.39.x: \u0027.limit le 0\u0027 뒤 EXPLAIN QUERY PLAN 에서 꺼짐 (strlen(NULL))",
+                 "what_fixed_it":  "업데이트: SQLite CLI 3.40.0",
+                 "silver_source":  "https://sqlite.org/forum/forumpost/9c4f2ebe22",
+                 "bug":  "real-sqlite-explain",
+                 "fixed":  "fixed-sqlite-explain"
+             },
+    "gold":  true,
+    "note":  ""
+}

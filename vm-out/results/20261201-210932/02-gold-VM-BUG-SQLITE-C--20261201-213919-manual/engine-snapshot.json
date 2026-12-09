@@ -1,0 +1,632 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261201-213919-manual",
+  "marked_at": "2026-12-01T21:39:19.3281587+09:00",
+  "trigger": {
+    "kind": "hotkey"
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "unknown",
+    "target_process": "powershell.exe",
+    "scope": "single_app",
+    "started_at": "2026-12-01T21:39:19.3281587+09:00",
+    "faulting_modules": []
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 28,
+    "cpu_samples": 28,
+    "commit_slope_pct_per_hour": 70.62,
+    "commit_pct_now": 55.57,
+    "avail_mb_slope_per_min": -120.69,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": {
+      "pid": 8188,
+      "name": "powershell",
+      "samples": 28,
+      "privMBNow": 94.5,
+      "privMBStart": 85.2,
+      "privSlopeMBPerMin": -0.22,
+      "privR2": 0.12,
+      "handleSlopePerMin": 2.85,
+      "cpuAvg": 0.2,
+      "cpuSamples": 28
+    },
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 9324,
+        "name": "TiWorker",
+        "samples": 18,
+        "privMBNow": 168.7,
+        "privMBStart": 135.2,
+        "privSlopeMBPerMin": 7.49,
+        "privR2": 0.43,
+        "handleSlopePerMin": 8.84,
+        "cpuAvg": 7.5,
+        "cpuSamples": 18
+      },
+      {
+        "pid": 1028,
+        "name": "svchost",
+        "samples": 21,
+        "privMBNow": 459.1,
+        "privMBStart": 25.2,
+        "privSlopeMBPerMin": 7.29,
+        "privR2": 0.11,
+        "handleSlopePerMin": -1.58,
+        "cpuAvg": 16.7,
+        "cpuSamples": 21
+      },
+      {
+        "pid": 1420,
+        "name": "PcBlackBox",
+        "samples": 28,
+        "privMBNow": 92.7,
+        "privMBStart": 34,
+        "privSlopeMBPerMin": 2.48,
+        "privR2": 0.87,
+        "handleSlopePerMin": 4.79,
+        "cpuAvg": 0.6,
+        "cpuSamples": 28
+      },
+      {
+        "pid": 4492,
+        "name": "MsMpEng",
+        "samples": 28,
+        "privMBNow": 308.1,
+        "privMBStart": 292.2,
+        "privSlopeMBPerMin": 0.51,
+        "privR2": 0.3,
+        "handleSlopePerMin": -1.69,
+        "cpuAvg": 14,
+        "cpuSamples": 28
+      },
+      {
+        "pid": 9400,
+        "name": "svchost",
+        "samples": 24,
+        "privMBNow": 22.3,
+        "privMBStart": 10,
+        "privSlopeMBPerMin": 0.37,
+        "privR2": 0.48,
+        "handleSlopePerMin": 101.14,
+        "cpuAvg": 0.5,
+        "cpuSamples": 24
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 1028,
+        "name": "svchost",
+        "samples": 21,
+        "privMBNow": 459.1,
+        "privMBStart": 25.2,
+        "privSlopeMBPerMin": 7.29,
+        "privR2": 0.11,
+        "handleSlopePerMin": -1.58,
+        "cpuAvg": 16.7,
+        "cpuSamples": 21
+      },
+      {
+        "pid": 4492,
+        "name": "MsMpEng",
+        "samples": 28,
+        "privMBNow": 308.1,
+        "privMBStart": 292.2,
+        "privSlopeMBPerMin": 0.51,
+        "privR2": 0.3,
+        "handleSlopePerMin": -1.69,
+        "cpuAvg": 14,
+        "cpuSamples": 28
+      },
+      {
+        "pid": 9324,
+        "name": "TiWorker",
+        "samples": 18,
+        "privMBNow": 168.7,
+        "privMBStart": 135.2,
+        "privSlopeMBPerMin": 7.49,
+        "privR2": 0.43,
+        "handleSlopePerMin": 8.84,
+        "cpuAvg": 7.5,
+        "cpuSamples": 18
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 28,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": -8.4,
+        "cpuAvg": 5.9,
+        "cpuSamples": 28
+      },
+      {
+        "pid": 7228,
+        "name": "searchindexer",
+        "samples": 14,
+        "privMBNow": 13.8,
+        "privMBStart": 11.7,
+        "privSlopeMBPerMin": 0.15,
+        "privR2": 0.62,
+        "handleSlopePerMin": 4.39,
+        "cpuAvg": 1.7,
+        "cpuSamples": 14
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "VGAuthService",
+    "vm3dservice",
+    "vmtoolsd",
+    "MpDefenderCoreService",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MsMpEng",
+    "vm3dservice",
+    "AggregatorHost",
+    "svchost",
+    "dllhost",
+    "explorer",
+    "WmiPrvSE",
+    "msdtc",
+    "svchost",
+    "ShellHost",
+    "CrossDeviceResume",
+    "StartMenuExperienceHost",
+    "RuntimeBroker",
+    "Widgets",
+    "svchost",
+    "svchost",
+    "WidgetService",
+    "ctfmon",
+    "TabTip",
+    "DefenderAiPlatformHost",
+    "powershell",
+    "conhost",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "svchost",
+    "SearchIndexer",
+    "PcBlackBox",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "TrustedInstaller",
+    "TiWorker",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "fodhelper",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "backgroundTaskHost",
+    "backgroundTaskHost",
+    "backgroundTaskHost",
+    "backgroundTaskHost",
+    "backgroundTaskHost",
+    "backgroundTaskHost",
+    "backgroundTaskHost",
+    "smartscreen",
+    "RuntimeBroker",
+    "RuntimeBroker",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "svchost"
+  ],
+  "modules": [
+    {
+      "process": "powershell.exe",
+      "name": "mscoreei.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "clr.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9345.0 built by: NET481REL1LAST_25H2_C"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "mscorlib.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\mscorlib\\d58223d72654fb5882ec14154690476f\\mscorlib.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9345.0 built by: NET481REL1LAST_25H2_C"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "clrjit.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clrjit.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9345.0 built by: NET481REL1LAST_25H2_C"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System\\4c3f76440960cd4a016a723cfd995531\\System.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9340.0 built by: NET481REL1LAST_25H2_B"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Core.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Core\\9f907bb3ac59a07da05d1f58f79a9e95\\System.Core.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9347.0 built by: NET481REL1LAST_25H2_B"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "MpOav.dll",
+      "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26100.4-0\\MpOav.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.18.26100.4 (79b015c6fabb20b1ccd067f376e490f0bac19809)"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Xml.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Xml\\76545365d7c2ec7c5179314707d4fa23\\System.Xml.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9340.0 built by: NET481REL1LAST_25H2_B"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.DirectoryServices.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Dired13b18a9#\\6d33ae64bd4aff47856e4c413acfee8c\\System.DirectoryServices.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Management.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Management\\2dcb8264b9d90fd29cf34533bf97ff7c\\System.Management.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Data.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Data\\da58b87bdf01fd423956102e82078202\\System.Data.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Data.dll",
+      "path": "C:\\WINDOWS\\Microsoft.Net\\assembly\\GAC_64\\System.Data\\v4.0_4.0.0.0__b77a5c561934e089\\System.Data.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Configuration.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Configuration\\833fe03366693fe7ff159f2853608415\\System.Configuration.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Transactions.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Transactions\\87e84ed36eb3ec699534815b3ce7dfef\\System.Transactions.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Transactions.dll",
+      "path": "C:\\WINDOWS\\Microsoft.Net\\assembly\\GAC_64\\System.Transactions\\v4.0_4.0.0.0__b77a5c561934e089\\System.Transactions.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "MPCLIENT.DLL",
+      "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26100.4-0\\MPCLIENT.DLL",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.18.26100.4 (79b015c6fabb20b1ccd067f376e490f0bac19809)"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Configuration.Install.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Confe64a9051#\\4ad70572e16c5482c1304b5bdd7a8b4e\\System.Configuration.Install.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.ServiceProcess.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Serv759bfb78#\\a23f888c7d40854283085181a5928f94\\System.ServiceProcess.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Drawing.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Drawing\\0965a1c42e0c1dc106365dcb960b767c\\System.Drawing.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "System.Windows.Forms.ni.dll",
+      "path": "C:\\WINDOWS\\assembly\\NativeImages_v4.0.30319_64\\System.Windows.Forms\\1446e1c786c3a44eda43b4e637aeaf3f\\System.Windows.Forms.ni.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9325.0 built by: NET481REL1LAST_25H2_C"
+    },
+    {
+      "process": "powershell.exe",
+      "name": "webengine4.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\webengine4.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9344.0 built by: NET481REL1LAST_25H2_B"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ]
+}

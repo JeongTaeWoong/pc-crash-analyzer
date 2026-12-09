@@ -1,0 +1,113 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-11-29T18:11:41.6392245+09:00",
+  "kind": "crash-1001",
+  "trigger": {
+    "primary": {
+      "ReceivedAt": "2026-11-29T18:11:41.6017971+09:00",
+      "Log": "Application",
+      "EventId": 1001,
+      "Provider": "Windows Error Reporting",
+      "EventTime": "2026-11-29T18:11:40.1617639+09:00",
+      "Message": "오류 버킷 , 유형 0 이벤트 이름: CbsPackageServicingFailure2 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: 10.0.26100.9971 P2: Microsoft-Windows-LanguageFeatures-Basic-zh-cn-Package P3: 10.0.26100.1 P4: amd64 P5: unknown P6: 800f0991 P7: Execute P8: Resolved P9: Superseded P10: UpdateAgentLCU  첨부 파일:  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Critical_10.0.26100.9971_ae2a5fbf7e5c332962eec577276a927ef46b30_00000000_d81eaa6b-2962-446d-800d-af82485d1a3e  분석 기호:  해결 방법 재확인: 0 보고서 ID: d81eaa6b-2962-446d-800d-af82485d1a3e 보고서 상태: 4 해시된 패킷:  Cab Guid: 0",
+      "ProcessName": "10.0.26100.9971",
+      "Pid": null,
+      "FaultingModule": "amd64",
+      "Kind": "crash-1001",
+      "WerEventType": "CbsPackageServicingFailure2",
+      "ExceptionCode": null,
+      "FaultingModulePath": null,
+      "ReportId": null,
+      "Class": {
+        "Kind": "crash-1001",
+        "SymptomType": "app_crash",
+        "Scope": "single_app",
+        "BaseScore": 20,
+        "Note": "WER 미분류 유형(CbsPackageServicingFailure2) — 보수적으로 트리거, 낮은 점수",
+        "IsTrigger": true
+      },
+      "RecordId": 760
+    },
+    "mergedWithinCooldown": [
+      {
+        "ReceivedAt": "2026-11-29T18:11:41.6406463+09:00",
+        "Log": "Application",
+        "EventId": 1001,
+        "Provider": "Windows Error Reporting",
+        "EventTime": "2026-11-29T18:11:40.1797263+09:00",
+        "Message": "오류 버킷 , 유형 0 이벤트 이름: CbsPackageServicingFailure2 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: 10.0.26100.9971 P2: Microsoft-Windows-LanguageFeatures-Basic-zh-cn-Package P3: 10.0.26100.1 P4: amd64 P5: unknown P6: 800f0991 P7: Execute P8: Resolved P9: Superseded P10: UpdateAgentLCU  첨부 파일: \\\\?\\C:\\Windows\\Logs\\CBS\\CBS.log \\\\?\\C:\\Windows\\Logs\\CBS\\CbsPersist_20261123045303.cab \\\\?\\C:\\Windows\\Logs\\CBS\\CbsPersist_20261117140838.cab \\\\?\\C:\\Windows\\Logs\\CBS\\container.etl \\\\?\\C:\\WINDOWS\\servicing\\Sessions\\Sessions.xml \\\\?\\C:\\WINDOWS\\winsxs\\poqexec.log \\\\?\\C:\\WINDOWS\\inf\\setupapi.dev.log  이 파일은 다음에서 사용할 수 있습니다. NULL  분석 기호:  해결 방법 재확인: 0 보고서 ID: d81eaa6b-2962-446d-800d-af82485d1a3e 보고서 상태: 262148 해시된 패킷:  Cab Guid: 0",
+        "ProcessName": "10.0.26100.9971",
+        "Pid": null,
+        "FaultingModule": "amd64",
+        "Kind": "crash-1001",
+        "WerEventType": "CbsPackageServicingFailure2",
+        "ExceptionCode": null,
+        "FaultingModulePath": null,
+        "ReportId": null,
+        "Class": {
+          "Kind": "crash-1001",
+          "SymptomType": "app_crash",
+          "Scope": "single_app",
+          "BaseScore": 20,
+          "Note": "WER 미분류 유형(CbsPackageServicingFailure2) — 보수적으로 트리거, 낮은 점수",
+          "IsTrigger": true
+        },
+        "RecordId": 761
+      }
+    ]
+  },
+  "significance": {
+    "Score": 30,
+    "Tier": "minor",
+    "Tags": [],
+    "Factors": {
+      "base": 20,
+      "unknownModule": 10
+    }
+  },
+  "window": {
+    "from": "2026-11-29T18:06:41.6392245+09:00",
+    "to": "2026-11-29T18:12:11.6392245+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 832,
+    "approxBytes": 1463056
+  },
+  "eventsInDump": 806
+}

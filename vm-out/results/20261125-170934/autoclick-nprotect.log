@@ -1,0 +1,53 @@
+17:10:31 chose '동의함' in 'nProtect Online Security V1.0 설치'
+17:10:52 nothing pressed for 20 s - controls now:
+17:10:52 window 'nProtect Online Security V1.0 설치' class=#32770 pid=5212
+17:10:52    Button '< 뒤로'
+17:10:52    Button '설치'
+17:10:52    Button '취소'
+17:10:52    Static ''
+17:10:52    Static ''
+17:10:52    Static ''
+17:10:52    #32770 ''
+17:10:52    Static ''
+17:10:52    Static 'nProtect Online Security V1.0 설치를 시작합니다.'
+17:10:52    Static '이 프로그램은 당신의 컴퓨터에 nProtect Online Security V1.0(을)를 설치할 것입니다.
+
+설치를 시작하기 전 가능한 한 모든 프로그램을 종료하여 주시기 바랍니다. 이는 재부팅을 하지 않고서도 시스템 파일을 수정할 수 있게 해줍니다.
+
+설치를 시작하시려면 '설치' 버튼을 눌러 주세요.'
+17:10:53 screenshot \\vmware-host\Shared Folders\vm-out\results\20261125-170934\stuck-p5212-171052.png
+17:11:13 nothing pressed for 20 s - controls now:
+17:11:13 window 'nProtect Online Security V1.0 설치' class=#32770 pid=5212
+17:11:13    Button '< 뒤로'
+17:11:13    Button '설치'
+17:11:13    Button '취소'
+17:11:13    Static ''
+17:11:13    Static ''
+17:11:13    Static ''
+17:11:13    #32770 ''
+17:11:13    Static ''
+17:11:14    Static 'nProtect Online Security V1.0 설치를 시작합니다.'
+17:11:14    Static '이 프로그램은 당신의 컴퓨터에 nProtect Online Security V1.0(을)를 설치할 것입니다.
+
+설치를 시작하기 전 가능한 한 모든 프로그램을 종료하여 주시기 바랍니다. 이는 재부팅을 하지 않고서도 시스템 파일을 수정할 수 있게 해줍니다.
+
+설치를 시작하시려면 '설치' 버튼을 눌러 주세요.'
+17:11:14 screenshot \\vmware-host\Shared Folders\vm-out\results\20261125-170934\stuck-p5212-171114.png
+17:11:34 nothing pressed for 20 s - controls now:
+17:11:34 window 'nProtect Online Security V1.0 설치' class=#32770 pid=5212
+17:11:34    Button '< 뒤로'
+17:11:34    Button '설치'
+17:11:34    Button '취소'
+17:11:34    Static ''
+17:11:34    Static ''
+17:11:34    Static ''
+17:11:34    #32770 ''
+17:11:34    Static ''
+17:11:34    Static 'nProtect Online Security V1.0 설치를 시작합니다.'
+17:11:34    Static '이 프로그램은 당신의 컴퓨터에 nProtect Online Security V1.0(을)를 설치할 것입니다.
+
+설치를 시작하기 전 가능한 한 모든 프로그램을 종료하여 주시기 바랍니다. 이는 재부팅을 하지 않고서도 시스템 파일을 수정할 수 있게 해줍니다.
+
+설치를 시작하시려면 '설치' 버튼을 눌러 주세요.'
+17:11:34 screenshot \\vmware-host\Shared Folders\vm-out\results\20261125-170934\stuck-p5212-171134.png
+17:15:31 timeout after 300 s (1 clicks); installer still running

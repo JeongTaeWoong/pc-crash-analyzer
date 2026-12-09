@@ -1,0 +1,12 @@
+﻿[
+    {
+        "step":  "01-gold-VM-FAULT-CRASH",
+        "started":  "2026-12-01T22:11:51.5756012+09:00",
+        "dumps":  3
+    },
+    {
+        "step":  "02-gold-VM-FAULT-HANG",
+        "started":  "2026-12-01T22:55:25.3292535+09:00",
+        "dumps":  4
+    }
+]

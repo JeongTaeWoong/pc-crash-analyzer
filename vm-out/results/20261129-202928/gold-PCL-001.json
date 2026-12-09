@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-001",
+    "type":  "env",
+    "based_on":  "PCL-001",
+    "run":  "20261129-202928",
+    "vm":  "보안없음",
+    "date":  "2026-11-29",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "openjdk version \"21.0.9\" 2025-10-21 LTS | OpenJDK Runtime Environment Temurin-21.0.9+10 (build 21.0.9+10-LTS) | OpenJDK 64-Bit Server VM Temurin-21.0.9+10 (build 21.0.9+10-LTS, mixed mode, sharing)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "openjdk version \"21.0.9\" 2025-10-21 LTS | OpenJDK Runtime Environment Temurin-21.0.9+10 (build 21.0.9+10-LTS) | OpenJDK 64-Bit Server VM Temurin-21.0.9+10 (build 21.0.9+10-LTS, mixed mode, sharing)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "openjdk version \"21.0.9\" 2025-10-21 LTS | OpenJDK Runtime Environment Temurin-21.0.9+10 (build 21.0.9+10-LTS) | OpenJDK 64-Bit Server VM Temurin-21.0.9+10 (build 21.0.9+10-LTS, mixed mode, sharing)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261129-203226-manual"
+                                 ],
+                       "started":  "2026-11-29T20:32:15.2462040+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "# | # There is insufficient memory for the Java Runtime Environment to continue. | # Native memory allocation (mmap) failed to map 17179869184 bytes. Error detail: G1 virtual space | # An error report file with more information is saved as:"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "# | # There is insufficient memory for the Java Runtime Environment to continue. | # Native memory allocation (mmap) failed to map 17179869184 bytes. Error detail: G1 virtual space | # An error report file with more information is saved as:"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "# | # There is insufficient memory for the Java Runtime Environment to continue. | # Native memory allocation (mmap) failed to map 17179869184 bytes. Error detail: G1 virtual space | # An error report file with more information is saved as:"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261129-204047-manual"
+                                 ],
+                       "started":  "2026-11-29T20:40:34.5690578+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "openjdk version \"21.0.9\" 2025-10-21 LTS | OpenJDK Runtime Environment Temurin-21.0.9+10 (build 21.0.9+10-LTS) | OpenJDK 64-Bit Server VM Temurin-21.0.9+10 (build 21.0.9+10-LTS, mixed mode, sharing)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "openjdk version \"21.0.9\" 2025-10-21 LTS | OpenJDK Runtime Environment Temurin-21.0.9+10 (build 21.0.9+10-LTS) | OpenJDK 64-Bit Server VM Temurin-21.0.9+10 (build 21.0.9+10-LTS, mixed mode, sharing)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "openjdk version \"21.0.9\" 2025-10-21 LTS | OpenJDK Runtime Environment Temurin-21.0.9+10 (build 21.0.9+10-LTS) | OpenJDK 64-Bit Server VM Temurin-21.0.9+10 (build 21.0.9+10-LTS, mixed mode, sharing)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261129-205008-manual"
+                                 ],
+                       "started":  "2026-11-29T20:48:58.9879366+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "E",
+                 "culprit":  "_JAVA_OPTIONS 환경 변수(다른 프로그램·이전 설정이 남긴 힙 옵션)",
+                 "what_user_did":  "게임·런처가 켜지자마자 Java 오류로 종료된다. 런처의 메모리 설정을 바꿔도 같다.",
+                 "what_fixed_it":  "환경 변수에서 _JAVA_OPTIONS 삭제 후 런처에서 메모리 지정",
+                 "silver_source":  "https://hopper.minecraft.net/help/env-vars/"
+             },
+    "gold":  true,
+    "note":  ""
+}

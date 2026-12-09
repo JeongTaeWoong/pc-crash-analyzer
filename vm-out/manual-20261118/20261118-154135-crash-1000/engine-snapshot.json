@@ -1,0 +1,512 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261118-154135-crash-1000",
+  "marked_at": "2026-11-18T15:41:35.2877792+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1000
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "app_crash",
+    "target_process": "PowerShell.exe",
+    "scope": "single_app",
+    "started_at": "2026-11-18T15:41:34.7531833+09:00",
+    "faulting_modules": [
+      "unknown"
+    ]
+  },
+  "significance": {
+    "score": 60,
+    "tier": "major",
+    "tags": [
+      "user-facing",
+      "third-party-module",
+      "short-lived"
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "fontdrvhost",
+    "fontdrvhost",
+    "svchost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "audiodg",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "explorer",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "VGAuthService",
+    "vm3dservice",
+    "vmtoolsd",
+    "MsMpEng",
+    "MpDefenderCoreService",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "vm3dservice",
+    "ShellHost",
+    "svchost",
+    "dllhost",
+    "AggregatorHost",
+    "svchost",
+    "dllhost",
+    "WmiPrvSE",
+    "CrossDeviceResume",
+    "msdtc",
+    "StartMenuExperienceHost",
+    "SearchHost",
+    "Widgets",
+    "RuntimeBroker",
+    "svchost",
+    "DefenderSessionHelper",
+    "msedgewebview2",
+    "msedgewebview2",
+    "WidgetService",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "taskhostw",
+    "ctfmon",
+    "TabTip",
+    "backgroundTaskHost",
+    "DefenderAiPlatformHost",
+    "WmiPrvSE",
+    "svchost",
+    "VSSVC",
+    "svchost",
+    "svchost",
+    "svchost",
+    "TextInputHost",
+    "svchost",
+    "WmiApSrv",
+    "NisSrv",
+    "svchost",
+    "smartscreen",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "PcBlackBox",
+    "svchost",
+    "RuntimeBroker",
+    "SearchIndexer",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "MicrosoftEdgeUpdate",
+    "vmtoolsd",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "svchost",
+    "svchost",
+    "svchost",
+    "ApplicationFrameHost",
+    "SystemSettings",
+    "svchost",
+    "sppsvc",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MoUsoCoreWorker",
+    "svchost",
+    "svchost",
+    "svchost",
+    "dllhost",
+    "svchost"
+  ],
+  "modules": [
+    {
+      "process": "PowerShell.exe",
+      "name": "mscoreei.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscoreei.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "clr.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9345.0 built by: NET481REL1LAST_25H2_C"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "mscorlib.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_64\\mscorlib\\v4.0_4.0.0.0__b77a5c561934e089\\mscorlib.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9345.0 built by: NET481REL1LAST_25H2_C"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "clrjit.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\clrjit.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9345.0 built by: NET481REL1LAST_25H2_C"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "Microsoft.PowerShell.ConsoleHost.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\Microsoft.PowerShell.ConsoleHost\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.ConsoleHost.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "10.0.26100.9278"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Management.Automation.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Management.Automation\\v4.0_3.0.0.0__31bf3856ad364e35\\System.Management.Automation.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "10.0.26100.9444"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System\\v4.0_4.0.0.0__b77a5c561934e089\\System.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9340.0 built by: NET481REL1LAST_25H2_B"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Core.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Core\\v4.0_4.0.0.0__b77a5c561934e089\\System.Core.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9347.0 built by: NET481REL1LAST_25H2_B"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Management.Automation.Resources.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Management.Automation.Resources\\v4.0_3.0.0.0_ko_31bf3856ad364e35\\System.Management.Automation.Resources.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "10.0.26100.9444"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "MpOAV.dll",
+      "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26100.4-0\\MpOAV.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.18.26100.4 (79b015c6fabb20b1ccd067f376e490f0bac19809)"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "Microsoft.Management.Infrastructure.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\Microsoft.Management.Infrastructure\\v4.0_1.0.0.0__31bf3856ad364e35\\Microsoft.Management.Infrastructure.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "10.0.26100.7309"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Numerics.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Numerics\\v4.0_4.0.0.0__b77a5c561934e089\\System.Numerics.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.XML.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Xml\\v4.0_4.0.0.0__b77a5c561934e089\\System.XML.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9340.0 built by: NET481REL1LAST_25H2_B"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.DirectoryServices.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.DirectoryServices\\v4.0_4.0.0.0__b03f5f7f11d50a3a\\System.DirectoryServices.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Management.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Management\\v4.0_4.0.0.0__b03f5f7f11d50a3a\\System.Management.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Data.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_64\\System.Data\\v4.0_4.0.0.0__b77a5c561934e089\\System.Data.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "Microsoft.PowerShell.ConsoleHost.Resources.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\Microsoft.PowerShell.ConsoleHost.Resources\\v4.0_3.0.0.0_ko_31bf3856ad364e35\\Microsoft.PowerShell.ConsoleHost.Resources.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "10.0.26100.8972"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Configuration.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\System.Configuration\\v4.0_4.0.0.0__b03f5f7f11d50a3a\\System.Configuration.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "mscorlib.resources.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\mscorlib.resources\\v4.0_4.0.0.0_ko_b77a5c561934e089\\mscorlib.resources.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9032.0 built by: NET481REL1"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "Microsoft.PowerShell.Security.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\Microsoft.PowerShell.Security\\v4.0_3.0.0.0__31bf3856ad364e35\\Microsoft.PowerShell.Security.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "10.0.26100.1"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "System.Transactions.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_64\\System.Transactions\\v4.0_4.0.0.0__b77a5c561934e089\\System.Transactions.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0 built by: NET481REL1LAST_25H2"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "Microsoft.CSharp.dll",
+      "path": "C:\\Windows\\Microsoft.NET\\assembly\\GAC_MSIL\\Microsoft.CSharp\\v4.0_4.0.0.0__b03f5f7f11d50a3a\\Microsoft.CSharp.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.8.9221.0"
+    },
+    {
+      "process": "PowerShell.exe",
+      "name": "MpClient.dll",
+      "path": "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.26100.4-0\\MpClient.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "4.18.26100.4 (79b015c6fabb20b1ccd067f376e490f0bac19809)"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-11-18T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "157.0.4341.60"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-11-18T15:41:35.2633375+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "PowerShell.exe",
+      "faulting_module": "unknown"
+    },
+    {
+      "time": "2026-11-18T15:41:39.6713168+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "PowerShell.exe",
+      "faulting_module": "Anonymously Hosted DynamicMethods Assembly"
+    }
+  ]
+}

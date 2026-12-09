@@ -1,0 +1,63 @@
+﻿19:09:35  시작: gap 360 | gold VM-ENV-01 | gold VM-ENV-02 | shutdown
+19:09:35  PC: 송민석  사용자: ms864  관리자: True
+19:09:47  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+19:09:47  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+19:10:11  블랙박스 실행 중 (PID 10044)
+19:10:11  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+19:10:15  전송 일시중지: 켜짐(좋음)
+19:10:16  준비 시간: 블랙박스가 켜진 지 25 초, 95 초 더 기다림
+19:11:51  [01-gold-VM-ENV-01] 시작
+19:11:51    [골드 VM-ENV-01] 준비
+19:11:52    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+19:11:52    [python-3.13.6] SHA-256 일치
+19:11:57    [python-3.13.6] 준비됨: C:\Tools\Python313
+19:12:27    [골드 VM-ENV-01] C 단계 (정상이어야 함)
+19:12:29      C1: 정상 코드 0x00000000 NET_OK 200
+19:12:34      C2: 정상 코드 0x00000000 NET_OK 200
+19:12:38      C3: 정상 코드 0x00000000 NET_OK 200
+19:14:55    결과: 기록 생김 -> 20261202-191244-manual
+19:14:55    [골드 VM-ENV-01] C 단계 기대대로 (정상 3/3)
+19:14:55    [골드 VM-ENV-01] 단계 사이 360 초(기록 창이 섞이지 않게)
+19:20:55    [골드 VM-ENV-01] I 단계 (증상이 나야 함)
+19:21:26      I1: 증상 코드 0x00000003 NET_FAIL URLError <urlopen error [WinError 10061] 대상 컴퓨터에서 연결을 거부했으므로 연결하지 못했습니다>
+19:21:41      I2: 증상 코드 0x00000003 NET_FAIL URLError <urlopen error [WinError 10061] 대상 컴퓨터에서 연결을 거부했으므로 연결하지 못했습니다>
+19:21:54      I3: 증상 코드 0x00000003 NET_FAIL URLError <urlopen error [WinError 10061] 대상 컴퓨터에서 연결을 거부했으므로 연결하지 못했습니다>
+19:24:11    결과: 기록 생김 -> 20261202-192158-manual
+19:24:11    [골드 VM-ENV-01] I 단계 기대대로 (정상 0/3)
+19:24:11    [골드 VM-ENV-01] 단계 사이 360 초(기록 창이 섞이지 않게)
+19:30:12    [골드 VM-ENV-01] F 단계 (정상이어야 함)
+19:31:22      F1: 정상 코드 0x00000000 NET_OK 200
+19:31:48      F2: 정상 코드 0x00000000 NET_OK 200
+19:31:52      F3: 정상 코드 0x00000000 NET_OK 200
+19:34:18    결과: 기록 생김 -> 20261202-193156-manual
+19:34:18    [골드 VM-ENV-01] F 단계 기대대로 (정상 3/3)
+19:34:20    [골드 VM-ENV-01] 결과: 골드(C·I·F 모두 기대대로)
+19:34:22  다음 시나리오까지 360 초
+19:40:22  [02-gold-VM-ENV-02] 시작
+19:40:22    [골드 VM-ENV-02] 준비
+19:40:22    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+19:40:28    [git-2.47.0.2] SHA-256 일치
+19:41:05    [git-2.47.0.2] 준비됨: C:\Tools\Git
+19:41:15    [골드 VM-ENV-02] C 단계 (정상이어야 함)
+19:41:22      C1: 정상 코드 0x00000000 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d	HEAD
+19:41:26      C2: 정상 코드 0x00000000 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d	HEAD
+19:41:30      C3: 정상 코드 0x00000000 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d	HEAD
+19:43:43    결과: 기록 생김 -> 20261202-194133-manual
+19:43:43    [골드 VM-ENV-02] C 단계 기대대로 (정상 3/3)
+19:43:44    [골드 VM-ENV-02] 단계 사이 360 초(기록 창이 섞이지 않게)
+19:49:45    [골드 VM-ENV-02] I 단계 (증상이 나야 함)
+19:49:55      I1: 증상 코드 0x00000080 fatal: unable to access 'https://github.com/octocat/Hello-World/': schannel: failed to open CA file 'C:\ProgramData\OldCorp\certs\corp-ca.pem': Unknown error 3 (0x00000003)
+19:50:00      I2: 증상 코드 0x00000080 fatal: unable to access 'https://github.com/octocat/Hello-World/': schannel: failed to open CA file 'C:\ProgramData\OldCorp\certs\corp-ca.pem': Unknown error 3 (0x00000003)
+19:50:03      I3: 증상 코드 0x00000080 fatal: unable to access 'https://github.com/octocat/Hello-World/': schannel: failed to open CA file 'C:\ProgramData\OldCorp\certs\corp-ca.pem': Unknown error 3 (0x00000003)
+19:52:12    결과: 기록 생김 -> 20261202-195007-manual
+19:52:12    [골드 VM-ENV-02] I 단계 기대대로 (정상 0/3)
+19:52:13    [골드 VM-ENV-02] 단계 사이 360 초(기록 창이 섞이지 않게)
+19:58:13    [골드 VM-ENV-02] F 단계 (정상이어야 함)
+19:58:16      F1: 정상 코드 0x00000000 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d	HEAD
+19:58:20      F2: 정상 코드 0x00000000 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d	HEAD
+19:58:24      F3: 정상 코드 0x00000000 7fd1a60b01f91b314f59955a4e4d4e80d8edf11d	HEAD
+20:00:33    결과: 기록 생김 -> 20261202-195827-manual
+20:00:33    [골드 VM-ENV-02] F 단계 기대대로 (정상 3/3)
+20:00:35    [골드 VM-ENV-02] 결과: 골드(C·I·F 모두 기대대로)
+20:00:35  끝: 시나리오 2개, 기록이 생긴 것 2개
+20:00:35  VM 을 끕니다.

@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-CONF-02",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261202-222932",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-223220-manual"
+                                 ],
+                       "started":  "2026-12-02T22:32:07.2012652+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\doc\\\\report.txt\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\doc\\\\report.txt\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "SAVE_FAIL PermissionError [Errno 13] Permission denied: \u0027C:\\\\autotest\\\\gold\\\\doc\\\\report.txt\u0027"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-224041-manual"
+                                 ],
+                       "started":  "2026-12-02T22:40:27.2126495+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "SAVE_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-224950-manual"
+                                 ],
+                       "started":  "2026-12-02T22:48:54.1234365+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "resource_conflict",
+                 "culprit":  "다른 프로그램이 파일을 독점으로 열어 둠(동기화·백업·편집 프로그램)",
+                 "what_user_did":  "문서를 저장하면 \"다른 프로세스가 파일을 사용 중\"이라며 실패한다.",
+                 "what_fixed_it":  "그 파일을 잡은 프로그램 끄기",
+                 "silver_source":  "https://learn.microsoft.com/windows/win32/debug/system-error-codes--0-499-"
+             },
+    "gold":  true,
+    "note":  ""
+}

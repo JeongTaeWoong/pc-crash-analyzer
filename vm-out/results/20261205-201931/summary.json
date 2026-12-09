@@ -1,0 +1,72 @@
+﻿[
+    {
+        "step":  "01-sol-real-python-setlocale-baseline",
+        "started":  "2026-12-05T20:21:42.8637797+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "02-sol-real-python-setlocale-retry",
+        "started":  "2026-12-05T20:28:28.1395339+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "03-sol-real-python-setlocale-compat",
+        "started":  "2026-12-05T20:35:11.8291658+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "04-sol-real-python-setlocale-reinstall",
+        "started":  "2026-12-05T20:43:12.1272996+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "05-sol-real-python-setlocale-clean-temp",
+        "started":  "2026-12-05T20:50:18.3511971+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "06-sol-real-python-setlocale-update",
+        "started":  "2026-12-05T20:57:09.1669124+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "07-sol-real-python-setlocale-remove",
+        "started":  "2026-12-05T21:05:49.3206663+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "08-sol-real-ahk-alttab-baseline",
+        "started":  "2026-12-05T21:11:49.9091270+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "09-sol-real-ahk-alttab-retry",
+        "started":  "2026-12-05T21:20:47.1129354+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "10-sol-real-ahk-alttab-compat",
+        "started":  "2026-12-05T21:29:39.0094184+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "11-sol-real-ahk-alttab-reinstall",
+        "started":  "2026-12-05T21:38:30.7980590+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "12-sol-real-ahk-alttab-clean-temp",
+        "started":  "2026-12-05T21:47:26.8137186+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "13-sol-real-ahk-alttab-update",
+        "started":  "2026-12-05T21:56:18.3946434+09:00",
+        "dumps":  0
+    },
+    {
+        "step":  "14-sol-real-ahk-alttab-remove",
+        "started":  "2026-12-05T22:05:21.4170139+09:00",
+        "dumps":  0
+    }
+]

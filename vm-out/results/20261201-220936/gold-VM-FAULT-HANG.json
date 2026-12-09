@@ -1,0 +1,107 @@
+﻿{
+    "id":  "VM-FAULT-HANG",
+    "type":  "fault",
+    "based_on":  "",
+    "run":  "20261201-220936",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "그 프로그램 없음(60초 대기)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-225839-manual"
+                                 ],
+                       "started":  "2026-12-01T22:55:25.3681096+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xcfffffff",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xcfffffff",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xcfffffff",
+                                        "out":  ""
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-230722-hang-1001",
+                                     "20261201-230752-hang-1002"
+                                 ],
+                       "started":  "2026-12-01T23:06:51.0643331+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "실행할 파일 없음(지움)"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-231504-manual"
+                                 ],
+                       "started":  "2026-12-01T23:14:55.1922306+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "freeze",
+                 "cause_category":  "app_bug",
+                 "culprit":  "MediaIndexer.exe (Oreum Labs/MediaLibrary)",
+                 "what_user_did":  "A window stops responding and Windows reports it (event 1002)",
+                 "what_fixed_it":  "그 프로그램 지우기",
+                 "silver_source":  "",
+                 "fault":  "hang"
+             },
+    "gold":  true,
+    "note":  ""
+}

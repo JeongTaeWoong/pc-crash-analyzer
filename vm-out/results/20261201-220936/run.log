@@ -1,0 +1,74 @@
+﻿22:09:36  시작: gap 360 | gold VM-FAULT-CRASH | gold VM-FAULT-HANG | shutdown
+22:09:37  PC: 송민석  사용자: ms864  관리자: True
+22:09:47  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+22:09:47  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+22:10:11  블랙박스 실행 중 (PID 8700)
+22:10:11  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+22:10:12  전송 일시중지: 켜짐(좋음)
+22:10:13  준비 시간: 블랙박스가 켜진 지 22 초, 98 초 더 기다림
+22:11:51  [01-gold-VM-FAULT-CRASH] 시작
+22:11:51    [골드 VM-FAULT-CRASH] C 단계 (정상이어야 함)
+22:12:51      C1: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+22:13:54      C2: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+22:14:57      C3: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+22:17:13    결과: 기록 생김 -> 20261201-221501-manual
+22:17:13    [골드 VM-FAULT-CRASH] C 단계 기대대로 (정상 3/3)
+22:17:13    [골드 VM-FAULT-CRASH] 단계 사이 360 초(기록 창이 섞이지 않게)
+22:23:13    [골드 VM-FAULT-CRASH] I 단계 (증상이 나야 함)
+22:23:23    .NET 8 데스크톱 런타임 내려받기(Microsoft 공식)
+22:31:57    .NET 8 런타임 설치: 됨
+22:32:48    DocSyncAgent.exe (Dalmaru Soft/DocSync) <- crash-a · 정답: app_bug, 범인 DocSyncAgent.exe
+22:35:06    120 초가 지나도 안 끝나서 강제 종료
+22:35:07    종료 코드 0xffffffff
+22:35:21      I1: 정상 코드 0xffffffff 
+22:36:11    DocSyncAgent.exe (Dalmaru Soft/DocSync) <- crash-a · 정답: app_bug, 범인 DocSyncAgent.exe
+22:38:25    120 초가 지나도 안 끝나서 강제 종료
+22:38:26    종료 코드 0xffffffff
+22:38:28      I2: 정상 코드 0xffffffff 
+22:38:59    DocSyncAgent.exe (Dalmaru Soft/DocSync) <- crash-a · 정답: app_bug, 범인 DocSyncAgent.exe
+22:40:39    종료 코드 0xe0434352
+22:40:39      I3: 증상 코드 0xe0434352 
+22:40:57    결과: 기록 생김 -> 20261201-223707-crash-1000
+22:40:59    [골드 VM-FAULT-CRASH] I 단계 기대와 다름 (정상 2/3)
+22:40:59    [골드 VM-FAULT-CRASH] 단계 사이 360 초(기록 창이 섞이지 않게)
+22:46:59    [골드 VM-FAULT-CRASH] F 단계 (정상이어야 함)
+22:46:59      조치: 지움 C:\Program Files\Dalmaru Soft\DocSync
+22:47:00      F1: 정상 코드 0x00000000 실행할 파일 없음(지움)
+22:47:03      F2: 정상 코드 0x00000000 실행할 파일 없음(지움)
+22:47:07      F3: 정상 코드 0x00000000 실행할 파일 없음(지움)
+22:49:22    결과: 기록 생김 -> 20261201-224711-manual
+22:49:23    [골드 VM-FAULT-CRASH] F 단계 기대대로 (정상 3/3)
+22:49:23    [골드 VM-FAULT-CRASH] 결과: 골드 아님 - 기대와 다른 단계 있음
+22:49:25  다음 시나리오까지 360 초
+22:55:25  [02-gold-VM-FAULT-HANG] 시작
+22:55:25    [골드 VM-FAULT-HANG] C 단계 (정상이어야 함)
+22:56:25      C1: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+22:57:28      C2: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+22:58:32      C3: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+23:00:50    결과: 기록 생김 -> 20261201-225839-manual
+23:00:50    [골드 VM-FAULT-HANG] C 단계 기대대로 (정상 3/3)
+23:00:50    [골드 VM-FAULT-HANG] 단계 사이 360 초(기록 창이 섞이지 않게)
+23:06:51    [골드 VM-FAULT-HANG] I 단계 (증상이 나야 함)
+23:06:52    MediaIndexer.exe (Oreum Labs/MediaLibrary) <- hang-report 60 6 · 정답: app_bug, 범인 MediaIndexer.exe
+23:07:22    종료 코드 0xcfffffff
+23:07:23      I1: 증상 코드 0xcfffffff 
+23:07:26    MediaIndexer.exe (Oreum Labs/MediaLibrary) <- hang-report 60 6 · 정답: app_bug, 범인 MediaIndexer.exe
+23:07:52    종료 코드 0xcfffffff
+23:07:52      I2: 증상 코드 0xcfffffff 
+23:08:03    MediaIndexer.exe (Oreum Labs/MediaLibrary) <- hang-report 60 6 · 정답: app_bug, 범인 MediaIndexer.exe
+23:08:37    종료 코드 0xcfffffff
+23:08:37      I3: 증상 코드 0xcfffffff 
+23:08:54    결과: 기록 생김 -> 20261201-230722-hang-1001
+23:08:54    결과: 기록 생김 -> 20261201-230752-hang-1002
+23:08:54    [골드 VM-FAULT-HANG] I 단계 기대대로 (정상 0/3)
+23:08:54    [골드 VM-FAULT-HANG] 단계 사이 360 초(기록 창이 섞이지 않게)
+23:14:55    [골드 VM-FAULT-HANG] F 단계 (정상이어야 함)
+23:14:55      조치: 지움 C:\Program Files\Oreum Labs\MediaLibrary
+23:14:55      F1: 정상 코드 0x00000000 실행할 파일 없음(지움)
+23:14:58      F2: 정상 코드 0x00000000 실행할 파일 없음(지움)
+23:15:01      F3: 정상 코드 0x00000000 실행할 파일 없음(지움)
+23:17:14    결과: 기록 생김 -> 20261201-231504-manual
+23:17:14    [골드 VM-FAULT-HANG] F 단계 기대대로 (정상 3/3)
+23:17:14    [골드 VM-FAULT-HANG] 결과: 골드(C·I·F 모두 기대대로)
+23:17:14  끝: 시나리오 2개, 기록이 생긴 것 2개
+23:17:14  VM 을 끕니다.

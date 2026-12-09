@@ -1,0 +1,584 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261126-145858-manual",
+  "marked_at": "2026-11-26T14:58:58.7696481+09:00",
+  "trigger": {
+    "kind": "hotkey"
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "unknown",
+    "target_process": "vmtoolsd.exe",
+    "scope": "single_app",
+    "started_at": "2026-11-26T14:58:58.7696481+09:00",
+    "faulting_modules": []
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 18,
+    "cpu_samples": 18,
+    "commit_slope_pct_per_hour": 29.66,
+    "commit_pct_now": 31.04,
+    "avail_mb_slope_per_min": 37.75,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": {
+      "pid": 748,
+      "name": "vmtoolsd",
+      "samples": 17,
+      "privMBNow": 5.3,
+      "privMBStart": 5.4,
+      "privSlopeMBPerMin": -0,
+      "privR2": 0.19,
+      "handleSlopePerMin": -0.12,
+      "cpuAvg": 0,
+      "cpuSamples": 17
+    },
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 9024,
+        "name": "svchost",
+        "samples": 11,
+        "privMBNow": 87.5,
+        "privMBStart": 21.5,
+        "privSlopeMBPerMin": 9.05,
+        "privR2": 0.48,
+        "handleSlopePerMin": 32.79,
+        "cpuAvg": 20.8,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4408,
+        "name": "MsMpEng",
+        "samples": 18,
+        "privMBNow": 320.7,
+        "privMBStart": 260.3,
+        "privSlopeMBPerMin": 3.28,
+        "privR2": 0.68,
+        "handleSlopePerMin": -0.69,
+        "cpuAvg": 11.3,
+        "cpuSamples": 18
+      },
+      {
+        "pid": 6556,
+        "name": "PcBlackBox",
+        "samples": 18,
+        "privMBNow": 69.4,
+        "privMBStart": 33.3,
+        "privSlopeMBPerMin": 1.89,
+        "privR2": 0.9,
+        "handleSlopePerMin": 5.3,
+        "cpuAvg": 0.6,
+        "cpuSamples": 18
+      },
+      {
+        "pid": 3220,
+        "name": "svchost",
+        "samples": 12,
+        "privMBNow": 60.9,
+        "privMBStart": 41.1,
+        "privSlopeMBPerMin": 0.89,
+        "privR2": 0.24,
+        "handleSlopePerMin": 15.33,
+        "cpuAvg": 1.7,
+        "cpuSamples": 12
+      },
+      {
+        "pid": 7832,
+        "name": "powershell",
+        "samples": 18,
+        "privMBNow": 105.4,
+        "privMBStart": 90.7,
+        "privSlopeMBPerMin": 0.5,
+        "privR2": 0.7,
+        "handleSlopePerMin": 5.45,
+        "cpuAvg": 3.8,
+        "cpuSamples": 18
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 9024,
+        "name": "svchost",
+        "samples": 11,
+        "privMBNow": 87.5,
+        "privMBStart": 21.5,
+        "privSlopeMBPerMin": 9.05,
+        "privR2": 0.48,
+        "handleSlopePerMin": 32.79,
+        "cpuAvg": 20.8,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4408,
+        "name": "MsMpEng",
+        "samples": 18,
+        "privMBNow": 320.7,
+        "privMBStart": 260.3,
+        "privSlopeMBPerMin": 3.28,
+        "privR2": 0.68,
+        "handleSlopePerMin": -0.69,
+        "cpuAvg": 11.3,
+        "cpuSamples": 18
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 16,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": 9.64,
+        "cpuAvg": 4.5,
+        "cpuSamples": 16
+      },
+      {
+        "pid": 7832,
+        "name": "powershell",
+        "samples": 18,
+        "privMBNow": 105.4,
+        "privMBStart": 90.7,
+        "privSlopeMBPerMin": 0.5,
+        "privR2": 0.7,
+        "handleSlopePerMin": 5.45,
+        "cpuAvg": 3.8,
+        "cpuSamples": 18
+      },
+      {
+        "pid": 3220,
+        "name": "svchost",
+        "samples": 12,
+        "privMBNow": 60.9,
+        "privMBStart": 41.1,
+        "privSlopeMBPerMin": 0.89,
+        "privR2": 0.24,
+        "handleSlopePerMin": 15.33,
+        "cpuAvg": 1.7,
+        "cpuSamples": 12
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MpDefenderCoreService",
+    "VGAuthService",
+    "vmtoolsd",
+    "svchost",
+    "vm3dservice",
+    "svchost",
+    "svchost",
+    "MsMpEng",
+    "svchost",
+    "vm3dservice",
+    "dllhost",
+    "svchost",
+    "AggregatorHost",
+    "explorer",
+    "WmiPrvSE",
+    "svchost",
+    "msdtc",
+    "svchost",
+    "ShellHost",
+    "SearchHost",
+    "StartMenuExperienceHost",
+    "RuntimeBroker",
+    "Widgets",
+    "svchost",
+    "CrossDeviceResume",
+    "WidgetService",
+    "msedgewebview2",
+    "msedgewebview2",
+    "ctfmon",
+    "TabTip",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "DefenderAiPlatformHost",
+    "powershell",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "svchost",
+    "conhost",
+    "TextInputHost",
+    "svchost",
+    "svchost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "PcBlackBox",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "svchost",
+    "svchost",
+    "svchost",
+    "SearchIndexer",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "svchost",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "MoUsoCoreWorker",
+    "taskhostw",
+    "TrustedInstaller",
+    "TiWorker",
+    "svchost",
+    "fodhelper",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "svchost",
+    "smartscreen"
+  ],
+  "modules": [
+    {
+      "process": "vmtoolsd.exe",
+      "name": "vmtoolsd.exe",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "intl.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\intl.dll",
+      "company": "Free Software Foundation",
+      "microsoft_signed": false,
+      "version": "0.20"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "glib-2.0-0.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\glib-2.0-0.dll",
+      "company": "The GLib developer community",
+      "microsoft_signed": false,
+      "version": "2.86.4.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "gmodule-2.0-0.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\gmodule-2.0-0.dll",
+      "company": "The GLib developer community",
+      "microsoft_signed": false,
+      "version": "2.86.4.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "gobject-2.0-0.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\gobject-2.0-0.dll",
+      "company": "The GLib developer community",
+      "microsoft_signed": false,
+      "version": "2.86.4.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "vmtools.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\vmtools.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "pcre2-8.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\pcre2-8.dll"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "hgfsServer.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\plugins\\common\\hgfsServer.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "hgfs.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\hgfs.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "hgfsUsability.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\plugins\\common\\hgfsUsability.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "vix.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\plugins\\common\\vix.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "darkModeSync.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\plugins\\vmusr\\darkModeSync.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "desktopEvents.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\plugins\\vmusr\\desktopEvents.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "dndcp.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\plugins\\vmusr\\dndcp.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "sigc-3.0-0.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\sigc-3.0-0.dll",
+      "company": "The libsigc++ development team (see AUTHORS)",
+      "microsoft_signed": false,
+      "version": "3.4.0"
+    },
+    {
+      "process": "vmtoolsd.exe",
+      "name": "vmtray.dll",
+      "path": "C:\\Program Files\\VMware\\VMware Tools\\plugins\\vmusr\\vmtray.dll",
+      "company": "Broadcom Inc.",
+      "microsoft_signed": false,
+      "version": "13.1.5.0"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ]
+}

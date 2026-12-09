@@ -1,0 +1,516 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261201-212153-crash-1000",
+  "marked_at": "2026-12-01T21:21:53.1359106+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1000
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "app_crash",
+    "target_process": "AutoHotkey64.exe",
+    "scope": "single_app",
+    "started_at": "2026-12-01T21:21:52.6866978+09:00",
+    "faulting_modules": [
+      "AutoHotkey64.exe"
+    ]
+  },
+  "significance": {
+    "score": 75,
+    "tier": "major",
+    "tags": [
+      "third-party-module",
+      "recurred-5x-7d"
+    ]
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 11,
+    "cpu_samples": 11,
+    "commit_slope_pct_per_hour": 38.2,
+    "commit_pct_now": 30.26,
+    "avail_mb_slope_per_min": -5.11,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 4492,
+        "name": "MsMpEng",
+        "samples": 11,
+        "privMBNow": 312.5,
+        "privMBStart": 292.2,
+        "privSlopeMBPerMin": 2.04,
+        "privR2": 0.74,
+        "handleSlopePerMin": 6.9,
+        "cpuAvg": 2.6,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 1420,
+        "name": "PcBlackBox",
+        "samples": 11,
+        "privMBNow": 52.3,
+        "privMBStart": 34,
+        "privSlopeMBPerMin": 1.84,
+        "privR2": 0.92,
+        "handleSlopePerMin": 19.7,
+        "cpuAvg": 0.5,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4080,
+        "name": "svchost",
+        "samples": 11,
+        "privMBNow": 28.5,
+        "privMBStart": 25.7,
+        "privSlopeMBPerMin": 0.14,
+        "privR2": 0,
+        "handleSlopePerMin": 3.38,
+        "cpuAvg": 0.8,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 5320,
+        "name": "explorer",
+        "samples": 11,
+        "privMBNow": 63,
+        "privMBStart": 62.2,
+        "privSlopeMBPerMin": 0.06,
+        "privR2": 0.07,
+        "handleSlopePerMin": 8.62,
+        "cpuAvg": 0.1,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 2912,
+        "name": "msedgewebview2",
+        "samples": 11,
+        "privMBNow": 47.9,
+        "privMBStart": 47.9,
+        "privSlopeMBPerMin": 0,
+        "privR2": 0.06,
+        "handleSlopePerMin": 0,
+        "cpuAvg": 0,
+        "cpuSamples": 11
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 4492,
+        "name": "MsMpEng",
+        "samples": 11,
+        "privMBNow": 312.5,
+        "privMBStart": 292.2,
+        "privSlopeMBPerMin": 2.04,
+        "privR2": 0.74,
+        "handleSlopePerMin": 6.9,
+        "cpuAvg": 2.6,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 11,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": -6.95,
+        "cpuAvg": 1.8,
+        "cpuSamples": 11
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "VGAuthService",
+    "vm3dservice",
+    "vmtoolsd",
+    "MpDefenderCoreService",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MsMpEng",
+    "vm3dservice",
+    "AggregatorHost",
+    "svchost",
+    "dllhost",
+    "explorer",
+    "WmiPrvSE",
+    "msdtc",
+    "svchost",
+    "ShellHost",
+    "svchost",
+    "CrossDeviceResume",
+    "StartMenuExperienceHost",
+    "RuntimeBroker",
+    "Widgets",
+    "svchost",
+    "svchost",
+    "WidgetService",
+    "svchost",
+    "ctfmon",
+    "TabTip",
+    "DefenderAiPlatformHost",
+    "powershell",
+    "conhost",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "smartscreen",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "svchost",
+    "SearchIndexer",
+    "taskhostw",
+    "PcBlackBox",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "setup",
+    "TrustedInstaller",
+    "TiWorker",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "audiodg",
+    "WmiPrvSE",
+    "svchost",
+    "AutoHotkey64",
+    "AutoHotkey64",
+    "WerFault"
+  ],
+  "modules": [
+    {
+      "process": "AutoHotkey64.exe",
+      "name": "AutoHotkey64.exe",
+      "path": "C:\\Tools\\AutoHotkey\\AutoHotkey64.exe",
+      "company": "AutoHotkey Foundation LLC",
+      "microsoft_signed": false,
+      "version": "2.0.29"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-01T21:21:08.5047361+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:21:30.9087697+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:21:30.9108221+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:21:34.7921778+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:21:53.1356656+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:21:55.5955005+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:21:55.5961374+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:21:57.8166114+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:22:16.2225705+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:22:18.3146392+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:22:19.3167853+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    },
+    {
+      "time": "2026-12-01T21:22:21.2783774+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "AutoHotkey64.exe",
+      "faulting_module": "AutoHotkey64.exe"
+    }
+  ]
+}

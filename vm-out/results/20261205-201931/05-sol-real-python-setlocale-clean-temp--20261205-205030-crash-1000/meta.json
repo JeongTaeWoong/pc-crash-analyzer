@@ -1,0 +1,91 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-12-05T20:50:30.7280152+09:00",
+  "kind": "crash-1000",
+  "trigger": {
+    "ReceivedAt": "2026-12-05T20:50:30.6548438+09:00",
+    "Log": "Application",
+    "EventId": 1000,
+    "Provider": "Application Error",
+    "EventTime": "2026-12-05T20:50:29.5889804+09:00",
+    "Message": "오류 있는 응용 프로그램 이름: python.exe, 버전: 3.13.5150.1013, 타임스탬프로: 0x6849acf5 오류 있는 모듈 이름: ucrtbase.dll, 버전: 10.0.26100.9444, 타임스탬프: 0x2bbefd73 예외 코드: 0xc0000409 오류 오프셋: 0x0000000000011858 오류 처리 ID: 0x11F0 오류 응용 프로그램 시작 시간: 0x1DD84AED1FDF712 Faulting 응용 프로그램 경로: C:\\Tools\\Python313\\python.exe Faulting 모듈 경로: C:\\WINDOWS\\System32\\ucrtbase.dll Report Id: 4cc8d639-60bf-4721-8488-1d4532ebc629 Faulting 패키지 전체 이름:  Faulting 패키지 상대 응용 프로그램 ID:  ",
+    "ProcessName": "python.exe",
+    "Pid": 4592,
+    "FaultingModule": "ucrtbase.dll",
+    "Kind": "crash-1000",
+    "WerEventType": null,
+    "ExceptionCode": "c0000409",
+    "FaultingModulePath": "C:\\WINDOWS\\System32\\ucrtbase.dll",
+    "ReportId": "4cc8d639-60bf-4721-8488-1d4532ebc629",
+    "Class": {
+      "Kind": "crash-1000",
+      "SymptomType": "app_crash",
+      "Scope": "single_app",
+      "BaseScore": 30,
+      "Note": "Application Error",
+      "IsTrigger": true
+    },
+    "RecordId": 723
+  },
+  "significance": {
+    "Score": 65,
+    "Tier": "major",
+    "Tags": [
+      "user-facing",
+      "recurred-4x-7d",
+      "short-lived"
+    ],
+    "Factors": {
+      "base": 30,
+      "userFacing": 30,
+      "recurrence": 15,
+      "lifetime": -20,
+      "nativeFault": 10
+    }
+  },
+  "window": {
+    "from": "2026-12-05T20:45:30.7280152+09:00",
+    "to": "2026-12-05T20:51:00.7280152+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 324,
+    "approxBytes": 1270472
+  },
+  "eventsInDump": 300
+}

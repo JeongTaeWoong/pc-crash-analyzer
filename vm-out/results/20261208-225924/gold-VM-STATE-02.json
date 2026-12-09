@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-STATE-02",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-225924",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-230303-manual"
+                                 ],
+                       "started":  "2026-12-08T23:02:41.0509670+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: bad config line 1 in file C:/Users/ms864/.gitconfig"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: bad config line 1 in file C:/Users/ms864/.gitconfig"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000080",
+                                        "out":  "fatal: bad config line 1 in file C:/Users/ms864/.gitconfig"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-231126-manual"
+                                 ],
+                       "started":  "2026-12-08T23:11:16.8684929+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  ""
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-232001-manual"
+                                 ],
+                       "started":  "2026-12-08T23:19:33.1852509+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "corrupt_config",
+                 "culprit":  "사용자 .gitconfig 가 깨짐(편집 중 저장 실패·도구가 잘못 씀)",
+                 "what_user_did":  "git 명령이 전부 \"bad config line 1\"이라며 바로 실패한다.",
+                 "what_fixed_it":  "%USERPROFILE%\\.gitconfig 의 잘못된 줄 고치기(또는 파일 다시 만들기)",
+                 "silver_source":  "https://git-scm.com/docs/git-config#_configuration_file"
+             },
+    "gold":  true,
+    "note":  ""
+}

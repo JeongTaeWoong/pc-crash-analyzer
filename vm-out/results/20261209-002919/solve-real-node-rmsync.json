@@ -1,0 +1,44 @@
+﻿[
+    {
+        "problem":  "bug real-node-rmsync",
+        "truth_cause":  "app_bug",
+        "truth_culprit":  "node.exe",
+        "candidate":  "baseline",
+        "text":  "원래 상태(문제 재현)",
+        "problem_seen":  true,
+        "resolved":  null,
+        "exit_code":  "0xc0000005",
+        "dumps":  [
+                      "20261209-003905-manual"
+                  ],
+        "note":  ""
+    },
+    {
+        "problem":  "bug real-node-rmsync",
+        "truth_cause":  "app_bug",
+        "truth_culprit":  "node.exe",
+        "candidate":  "retry",
+        "text":  "다시 실행",
+        "problem_seen":  true,
+        "resolved":  false,
+        "exit_code":  "0xc0000005",
+        "dumps":  [
+                      "20261209-005024-manual"
+                  ],
+        "note":  ""
+    },
+    {
+        "problem":  "bug real-node-rmsync",
+        "truth_cause":  "app_bug",
+        "truth_culprit":  "node.exe",
+        "candidate":  "compat",
+        "text":  "호환성 모드(Windows 8)로 실행",
+        "problem_seen":  true,
+        "resolved":  false,
+        "exit_code":  "0xc0000005",
+        "dumps":  [
+                      "20261209-010331-manual"
+                  ],
+        "note":  ""
+    }
+]

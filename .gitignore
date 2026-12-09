@@ -39,3 +39,14 @@ lab/runs-*/
 # API 키가 든 빌드 설정 — 커밋 금지 (docs/product-architecture-v2.md 3.4)
 *.apikey
 apikey.local.*
+
+# VMware 자동 시험(lab/vmware/, vm-out/) — 2026-12-09 부터 저장소에 올림.
+# (노트북의 .git/info/exclude 가 두 폴더를 통째로 빼고 있어, 여기서 다시 넣는다. .gitignore 가 exclude 보다 우선)
+# VM 과 주고받는 실행 상태와 덤프 원본(약 190MB)은 노트북에만 둔다.
+!lab/vmware/
+lab/vmware/*.bak-*
+!vm-out/
+vm-out/auto/
+vm-out/**/events.json
+vm-out/**/snapshot.json
+vm-out/**/*.png

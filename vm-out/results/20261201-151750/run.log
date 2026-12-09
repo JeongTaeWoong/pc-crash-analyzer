@@ -1,0 +1,13 @@
+﻿15:17:53  시작: gap 360 | gold PCL-007 | gold PCL-008 | shutdown
+15:17:53  PC: 송민석  사용자: ms864  관리자: True
+15:20:40  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+15:20:41  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+15:21:17  블랙박스 실행 중 (PID 10072)
+15:21:18  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+15:21:29  전송 일시중지: 켜짐(좋음)
+15:21:35  준비 시간: 블랙박스가 켜진 지 38 초, 82 초 더 기다림
+15:22:58  [01-gold-PCL-007] 시작
+15:23:02    [골드 PCL-007] 준비
+15:23:04    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+15:23:11    [python-3.13.6] SHA-256 일치
+15:24:38    [python-3.13.6] 준비됨: C:\Tools\Python313

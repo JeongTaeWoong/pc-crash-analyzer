@@ -1,0 +1,12 @@
+﻿[
+    {
+        "step":  "01-gold-VM-BUG-AHK",
+        "started":  "2026-12-01T21:11:52.5164929+09:00",
+        "dumps":  5
+    },
+    {
+        "step":  "02-gold-VM-BUG-SQLITE",
+        "started":  "2026-12-01T21:38:52.8316103+09:00",
+        "dumps":  4
+    }
+]

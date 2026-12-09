@@ -1,0 +1,740 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261126-160714-hang-1001",
+  "marked_at": "2026-11-26T16:07:14.9539094+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1001
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "freeze",
+    "target_process": "UpdateNotifier.exe",
+    "scope": "single_app",
+    "started_at": "2026-11-26T16:07:13.9249839+09:00",
+    "faulting_modules": [
+      "2cd5"
+    ]
+  },
+  "significance": {
+    "score": 70,
+    "tier": "major",
+    "tags": []
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 27,
+    "cpu_samples": 27,
+    "commit_slope_pct_per_hour": 33.84,
+    "commit_pct_now": 36.36,
+    "avail_mb_slope_per_min": -40.64,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 4392,
+        "name": "MsMpEng",
+        "samples": 27,
+        "privMBNow": 446.5,
+        "privMBStart": 288.8,
+        "privSlopeMBPerMin": 5.88,
+        "privR2": 0.78,
+        "handleSlopePerMin": 1.88,
+        "cpuAvg": 25.9,
+        "cpuSamples": 27
+      },
+      {
+        "pid": 9172,
+        "name": "svchost",
+        "samples": 25,
+        "privMBNow": 110.4,
+        "privMBStart": 18.8,
+        "privSlopeMBPerMin": 4.68,
+        "privR2": 0.65,
+        "handleSlopePerMin": 19.39,
+        "cpuAvg": 14.1,
+        "cpuSamples": 25
+      },
+      {
+        "pid": 736,
+        "name": "mousocoreworker",
+        "samples": 14,
+        "privMBNow": 81.9,
+        "privMBStart": 45.2,
+        "privSlopeMBPerMin": 2.56,
+        "privR2": 0.48,
+        "handleSlopePerMin": -5.13,
+        "cpuAvg": 0.3,
+        "cpuSamples": 14
+      },
+      {
+        "pid": 6040,
+        "name": "TiWorker",
+        "samples": 16,
+        "privMBNow": 153.3,
+        "privMBStart": 130.5,
+        "privSlopeMBPerMin": 2.24,
+        "privR2": 0.28,
+        "handleSlopePerMin": 3.5,
+        "cpuAvg": 5.9,
+        "cpuSamples": 16
+      },
+      {
+        "pid": 3460,
+        "name": "svchost",
+        "samples": 22,
+        "privMBNow": 67.2,
+        "privMBStart": 36,
+        "privSlopeMBPerMin": 1.75,
+        "privR2": 0.64,
+        "handleSlopePerMin": 12.9,
+        "cpuAvg": 1.4,
+        "cpuSamples": 22
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 4392,
+        "name": "MsMpEng",
+        "samples": 27,
+        "privMBNow": 446.5,
+        "privMBStart": 288.8,
+        "privSlopeMBPerMin": 5.88,
+        "privR2": 0.78,
+        "handleSlopePerMin": 1.88,
+        "cpuAvg": 25.9,
+        "cpuSamples": 27
+      },
+      {
+        "pid": 9172,
+        "name": "svchost",
+        "samples": 25,
+        "privMBNow": 110.4,
+        "privMBStart": 18.8,
+        "privSlopeMBPerMin": 4.68,
+        "privR2": 0.65,
+        "handleSlopePerMin": 19.39,
+        "cpuAvg": 14.1,
+        "cpuSamples": 25
+      },
+      {
+        "pid": 6040,
+        "name": "TiWorker",
+        "samples": 16,
+        "privMBNow": 153.3,
+        "privMBStart": 130.5,
+        "privSlopeMBPerMin": 2.24,
+        "privR2": 0.28,
+        "handleSlopePerMin": 3.5,
+        "cpuAvg": 5.9,
+        "cpuSamples": 16
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 27,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": -3.64,
+        "cpuAvg": 5.4,
+        "cpuSamples": 27
+      },
+      {
+        "pid": 656,
+        "name": "svchost",
+        "samples": 10,
+        "privMBNow": 7.8,
+        "privMBStart": 6.8,
+        "privSlopeMBPerMin": 0.07,
+        "privR2": 0.86,
+        "handleSlopePerMin": 0.6,
+        "cpuAvg": 2.5,
+        "cpuSamples": 10
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "VGAuthService",
+    "vm3dservice",
+    "MpDefenderCoreService",
+    "vmtoolsd",
+    "svchost",
+    "MsMpEng",
+    "svchost",
+    "svchost",
+    "svchost",
+    "vm3dservice",
+    "svchost",
+    "AggregatorHost",
+    "explorer",
+    "dllhost",
+    "WmiPrvSE",
+    "svchost",
+    "msdtc",
+    "ShellHost",
+    "StartMenuExperienceHost",
+    "Widgets",
+    "RuntimeBroker",
+    "svchost",
+    "CrossDeviceResume",
+    "WidgetService",
+    "ctfmon",
+    "TabTip",
+    "powershell",
+    "DefenderAiPlatformHost",
+    "svchost",
+    "conhost",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "TextInputHost",
+    "svchost",
+    "svchost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "svchost",
+    "svchost",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "MicrosoftEdgeUpdate",
+    "PcBlackBox",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "SearchIndexer",
+    "svchost",
+    "svchost",
+    "svchost",
+    "WindowsPackageManagerServer",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "MpCmdRun",
+    "conhost",
+    "TrustedInstaller",
+    "TiWorker",
+    "svchost",
+    "svchost",
+    "MoUsoCoreWorker",
+    "taskhostw",
+    "fodhelper",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "smartscreen",
+    "svchost",
+    "backgroundTaskHost"
+  ],
+  "modules": [
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "UpdateNotifier.exe",
+      "path": "C:\\Program Files\\Haneul Biz\\Update\\UpdateNotifier.exe",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "hostfxr.dll",
+      "path": "C:\\Program Files\\dotnet\\host\\fxr\\8.0.34\\hostfxr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "hostpolicy.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\hostpolicy.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "coreclr.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\coreclr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Private.CoreLib.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Private.CoreLib.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "clrjit.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\clrjit.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "FaultLab.dll",
+      "path": "C:\\Program Files\\Haneul Biz\\Update\\FaultLab.dll",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Runtime.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Collections.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Diagnostics.Process.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Diagnostics.Process.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.ComponentModel.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Text.Encoding.Extensions.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Text.Encoding.Extensions.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Console.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Console.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Runtime.InteropServices.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.InteropServices.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Windows.Forms.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Windows.Forms.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Drawing.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Drawing.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Collections.Specialized.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.Specialized.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Threading.Thread.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.Thread.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Linq.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Linq.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Threading.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Drawing.Common.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Drawing.Common.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Diagnostics.TraceSource.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Diagnostics.TraceSource.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "Microsoft.Win32.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\Microsoft.Win32.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.ComponentModel.EventBasedAsync.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.EventBasedAsync.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "Accessibility.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\Accessibility.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "Microsoft.Win32.SystemEvents.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\Microsoft.Win32.SystemEvents.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Memory.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Memory.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.Collections.NonGeneric.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.NonGeneric.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "UpdateNotifier.exe",
+      "name": "System.ComponentModel.TypeConverter.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.TypeConverter.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Runtime - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Windows Desktop Runtime - 8.0.34 (x64)",
+      "version": "64.136.61676"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host FX Resolver - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-11-26T16:07:14.9533075+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "UpdateNotifier.exe",
+      "faulting_module": "2cd5"
+    },
+    {
+      "time": "2026-11-26T16:07:14.9807691+09:00",
+      "id": 1002,
+      "provider": "Application Hang",
+      "subject": "UpdateNotifier.exe"
+    }
+  ]
+}

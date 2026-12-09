@@ -1,0 +1,49 @@
+﻿19:39:15  시작: gap 360 | solve bug real-python-setlocale | solve bug real-ahk-alttab | shutdown
+19:39:15  PC: 송민석  사용자: ms864  관리자: True
+19:39:24  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+19:39:24  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+19:39:45  블랙박스 실행 중 (PID 1556)
+19:39:45  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+19:39:46  전송 일시중지: 켜짐(좋음)
+19:39:46  [해결 방안 시도] bug real-python-setlocale : baseline, retry, compat, reinstall, clean-temp, update, remove
+19:39:46  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+19:41:25  [01-sol-real-python-setlocale-baseline] 시작
+19:41:25    [방안] 원래 상태(문제 재현)
+19:41:25    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+19:41:30    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+19:41:31    [python-3.13.5] 준비됨: C:\Tools\Python313
+19:41:31    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+19:41:37    종료 코드 0xc0000409 (7초) · 기대: 꺼짐, 범인 python.exe
+19:42:08    결과: 기록 생김 -> 20261205-194132-crash-1000
+19:42:08      문제 다시 생김: 예
+19:42:08  다음 시나리오까지 360 초
+19:48:08  [02-sol-real-python-setlocale-retry] 시작
+19:48:08    [방안] 다시 실행
+19:48:09    [python-3.13.5] 이미 있음
+19:48:09    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+19:48:14    종료 코드 0xc0000409 (5초) · 기대: 꺼짐, 범인 python.exe
+19:48:49    결과: 기록 생김 -> 20261205-194810-crash-1000
+19:48:49      문제 다시 생김: 예 -> 효과 없음
+19:48:50  다음 시나리오까지 360 초
+19:54:50  [03-sol-real-python-setlocale-compat] 시작
+19:54:51    [방안] 호환성 모드(Windows 8)로 실행
+19:54:53      호환성 모드 설정: C:\Tools\Python313\python.exe
+19:54:54    [python-3.13.5] 이미 있음
+19:54:55    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+19:55:58    60 초가 지나도 안 끝나서 강제 종료
+19:56:02    종료 코드 0xffffffff (67초) · 기대: 꺼짐, 범인 python.exe
+19:56:10      호환성 모드 되돌림
+19:56:46    결과: 기록 생김 -> 20261205-195459-crash-1000
+19:56:54      문제 다시 생김: 예 -> 효과 없음
+19:57:09  다음 시나리오까지 360 초
+20:03:10  [04-sol-real-python-setlocale-reinstall] 시작
+20:03:13    [방안] 같은 판 다시 설치
+20:03:52      설치 표시를 지워 다시 내려받아 새로 설치하게 함
+20:03:56    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+20:05:11    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+20:05:11    [python-3.13.5] 준비됨: C:\Tools\Python313
+20:05:11    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+20:05:31    종료 코드 0xc0000409 (20초) · 기대: 꺼짐, 범인 python.exe
+20:05:52    결과: 기록 생김 -> 20261205-200516-crash-1000
+20:05:52      문제 다시 생김: 예 -> 효과 없음
+20:05:55  다음 시나리오까지 360 초

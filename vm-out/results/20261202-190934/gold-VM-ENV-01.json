@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-ENV-01",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261202-190934",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-191244-manual"
+                                 ],
+                       "started":  "2026-12-02T19:12:27.6958439+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL URLError \u003curlopen error [WinError 10061] 대상 컴퓨터에서 연결을 거부했으므로 연결하지 못했습니다\u003e"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL URLError \u003curlopen error [WinError 10061] 대상 컴퓨터에서 연결을 거부했으므로 연결하지 못했습니다\u003e"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL URLError \u003curlopen error [WinError 10061] 대상 컴퓨터에서 연결을 거부했으므로 연결하지 못했습니다\u003e"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-192158-manual"
+                                 ],
+                       "started":  "2026-12-02T19:20:55.4535156+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-193156-manual"
+                                 ],
+                       "started":  "2026-12-02T19:30:12.0166163+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "E",
+                 "culprit":  "HTTPS_PROXY 환경 변수 잔존(프록시·VPN·개발 도구가 남김)",
+                 "what_user_did":  "Python으로 만든 도구가 서버에 접속하지 못한다. 브라우저는 된다.",
+                 "what_fixed_it":  "환경 변수에서 HTTPS_PROXY(·HTTP_PROXY) 삭제",
+                 "silver_source":  "https://docs.python.org/3/library/urllib.request.html#urllib.request.getproxies"
+             },
+    "gold":  true,
+    "note":  ""
+}

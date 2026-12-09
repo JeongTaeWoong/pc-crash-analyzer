@@ -1,0 +1,45 @@
+﻿00:29:19  시작: gap 360 | solve bug real-node-rmsync | solve bug real-obs-audio-media | shutdown
+00:29:19  PC: 송민석  사용자: ms864  관리자: True
+00:29:31  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+00:29:31  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+00:29:52  블랙박스 실행 중 (PID 6164)
+00:29:52  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+00:29:53  전송 일시중지: 켜짐(좋음)
+00:29:53  [해결 방안 시도] bug real-node-rmsync : baseline, retry, compat, reinstall, clean-temp, remove
+00:29:53  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+00:31:32  [01-sol-real-node-rmsync-baseline] 시작
+00:31:32    [방안] 원래 상태(문제 재현)
+00:31:32    [node-23.3.0] Node.js 23.3.0 내려받기: https://nodejs.org/dist/v23.3.0/node-v23.3.0-win-x64.zip
+00:31:34    [node-23.3.0] SHA-256 일치
+00:38:42    [node-23.3.0] 준비됨: C:\Tools\Node23
+00:38:42    실행: C:\Tools\Node23\node.exe C:\Work\site-tools\build-index.js
+00:38:54    종료 코드 0xc0000005 (12초) · 기대: 꺼짐, 범인 node.exe
+00:39:06    수동 기록: Ctrl+Shift+F12 보냄
+00:41:16    결과: 기록 생김 -> 20261209-003905-manual
+00:41:16      문제 다시 생김: 예
+00:41:24  다음 시나리오까지 360 초
+00:47:26  [02-sol-real-node-rmsync-retry] 시작
+00:47:57    [방안] 다시 실행
+00:48:25    [node-23.3.0] 이미 있음
+00:48:34    실행: C:\Tools\Node23\node.exe C:\Work\site-tools\build-index.js
+00:50:10    종료 코드 0xc0000005 (80초) · 기대: 꺼짐, 범인 node.exe
+00:50:27    수동 기록: Ctrl+Shift+F12 보냄
+00:52:49    결과: 기록 생김 -> 20261209-005024-manual
+00:52:49      문제 다시 생김: 예 -> 효과 없음
+00:53:45  다음 시나리오까지 360 초
+01:00:21  [03-sol-real-node-rmsync-compat] 시작
+01:00:48    [방안] 호환성 모드(Windows 8)로 실행
+01:02:07      호환성 모드 설정: C:\Tools\Node23\node.exe
+01:02:38    [node-23.3.0] 이미 있음
+01:02:40    실행: C:\Tools\Node23\node.exe C:\Work\site-tools\build-index.js
+01:03:22    종료 코드 0xc0000005 (43초) · 기대: 꺼짐, 범인 node.exe
+01:03:33    수동 기록: Ctrl+Shift+F12 보냄
+01:03:40      호환성 모드 되돌림
+01:05:43    결과: 기록 생김 -> 20261209-010331-manual
+01:05:43      문제 다시 생김: 예 -> 효과 없음
+01:05:49  다음 시나리오까지 360 초
+01:11:52  [04-sol-real-node-rmsync-reinstall] 시작
+01:12:09    [방안] 같은 판 다시 설치
+01:13:02      설치 표시를 지워 다시 내려받아 새로 설치하게 함
+01:13:13    [node-23.3.0] Node.js 23.3.0 내려받기: https://nodejs.org/dist/v23.3.0/node-v23.3.0-win-x64.zip
+01:13:58    [node-23.3.0] SHA-256 일치

@@ -1,0 +1,376 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261205-202829-crash-1000",
+  "marked_at": "2026-12-05T20:28:29.1334801+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1000
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "app_crash",
+    "target_process": "python.exe",
+    "scope": "single_app",
+    "started_at": "2026-12-05T20:28:28.6868596+09:00",
+    "faulting_modules": [
+      "ucrtbase.dll"
+    ]
+  },
+  "significance": {
+    "score": 20,
+    "tier": "hidden",
+    "tags": [
+      "short-lived"
+    ]
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 8,
+    "cpu_samples": 8,
+    "commit_slope_pct_per_hour": 46.77,
+    "commit_pct_now": 26.83,
+    "avail_mb_slope_per_min": 72.65,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [],
+    "top_cpu_60": []
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MpDefenderCoreService",
+    "VGAuthService",
+    "vm3dservice",
+    "vmtoolsd",
+    "MsMpEng",
+    "svchost",
+    "svchost",
+    "svchost",
+    "vm3dservice",
+    "AggregatorHost",
+    "svchost",
+    "explorer",
+    "dllhost",
+    "WmiPrvSE",
+    "svchost",
+    "ShellHost",
+    "msdtc",
+    "StartMenuExperienceHost",
+    "Widgets",
+    "RuntimeBroker",
+    "svchost",
+    "CrossDeviceResume",
+    "svchost",
+    "WidgetService",
+    "svchost",
+    "ctfmon",
+    "TabTip",
+    "DefenderAiPlatformHost",
+    "powershell",
+    "conhost",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "svchost",
+    "PcBlackBox",
+    "taskhostw",
+    "SearchIndexer",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "vmtoolsd",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "svchost",
+    "ApplicationFrameHost",
+    "SystemSettings",
+    "svchost",
+    "svchost",
+    "SoftLandingTask",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "setup",
+    "smartscreen",
+    "svchost"
+  ],
+  "modules": [
+    {
+      "process": "python.exe",
+      "name": "python.exe",
+      "path": "C:\\Tools\\Python313\\python.exe",
+      "company": "Python Software Foundation",
+      "microsoft_signed": false,
+      "version": "3.13.5"
+    },
+    {
+      "process": "python.exe",
+      "name": "vcruntime140.dll",
+      "path": "C:\\Tools\\Python313\\vcruntime140.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "14.42.34438.0"
+    },
+    {
+      "process": "python.exe",
+      "name": "python313.dll",
+      "path": "C:\\Tools\\Python313\\python313.dll",
+      "company": "Python Software Foundation",
+      "microsoft_signed": false,
+      "version": "3.13.5"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.61"
+    },
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.61"
+    },
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.61"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-05T20:24:46.6017837+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "Update;ScanForUpdates-taskhostw-SearchForAllUpdatesWithUpdateOptionsAsync",
+      "faulting_module": "9457"
+    },
+    {
+      "time": "2026-12-05T20:24:47.8523897+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "Update;ScanForUpdates-taskhostw-SearchForAllUpdatesWithUpdateOptionsAsync",
+      "faulting_module": "9457"
+    },
+    {
+      "time": "2026-12-05T20:28:29.1331816+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "python.exe",
+      "faulting_module": "ucrtbase.dll"
+    },
+    {
+      "time": "2026-12-05T20:28:31.85596+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "python.exe",
+      "faulting_module": "ucrtbase.dll"
+    }
+  ]
+}

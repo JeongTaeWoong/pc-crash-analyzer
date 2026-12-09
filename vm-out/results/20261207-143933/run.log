@@ -1,0 +1,21 @@
+﻿14:39:33  시작: gap 360 | gold VM-SEC-01 | gold VM-SEC-02 | shutdown
+14:39:33  PC: 송민석  사용자: ms864  관리자: True
+14:39:42  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+14:39:42  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+14:40:08  블랙박스 실행 중 (PID 8876)
+14:40:08  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+14:40:10  전송 일시중지: 켜짐(좋음)
+14:40:13  준비 시간: 블랙박스가 켜진 지 26 초, 94 초 더 기다림
+14:41:47  [01-gold-VM-SEC-01] 시작
+14:41:47    [골드 VM-SEC-01] 준비
+14:41:47    [골드 VM-SEC-01] C 단계 (정상이어야 함)
+14:41:49      C1: 정상 코드 0x00000000 PS_OK
+14:41:54      C2: 정상 코드 0x00000000 PS_OK
+14:41:58      C3: 정상 코드 0x00000000 PS_OK
+14:44:09    결과: 기록 생김 -> 20261207-144202-manual
+14:44:09    [골드 VM-SEC-01] C 단계 기대대로 (정상 3/3)
+14:44:10    [골드 VM-SEC-01] 단계 사이 360 초(기록 창이 섞이지 않게)
+14:50:10    [골드 VM-SEC-01] I 단계 (증상이 나야 함)
+14:50:15      I1: 증상 코드 0x00000001 C:\autotest\gold\dl\setup-check.ps1 파일을 로드할 수 없습니다. C:\autotest\gold\dl\setup-check.ps1 파일이 디지털 서명되 | 지 않았습니다. 현재 시스템에서 이 스크립트를 실행할 수 없습니다. 스크립트 실행 및 실행 정책 설정에 대한 자세한 내용은 a | bout_Execution_Policies(https://go.microsoft.com/fwlink/?LinkID=135170)를 참조하십시오.. |     + CategoryInfo          : 보안 오류: (:) [], ParentContainsErrorRecordException
+14:50:20      I2: 증상 코드 0x00000001 C:\autotest\gold\dl\setup-check.ps1 파일을 로드할 수 없습니다. C:\autotest\gold\dl\setup-check.ps1 파일이 디지털 서명되 | 지 않았습니다. 현재 시스템에서 이 스크립트를 실행할 수 없습니다. 스크립트 실행 및 실행 정책 설정에 대한 자세한 내용은 a | bout_Execution_Policies(https://go.microsoft.com/fwlink/?LinkID=135170)를 참조하십시오.. |     + CategoryInfo          : 보안 오류: (:) [], ParentContainsErrorRecordException
+14:50:26      I3: 증상 코드 0x00000001 C:\autotest\gold\dl\setup-check.ps1 파일을 로드할 수 없습니다. C:\autotest\gold\dl\setup-check.ps1 파일이 디지털 서명되 | 지 않았습니다. 현재 시스템에서 이 스크립트를 실행할 수 없습니다. 스크립트 실행 및 실행 정책 설정에 대한 자세한 내용은 a | bout_Execution_Policies(https://go.microsoft.com/fwlink/?LinkID=135170)를 참조하십시오.. |     + CategoryInfo          : 보안 오류: (:) [], ParentContainsErrorRecordException

@@ -1,0 +1,89 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-12-01T20:39:28.8501205+09:00",
+  "kind": "crash-1000",
+  "trigger": {
+    "ReceivedAt": "2026-12-01T20:39:28.8477421+09:00",
+    "Log": "Application",
+    "EventId": 1000,
+    "Provider": "Application Error",
+    "EventTime": "2026-12-01T20:39:27.8435182+09:00",
+    "Message": "오류 있는 응용 프로그램 이름: git.exe, 버전: 2.47.0.1, 타임스탬프로: 0x6704f323 오류 있는 모듈 이름: git.exe, 버전: 2.47.0.1, 타임스탬프: 0x6704f323 예외 코드: 0xc0000005 오류 오프셋: 0x0000000000270af4 오류 처리 ID: 0xEC 오류 응용 프로그램 시작 시간: 0x1DD81889F180096 Faulting 응용 프로그램 경로: C:\\Tools\\Git\\mingw64\\bin\\git.exe Faulting 모듈 경로: C:\\Tools\\Git\\mingw64\\bin\\git.exe Report Id: ac0efe2c-cf17-4f1a-93db-67c252810e27 Faulting 패키지 전체 이름:  Faulting 패키지 상대 응용 프로그램 ID:  ",
+    "ProcessName": "git.exe",
+    "Pid": 236,
+    "FaultingModule": "git.exe",
+    "Kind": "crash-1000",
+    "WerEventType": null,
+    "ExceptionCode": "c0000005",
+    "FaultingModulePath": "C:\\Tools\\Git\\mingw64\\bin\\git.exe",
+    "ReportId": "ac0efe2c-cf17-4f1a-93db-67c252810e27",
+    "Class": {
+      "Kind": "crash-1000",
+      "SymptomType": "app_crash",
+      "Scope": "single_app",
+      "BaseScore": 30,
+      "Note": "Application Error",
+      "IsTrigger": true
+    },
+    "RecordId": 728
+  },
+  "significance": {
+    "Score": 40,
+    "Tier": "minor",
+    "Tags": [
+      "third-party-module",
+      "short-lived"
+    ],
+    "Factors": {
+      "base": 30,
+      "thirdPartyModule": 20,
+      "lifetime": -20,
+      "nativeFault": 10
+    }
+  },
+  "window": {
+    "from": "2026-12-01T20:34:28.8501205+09:00",
+    "to": "2026-12-01T20:39:58.8501205+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 370,
+    "approxBytes": 1248644
+  },
+  "eventsInDump": 349
+}

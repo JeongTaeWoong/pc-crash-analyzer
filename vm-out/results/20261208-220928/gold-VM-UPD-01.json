@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-UPD-01",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-220928",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 이름을 확인할 수 없습니다.: \u0027valid-isrgrootx1.letsencrypt.org\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 이름을 확인할 수 없습니다.: \u0027valid-isrgrootx1.letsencrypt.org\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 이름을 확인할 수 없습니다.: \u0027valid-isrgrootx1.letsencrypt.org\u0027"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-221303-manual"
+                                 ],
+                       "started":  "2026-12-08T22:12:30.3270800+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 이름을 확인할 수 없습니다.: \u0027valid-isrgrootx1.letsencrypt.org\u0027"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "NET_FAIL 원격 이름을 확인할 수 없습니다.: \u0027valid-isrgrootx1.letsencrypt.org\u0027"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-222333-manual"
+                                 ],
+                       "started":  "2026-12-08T22:21:14.7254000+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-223638-manual"
+                                 ],
+                       "started":  "2026-12-08T22:31:45.3958696+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "outdated_system",
+                 "culprit":  "루트 인증서가 갱신되지 않음(Windows 루트 인증서 자동 업데이트가 꺼져 새 인증 기관 ISRG Root X1 이 없음)",
+                 "what_user_did":  "어떤 사이트(Let\u0027s Encrypt 인증서)에만 프로그램들이 \"신뢰 관계를 설정할 수 없다\"며 연결하지 못한다. 다른 사이트는 된다.",
+                 "what_fixed_it":  "Windows 업데이트(루트 인증서 업데이트) 켜고 받기 - 시험에서는 빠진 루트 인증서를 다시 넣음",
+                 "silver_source":  "https://learn.microsoft.com/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/rootcertificateupdate-component"
+             },
+    "gold":  false,
+    "note":  ""
+}

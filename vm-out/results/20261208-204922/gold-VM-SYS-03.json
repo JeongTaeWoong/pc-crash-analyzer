@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-SYS-03",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-204922",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PRN_OK 1"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PRN_OK 1"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PRN_OK 1"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-205217-manual"
+                                 ],
+                       "started":  "2026-12-08T20:51:39.7727046+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "PRN_FAIL 스풀러 서비스에 연결할 수 없습니다. 스풀러 서비스가 실행 중인지 확인하십시오."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "PRN_FAIL 스풀러 서비스에 연결할 수 없습니다. 스풀러 서비스가 실행 중인지 확인하십시오."
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "PRN_FAIL 스풀러 서비스에 연결할 수 없습니다. 스풀러 서비스가 실행 중인지 확인하십시오."
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-210053-manual"
+                                 ],
+                       "started":  "2026-12-08T21:00:30.8178333+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-211408-manual"
+                                 ],
+                       "started":  "2026-12-08T21:09:07.8237118+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "system_state",
+                 "culprit":  "인쇄 스풀러 서비스가 꺼져 있음(최적화 도구·보안 권고로 꺼 둠)",
+                 "what_user_did":  "인쇄·PDF로 저장을 누르면 프린터가 없다거나 오류가 난다.",
+                 "what_fixed_it":  "서비스에서 Print Spooler 를 자동·시작으로",
+                 "silver_source":  "https://learn.microsoft.com/powershell/module/printmanagement/get-printer"
+             },
+    "gold":  false,
+    "note":  ""
+}

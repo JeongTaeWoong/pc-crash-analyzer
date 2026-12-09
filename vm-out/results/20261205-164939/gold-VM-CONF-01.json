@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-CONF-01",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261205-164939",
+    "vm":  "보안없음",
+    "date":  "2026-12-05",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PORT_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PORT_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PORT_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261205-181050-manual"
+                                 ],
+                       "started":  "2026-12-05T18:10:25.1623040+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "PORT_FAIL EADDRINUSE"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "PORT_FAIL EADDRINUSE"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000003",
+                                        "out":  "PORT_FAIL EADDRINUSE"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261205-181910-manual"
+                                 ],
+                       "started":  "2026-12-05T18:18:56.0129286+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PORT_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PORT_OK"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PORT_OK"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261205-182728-manual"
+                                 ],
+                       "started":  "2026-12-05T18:27:16.5429368+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "resource_conflict",
+                 "culprit":  "다른 프로그램이 같은 포트(8080)를 이미 사용",
+                 "what_user_did":  "개발 서버(node)를 켜면 EADDRINUSE 로 바로 꺼진다.",
+                 "what_fixed_it":  "포트를 잡은 프로그램 끄기(또는 다른 포트로 바꾸기)",
+                 "silver_source":  "https://nodejs.org/api/errors.html#common-system-errors"
+             },
+    "gold":  true,
+    "note":  ""
+}

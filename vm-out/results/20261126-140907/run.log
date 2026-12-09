@@ -1,0 +1,26 @@
+﻿14:09:07  시작: install nprotect | reboot | wait 60 | shutdown
+14:09:07  PC: 송민석  사용자: ms864  관리자: True
+14:09:12  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+14:09:12  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+14:09:32  블랙박스 실행 중 (PID 10080)
+14:09:32  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+14:09:32  전송 일시중지: 켜짐(좋음)
+14:09:32  [설치] nprotect
+14:09:42    [nprotect] nProtect Online Security (키보드 보안·방화벽) 내려받기: https://supdate.nprotect.net/nprotect/nos_service/windows/install/nos_setup.exe
+14:09:58    [nprotect] 32,481,432 바이트, 서명 Valid: CN="INCA Internet Co.,Ltd.", O="INCA Internet Co.,Ltd.", L=Gangseo-gu, S=Seoul, C=KR
+14:11:40    [nprotect] 설치 프로그램 종료 코드 2, 102초
+14:11:42    새로 생긴 services: nossvc
+14:11:42    새로 생긴 drivers: TKFsAvM, TKFsFtM, TKPcFt, TKRgAc, TKRgFt
+14:11:42    새로 생긴 apps: nProtect Online Security V1.0(PFS)
+14:12:06    결과: 기록 없음 (20 초 안에 새 덤프가 안 생김)
+14:12:07  재부팅합니다. 로그온 뒤 이어서 합니다.
+14:13:27  재부팅 뒤 이어서: warmup 120 | gap 60 | wait 60 | shutdown
+14:13:27  PC: 송민석  사용자: ms864  관리자: True
+14:13:31  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+14:13:32  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+14:13:53  블랙박스 실행 중 (PID 8400)
+14:13:53  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+14:13:53  전송 일시중지: 켜짐(좋음)
+14:13:53  기다림 60 초
+14:14:53  끝: 시나리오 1개, 기록이 생긴 것 0개
+14:14:54  VM 을 끕니다.

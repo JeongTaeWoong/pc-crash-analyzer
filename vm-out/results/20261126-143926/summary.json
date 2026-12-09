@@ -1,0 +1,42 @@
+﻿[
+    {
+        "step":  "01-real-python-setlocale",
+        "started":  "2026-11-26T14:41:38.5498906+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "02-real-git-maintenance",
+        "started":  "2026-11-26T14:44:14.4056602+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "03-real-ahk-alttab",
+        "started":  "2026-11-26T14:48:44.0088152+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "04-real-node-rmsync",
+        "started":  "2026-11-26T14:50:47.0847168+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "05-real-node-cpsync",
+        "started":  "2026-11-26T14:55:52.0472485+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "06-fixed-python-setlocale",
+        "started":  "2026-11-26T15:02:29.2589711+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "07-fixed-git-maintenance",
+        "started":  "2026-11-26T15:09:39.6368947+09:00",
+        "dumps":  1
+    },
+    {
+        "step":  "08-fixed-ahk-alttab",
+        "started":  "2026-11-26T15:17:34.9630740+09:00",
+        "dumps":  1
+    }
+]

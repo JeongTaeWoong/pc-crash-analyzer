@@ -1,0 +1,175 @@
+﻿16:29:39  시작: gap 360 | gold VM-BUG-GIT | gold VM-FAULT-CRASH | gold PCL-006 | gold PCL-008 | gold PCL-005 | shutdown
+16:29:39  PC: 송민석  사용자: ms864  관리자: True
+16:29:53  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+16:29:53  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+16:30:18  블랙박스 실행 중 (PID 3944)
+16:30:19  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+16:30:21  전송 일시중지: 켜짐(좋음)
+16:30:23  준비 시간: 블랙박스가 켜진 지 25 초, 95 초 더 기다림
+16:31:58  [01-gold-VM-BUG-GIT] 시작
+16:31:58    [골드 VM-BUG-GIT] C 단계 (정상이어야 함)
+16:31:58    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+16:32:01    [git-2.47.0.2] SHA-256 일치
+16:32:52    [git-2.47.0.2] 준비됨: C:\Tools\Git
+16:32:52    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+16:33:19    종료 코드 0x00000000 (26초) · 기대: 정상 종료(고친 판)
+16:33:29    수동 기록: Ctrl+Shift+F12 보냄
+16:33:30      C1: 정상 코드 0x00000000 fixed-git-maintenance
+16:33:39    [git-2.47.0.2] 이미 있음
+16:33:41    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+16:33:52    종료 코드 0x00000000 (11초) · 기대: 정상 종료(고친 판)
+16:34:02    수동 기록: Ctrl+Shift+F12 보냄
+16:34:08      C2: 정상 코드 0x00000000 fixed-git-maintenance
+16:34:13    [git-2.47.0.2] 이미 있음
+16:34:13    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+16:34:16    종료 코드 0x00000000 (3초) · 기대: 정상 종료(고친 판)
+16:34:21    수동 기록: Ctrl+Shift+F12 보냄
+16:34:21      C3: 정상 코드 0x00000000 fixed-git-maintenance
+16:35:43    결과: 기록 생김 -> 20261202-163327-manual
+16:35:43    [골드 VM-BUG-GIT] C 단계 기대대로 (정상 3/3)
+16:35:43    [골드 VM-BUG-GIT] 단계 사이 360 초(기록 창이 섞이지 않게)
+16:41:44    [골드 VM-BUG-GIT] I 단계 (증상이 나야 함)
+16:41:44    [git-2.47.0] Git for Windows 2.47.0 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.1/MinGit-2.47.0-64-bit.zip
+16:41:47    [git-2.47.0] SHA-256 일치
+16:42:43    [git-2.47.0] 준비됨: C:\Tools\Git
+16:42:43    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+16:42:51    종료 코드 0xc0000005 (7초) · 기대: 꺼짐, 범인 git.exe
+16:42:51      I1: 증상 코드 0xc0000005 real-git-maintenance
+16:42:54    [git-2.47.0] 이미 있음
+16:42:54    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+16:42:57    종료 코드 0xc0000005 (3초) · 기대: 꺼짐, 범인 git.exe
+16:42:57      I2: 증상 코드 0xc0000005 real-git-maintenance
+16:43:01    [git-2.47.0] 이미 있음
+16:43:01    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+16:43:04    종료 코드 0xc0000005 (3초) · 기대: 꺼짐, 범인 git.exe
+16:43:04      I3: 증상 코드 0xc0000005 real-git-maintenance
+16:43:23    결과: 기록 생김 -> 20261202-164247-crash-1000
+16:43:23    [골드 VM-BUG-GIT] I 단계 기대대로 (정상 0/3)
+16:43:23    [골드 VM-BUG-GIT] 단계 사이 360 초(기록 창이 섞이지 않게)
+16:49:26    [골드 VM-BUG-GIT] F 단계 (정상이어야 함)
+16:49:56    [git-2.47.0.2] Git for Windows 2.47.0(2) 내려받기: https://github.com/git-for-windows/git/releases/download/v2.47.0.windows.2/MinGit-2.47.0.2-64-bit.zip
+16:50:41    [git-2.47.0.2] SHA-256 일치
+17:01:01    [git-2.47.0.2] 준비됨: C:\Tools\Git
+17:01:02    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+17:01:12    종료 코드 0x00000000 (10초) · 기대: 정상 종료(고친 판)
+17:01:21    수동 기록: Ctrl+Shift+F12 보냄
+17:01:21      F1: 정상 코드 0x00000000 fixed-git-maintenance
+17:01:35    [git-2.47.0.2] 이미 있음
+17:01:35    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+17:01:42    종료 코드 0x00000000 (6초) · 기대: 정상 종료(고친 판)
+17:01:47    수동 기록: Ctrl+Shift+F12 보냄
+17:01:47      F2: 정상 코드 0x00000000 fixed-git-maintenance
+17:01:51    [git-2.47.0.2] 이미 있음
+17:01:51    실행: C:\Windows\System32\cmd.exe /c "C:\Tools\Git\cmd\git.exe init . && C:\Tools\Git\cmd\git.exe maintenance start"
+17:01:55    종료 코드 0x00000000 (4초) · 기대: 정상 종료(고친 판)
+17:02:00    수동 기록: Ctrl+Shift+F12 보냄
+17:02:00      F3: 정상 코드 0x00000000 fixed-git-maintenance
+17:03:42    결과: 기록 생김 -> 20261202-170119-manual
+17:03:42    [골드 VM-BUG-GIT] F 단계 기대대로 (정상 3/3)
+17:03:50    [골드 VM-BUG-GIT] 결과: 골드(C·I·F 모두 기대대로)
+17:04:57  다음 시나리오까지 360 초
+17:11:01  [02-gold-VM-FAULT-CRASH] 시작
+17:11:31    [골드 VM-FAULT-CRASH] C 단계 (정상이어야 함)
+17:12:34      C1: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+17:13:38      C2: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+17:14:42      C3: 정상 코드 0x00000000 그 프로그램 없음(60초 대기)
+17:16:56    결과: 기록 생김 -> 20261202-171447-manual
+17:16:56    [골드 VM-FAULT-CRASH] C 단계 기대대로 (정상 3/3)
+17:16:56    [골드 VM-FAULT-CRASH] 단계 사이 360 초(기록 창이 섞이지 않게)
+17:22:56    [골드 VM-FAULT-CRASH] I 단계 (증상이 나야 함)
+17:22:57    .NET 8 데스크톱 런타임 내려받기(Microsoft 공식)
+17:23:47    .NET 8 런타임 설치: 됨
+17:23:47    ThumbCacheBuilder.exe (Narae Works/Viewer) <- crash-a · 정답: app_bug, 범인 ThumbCacheBuilder.exe
+17:24:00    종료 코드 0xe0434352
+17:24:00      I1: 증상 코드 0xe0434352 
+17:24:04    ThumbCacheBuilder.exe (Narae Works/Viewer) <- crash-a · 정답: app_bug, 범인 ThumbCacheBuilder.exe
+17:24:09    종료 코드 0xe0434352
+17:24:10      I2: 증상 코드 0xe0434352 
+17:24:13    ThumbCacheBuilder.exe (Narae Works/Viewer) <- crash-a · 정답: app_bug, 범인 ThumbCacheBuilder.exe
+17:24:22    종료 코드 0xe0434352
+17:24:22      I3: 증상 코드 0xe0434352 
+17:24:36    결과: 기록 생김 -> 20261202-172358-crash-1000
+17:24:36    [골드 VM-FAULT-CRASH] I 단계 기대대로 (정상 0/3)
+17:24:36    [골드 VM-FAULT-CRASH] 단계 사이 360 초(기록 창이 섞이지 않게)
+17:30:36    [골드 VM-FAULT-CRASH] F 단계 (정상이어야 함)
+17:30:36      조치: 지움 C:\Program Files\Narae Works\Viewer
+17:30:36      F1: 정상 코드 0x00000000 실행할 파일 없음(지움)
+17:30:39      F2: 정상 코드 0x00000000 실행할 파일 없음(지움)
+17:30:42      F3: 정상 코드 0x00000000 실행할 파일 없음(지움)
+17:32:56    결과: 기록 생김 -> 20261202-173045-manual
+17:32:56    [골드 VM-FAULT-CRASH] F 단계 기대대로 (정상 3/3)
+17:32:56    [골드 VM-FAULT-CRASH] 결과: 골드(C·I·F 모두 기대대로)
+17:32:56  다음 시나리오까지 360 초
+17:38:59  [03-gold-PCL-006] 시작
+17:39:19    [골드 PCL-006] 준비
+17:39:20    [골드 PCL-006] C 단계 (정상이어야 함)
+17:39:25      C1: 정상 코드 0x00000000 WSH_OK
+17:39:30      C2: 정상 코드 0x00000000 WSH_OK
+17:39:34      C3: 정상 코드 0x00000000 WSH_OK
+17:41:45    결과: 기록 생김 -> 20261202-173938-manual
+17:41:45    [골드 PCL-006] C 단계 기대대로 (정상 3/3)
+17:41:45    [골드 PCL-006] 단계 사이 360 초(기록 창이 섞이지 않게)
+17:47:45    [골드 PCL-006] I 단계 (증상이 나야 함)
+17:47:46      I1: 증상 코드 0x00000001 CScript 오류: 이 컴퓨터는 Windows Script Host로 액세스 할 수 없습니다. 관리자에게 자세한 사항을 문의하십시오.
+17:47:50      I2: 증상 코드 0x00000001 CScript 오류: 이 컴퓨터는 Windows Script Host로 액세스 할 수 없습니다. 관리자에게 자세한 사항을 문의하십시오.
+17:47:54      I3: 증상 코드 0x00000001 CScript 오류: 이 컴퓨터는 Windows Script Host로 액세스 할 수 없습니다. 관리자에게 자세한 사항을 문의하십시오.
+17:50:04    결과: 기록 생김 -> 20261202-174757-manual
+17:50:04    [골드 PCL-006] I 단계 기대대로 (정상 0/3)
+17:50:04    [골드 PCL-006] 단계 사이 360 초(기록 창이 섞이지 않게)
+17:56:04    [골드 PCL-006] F 단계 (정상이어야 함)
+17:56:05      F1: 정상 코드 0x00000000 WSH_OK
+17:56:08      F2: 정상 코드 0x00000000 WSH_OK
+17:56:12      F3: 정상 코드 0x00000000 WSH_OK
+17:58:26    결과: 기록 생김 -> 20261202-175615-manual
+17:58:26    [골드 PCL-006] F 단계 기대대로 (정상 3/3)
+17:58:26    [골드 PCL-006] 결과: 골드(C·I·F 모두 기대대로)
+17:58:26  다음 시나리오까지 360 초
+18:04:26  [04-gold-PCL-008] 시작
+18:04:26    [골드 PCL-008] 준비
+18:04:28    [골드 PCL-008] C 단계 (정상이어야 함)
+18:04:28      C1: 정상 코드 0x00000000 NET_OK 200
+18:04:32      C2: 정상 코드 0x00000000 NET_OK 200
+18:04:36      C3: 정상 코드 0x00000000 NET_OK 200
+18:06:49    결과: 기록 생김 -> 20261202-180439-manual
+18:06:49    [골드 PCL-008] C 단계 기대대로 (정상 3/3)
+18:06:49    [골드 PCL-008] 단계 사이 360 초(기록 창이 섞이지 않게)
+18:12:49    [골드 PCL-008] I 단계 (증상이 나야 함)
+18:12:59      I1: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+18:13:05      I2: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+18:13:14      I3: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+18:15:23    결과: 기록 생김 -> 20261202-181317-manual
+18:15:23    [골드 PCL-008] I 단계 기대대로 (정상 0/3)
+18:15:23    [골드 PCL-008] 단계 사이 360 초(기록 창이 섞이지 않게)
+18:21:23    [골드 PCL-008] F 단계 (정상이어야 함)
+18:21:25      F1: 정상 코드 0x00000000 NET_OK 200
+18:21:28      F2: 정상 코드 0x00000000 NET_OK 200
+18:21:32      F3: 정상 코드 0x00000000 NET_OK 200
+18:23:41    결과: 기록 생김 -> 20261202-182135-manual
+18:23:41    [골드 PCL-008] F 단계 기대대로 (정상 3/3)
+18:23:41    [골드 PCL-008] 결과: 골드(C·I·F 모두 기대대로)
+18:23:41  다음 시나리오까지 360 초
+18:29:41  [05-gold-PCL-005] 시작
+18:29:42    [골드 PCL-005] 준비
+18:29:54    [골드 PCL-005] C 단계 (정상이어야 함)
+18:29:58      C1: 정상 코드 0x00000000 NET_OK 200
+18:30:09      C2: 정상 코드 0x00000000 NET_OK 200
+18:30:16      C3: 정상 코드 0x00000000 NET_OK 200
+18:32:26    결과: 기록 생김 -> 20261202-183020-manual
+18:32:26    [골드 PCL-005] C 단계 기대대로 (정상 3/3)
+18:32:26    [골드 PCL-005] 단계 사이 360 초(기록 창이 섞이지 않게)
+18:38:26    [골드 PCL-005] I 단계 (증상이 나야 함)
+18:38:30      I1: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+18:38:38      I2: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+18:38:43      I3: 증상 코드 0x00000003 NET_FAIL 원격 서버에 연결할 수 없습니다.
+18:40:52    결과: 기록 생김 -> 20261202-183846-manual
+18:40:52    [골드 PCL-005] I 단계 기대대로 (정상 0/3)
+18:40:52    [골드 PCL-005] 단계 사이 360 초(기록 창이 섞이지 않게)
+18:46:53    [골드 PCL-005] F 단계 (정상이어야 함)
+18:46:53      F1: 정상 코드 0x00000000 NET_OK 200
+18:46:57      F2: 정상 코드 0x00000000 NET_OK 200
+18:47:01      F3: 정상 코드 0x00000000 NET_OK 200
+18:49:09    결과: 기록 생김 -> 20261202-184704-manual
+18:49:09    [골드 PCL-005] F 단계 기대대로 (정상 3/3)
+18:49:10    [골드 PCL-005] 결과: 골드(C·I·F 모두 기대대로)
+18:49:10  끝: 시나리오 5개, 기록이 생긴 것 5개
+18:49:10  VM 을 끕니다.

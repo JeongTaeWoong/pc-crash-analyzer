@@ -1,0 +1,138 @@
+﻿{
+  "collector": "BlackBox",
+  "version": "0.7",
+  "edition": "participant",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "isElevated": true,
+  "markTime": "2026-12-08T20:30:59.7919685+09:00",
+  "kind": "crash-1001",
+  "trigger": {
+    "primary": {
+      "ReceivedAt": "2026-12-08T20:30:59.711321+09:00",
+      "Log": "Application",
+      "EventId": 1001,
+      "Provider": "Windows Error Reporting",
+      "EventTime": "2026-12-08T20:30:58.6409922+09:00",
+      "Message": "오류 버킷 , 유형 0 이벤트 이름: WindowsWcpOtherFailure3 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: 10.0.26100.9971:1 P2: wcp\\rtllib\\win32lib\\delta_library.cpp P3: Windows::Rtl::DeltaDecompressBuffer P4: 428 P5: c0070306 P6: 0x43a1fe3f P7:  P8:  P9:  P10:   첨부 파일:  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportQueue\\Critical_10.0.26100.9971__ddc26dfbe3c90ce4ad637e96f513fa617c63adb_00000000_4f644460-b26b-4361-90da-d290dbff0117  분석 기호:  해결 방법 재확인: 0 보고서 ID: 4f644460-b26b-4361-90da-d290dbff0117 보고서 상태: 4 해시된 패킷:  Cab Guid: 0",
+      "ProcessName": "10.0.26100.9971:1",
+      "Pid": null,
+      "FaultingModule": "428",
+      "Kind": "crash-1001",
+      "WerEventType": "WindowsWcpOtherFailure3",
+      "ExceptionCode": null,
+      "FaultingModulePath": null,
+      "ReportId": null,
+      "Class": {
+        "Kind": "crash-1001",
+        "SymptomType": "app_crash",
+        "Scope": "single_app",
+        "BaseScore": 20,
+        "Note": "WER 미분류 유형(WindowsWcpOtherFailure3) — 보수적으로 트리거, 낮은 점수",
+        "IsTrigger": true
+      },
+      "RecordId": 710
+    },
+    "mergedWithinCooldown": [
+      {
+        "ReceivedAt": "2026-12-08T20:30:59.7922057+09:00",
+        "Log": "Application",
+        "EventId": 1001,
+        "Provider": "Windows Error Reporting",
+        "EventTime": "2026-12-08T20:30:58.6506519+09:00",
+        "Message": "오류 버킷 , 유형 0 이벤트 이름: WindowsWcpOtherFailure3 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: 10.0.26100.9971:1 P2: wcp\\rtllib\\win32lib\\delta_library.cpp P3: Windows::Rtl::DeltaDecompressBuffer P4: 428 P5: c0070306 P6: 0x43a1fe3f P7:  P8:  P9:  P10:   첨부 파일: \\\\?\\C:\\Windows\\Logs\\CBS\\CBS.log \\\\?\\C:\\Windows\\Logs\\CBS\\CbsPersist_20261123045303.log \\\\?\\C:\\Windows\\Logs\\CBS\\CbsPersist_20261117140838.cab \\\\?\\C:\\Windows\\Logs\\CBS\\container.etl \\\\?\\C:\\WINDOWS\\servicing\\Sessions\\Sessions.xml \\\\?\\C:\\WINDOWS\\servicing\\Sessions\\31295235_3340559522.xml \\\\?\\C:\\WINDOWS\\WinSxs\\poqexec.log \\\\?\\C:\\WINDOWS\\system32\\LogFiles\\Scm\\SCM.EVM \\\\?\\C:\\WINDOWS\\Logs\\Cbs\\FilterList.log  이 파일은 다음에서 사용할 수 있습니다. NULL  분석 기호:  해결 방법 재확인: 0 보고서 ID: 4f644460-b26b-4361-90da-d290dbff0117 보고서 상태: 262148 해시된 패킷:  Cab Guid: 0",
+        "ProcessName": "10.0.26100.9971:1",
+        "Pid": null,
+        "FaultingModule": "428",
+        "Kind": "crash-1001",
+        "WerEventType": "WindowsWcpOtherFailure3",
+        "ExceptionCode": null,
+        "FaultingModulePath": null,
+        "ReportId": null,
+        "Class": {
+          "Kind": "crash-1001",
+          "SymptomType": "app_crash",
+          "Scope": "single_app",
+          "BaseScore": 20,
+          "Note": "WER 미분류 유형(WindowsWcpOtherFailure3) — 보수적으로 트리거, 낮은 점수",
+          "IsTrigger": true
+        },
+        "RecordId": 711
+      },
+      {
+        "ReceivedAt": "2026-12-08T20:31:01.2028795+09:00",
+        "Log": "Application",
+        "EventId": 1001,
+        "Provider": "Windows Error Reporting",
+        "EventTime": "2026-12-08T20:31:00.1312061+09:00",
+        "Message": "오류 버킷 2291800652077545939, 유형 5 이벤트 이름: WindowsWcpOtherFailure3 응답: 사용할 수 없음 Cab ID: 0  문제 서명: P1: 10.0.26100.9971:1 P2: wcp\\rtllib\\win32lib\\delta_library.cpp P3: Windows::Rtl::DeltaDecompressBuffer P4: 428 P5: c0070306 P6: 0x43a1fe3f P7:  P8:  P9:  P10:   첨부 파일: \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\Temp\\WER.1dee91d3-1c9e-4ce4-8060-107f9f5c2412.tmp.WERInternalMetadata.xml  이 파일은 다음에서 사용할 수 있습니다. \\\\?\\C:\\ProgramData\\Microsoft\\Windows\\WER\\ReportArchive\\Critical_10.0.26100.9971__ddc26dfbe3c90ce4ad637e96f513fa617c63adb_00000000_4f644460-b26b-4361-90da-d290dbff0117  분석 기호:  해결 방법 재확인: 0 보고서 ID: 4f644460-b26b-4361-90da-d290dbff0117 보고서 상태: 268435456 해시된 패킷: e1f4b6a044ba17c26fce1c8cf31739d3 Cab Guid: 0",
+        "ProcessName": "10.0.26100.9971:1",
+        "Pid": null,
+        "FaultingModule": "428",
+        "Kind": "crash-1001",
+        "WerEventType": "WindowsWcpOtherFailure3",
+        "ExceptionCode": null,
+        "FaultingModulePath": null,
+        "ReportId": null,
+        "Class": {
+          "Kind": "crash-1001",
+          "SymptomType": "app_crash",
+          "Scope": "single_app",
+          "BaseScore": 20,
+          "Note": "WER 미분류 유형(WindowsWcpOtherFailure3) — 보수적으로 트리거, 낮은 점수",
+          "IsTrigger": true
+        },
+        "RecordId": 712
+      }
+    ]
+  },
+  "significance": {
+    "Score": 30,
+    "Tier": "minor",
+    "Tags": [],
+    "Factors": {
+      "base": 20,
+      "unknownModule": 10
+    }
+  },
+  "window": {
+    "from": "2026-12-08T20:25:59.7919685+09:00",
+    "to": "2026-12-08T20:31:29.7919685+09:00"
+  },
+  "sources": [
+    {
+      "Name": "eventlog",
+      "Status": "ok",
+      "Reason": "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
+    },
+    {
+      "Name": "sensors",
+      "Status": "ok",
+      "Reason": "interval=2s"
+    },
+    {
+      "Name": "processes",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "resources",
+      "Status": "ok",
+      "Reason": "interval=10s"
+    },
+    {
+      "Name": "etw-kernel",
+      "Status": "ok",
+      "Reason": "Kernel Process+ImageLoad 구독 중, ImageLoad는 비시스템 경로만 적재"
+    },
+    {
+      "Name": "hotkey",
+      "Status": "ok",
+      "Reason": "Ctrl+Shift+F12 등록됨"
+    }
+  ],
+  "bufferAtDump": {
+    "eventCount": 279,
+    "approxBytes": 1217214
+  },
+  "eventsInDump": 257
+}

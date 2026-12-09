@@ -1,0 +1,19 @@
+﻿{
+    "problem":  "bug real-python-setlocale",
+    "fix":  "update fixed-python-setlocale",
+    "before":  {
+                   "exit_code":  "0xc0000409",
+                   "dumps":  [
+                                 "20261129-193154-crash-1000"
+                             ],
+                   "problem_seen":  true
+               },
+    "after":  {
+                  "exit_code":  "0x00000001",
+                  "dumps":  [
+                                "20261129-193839-manual"
+                            ],
+                  "problem_seen":  false
+              },
+    "resolved":  true
+}

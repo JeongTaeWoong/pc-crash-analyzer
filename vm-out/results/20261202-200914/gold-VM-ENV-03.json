@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-ENV-03",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261202-200914",
+    "vm":  "보안없음",
+    "date":  "2026-12-02",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK {\"a\": 1}"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK {\"a\": 1}"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK {\"a\": 1}"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-201151-manual"
+                                 ],
+                       "started":  "2026-12-02T20:11:41.9048807+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import json; print(\u0027PY_OK\u0027, json.dumps({\u0027a\u0027: 1})) |                                 ^^^^^^^^^^"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import json; print(\u0027PY_OK\u0027, json.dumps({\u0027a\u0027: 1})) |                                 ^^^^^^^^^^"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0x00000001",
+                                        "out":  "Traceback (most recent call last): |   File \"\u003cstring\u003e\", line 1, in \u003cmodule\u003e |     import json; print(\u0027PY_OK\u0027, json.dumps({\u0027a\u0027: 1})) |                                 ^^^^^^^^^^"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-202014-manual"
+                                 ],
+                       "started":  "2026-12-02T20:20:02.5935721+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK {\"a\": 1}"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK {\"a\": 1}"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "PY_OK {\"a\": 1}"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261202-202921-manual"
+                                 ],
+                       "started":  "2026-12-02T20:28:21.4508274+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "app_crash",
+                 "cause_category":  "E",
+                 "culprit":  "PYTHONPATH 가 같은 이름의 모듈(json.py)이 있는 폴더를 가리킴",
+                 "what_user_did":  "Python 프로그램이 실행하자마자 json 모듈 오류로 멈춘다.",
+                 "what_fixed_it":  "PYTHONPATH 삭제(또는 그 폴더의 json.py 이름 바꾸기)",
+                 "silver_source":  "https://docs.python.org/3/using/cmdline.html#envvar-PYTHONPATH"
+             },
+    "gold":  true,
+    "note":  ""
+}

@@ -1,0 +1,22 @@
+﻿{
+    "id":  "VM-CONF-03",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261203-145247",
+    "vm":  "보안없음",
+    "date":  "2026-12-03",
+    "repeat":  3,
+    "phases":  [
+
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "security_block",
+                 "culprit":  "방화벽(보안 프로그램)의 나가는 연결 차단 규칙이 이 앱을 막음",
+                 "what_user_did":  "이 앱만 서버에 접속하지 못한다. 같은 PC의 브라우저·다른 앱은 된다.",
+                 "what_fixed_it":  "방화벽·보안 프로그램에서 그 앱 허용(차단 규칙 삭제)",
+                 "silver_source":  "https://learn.microsoft.com/windows/security/operating-system-security/network-security/windows-firewall/rules"
+             },
+    "gold":  false,
+    "note":  "인터넷 안 됨 - 건너뜀"
+}

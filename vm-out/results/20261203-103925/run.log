@@ -1,0 +1,8 @@
+﻿10:39:26  시작: gap 360 | gold VM-PERM-02 | gold VM-CONF-03 | gold VM-ENV-05 | gold VM-CONF-01 | shutdown
+10:39:26  PC: 송민석  사용자: ms864  관리자: True
+10:39:36  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+10:39:36  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+10:39:59  블랙박스 실행 중 (PID 10072)
+10:39:59  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+10:39:59  전송 일시중지: 켜짐(좋음)
+10:40:00  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림

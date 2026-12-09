@@ -1,0 +1,22 @@
+﻿{
+    "id":  "VM-UPD-02",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-220928",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "outdated_system",
+                 "culprit":  "업데이트되지 않은 .NET 의 옛 TLS 기본값(SystemDefaultTlsVersions·SchUseStrongCrypto 없음 -\u003e TLS 1.0 만 씀)",
+                 "what_user_did":  ".NET 으로 만든 옛 프로그램(PowerShell 5.1 등)만 \"SSL/TLS 보안 채널을 만들 수 없다\"며 서버 연결에 실패한다. 브라우저는 된다.",
+                 "what_fixed_it":  "Windows 업데이트(.NET TLS 업데이트) 설치 - 또는 SystemDefaultTlsVersions·SchUseStrongCrypto = 1",
+                 "silver_source":  "https://learn.microsoft.com/dotnet/framework/network-programming/tls"
+             },
+    "gold":  false,
+    "note":  "인터넷 안 됨 - 건너뜀"
+}

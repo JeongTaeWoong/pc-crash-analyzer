@@ -1,0 +1,36 @@
+﻿15:39:25  시작: gap 360 | fault crash-start | fault crash-failfast | fault crash-dotnet | fault hang | fault idle | shutdown
+15:39:25  PC: 송민석  사용자: ms864  관리자: True
+15:39:33  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+15:39:33  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+15:39:55  블랙박스 실행 중 (PID 1412)
+15:39:55  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+15:39:56  전송 일시중지: 켜짐(좋음)
+15:39:56  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+15:41:35  [01-crash-start] 시작
+15:41:35    .NET 8 데스크톱 런타임 내려받기(Microsoft 공식)
+15:43:48    .NET 8 런타임 설치: 됨
+15:43:49    ScanBridge.exe (Narae Works/Scan) <- crash-a · 정답: app_bug, 범인 ScanBridge.exe
+15:44:34    종료 코드 0xe0434352
+15:44:51    결과: 기록 생김 -> 20261126-154411-crash-1000
+15:44:51  다음 시나리오까지 360 초
+15:50:52  [02-crash-failfast] 시작
+15:50:52    ThumbCacheBuilder.exe (Narae Works/Viewer) <- crash-b · 정답: app_bug, 범인 ThumbCacheBuilder.exe
+15:51:06    종료 코드 0x80131623
+15:52:04    결과: 기록 생김 -> 20261126-155104-crash-1000
+15:52:05  다음 시나리오까지 360 초
+15:58:11  [03-crash-dotnet] 시작
+15:58:37    DocSyncAgent.exe (Dalmaru Soft/DocSync) <- crash-c · 정답: app_bug, 범인 DocSyncAgent.exe
+16:00:32    종료 코드 0xe0434352
+16:00:37    결과: 기록 생김 -> 20261126-155927-crash-1000
+16:00:39  다음 시나리오까지 360 초
+16:06:39  [04-hang] 시작
+16:06:42    UpdateNotifier.exe (Haneul Biz/Update) <- hang-report 60 6 · 정답: app_bug, 범인 UpdateNotifier.exe
+16:07:14    종료 코드 0xcfffffff
+16:07:58    결과: 기록 생김 -> 20261126-160714-hang-1001
+16:07:59  다음 시나리오까지 360 초
+16:14:01  [05-idle] 시작
+16:14:12    문제 없음 사례: 300 초 동안 아무것도 하지 않고 지켜본 뒤 수동 기록
+16:26:16    수동 기록: Ctrl+Shift+F12 보냄
+16:28:49    결과: 기록 생김 -> 20261126-162611-manual
+16:29:06  끝: 시나리오 5개, 기록이 생긴 것 5개
+16:29:06  VM 을 끕니다.

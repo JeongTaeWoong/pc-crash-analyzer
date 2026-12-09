@@ -1,0 +1,441 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261205-190634-manual",
+  "marked_at": "2026-12-05T19:06:34.823686+09:00",
+  "trigger": {
+    "kind": "hotkey"
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "unknown",
+    "target_process": "",
+    "scope": "unknown",
+    "started_at": "2026-12-05T19:06:34.823686+09:00",
+    "faulting_modules": []
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 16,
+    "cpu_samples": 16,
+    "commit_slope_pct_per_hour": 50.19,
+    "commit_pct_now": 38.91,
+    "avail_mb_slope_per_min": -42.11,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": {
+      "pid": 8252,
+      "name": "powershell",
+      "samples": 16,
+      "privMBNow": 119.2,
+      "privMBStart": 85.9,
+      "privSlopeMBPerMin": 1.84,
+      "privR2": 0.46,
+      "handleSlopePerMin": 4.48,
+      "cpuAvg": 1.8,
+      "cpuSamples": 16
+    },
+    "focus_process_last15": {
+      "privSlopeMBPerMin": 1.45,
+      "r2": 0.35,
+      "samples": 15
+    },
+    "top_memory_growers": [
+      {
+        "pid": 7968,
+        "name": "svchost",
+        "samples": 10,
+        "privMBNow": 117.5,
+        "privMBStart": 17.3,
+        "privSlopeMBPerMin": 24.24,
+        "privR2": 0.28,
+        "handleSlopePerMin": 26.49,
+        "cpuAvg": 12.4,
+        "cpuSamples": 10
+      },
+      {
+        "pid": 3616,
+        "name": "MsMpEng",
+        "samples": 16,
+        "privMBNow": 324.6,
+        "privMBStart": 292.7,
+        "privSlopeMBPerMin": 2.13,
+        "privR2": 0.75,
+        "handleSlopePerMin": 0.86,
+        "cpuAvg": 14.5,
+        "cpuSamples": 16
+      },
+      {
+        "pid": 8252,
+        "name": "powershell",
+        "samples": 16,
+        "privMBNow": 119.2,
+        "privMBStart": 85.9,
+        "privSlopeMBPerMin": 1.84,
+        "privR2": 0.46,
+        "handleSlopePerMin": 4.48,
+        "cpuAvg": 1.8,
+        "cpuSamples": 16
+      },
+      {
+        "pid": 3248,
+        "name": "svchost",
+        "samples": 13,
+        "privMBNow": 44.3,
+        "privMBStart": 32,
+        "privSlopeMBPerMin": 1.22,
+        "privR2": 0.77,
+        "handleSlopePerMin": 8.28,
+        "cpuAvg": 0.6,
+        "cpuSamples": 13
+      },
+      {
+        "pid": 8488,
+        "name": "PcBlackBox",
+        "samples": 16,
+        "privMBNow": 46.2,
+        "privMBStart": 34.6,
+        "privSlopeMBPerMin": 1.02,
+        "privR2": 0.79,
+        "handleSlopePerMin": 14.28,
+        "cpuAvg": 0.6,
+        "cpuSamples": 16
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 3616,
+        "name": "MsMpEng",
+        "samples": 16,
+        "privMBNow": 324.6,
+        "privMBStart": 292.7,
+        "privSlopeMBPerMin": 2.13,
+        "privR2": 0.75,
+        "handleSlopePerMin": 0.86,
+        "cpuAvg": 14.5,
+        "cpuSamples": 16
+      },
+      {
+        "pid": 7968,
+        "name": "svchost",
+        "samples": 10,
+        "privMBNow": 117.5,
+        "privMBStart": 17.3,
+        "privSlopeMBPerMin": 24.24,
+        "privR2": 0.28,
+        "handleSlopePerMin": 26.49,
+        "cpuAvg": 12.4,
+        "cpuSamples": 10
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 16,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": 5.15,
+        "cpuAvg": 5.1,
+        "cpuSamples": 16
+      },
+      {
+        "pid": 8252,
+        "name": "powershell",
+        "samples": 16,
+        "privMBNow": 119.2,
+        "privMBStart": 85.9,
+        "privSlopeMBPerMin": 1.84,
+        "privR2": 0.46,
+        "handleSlopePerMin": 4.48,
+        "cpuAvg": 1.8,
+        "cpuSamples": 16
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "VGAuthService",
+    "svchost",
+    "MpDefenderCoreService",
+    "vmtoolsd",
+    "svchost",
+    "vm3dservice",
+    "MsMpEng",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "vm3dservice",
+    "taskhostw",
+    "dllhost",
+    "AggregatorHost",
+    "svchost",
+    "WmiPrvSE",
+    "explorer",
+    "svchost",
+    "msdtc",
+    "ShellHost",
+    "StartMenuExperienceHost",
+    "Widgets",
+    "RuntimeBroker",
+    "CrossDeviceResume",
+    "svchost",
+    "svchost",
+    "WidgetService",
+    "ctfmon",
+    "TabTip",
+    "DefenderAiPlatformHost",
+    "WmiPrvSE",
+    "powershell",
+    "svchost",
+    "conhost",
+    "svchost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "svchost",
+    "PcBlackBox",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "SearchIndexer",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "svchost",
+    "svchost",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "setup",
+    "taskhostw",
+    "TrustedInstaller",
+    "TiWorker",
+    "fodhelper",
+    "audiodg",
+    "WmiPrvSE",
+    "SearchProtocolHost",
+    "svchost",
+    "svchost",
+    "fltMC"
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-05T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ]
+}

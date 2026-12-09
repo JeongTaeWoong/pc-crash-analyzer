@@ -1,0 +1,18 @@
+﻿16:39:43  시작: gap 360 | fixcheck bug real-python-setlocale update fixed-python-setlocale | fixcheck bug real-git-maintenance update fixed-git-maintenance | fixcheck bug real-ahk-alttab update fixed-ahk-alttab | shutdown
+16:39:43  PC: 송민석  사용자: ms864  관리자: True
+16:39:52  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+16:39:52  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+16:40:16  블랙박스 실행 중 (PID 5904)
+16:40:16  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+16:40:17  전송 일시중지: 켜짐(좋음)
+16:40:18  준비 시간: 블랙박스가 켜진 지 23 초, 97 초 더 기다림
+16:41:56  [01-fix-real-python-setlocale] 시작
+16:41:56    [1/3] 문제 재현: bug real-python-setlocale
+16:41:56    [python-3.13.5] Python 3.13.5 내려받기: https://www.python.org/ftp/python/3.13.5/python-3.13.5-embed-amd64.zip
+16:42:09    [python-3.13.5] 서명 확인: CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US
+16:42:10    [python-3.13.5] 준비됨: C:\Tools\Python313
+16:42:10    실행: C:\Tools\Python313\python.exe -c "import locale; locale.setlocale(locale.LC_CTYPE, 'ks_IN.UTF-8@devanagari')"
+16:42:52    종료 코드 0xc0000409 (42초) · 기대: 꺼짐, 범인 python.exe
+16:43:00    결과: 기록 생김 -> 20261126-164214-crash-1000
+16:43:01    조치 전 문제: 있음
+16:43:02    조치 전 기록과 겹치지 않게 360 초 기다림

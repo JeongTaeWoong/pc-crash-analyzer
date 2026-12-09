@@ -1,0 +1,656 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261126-155104-crash-1000",
+  "marked_at": "2026-11-26T15:51:04.3278201+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1000
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "app_crash",
+    "target_process": "ThumbCacheBuilder.exe",
+    "scope": "single_app",
+    "started_at": "2026-11-26T15:51:03.3185739+09:00",
+    "faulting_modules": [
+      "unknown"
+    ]
+  },
+  "significance": {
+    "score": 50,
+    "tier": "minor",
+    "tags": [
+      "third-party-module"
+    ]
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 11,
+    "cpu_samples": 11,
+    "commit_slope_pct_per_hour": 27.68,
+    "commit_pct_now": 27.33,
+    "avail_mb_slope_per_min": 24.92,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 1412,
+        "name": "PcBlackBox",
+        "samples": 11,
+        "privMBNow": 59.2,
+        "privMBStart": 35.5,
+        "privSlopeMBPerMin": 2.53,
+        "privR2": 0.8,
+        "handleSlopePerMin": 18.04,
+        "cpuAvg": 0.6,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 10084,
+        "name": "msedgewebview2",
+        "samples": 11,
+        "privMBNow": 53.7,
+        "privMBStart": 50.9,
+        "privSlopeMBPerMin": 0.34,
+        "privR2": 0.69,
+        "handleSlopePerMin": 0,
+        "cpuAvg": 0,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4148,
+        "name": "svchost",
+        "samples": 10,
+        "privMBNow": 27.7,
+        "privMBStart": 25.3,
+        "privSlopeMBPerMin": 0.32,
+        "privR2": 0.55,
+        "handleSlopePerMin": -0.77,
+        "cpuAvg": 1.1,
+        "cpuSamples": 10
+      },
+      {
+        "pid": 7712,
+        "name": "powershell",
+        "samples": 11,
+        "privMBNow": 86.5,
+        "privMBStart": 81.2,
+        "privSlopeMBPerMin": 0.26,
+        "privR2": 0.3,
+        "handleSlopePerMin": 3.18,
+        "cpuAvg": 0.3,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 1092,
+        "name": "dwm",
+        "samples": 11,
+        "privMBNow": 58.8,
+        "privMBStart": 57.5,
+        "privSlopeMBPerMin": 0.16,
+        "privR2": 0.88,
+        "handleSlopePerMin": 9.96,
+        "cpuAvg": 0,
+        "cpuSamples": 11
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 4392,
+        "name": "MsMpEng",
+        "samples": 11,
+        "privMBNow": 285.7,
+        "privMBStart": 288.8,
+        "privSlopeMBPerMin": -3.13,
+        "privR2": 0.23,
+        "handleSlopePerMin": -9.46,
+        "cpuAvg": 10.1,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 11,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": 4.99,
+        "cpuAvg": 3.8,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 4148,
+        "name": "svchost",
+        "samples": 10,
+        "privMBNow": 27.7,
+        "privMBStart": 25.3,
+        "privSlopeMBPerMin": 0.32,
+        "privR2": 0.55,
+        "handleSlopePerMin": -0.77,
+        "cpuAvg": 1.1,
+        "cpuSamples": 10
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "VGAuthService",
+    "vm3dservice",
+    "MpDefenderCoreService",
+    "vmtoolsd",
+    "svchost",
+    "MsMpEng",
+    "svchost",
+    "svchost",
+    "svchost",
+    "vm3dservice",
+    "svchost",
+    "AggregatorHost",
+    "explorer",
+    "dllhost",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "msdtc",
+    "ShellHost",
+    "StartMenuExperienceHost",
+    "Widgets",
+    "RuntimeBroker",
+    "svchost",
+    "CrossDeviceResume",
+    "WidgetService",
+    "ctfmon",
+    "TabTip",
+    "powershell",
+    "DefenderAiPlatformHost",
+    "svchost",
+    "conhost",
+    "WmiPrvSE",
+    "svchost",
+    "svchost",
+    "TextInputHost",
+    "svchost",
+    "svchost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "smartscreen",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "svchost",
+    "svchost",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "WmiPrvSE",
+    "MicrosoftEdgeUpdate",
+    "PcBlackBox",
+    "taskhostw",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "svchost",
+    "svchost",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "msedge",
+    "SearchIndexer",
+    "svchost",
+    "svchost",
+    "svchost",
+    "WindowsPackageManagerServer",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "setup",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "tzsync",
+    "la57setup",
+    "lpremove",
+    "MpCmdRun",
+    "MpCmdRun",
+    "conhost",
+    "conhost",
+    "conhost",
+    "conhost",
+    "conhost",
+    "TrustedInstaller",
+    "TiWorker",
+    "svchost",
+    "svchost"
+  ],
+  "modules": [
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "ThumbCacheBuilder.exe",
+      "path": "C:\\Program Files\\Narae Works\\Viewer\\ThumbCacheBuilder.exe",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "hostfxr.dll",
+      "path": "C:\\Program Files\\dotnet\\host\\fxr\\8.0.34\\hostfxr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "hostpolicy.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\hostpolicy.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "coreclr.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\coreclr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Private.CoreLib.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Private.CoreLib.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "clrjit.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\clrjit.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "FaultLab.dll",
+      "path": "C:\\Program Files\\Narae Works\\Viewer\\FaultLab.dll",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Runtime.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Collections.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Diagnostics.Process.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Diagnostics.Process.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.ComponentModel.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Text.Encoding.Extensions.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Text.Encoding.Extensions.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Console.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Console.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Runtime.InteropServices.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.InteropServices.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Windows.Forms.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Windows.Forms.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Drawing.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Drawing.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Collections.Specialized.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.Specialized.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Threading.Thread.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.Thread.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Linq.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Linq.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "ThumbCacheBuilder.exe",
+      "name": "System.Threading.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Runtime - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Windows Desktop Runtime - 8.0.34 (x64)",
+      "version": "64.136.61676"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host FX Resolver - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-26T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.33"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-11-26T15:51:04.3269293+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "ThumbCacheBuilder.exe",
+      "faulting_module": "unknown"
+    },
+    {
+      "time": "2026-11-26T15:51:07.5545602+09:00",
+      "id": 1001,
+      "provider": "Windows Error Reporting",
+      "subject": "ThumbCacheBuilder.exe",
+      "faulting_module": "FaultLab"
+    }
+  ]
+}

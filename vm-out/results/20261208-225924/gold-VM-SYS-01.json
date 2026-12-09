@@ -1,0 +1,105 @@
+﻿{
+    "id":  "VM-SYS-01",
+    "type":  "env",
+    "based_on":  "",
+    "run":  "20261208-225924",
+    "vm":  "보안없음",
+    "date":  "2026-12-08",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-233534-manual"
+                                 ],
+                       "started":  "2026-12-08T23:35:05.5527009+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "2/3",
+                       "fail":  "1/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261208-234912-manual"
+                                 ],
+                       "started":  "2026-12-08T23:43:54.6479060+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "1/3",
+                       "fail":  "2/3",
+                       "pass":  false,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffe",
+                                        "out":  "TIMEOUT"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "NET_OK 200"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261209-000315-manual"
+                                 ],
+                       "started":  "2026-12-08T23:57:31.0593535+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "network_fail",
+                 "cause_category":  "system_state",
+                 "culprit":  "PC 시계가 크게 틀어짐(배터리 방전·시간 동기화 꺼짐) -\u003e 인증서 기간 검사 실패",
+                 "what_user_did":  "여러 앱이 동시에 서버 연결(HTTPS)에 실패하고 인증서 오류가 난다.",
+                 "what_fixed_it":  "Windows 시간 동기화 켜고 지금 동기화(시계 맞추기)",
+                 "silver_source":  "https://learn.microsoft.com/windows-server/networking/windows-time-service/windows-time-service-top"
+             },
+    "gold":  false,
+    "note":  ""
+}

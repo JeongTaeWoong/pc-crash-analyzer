@@ -1,0 +1,25 @@
+﻿[
+    {
+        "id":  "c1",
+        "time":  "2026-11-29T18:02:46.6034586+09:00",
+        "run":  "20261129-171958",
+        "label":  "02-fix-real-git-maintenance",
+        "scenario":  "fixcheck bug real-git-maintenance update fixed-git-maintenance",
+        "bank_vm":  false,
+        "kind":  "app-crash",
+        "app":  "git.exe",
+        "module":  "git.exe",
+        "detail":  "Application 1000: 오류 있는 응용 프로그램 이름: git.exe, 버전: 2.47.0.1, 타임스탬프로: 0x6704f323",
+        "bank_module":  "",
+        "bank_component":  "",
+        "sig":  "1000:git:git.exe",
+        "reproduced":  false,
+        "fix":  "안 함(재현 안 됨)",
+        "fix_applied":  false,
+        "disabled":  [
+
+                     ],
+        "after_fix":  null,
+        "resolved":  null
+    }
+]

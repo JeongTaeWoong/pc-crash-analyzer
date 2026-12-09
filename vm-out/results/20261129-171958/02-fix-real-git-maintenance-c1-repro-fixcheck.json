@@ -1,0 +1,19 @@
+﻿{
+    "problem":  "bug real-git-maintenance",
+    "fix":  "update fixed-git-maintenance",
+    "before":  {
+                   "exit_code":  "0x00000080",
+                   "dumps":  [
+                                 "20261129-181141-crash-1001"
+                             ],
+                   "problem_seen":  true
+               },
+    "after":  {
+                  "exit_code":  "0x00000080",
+                  "dumps":  [
+                                "20261129-182440-manual"
+                            ],
+                  "problem_seen":  false
+              },
+    "resolved":  true
+}

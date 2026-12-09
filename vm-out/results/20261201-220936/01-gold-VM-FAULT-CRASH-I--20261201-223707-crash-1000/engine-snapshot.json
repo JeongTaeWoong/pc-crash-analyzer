@@ -1,0 +1,696 @@
+﻿{
+  "schema_version": "1.1",
+  "snapshot_id": "20261201-223707-crash-1000",
+  "marked_at": "2026-12-01T22:37:07.5955643+09:00",
+  "trigger": {
+    "kind": "auto_app_crash",
+    "event_id": 1000
+  },
+  "host": {
+    "os": "Windows 10.0.26300.0",
+    "sensor_support": false
+  },
+  "symptom": {
+    "type": "app_crash",
+    "target_process": "DocSyncAgent.exe",
+    "scope": "single_app",
+    "started_at": "2026-12-01T22:37:03.090137+09:00",
+    "faulting_modules": [
+      "KERNELBASE.dll"
+    ]
+  },
+  "significance": {
+    "score": 75,
+    "tier": "major",
+    "tags": [
+      "user-facing"
+    ]
+  },
+  "resource_trends": {
+    "window_minutes": 60,
+    "samples": 26,
+    "cpu_samples": 26,
+    "commit_slope_pct_per_hour": 67.1,
+    "commit_pct_now": 48.89,
+    "avail_mb_slope_per_min": -128.53,
+    "gpu_dedicated_mb_slope_per_min": 0,
+    "gpu_temp_max": null,
+    "gpu_clock_min": null,
+    "gpu_clock_max": null,
+    "gpu_name": null,
+    "gpu_mem_total_mb": null,
+    "gpu_mem_used_mb_max": null,
+    "gpu_mem_pct_max": null,
+    "focus_process": null,
+    "focus_process_last15": null,
+    "top_memory_growers": [
+      {
+        "pid": 5508,
+        "name": "svchost",
+        "samples": 23,
+        "privMBNow": 140.5,
+        "privMBStart": 22.8,
+        "privSlopeMBPerMin": 9.27,
+        "privR2": 0.24,
+        "handleSlopePerMin": 9.14,
+        "cpuAvg": 19,
+        "cpuSamples": 23
+      },
+      {
+        "pid": 4440,
+        "name": "MsMpEng",
+        "samples": 26,
+        "privMBNow": 357.3,
+        "privMBStart": 290.3,
+        "privSlopeMBPerMin": 3.14,
+        "privR2": 0.86,
+        "handleSlopePerMin": -1.56,
+        "cpuAvg": 18.7,
+        "cpuSamples": 26
+      },
+      {
+        "pid": 8700,
+        "name": "PcBlackBox",
+        "samples": 26,
+        "privMBNow": 64.8,
+        "privMBStart": 33,
+        "privSlopeMBPerMin": 0.96,
+        "privR2": 0.49,
+        "handleSlopePerMin": 7.14,
+        "cpuAvg": 0.4,
+        "cpuSamples": 26
+      },
+      {
+        "pid": 3180,
+        "name": "svchost",
+        "samples": 24,
+        "privMBNow": 46,
+        "privMBStart": 11.6,
+        "privSlopeMBPerMin": 0.94,
+        "privR2": 0.46,
+        "handleSlopePerMin": 20.46,
+        "cpuAvg": 0.9,
+        "cpuSamples": 24
+      },
+      {
+        "pid": 8464,
+        "name": "svchost",
+        "samples": 24,
+        "privMBNow": 22,
+        "privMBStart": 10.6,
+        "privSlopeMBPerMin": 0.47,
+        "privR2": 0.72,
+        "handleSlopePerMin": 136.35,
+        "cpuAvg": 0.3,
+        "cpuSamples": 24
+      }
+    ],
+    "top_cpu_60": [
+      {
+        "pid": 5508,
+        "name": "svchost",
+        "samples": 23,
+        "privMBNow": 140.5,
+        "privMBStart": 22.8,
+        "privSlopeMBPerMin": 9.27,
+        "privR2": 0.24,
+        "handleSlopePerMin": 9.14,
+        "cpuAvg": 19,
+        "cpuSamples": 23
+      },
+      {
+        "pid": 4440,
+        "name": "MsMpEng",
+        "samples": 26,
+        "privMBNow": 357.3,
+        "privMBStart": 290.3,
+        "privSlopeMBPerMin": 3.14,
+        "privR2": 0.86,
+        "handleSlopePerMin": -1.56,
+        "cpuAvg": 18.7,
+        "cpuSamples": 26
+      },
+      {
+        "pid": 4,
+        "name": "system",
+        "samples": 26,
+        "privMBNow": 0,
+        "privMBStart": 0,
+        "privSlopeMBPerMin": 0,
+        "privR2": 1,
+        "handleSlopePerMin": 2.1,
+        "cpuAvg": 5.5,
+        "cpuSamples": 26
+      },
+      {
+        "pid": 3632,
+        "name": "SearchIndexer",
+        "samples": 11,
+        "privMBNow": 13.4,
+        "privMBStart": 11.8,
+        "privSlopeMBPerMin": 0.21,
+        "privR2": 0.49,
+        "handleSlopePerMin": 8.34,
+        "cpuAvg": 1.6,
+        "cpuSamples": 11
+      },
+      {
+        "pid": 8804,
+        "name": "tiworker",
+        "samples": 14,
+        "privMBNow": 179.4,
+        "privMBStart": 63.2,
+        "privSlopeMBPerMin": 0.12,
+        "privR2": 0,
+        "handleSlopePerMin": -0.06,
+        "cpuAvg": 1.2,
+        "cpuSamples": 14
+      }
+    ]
+  },
+  "processes": [
+    "Idle",
+    "System",
+    "Registry",
+    "smss",
+    "csrss",
+    "wininit",
+    "csrss",
+    "winlogon",
+    "services",
+    "lsass",
+    "svchost",
+    "fontdrvhost",
+    "fontdrvhost",
+    "WUDFHost",
+    "svchost",
+    "svchost",
+    "dwm",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "Memory Compression",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "spoolsv",
+    "svchost",
+    "svchost",
+    "svchost",
+    "sihost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "taskhostw",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MpDefenderCoreService",
+    "svchost",
+    "VGAuthService",
+    "vm3dservice",
+    "svchost",
+    "vmtoolsd",
+    "MsMpEng",
+    "svchost",
+    "svchost",
+    "vm3dservice",
+    "svchost",
+    "explorer",
+    "AggregatorHost",
+    "ShellHost",
+    "dllhost",
+    "WmiPrvSE",
+    "svchost",
+    "msdtc",
+    "CrossDeviceResume",
+    "StartMenuExperienceHost",
+    "RuntimeBroker",
+    "Widgets",
+    "svchost",
+    "svchost",
+    "WidgetService",
+    "ctfmon",
+    "TabTip",
+    "powershell",
+    "DefenderAiPlatformHost",
+    "svchost",
+    "conhost",
+    "svchost",
+    "TextInputHost",
+    "DefenderSessionHelper",
+    "NisSrv",
+    "SearchHost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "svchost",
+    "SecurityHealthSystray",
+    "SecurityHealthService",
+    "PcBlackBox",
+    "vmtoolsd",
+    "ShellExperienceHost",
+    "RuntimeBroker",
+    "SearchIndexer",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "MicrosoftEdgeUpdate",
+    "svchost",
+    "svchost",
+    "SystemSettings",
+    "ApplicationFrameHost",
+    "svchost",
+    "svchost",
+    "svchost",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "msedgewebview2",
+    "RuntimeBroker",
+    "msedgewebview2",
+    "msedgewebview2",
+    "taskhostw",
+    "taskhostw",
+    "MpCmdRun",
+    "MpCmdRun",
+    "conhost",
+    "TrustedInstaller",
+    "conhost",
+    "TiWorker",
+    "svchost",
+    "ngentask",
+    "conhost",
+    "ngentask",
+    "conhost",
+    "ngen",
+    "ngen",
+    "fodhelper",
+    "WmiPrvSE",
+    "svchost",
+    "backgroundTaskHost",
+    "SearchProtocolHost",
+    "svchost",
+    "mscorsvw",
+    "DocSyncAgent",
+    "conhost",
+    "svchost",
+    "DocSyncAgent",
+    "WerFault"
+  ],
+  "modules": [
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "DocSyncAgent.exe",
+      "path": "C:\\Program Files\\Dalmaru Soft\\DocSync\\DocSyncAgent.exe",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "hostfxr.dll",
+      "path": "C:\\Program Files\\dotnet\\host\\fxr\\8.0.34\\hostfxr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "hostpolicy.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\hostpolicy.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "coreclr.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\coreclr.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Private.CoreLib.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Private.CoreLib.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "clrjit.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\clrjit.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8,0,3426,52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "FaultLab.dll",
+      "path": "C:\\Program Files\\Dalmaru Soft\\DocSync\\FaultLab.dll",
+      "company": "FaultLab",
+      "microsoft_signed": false,
+      "version": "1.0.0.0"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Runtime.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Collections.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Diagnostics.Process.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Diagnostics.Process.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.ComponentModel.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.ComponentModel.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Text.Encoding.Extensions.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Text.Encoding.Extensions.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Console.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Console.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Runtime.InteropServices.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Runtime.InteropServices.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Windows.Forms.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Windows.Forms.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.WindowsDesktop.App\\8.0.34\\System.Windows.Forms.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52208"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Drawing.Primitives.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Drawing.Primitives.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Collections.Specialized.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.Specialized.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Threading.Thread.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.Thread.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Linq.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Linq.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Threading.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Threading.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Diagnostics.StackTrace.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Diagnostics.StackTrace.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Reflection.Metadata.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Reflection.Metadata.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Collections.Immutable.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Collections.Immutable.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    },
+    {
+      "process": "DocSyncAgent.exe",
+      "name": "System.Memory.dll",
+      "path": "C:\\Program Files\\dotnet\\shared\\Microsoft.NETCore.App\\8.0.34\\System.Memory.dll",
+      "company": "Microsoft Corporation",
+      "microsoft_signed": true,
+      "version": "8.0.3426.52217"
+    }
+  ],
+  "drivers": [
+    {
+      "name": "CDD"
+    },
+    {
+      "name": "bindflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UCPD",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "WdFilter",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "applockerfltr",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "storqosflt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "wcifs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "CldFlt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "bfs",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileCrypt",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "luafv",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "UnionFS",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "npsvctrig",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "Wof",
+      "type": "kernel_filter"
+    },
+    {
+      "name": "FileInfo",
+      "type": "kernel_filter"
+    }
+  ],
+  "device_filters": {
+    "keyboard_upper": [
+      "kbdclass"
+    ],
+    "mouse_upper": [
+      "mouclass"
+    ]
+  },
+  "security": {
+    "realtime_av": [
+      "Windows Defender"
+    ]
+  },
+  "change_history": [
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Runtime - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Windows Desktop Runtime - 8.0.34 (x64)",
+      "version": "64.136.61676"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft .NET Host FX Resolver - 8.0.34 (x64)",
+      "version": "64.136.61665"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Copilot",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-12-01T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Edge WebView2 런타임",
+      "version": "158.0.4370.45"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "VMware Tools",
+      "version": "13.1.5.0"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    },
+    {
+      "time": "2026-11-17T00:00:00+09:00",
+      "kind": "install",
+      "subject": "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.40.33816",
+      "version": "14.40.33816"
+    }
+  ],
+  "events": [
+    {
+      "time": "2026-12-01T22:37:04.7653978+09:00",
+      "id": 1000,
+      "provider": "Application Error",
+      "subject": "DocSyncAgent.exe",
+      "faulting_module": "KERNELBASE.dll"
+    }
+  ]
+}

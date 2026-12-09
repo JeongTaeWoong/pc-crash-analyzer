@@ -1,0 +1,15 @@
+﻿{
+    "services":  [
+                     "nossvc"
+                 ],
+    "drivers":  [
+                    "TKFsAvM",
+                    "TKFsFtM",
+                    "TKPcFt",
+                    "TKRgAc",
+                    "TKRgFt"
+                ],
+    "apps":  [
+                 "nProtect Online Security V1.0(PFS)"
+             ]
+}

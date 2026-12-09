@@ -1,0 +1,105 @@
+﻿{
+    "id":  "PCL-009",
+    "type":  "env",
+    "based_on":  "PCL-009",
+    "run":  "20261201-171617",
+    "vm":  "보안없음",
+    "date":  "2026-12-01",
+    "repeat":  3,
+    "phases":  [
+                   {
+                       "phase":  "C",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    }
+                                ],
+                       "dumps":  [
+
+                                 ],
+                       "started":  "2026-12-01T17:20:05.3015173+09:00"
+                   },
+                   {
+                       "phase":  "I",
+                       "expect":  "fail",
+                       "ok":  "0/3",
+                       "fail":  "3/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffd",
+                                        "out":  "LAUNCH_ERROR \"1\"개의 인수가 있는 \"Start\"을(를) 호출하는 동안 예외가 발생했습니다. \"지정된 파일을 찾을 수 없습니다\""
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffd",
+                                        "out":  "LAUNCH_ERROR \"1\"개의 인수가 있는 \"Start\"을(를) 호출하는 동안 예외가 발생했습니다. \"지정된 파일을 찾을 수 없습니다\""
+                                    },
+                                    {
+                                        "ok":  false,
+                                        "code":  "0xfffffffd",
+                                        "out":  "LAUNCH_ERROR \"1\"개의 인수가 있는 \"Start\"을(를) 호출하는 동안 예외가 발생했습니다. \"지정된 파일을 찾을 수 없습니다\""
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-172933-manual"
+                                 ],
+                       "started":  "2026-12-01T17:29:19.0253032+09:00"
+                   },
+                   {
+                       "phase":  "F",
+                       "expect":  "ok",
+                       "ok":  "3/3",
+                       "fail":  "0/3",
+                       "pass":  true,
+                       "runs":  [
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    },
+                                    {
+                                        "ok":  true,
+                                        "code":  "0x00000000",
+                                        "out":  "송민석\\ms864"
+                                    }
+                                ],
+                       "dumps":  [
+                                     "20261201-174302-manual"
+                                 ],
+                       "started":  "2026-12-01T17:38:39.1085851+09:00"
+                   }
+               ],
+    "meta":  {
+                 "symptom":  "launch_fail",
+                 "cause_category":  "E",
+                 "culprit":  "Image File Execution Options의 Debugger 값(잘못된 디버거 경로)",
+                 "what_user_did":  "특정 프로그램만 아무리 눌러도 실행되지 않는다.",
+                 "what_fixed_it":  "IFEO\\\u003cexe\u003e 키의 Debugger 값 삭제",
+                 "silver_source":  "건호 PCL-009 와 같은 출처"
+             },
+    "gold":  true,
+    "note":  ""
+}

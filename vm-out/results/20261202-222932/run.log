@@ -1,0 +1,60 @@
+﻿22:29:33  시작: gap 360 | gold VM-CONF-02 | gold VM-PERM-01 | shutdown
+22:29:33  PC: 송민석  사용자: ms864  관리자: True
+22:29:42  블랙박스 자동 켜기 작업이 없음 - 직접 켬
+22:29:42  블랙박스 켬: \\vmware-host\Shared Folders\PcBlackBox\PC블랙박스\PcBlackBox.exe
+22:30:06  블랙박스 실행 중 (PID 1832)
+22:30:07  기록 폴더: C:\ProgramData\PcBlackBox\S-1-5-21-3683427873-2704224113-3511207916-1001\dumps
+22:30:07  전송 일시중지: 켜짐(좋음)
+22:30:07  준비 시간: 블랙박스가 켜진 지 21 초, 99 초 더 기다림
+22:31:46  [01-gold-VM-CONF-02] 시작
+22:31:47    [골드 VM-CONF-02] 준비
+22:31:47    [python-3.13.6] Python 3.13.6 내려받기: https://www.python.org/ftp/python/3.13.6/python-3.13.6-embed-amd64.zip
+22:31:49    [python-3.13.6] SHA-256 일치
+22:31:53    [python-3.13.6] 준비됨: C:\Tools\Python313
+22:32:07    [골드 VM-CONF-02] C 단계 (정상이어야 함)
+22:32:07      C1: 정상 코드 0x00000000 SAVE_OK
+22:32:10      C2: 정상 코드 0x00000000 SAVE_OK
+22:32:14      C3: 정상 코드 0x00000000 SAVE_OK
+22:34:26    결과: 기록 생김 -> 20261202-223220-manual
+22:34:27    [골드 VM-CONF-02] C 단계 기대대로 (정상 3/3)
+22:34:27    [골드 VM-CONF-02] 단계 사이 360 초(기록 창이 섞이지 않게)
+22:40:27    [골드 VM-CONF-02] I 단계 (증상이 나야 함)
+22:40:32      I1: 증상 코드 0x00000001 SAVE_FAIL PermissionError [Errno 13] Permission denied: 'C:\\autotest\\gold\\doc\\report.txt'
+22:40:35      I2: 증상 코드 0x00000001 SAVE_FAIL PermissionError [Errno 13] Permission denied: 'C:\\autotest\\gold\\doc\\report.txt'
+22:40:38      I3: 증상 코드 0x00000001 SAVE_FAIL PermissionError [Errno 13] Permission denied: 'C:\\autotest\\gold\\doc\\report.txt'
+22:42:52    결과: 기록 생김 -> 20261202-224041-manual
+22:42:52    [골드 VM-CONF-02] I 단계 기대대로 (정상 0/3)
+22:42:52    [골드 VM-CONF-02] 단계 사이 360 초(기록 창이 섞이지 않게)
+22:48:54    [골드 VM-CONF-02] F 단계 (정상이어야 함)
+22:49:16      F1: 정상 코드 0x00000000 SAVE_OK
+22:49:30      F2: 정상 코드 0x00000000 SAVE_OK
+22:49:40      F3: 정상 코드 0x00000000 SAVE_OK
+22:52:07    결과: 기록 생김 -> 20261202-224950-manual
+22:52:08    [골드 VM-CONF-02] F 단계 기대대로 (정상 3/3)
+22:52:18    [골드 VM-CONF-02] 결과: 골드(C·I·F 모두 기대대로)
+22:53:14  다음 시나리오까지 360 초
+22:59:23  [02-gold-VM-PERM-01] 시작
+22:59:42    [골드 VM-PERM-01] 준비
+23:00:11    [골드 VM-PERM-01] C 단계 (정상이어야 함)
+23:00:58      C1: 정상 코드 0x00000000 SAVE_OK
+23:01:07      C2: 정상 코드 0x00000000 SAVE_OK
+23:01:18      C3: 정상 코드 0x00000000 SAVE_OK
+23:03:51    결과: 기록 생김 -> 20261202-230125-manual
+23:03:51    [골드 VM-PERM-01] C 단계 기대대로 (정상 3/3)
+23:03:52    [골드 VM-PERM-01] 단계 사이 360 초(기록 창이 섞이지 않게)
+23:09:53    [골드 VM-PERM-01] I 단계 (증상이 나야 함)
+23:09:53      I1: 증상 코드 0x00000001 SAVE_FAIL PermissionError [Errno 13] Permission denied: 'C:\\autotest\\gold\\docs\\save.txt'
+23:09:56      I2: 증상 코드 0x00000001 SAVE_FAIL PermissionError [Errno 13] Permission denied: 'C:\\autotest\\gold\\docs\\save.txt'
+23:09:59      I3: 증상 코드 0x00000001 SAVE_FAIL PermissionError [Errno 13] Permission denied: 'C:\\autotest\\gold\\docs\\save.txt'
+23:12:13    결과: 기록 생김 -> 20261202-231002-manual
+23:12:13    [골드 VM-PERM-01] I 단계 기대대로 (정상 0/3)
+23:12:13    [골드 VM-PERM-01] 단계 사이 360 초(기록 창이 섞이지 않게)
+23:18:13    [골드 VM-PERM-01] F 단계 (정상이어야 함)
+23:18:15      F1: 정상 코드 0x00000000 SAVE_OK
+23:18:19      F2: 정상 코드 0x00000000 SAVE_OK
+23:18:23      F3: 정상 코드 0x00000000 SAVE_OK
+23:20:32    결과: 기록 생김 -> 20261202-231826-manual
+23:20:32    [골드 VM-PERM-01] F 단계 기대대로 (정상 3/3)
+23:20:32    [골드 VM-PERM-01] 결과: 골드(C·I·F 모두 기대대로)
+23:20:32  끝: 시나리오 2개, 기록이 생긴 것 2개
+23:20:32  VM 을 끕니다.
