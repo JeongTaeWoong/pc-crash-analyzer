@@ -56,8 +56,9 @@ Godot 4.3(꺼지는 판) · 4.5(고친 판), Blender 5.1.0 · 5.1.1, Notepad++ 8
 - **core 만** 푼다(`Unpack.bat`). Blender(2번) · 브라우저 느려짐(5 · 7 · 8)은 느린 PC 에 맞지 않는다.
 - 가벼운 순서: 앱 화면만(`Start.bat`) < 4번 Python(명령줄 프로그램 — 그래픽 없음) < 3번 Notepad++ < 1번 Godot(편집기 창 — 그래픽 카드를 쓴다).
   Godot 을 창 없이: PCA 폴더에서 명령 창 → `Station.bat godot-headless`.
-- USB 가 없으면 GitHub 릴리스(`https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/tag/demo-2026.12.09.6`, 12/9 밤 올림 — `docs/handoff.md` 0절 (73). **12.09.7 은 아직 올리지 않았다** — 올리면 아래 주소의 `09.6` 을 `09.7` 로)에서, Windows PowerShell 에 한 줄(core 402 MB — 이 PC 에서 45초):
-  `[Net.ServicePointManager]::SecurityProtocol='Tls12'; iex (irm 'https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/download/demo-2026.12.09.6/Get-PCA.ps1')`
+- **USB 로 전달할 수 없다(정태웅 12/9 밤 늦게) — GitHub 릴리스로 받는다**: `https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/tag/demo-2026.12.09.7`(12/9 23시 올림 — `docs/handoff.md` 0절 (74)). Windows PowerShell 에 한 줄(core 402 MB — 이 PC 에서 45초):
+  `[Net.ServicePointManager]::SecurityProtocol='Tls12'; iex (irm 'https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/download/demo-2026.12.09.7/Get-PCA.ps1')`
+  2번(Blender) PC 는 릴리스 화면에서 core · blender zip · `Unpack.bat` · `Unpack-Blender.bat` · `Unpack.ps1` · `SHA256SUMS.txt` 를 한 폴더에 받아 `Unpack-Blender.bat`. 앞의 `demo-2026.12.09.6` 은 쓰지 않는다(2~4번이 막힘).
 - 발표컴에서 돌려 본 적은 없다 — 12/10 리허설에서 `Check.bat` 과 고른 번호 한 바퀴를 본다.
 
 ## 4. 발표 당일 · 끝난 뒤

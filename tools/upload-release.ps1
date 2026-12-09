@@ -4,6 +4,7 @@
 # The token comes from Git Credential Manager (the credential git already uses for github.com) and stays in memory:
 # it is never printed or written to a file. The release is public as soon as it is made - only on the owner's word.
 # 2026-12-09: demo-2026.12.09.6 (on the owner's word), notes in docs/handoff.md section 0 (73).
+# 2026-12-09 late: demo-2026.12.09.7 (owner: no USB, deliver through GitHub) - tag at 6981770, built from local 9a67107; section 0 (74).
 param(
     [Parameter(Mandatory = $true)][string]$Dir,
     [Parameter(Mandatory = $true)][string]$BodyFile,
