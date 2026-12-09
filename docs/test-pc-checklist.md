@@ -56,7 +56,7 @@ Godot 4.3(꺼지는 판) · 4.5(고친 판), Blender 5.1.0 · 5.1.1, Notepad++ 8
 - **core 만** 푼다(`Unpack.bat`). Blender(2번) · 브라우저 느려짐(5 · 7 · 8)은 느린 PC 에 맞지 않는다.
 - 가벼운 순서: 앱 화면만(`Start.bat`) < 4번 Python(명령줄 프로그램 — 그래픽 없음) < 3번 Notepad++ < 1번 Godot(편집기 창 — 그래픽 카드를 쓴다).
   Godot 을 창 없이: PCA 폴더에서 명령 창 → `Station.bat godot-headless`.
-- USB 가 없으면 GitHub 릴리스에서(인터넷이 될 때 — **릴리스를 올린 뒤에만 된다**, `docs/handoff.md` 0절 (73)):
+- USB 가 없으면 GitHub 릴리스(`https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/tag/demo-2026.12.09.6`, 12/9 밤 올림 — `docs/handoff.md` 0절 (73))에서, Windows PowerShell 에 한 줄(core 402 MB — 이 PC 에서 45초):
   `[Net.ServicePointManager]::SecurityProtocol='Tls12'; iex (irm 'https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/download/demo-2026.12.09.6/Get-PCA.ps1')`
 - 발표컴에서 돌려 본 적은 없다 — 12/10 리허설에서 `Check.bat` 과 고른 번호 한 바퀴를 본다.
 
