@@ -3,7 +3,7 @@
 # A release that exists already only gets the files it does not have. This PC has no gh CLI (2026-12-09).
 # The token comes from Git Credential Manager (the credential git already uses for github.com) and stays in memory:
 # it is never printed or written to a file. The release is public as soon as it is made - only on the owner's word.
-# 2026-12-09: demo-2026.12.09.6 (owner: "올려줘"), notes in docs/handoff.md section 0 (73).
+# 2026-12-09: demo-2026.12.09.6 (on the owner's word), notes in docs/handoff.md section 0 (73).
 param(
     [Parameter(Mandatory = $true)][string]$Dir,
     [Parameter(Mandatory = $true)][string]$BodyFile,
