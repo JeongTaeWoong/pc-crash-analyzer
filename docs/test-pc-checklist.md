@@ -7,7 +7,7 @@
 
 | # | 챙길 것 | 어디서 | 확인 |
 |---|---|---|---|
-| 1 | **묶음 zip** `PcCrashAnalyzer-2026.12.09.6-win-x64.zip`(약 1.2GB · sha256 `2D2397FC…DA29E9E` — 12/9 낮 정태웅 "4가지 모두 진행"으로 12.09.5 대신. 바뀐 것은 시연 문구 · 화면 안 실행기의 수준뿐, 엔진 · AI 같음)과 `.zip.sha256.txt` | `dist\` | USB 에 옮긴 뒤 `Get-FileHash <zip>` 이 sha256 파일과 같은지 |
+| 1 | **USB 폴더 `dist\PCA-2026.12.09.6\` 통째로**(12/9 밤부터 — 한 덩어리 zip 은 탐색기로 풀면 경로가 260자를 넘어 실패했다): `PCA-2026.12.09.6-core.zip`(모든 PC) · `PCA-2026.12.09.6-blender.zip`(2번 PC 만) · `Unpack.bat` · `Unpack-Blender.bat` · `Unpack.ps1` · `SHA256SUMS.txt` · `README-USB.txt`. 안의 프로그램은 묶음 12.09.6(sha256 `2D2397FC…DA29E9E`)과 같은 파일이다 — 다시 빌드하지 않고 짧은 폴더 `PCA\` 아래로 나눠 묶기만 했다(`tools\repack-parts.ps1`) | `dist\` | sha256 은 `Unpack.bat` 이 풀기 전에 스스로 확인한다 |
 | 2 | **USB 2개**(각 4GB 이상) — 같은 것을 두 개에 | — | 10대에 돌려 복사하므로 두 개면 반으로 줄어든다 |
 | 3 | **NotMyFault** 예비본(10번용) — Microsoft 의 `https://download.sysinternals.com/files/NotMyFault.zip` 을 받아 USB 에 | Microsoft | 컴퓨터실에서 내려받기가 막히면 이것을 풀어 테스트컴의 `tools\sysinternals\` 에 넣는다(묶음에는 넣지 않는다 — Microsoft 의 배포물) |
 | 4 | **API 키** — 머리로 · 비밀번호 관리자로. **문서 · USB · 메모장에 적지 않는다** | Claude Console | Console 에서 남은 크레딧 확인. 스테이션 비용은 3절 |
@@ -40,7 +40,8 @@ Godot 4.3(꺼지는 판) · 4.5(고친 판), Blender 5.1.0 · 5.1.1, Notepad++ 8
 
 ## 3. 테스트컴 한 대에 할 것(약 5분)
 
-1. USB 의 zip 을 **바탕 화면**에 풀기(`Program Files` 같은 쓰기가 막힌 곳은 안 됨). 설치는 하지 않는다.
+1. USB 의 **`Unpack.bat`**(2번 PC 는 `Unpack-Blender.bat`)을 두 번 누른다 → sha256 확인 → 경로 길이 확인 → **바탕 화면\PCA** 에 풀림(설치는 하지 않는다). 탐색기의 "압축 풀기"는 쓰지 않는다 — 느리고, 대상 폴더를 바꾸지 않으면 zip 마다 다른 폴더에 풀린다.
+   9 · 10번처럼 재부팅하는 PC 에 복원 프로그램이 있으면 `Unpack.bat D:\`(D:\PCA). `Unpack.bat` 이 실행 정책으로 막히면 zip 을 오른쪽 클릭 → 압축 풀기 → 대상 "바탕 화면".
 2. `Check.bat` → 두 줄 모두 OK. FAIL 이면 그 PC 는 쓰지 않는다(학교 보안 프로그램이 막았을 수 있음).
 3. `Start.bat` → [AI 설정]에 API 키 → 닫기(그 Windows 계정으로 암호화되어 저장). 인터넷이 되는지 본다.
 4. 2 · 5 · 6 · 8 은 Chrome 이 깔려 있는지, 같은 브라우저 창이 떠 있지 않은지.
@@ -49,6 +50,15 @@ Godot 4.3(꺼지는 판) · 4.5(고친 판), Blender 5.1.0 · 5.1.1, Notepad++ 8
 
 **비용(Haiku 5.5, 추정)**: 꺼짐 스테이션(1~4) 한 바퀴 약 0.1달러, 브라우저(5~8) 0.01달러 미만. 한 바퀴를 2~3분으로 잡으면 1~4 네 대가 한 시간에 **약 8~10달러**.
 리허설은 첫 바퀴만 보고 [■ 멈추기] — 발표 당일에 다시 켠다. 키 없이 돌리면 ③+ 칸만 "건너뜀"이고 나머지는 돈다(비용 0).
+
+## 3-1. 발표컴(성능이 매우 낮음 — 정태웅 12/9 밤)
+
+- **core 만** 푼다(`Unpack.bat`). Blender(2번) · 브라우저 느려짐(5 · 7 · 8)은 느린 PC 에 맞지 않는다.
+- 가벼운 순서: 앱 화면만(`Start.bat`) < 4번 Python(명령줄 프로그램 — 그래픽 없음) < 3번 Notepad++ < 1번 Godot(편집기 창 — 그래픽 카드를 쓴다).
+  Godot 을 창 없이: PCA 폴더에서 명령 창 → `Station.bat godot-headless`.
+- USB 가 없으면 GitHub 릴리스에서(인터넷이 될 때 — **릴리스를 올린 뒤에만 된다**, `docs/handoff.md` 0절 (73)):
+  `[Net.ServicePointManager]::SecurityProtocol='Tls12'; iex (irm 'https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/download/demo-2026.12.09.6/Get-PCA.ps1')`
+- 발표컴에서 돌려 본 적은 없다 — 12/10 리허설에서 `Check.bat` 과 고른 번호 한 바퀴를 본다.
 
 ## 4. 발표 당일 · 끝난 뒤
 
