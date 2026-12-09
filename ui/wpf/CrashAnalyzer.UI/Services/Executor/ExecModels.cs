@@ -170,6 +170,44 @@ public static class RiskLevel
         "explorer", "sihost", "ctfmon", "taskhostw", "runtimebroker", "audiodg", "spoolsv", "memory compression", "secure system",
     };
 
+    /// <summary>
+    /// 2026-12-09 밤(컴퓨터실 4번 — V3 · 알약이 깔린 학교 PC): 보안 프로그램의 프로세스는 이 실행기가 끄지 않는다(Lv4 — 사용자 · 기관 관리자가 판단).
+    /// 엔진은 알려진 백신을 '실시간 감시 잠시 멈춤'(av_realtime — 이미 거부)으로 내지만, 이름표에 없는 보안 제품이 오늘 설치 · 갱신되면
+    /// '의심 프로그램 종료'(stop_process)로 올 수 있다. 이름 · 설치 폴더로 가린다(ce-exec 의 Changes.SecurityPublishers 와 같은 제조사들).
+    /// </summary>
+    private static readonly string[] SecurityProcessPrefixes =
+    {
+        "v3svc", "v3tray", "v3l", "v3medic", "v3ui", "v3main", "v3lite", "asdsvc", "ahn", "astx", "mupdate",
+        "ayagent", "aycagent", "aycrtsrv", "ayrtsrv", "ayupdsrv", "ayupdate", "alyac",
+        "msmpeng", "nissrv", "mpdefender", "mssense", "securityhealth", "smartscreen",
+        "npkc", "nosstarter", "nprotect", "touchen", "veraport", "inisafe", "magicline", "delfino", "anysign", "crossex", "keysharp",
+        "i3gproc", "i3gmainsvc", "ipinside", "virobot", "hauri", "avastsvc", "avastui", "mcshield", "mfefire", "mfemms", "ccsvchst",
+        "bdagent", "vsserv", "csfalcon", "sentinelagent", "savservice", "fasoo", "markany", "softcamp", "wizvera", "raon", "interezen",
+    };
+    private static readonly HashSet<string> SecurityProcessExact = new(StringComparer.OrdinalIgnoreCase) { "avp", "avpui", "ekrn", "egui", "ntrtscan", "tmlisten" };
+    private static readonly string[] SecurityFolders =
+    {
+        @"\ahnlab\", @"\estsoft\", @"\inca internet", @"\nprotect\", @"\wizvera\", @"\raonsecure\", @"\interezen\", @"\ipinside", @"\softcamp\",
+        @"\markany\", @"\fasoo\", @"\dreamsecurity\", @"\initech\", @"\hauri\", @"\windows defender", @"\kaspersky", @"\avast software\",
+        @"\mcafee\", @"\norton", @"\eset\", @"\sophos\", @"\crowdstrike\", @"\sentinelone\", @"\trend micro\", @"\symantec\", @"\bitdefender\",
+    };
+
+    /// <summary>이름(확장자 없이) 또는 실행 파일 경로가 보안 프로그램의 것인가.</summary>
+    public static bool IsSecurityProcess(string baseName, string path = "")
+    {
+        string n = (baseName ?? "").Trim();
+        if (n.Length > 0)
+        {
+            if (SecurityProcessExact.Contains(n)) return true;
+            for (int i = 0; i < SecurityProcessPrefixes.Length; i++)
+                if (n.StartsWith(SecurityProcessPrefixes[i], StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        string p = (path ?? "").Replace('/', '\\');
+        for (int i = 0; i < SecurityFolders.Length; i++)
+            if (p.Contains(SecurityFolders[i], StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
     public static string Name(int level) => level switch
     {
         1 => "Lv1 · 자동 실행",

@@ -33,9 +33,11 @@ PC Crash Analyzer {VERSION} — USB 묶음 (테스트컴 · 발표컴)
   6     Chrome 탭 꺼짐                     Station-6-TabCrash-Chrome.bat       (Chrome 필요)
   7     Edge + 실제 웹 페이지 느려짐       Station-7-Slow-Edge-RealPage.bat
   8     Chrome + 우리 시험 페이지 느려짐   Station-8-Slow-Chrome-OwnPage.bat   (Chrome 필요)
-  9     전원 차단 (사람이 한 번)            Hardware-1-PowerCut.bat → 다시 켠 뒤 Hardware-After-Reboot.bat
-  10    블루스크린 (사람이 한 번)           Hardware-2-BlueScreen.bat (오른쪽 클릭 → 관리자 권한으로 실행)
+  9     전원 차단 (사람이 한 번)            Station-9-PowerCut.bat (순서 안내) → 플러그 뽑기 → 다시 켠 뒤 Hardware-After-Reboot.bat
+  10    블루스크린 (사람이 한 번 · NotMyFault)  Station-10-BlueScreen.bat (UAC [예] → 한 번 더 묻고 블루스크린 · 재부팅)
                                            → 다시 켠 뒤 Hardware-After-Reboot.bat (UAC [예])
+        9 · 10 은 계속 도는 스테이션이 아니라 사람이 하는 한 번짜리다. Station.bat 메뉴에서 9 · 10 을 골라도 같다.
+        (예전 이름 Hardware-1-PowerCut.bat · Hardware-2-BlueScreen.bat 도 그대로 있다)
 
   시작 파일 → 확인 창 [예] (조치 수준 1 을 고르는 자리) → 첫 바퀴가 "해결"로 끝나는 것을 보고 다음 PC 로.
   멈추기: 띠의 [■ 멈추기] · 일시정지 F8 · 한 단계 F9.

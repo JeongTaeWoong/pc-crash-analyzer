@@ -215,7 +215,13 @@ public sealed class ActionExecutor
             // 2026-12-09 점검(review 4.4): ce-exec 의 보호 목록(Executor.Protected)과 같은 이름은 끄지 않는다 — 끄면 Windows 가 멈추거나 로그아웃된다
             if (RiskLevel.ProtectedProcesses.Contains(name))
                 throw new ExecException(name + " 은(는) Windows 가 쓰는 프로세스라 끄지 않아요");
+            const string securityNote = " 은(는) 보안 프로그램이라 끄지 않아요(Lv4 — 학교 · 회사 PC 는 관리자가, 내 PC 는 백신 설정에서 직접)";
+            if (RiskLevel.IsSecurityProcess(name, subject))   // subject 가 경로면 설치 폴더로도 본다
+                throw new ExecException(name + securityNote);
             List<ProcInfo> procs = ops.FindProcesses(name);
+            for (int i = 0; i < procs.Count; i++)
+                if (RiskLevel.IsSecurityProcess(procs[i].Name, procs[i].Path))
+                    throw new ExecException(name + securityNote + (procs[i].Path.Length > 0 ? " — " + procs[i].Path : ""));
             if (procs.Count == 0)
             {
                 Note(e, "info", name + " 는 실행 중이 아니라 끌 것이 없어요.");

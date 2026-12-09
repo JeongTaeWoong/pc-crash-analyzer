@@ -6,6 +6,7 @@ rem     godot | blender | npp | python          a real program's known bug: cras
 rem     chrome-web | msedge-web                  a real public web page (WebGL Aquarium) slows the PC -> end the browser -> restart it
 rem     chrome-crash | msedge-crash              the browser's own test address chrome://crash ends a tab
 rem     chrome | msedge | whale | brave          our own test page keeps the CPU busy (the earlier case)
+rem   9 power cut and 10 blue screen are one-shot steps a person does: Station-9-PowerCut.bat, Station-10-BlueScreen.bat
 rem   Station.bat godot --no-ai                  without the AI step (no API key or no internet on this PC)
 rem   Station.bat godot --ai-model claude-sonnet-5-5   another model for the AI step (default claude-haiku-5-5)
 rem The app asks once before it starts (that question is where you choose the action level). After that nothing asks:
@@ -30,9 +31,19 @@ echo     5  SLOW    Chrome - a real public web page (WebGL Aquarium, needs inter
 echo     6  CRASH   Chrome - the browser's own test address chrome://crash ends a tab
 echo     7  SLOW    Edge   - a real public web page (WebGL Aquarium)
 echo     8  SLOW    Chrome - our own test page keeps the CPU busy
+echo     9  POWER   power cut - a person pulls the plug once (then Hardware-After-Reboot.bat)
+echo    10  BSOD    blue screen with Microsoft's NotMyFault - once, needs administrator (then Hardware-After-Reboot.bat)
 echo.
 set "N="
-set /p N=  number (1-8):
+set /p N=  number (1-10):
+if "%N%"=="9" (
+  call "%~dp0Station-9-PowerCut.bat"
+  exit /b 0
+)
+if "%N%"=="10" (
+  call "%~dp0Station-10-BlueScreen.bat"
+  exit /b 0
+)
 if "%N%"=="1" set "CASE=godot"
 if "%N%"=="2" set "CASE=blender"
 if "%N%"=="3" set "CASE=npp"

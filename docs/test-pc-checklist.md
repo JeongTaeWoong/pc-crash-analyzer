@@ -7,7 +7,7 @@
 
 | # | 챙길 것 | 어디서 | 확인 |
 |---|---|---|---|
-| 1 | **USB 폴더 `dist\PCA-2026.12.09.6\` 통째로**(12/9 밤부터 — 한 덩어리 zip 은 탐색기로 풀면 경로가 260자를 넘어 실패했다): `PCA-2026.12.09.6-core.zip`(모든 PC) · `PCA-2026.12.09.6-blender.zip`(2번 PC 만) · `Unpack.bat` · `Unpack-Blender.bat` · `Unpack.ps1` · `SHA256SUMS.txt` · `README-USB.txt`. 안의 프로그램은 묶음 12.09.6(sha256 `2D2397FC…DA29E9E`)과 같은 파일이다 — 다시 빌드하지 않고 짧은 폴더 `PCA\` 아래로 나눠 묶기만 했다(`tools\repack-parts.ps1`) | `dist\` | sha256 은 `Unpack.bat` 이 풀기 전에 스스로 확인한다 |
+| 1 | **USB 폴더 `dist\PCA-2026.12.09.7\` 통째로**(12/9 밤 늦게 — 12.09.6 의 2~4번이 보안 프로그램이 많은 PC 에서 막히던 것 · 9 · 10번 시작 파일 이름을 고친 판. 5절 · `handoff.md` 0절 (74). 12/9 밤부터 한 덩어리 zip 은 쓰지 않는다 — 탐색기로 풀면 경로가 260자를 넘어 실패했다): `PCA-2026.12.09.7-core.zip`(모든 PC) · `PCA-2026.12.09.7-blender.zip`(2번 PC 만 — 내용은 12.09.6 의 것과 같은 파일, sha256 도 같다) · `Unpack.bat` · `Unpack-Blender.bat` · `Unpack.ps1` · `SHA256SUMS.txt` · `README-USB.txt`. 안의 프로그램은 묶음 12.09.7(sha256 `4E9DDCCD…B1BA9B96`)과 같은 파일이다 — 다시 빌드하지 않고 짧은 폴더 `PCA\` 아래로 나눠 묶기만 했다(`tools\repack-parts.ps1`) | `dist\` | sha256 은 `Unpack.bat` 이 풀기 전에 스스로 확인한다 |
 | 2 | **USB 2개**(각 4GB 이상) — 같은 것을 두 개에 | — | 10대에 돌려 복사하므로 두 개면 반으로 줄어든다 |
 | 3 | **NotMyFault** 예비본(10번용) — Microsoft 의 `https://download.sysinternals.com/files/NotMyFault.zip` 을 받아 USB 에 | Microsoft | 컴퓨터실에서 내려받기가 막히면 이것을 풀어 테스트컴의 `tools\sysinternals\` 에 넣는다(묶음에는 넣지 않는다 — Microsoft 의 배포물) |
 | 4 | **API 키** — 머리로 · 비밀번호 관리자로. **문서 · USB · 메모장에 적지 않는다** | Claude Console | Console 에서 남은 크레딧 확인. 스테이션 비용은 3절 |
@@ -28,8 +28,8 @@ Godot 4.3(꺼지는 판) · 4.5(고친 판), Blender 5.1.0 · 5.1.1, Notepad++ 8
 | 6 | Chrome 탭 꺼짐(chrome://crash) | `Station-6-TabCrash-Chrome.bat` | **Chrome 설치** | 탭이 꺼지고 '꺼졌어요' 표시 → 진단 → 다시 열기 |
 | 7 | Edge + 실제 웹 페이지 느려짐 | `Station-7-Slow-Edge-RealPage.bat` | Edge(Windows 기본) · 인터넷 | 5 와 같음 |
 | 8 | Chrome + 우리 시험 페이지 느려짐 | `Station-8-Slow-Chrome-OwnPage.bat` | **Chrome 설치** | PC 전체 CPU 가 높아졌다 끝낸 뒤 내려가는지 |
-| 9 | 전원 차단(발표자가) | `Hardware-1-PowerCut.bat`(순서 안내) → 다시 켠 뒤 `Hardware-After-Reboot.bat` | 플러그에 손이 닿는지(아니면 전원 버튼 4초) | 다시 켠 뒤 ① ~ ⑥ 칸 · 1순위 '전원 · 전력 공급' |
-| 10 | 블루스크린(Microsoft NotMyFault) | `Hardware-2-BlueScreen.bat`(**마우스 오른쪽 → 관리자 권한으로 실행**) → 다시 켠 뒤 `Hardware-After-Reboot.bat`(**UAC 창에서 [예]**) | 관리자 권한 · 인터넷(또는 1절 3 의 예비본) | ② 칸의 "미니덤프 판독 — 블루스크린 코드 0xD1 · 원인 드라이버 myfault.sys" · ③ 1순위 myfault.sys · ④ 칸의 점검 순서(먼저 2분짜리 전원 점검, 다음이 myfault.sys 롤백 — 엔진은 해결까지의 시간 기댓값이 짧은 순서로 늘어놓는다) |
+| 9 | 전원 차단(발표자가) | `Station-9-PowerCut.bat`(12.09.7 부터 — 순서 안내, 예전 이름 `Hardware-1-PowerCut.bat` 도 있음) → 다시 켠 뒤 `Hardware-After-Reboot.bat` | 플러그에 손이 닿는지(아니면 전원 버튼 4초) | 다시 켠 뒤 ① ~ ⑥ 칸 · 1순위 '전원 · 전력 공급' |
+| 10 | 블루스크린(Microsoft NotMyFault) | `Station-10-BlueScreen.bat`(12.09.7 부터 — 두 번 누르면 스스로 관리자 권한을 청함: **UAC [예]** → "Show the blue screen now" 에 Y. 12.09.6 은 `Hardware-2-BlueScreen.bat` 을 **마우스 오른쪽 → 관리자 권한으로 실행**) → 다시 켠 뒤 `Hardware-After-Reboot.bat`(**UAC 창에서 [예]**) | 관리자 권한 · 인터넷(또는 1절 3 의 예비본) | ② 칸의 "미니덤프 판독 — 블루스크린 코드 0xD1 · 원인 드라이버 myfault.sys" · ③ 1순위 myfault.sys · ④ 칸의 점검 순서(먼저 2분짜리 전원 점검, 다음이 myfault.sys 롤백 — 엔진은 해결까지의 시간 기댓값이 짧은 순서로 늘어놓는다) |
 
 - 9 · 10 은 계속 도는 것이 아니라 **사람이 하는 한 번짜리**다. 리허설로 한 번 해 보고, 보일 때 다시 한다(그때마다 재부팅 약 1~2분).
 - 10 의 다시 켠 뒤 검진은 **관리자 권한이 있어야 원인 드라이버 이름이 나온다**(블루스크린 파일 `C:\Windows\Minidump` 는 관리자만 읽는다). UAC 에서 [아니요]를 누르면 앱이 켜지지 않는다 — 다시 실행해 [예].
@@ -56,7 +56,7 @@ Godot 4.3(꺼지는 판) · 4.5(고친 판), Blender 5.1.0 · 5.1.1, Notepad++ 8
 - **core 만** 푼다(`Unpack.bat`). Blender(2번) · 브라우저 느려짐(5 · 7 · 8)은 느린 PC 에 맞지 않는다.
 - 가벼운 순서: 앱 화면만(`Start.bat`) < 4번 Python(명령줄 프로그램 — 그래픽 없음) < 3번 Notepad++ < 1번 Godot(편집기 창 — 그래픽 카드를 쓴다).
   Godot 을 창 없이: PCA 폴더에서 명령 창 → `Station.bat godot-headless`.
-- USB 가 없으면 GitHub 릴리스(`https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/tag/demo-2026.12.09.6`, 12/9 밤 올림 — `docs/handoff.md` 0절 (73))에서, Windows PowerShell 에 한 줄(core 402 MB — 이 PC 에서 45초):
+- USB 가 없으면 GitHub 릴리스(`https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/tag/demo-2026.12.09.6`, 12/9 밤 올림 — `docs/handoff.md` 0절 (73). **12.09.7 은 아직 올리지 않았다** — 올리면 아래 주소의 `09.6` 을 `09.7` 로)에서, Windows PowerShell 에 한 줄(core 402 MB — 이 PC 에서 45초):
   `[Net.ServicePointManager]::SecurityProtocol='Tls12'; iex (irm 'https://github.com/JeongTaeWoong/pc-crash-analyzer/releases/download/demo-2026.12.09.6/Get-PCA.ps1')`
 - 발표컴에서 돌려 본 적은 없다 — 12/10 리허설에서 `Check.bat` 과 고른 번호 한 바퀴를 본다.
 
@@ -74,7 +74,8 @@ Godot 4.3(꺼지는 판) · 4.5(고친 판), Blender 5.1.0 · 5.1.1, Notepad++ 8
 | 5 · 7 에서 PC 가 '바쁨'이 되지 않음(빠른 PC) | 그 PC 를 8 로(우리 페이지는 코어마다 계산해 어느 PC 든 바쁘다) |
 | 1~4 에서 ② 칸이 "'꺼졌어요' 표시를 대신"으로 나옴 | 그 PC 의 Windows 가 꺼짐을 기록하지 않는 것. 진단은 되지만 1순위가 달라질 수 있다 — 그대로 두거나 그 PC 를 브라우저 번호로 |
 | ③+ 칸이 "건너뜀" | 키 · 인터넷 · API 접속(학교 방화벽) 중 하나. 나머지는 돈다 |
-| 같은 바퀴가 세 번 막혀 멈춤 | 앱을 닫고 시작 파일을 다시. 그래도 막히면 그 PC 는 쓰지 않는다 |
+| 같은 바퀴가 세 번 막혀 멈춤 | 앱을 닫고 시작 파일을 다시. 그래도 막히면 그 PC 는 쓰지 않는다. 까닭은 띠의 [바퀴 기록]과 기록 파일 `%LOCALAPPDATA%\PcCrashAnalyzer\demo\station-<번호>-<시각>.txt`(가져와서 보여 주면 원인을 찾을 수 있다) |
+| 2~4 에서 ④ 가 백신(V3 · 알약) 점검을 넘기다 바퀴가 '막힘' — 12.09.6 (12/9 밤 컴퓨터실 4번) | **12.09.7 로 바꾼다.** 12.09.6 은 엔진의 점검을 넷만 넘겼다 — 보안 프로그램 · 오늘 설치된 프로그램이 많은 PC 는 업데이트 점검이 5~6번째로 밀려 바퀴마다 같은 자리에서 막혔다. 12.09.7 은 20개까지 넘기고 넘긴 점검과 까닭을 ④ 칸에 적는다. 엔진이 1순위(python)보다 백신 점검을 먼저 내는 것은 설계다 — 확률 순이 아니라 '걸리는 시간 대비 원인을 가릴 가능성' 순(백신 잠시 멈춤 2분 · 업데이트 7분). 시연은 보안 프로그램을 건드리지 않는다 |
 | 10 에서 NotMyFault 를 못 받음 | 1절 3 의 예비본을 `tools\sysinternals\` 에 풀기 |
 | 10 에서 블루스크린 뒤 원인 드라이버가 '모름' | ② 칸의 까닭을 본다: 권한 필요(UAC [예]) · 덤프 파일 없음(2절의 `DebugInfoType`) · 구조가 다른 판(이 Windows 판에서 확인 안 됨 — 엔진은 '커널 드라이버'로 보인다) |
 

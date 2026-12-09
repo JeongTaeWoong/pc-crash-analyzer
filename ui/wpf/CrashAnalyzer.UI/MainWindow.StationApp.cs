@@ -17,6 +17,7 @@ namespace CrashAnalyzer.UI;
 public partial class MainWindow
 {
     private ExecEntry? _appUpdateEntry;   // 이번 바퀴의 업데이트(앱 안 실행기의 기록) — ⑥ 에서 이것을 되돌린다
+    private const int StationMaxSkippedChecks = 20;   // ④ 에서 업데이트 점검이 올 때까지 넘길 수 있는 엔진 점검 수(Godot 스테이션과 같은 20)
 
     private async void StartAppLoop(DemoApp app)
     {
@@ -44,6 +45,8 @@ public partial class MainWindow
         _loopRound = 0;
         string end = "반복 시연을 멈췄어요.";
         int code = 1;
+        string modeBefore = _mode;                 // 끝날 때 처음대로 — StationRestoreMode
+        bool? dryRunBefore = chkDryRun.IsChecked;
         StationBegin(app.Id, $"꺼짐 · {app.Name} {app.BuggyVer}");
         try
         {
@@ -81,6 +84,7 @@ public partial class MainWindow
         finally
         {
             string cleaned = AppLoopCleanup(app, root);
+            StationRestoreMode(modeBefore, dryRunBefore);   // _loopActive 를 풀기 전에 — 아래 주석
             _loopActive = false;
             _demoRunning = false;
             btnDemoFault.IsEnabled = true;
@@ -91,6 +95,23 @@ public partial class MainWindow
             LoopFinishedCli((code == 0 ? "OK " : "STOP ") + end, code);
             StationForgetLog();
         }
+    }
+
+    /// <summary>
+    /// 2026-12-09 밤: 시연이 켠 '자동으로 해 주세요' · 시험 실행 끔을 처음대로 되돌린다. 전에는 그대로 남아서, 스테이션이 끝나 _loopActive 가
+    /// 풀리는 순간 화면에 남은 Lv1 점검(예: 막힌 바퀴의 '의심 프로그램 종료' — 학교 PC 에서는 보안 프로그램일 수 있다)을 FillExec 이 사람 없이
+    /// 실제로 실행할 수 있었다. 사용자가 고른 것은 이 시연의 조치(시연용 업데이트)이지 그 뒤에 남은 점검이 아니다.
+    /// 방식만 되돌리고 다시 검진하지는 않는다(OnModeClick 과 달리) — '직접 할게요'이면 FillExec 이 실행 단추를 감춘다.
+    /// </summary>
+    private void StationRestoreMode(string mode, bool? dryRun)
+    {
+        _mode = mode;
+        rbModeGuide.IsChecked = mode == "guide";
+        rbModeAuto.IsChecked = mode == "auto";
+        chkDryRun.IsChecked = dryRun;
+        UpdateStatusBar();
+        FillExec();
+        LoopNote($"mode restored to {mode} dry_run={dryRun}");
     }
 
     /// <summary>조치(업데이트)가 남아 있으면 실행기의 되돌리기로, 기록이 없으면 표시를 직접 버그 판으로. 띠에 덧붙일 말.</summary>
@@ -170,6 +191,11 @@ public partial class MainWindow
         if (!await StationAiAsync(app.Note, $"{app.Name} {app.FixedVer}")) return (false, null);
 
         // ④ 조치: 엔진의 점검 순서대로 — 시연용 업데이트가 오면 앱 안 실행기로, 그 앞의 다른 점검은 '할 수 없어요'로 넘긴다
+        // 2026-12-09 밤(정태웅 — 컴퓨터실 4번: "V3, 알약 등등 보안프로그램이 있어서 … 1순위 파이썬이지만 후순위로 보안프로그램 종료 후 세션 종료"):
+        // 엔진은 1순위부터가 아니라 '걸리는 시간 대비 원인을 가릴 가능성' 순으로 점검을 낸다(백신 잠시 멈춤 120초 · 업데이트 420초).
+        // 보안 프로그램 · 오늘 설치된 프로그램이 많은 PC 에서는 업데이트 점검이 다섯째 · 여섯째로 밀리는데, 여기서 넷만 넘기고 바퀴를 '막힘'으로 끝내서
+        // 바퀴마다 같은 자리에서 막혔다(학교 PC 와 같은 사본으로 재현 — V3 · 알약 · Defender · 오늘 바뀐 프로그램 셋이면 업데이트는 6번째).
+        // Godot 스테이션(MainWindow.xaml.cs)처럼 20개까지 넘기고, 넘긴 점검과 까닭을 추적 화면 ④ 칸에 남긴다.
         string automation = "", label = "";
         for (int guard = 0; ; guard++)
         {
@@ -179,8 +205,16 @@ public partial class MainWindow
             label = Str(nc["label"]);
             automation = Str(nc["action"]?["automation"]);
             if (DemoFaults.IsDemoUpdate(automation) && DemoApps.ForExe(automation.Split(':')[1]) == app) break;
-            if (guard >= 4) return (false, $"엔진의 다음 점검이 '{label}' 이에요 — 이 시연이 할 수 있는 업데이트 점검이 앞쪽에 없어요.");
-            ShowAutoBanner("④ 점검: " + label + " → 건너뜀", "이 시연에서는 백신 · 드라이버 · 다른 프로그램 설정을 실제로 바꾸지 않아요. '할 수 없어요'로 알리고 엔진의 다음 점검으로 가요.");
+            if (guard >= StationMaxSkippedChecks) return (false, $"엔진의 점검을 {guard}개 넘겨도 업데이트 점검이 오지 않았어요(지금 '{label}').");
+            string subject = automation.Split(':') is { Length: > 1 } ap ? ap[1] : "";
+            int costMin = (int)Math.Round(Num(nc["cost_seconds"]) / 60);
+            string why = ActionExecutor.WhyNotSupported(automation) is { } w && !automation.StartsWith("stop_process:", StringComparison.Ordinal)
+                ? w : "이 시연은 PC 의 보안 프로그램 · 드라이버 · 다른 프로그램을 건드리지 않아요";
+            ShowAutoBanner("④ 점검: " + label + (subject.Length > 0 ? " (" + subject + ")" : "") + " → 건너뜀",
+                           $"엔진은 1순위부터가 아니라 '걸리는 시간 대비 원인을 가릴 가능성'이 큰 점검부터 내요(이 점검 약 {Math.Max(1, costMin)}분). " +
+                           why + " — '할 수 없어요'로 알리고 다음 점검으로 가요.");
+            T(4, "엔진", $"점검 {guard + 1}: {label}" + (subject.Length > 0 ? $" ({subject})" : "") + $" → 건너뜀 — {why}", "dim");
+            LoopNote($"round {_loopRound} stage 4 skip #{guard + 1} {Str(nc["check_id"])} automation={automation}");
             if (!await AutoWait(AutoStepMs)) return (false, null);
             await AutoPress(btnSkipped);
             if (!_autoPlay) return (false, null);
