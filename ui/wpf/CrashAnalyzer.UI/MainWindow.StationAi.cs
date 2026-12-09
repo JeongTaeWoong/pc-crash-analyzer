@@ -1,6 +1,7 @@
 // 반복 시연의 AI 단계 (2026-12-09 정태웅: "A 발표전 마무리" — 성능 강화 · AI 의 웹 · API 를 쓰는 작업을 테스트컴에서 보이게).
 // 엔진이 진단한 뒤(③) 두 가지를 실제로 부르고, 무엇을 보냈고 · 무엇을 찾았고 · 무엇을 답했는지를 추적 화면에 그대로 적는다:
-//   ⓐ AI 진단 — 제품의 AI 설명과 같은 호출(ClaudeDiagnosis.RunAsync, 입력 A4 = 수집기 요약 + 엔진의 진단). 엔진의 1순위와 같은지 적는다.
+//   ⓐ AI 진단 — 제품 [AI 설명]의 A4 경로와 같은 호출(ClaudeDiagnosis.RunAsync, 입력 A4 = 수집기 요약 + 엔진의 진단, 지시문 p7). 엔진의 1순위와 같은지 적는다.
+//      제품 창의 기본은 원본을 골라 읽는 P3 r2(RunAgentAsync)다 — 스테이션은 바퀴 시간 때문에 A4 만 쓴다(2026-12-09 점검 4.3 에서 바로잡음).
 //   ⓑ 고친 판 찾기 — 제품의 [알려진 해결책 찾기]와 같은 호출(KnownFixLookup, 판 w3 = 웹 검색 + 찾은 페이지 직접 읽기). Godot(꺼짐)에서만.
 // 키는 등록한 것(KeyStore — AI 설정), 없으면 개발용 환경 변수 ANTHROPIC_API_KEY. 둘 다 없거나 인터넷이 없으면 "건너뜀"으로 적고 바퀴는 그대로 간다.
 // AI 의 답은 조치를 바꾸지 않는다 — 조치는 엔진의 계획대로, 사용자가 시작할 때 고른 수준 안에서 실행기가 한다(AI 는 설명과 근거를 더할 뿐).
@@ -131,7 +132,16 @@ public partial class MainWindow
             else if (k.Found)
             {
                 T(AiCard, "웹", $"알려진 버그 — 고친 판 {k.FixedIn} (확신 {k.Confidence})" + (k.Sources.Count > 0 ? $" · 출처 {ShortUrl(k.Sources[0])}" : ""), "good");
-                T(AiCard, "판단", $"엔진이 낸 점검 '업데이트 후 재현'과 맞아요 → 고친 것이 들어 있는 {fixedLabel} 로 올려 다시 해 봅니다", "head");
+                // 2026-12-09 점검(review 4.3): 전에는 AI 가 찾은 판과 상관없이 "고친 것이 들어 있는 {시연 판}" 이라고 적었다 — 찾은 판과 시연 묶음의 판을 맞춰 보고 다르면 다르다고 적는다
+                string fixedVer = fixedLabel?.Split(' ').LastOrDefault() ?? "";
+                // "4.5" · "v4.5" · "Godot 4.5-stable" 은 같은 판으로, "4.5.1" · "4.5-dev3" · "4.5-rc1" · "4.6" 은 다른 판으로 본다
+                bool sameVer = fixedVer.Length > 0 && (k.FixedIn ?? "").Split(' ', ',', '(', ')', '/')
+                    .Select(t => t.Trim().TrimStart('v', 'V'))
+                    .Any(t => t == fixedVer || t == fixedVer + "-stable");
+                if (sameVer)
+                    T(AiCard, "판단", $"AI 가 찾은 고친 판이 시연 묶음에 미리 받아 둔 {fixedLabel} 와 같아요 → 그 판으로 올려 다시 해 봅니다", "head");
+                else
+                    T(AiCard, "판단", $"AI 가 찾은 판({k.FixedIn})과 시연 묶음에 미리 받아 둔 판({fixedLabel})이 달라요 — 엔진의 점검(새 판으로 올려 재현)대로 {fixedLabel} 로 올리고 결과로 확인해요", "head");
                 _sumWeb = $"고친 판 {k.FixedIn}" + (k.Sources.Count > 0 ? $" ({ShortUrl(k.Sources[0])})" : "");
                 AddAutoLog($"웹: 고친 판 {k.FixedIn} ({k.Searches}번 검색 · {k.Fetched?.Count ?? 0}쪽 읽음)");
             }

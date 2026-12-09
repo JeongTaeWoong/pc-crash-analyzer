@@ -19,6 +19,8 @@ Conditions, same system prompt, same input (the product's A4 input: collector su
     W3b W3 + one sentence on fixes that first shipped in a development build (12/9, after W3: the strong models read the
         right Godot pages and still left fixed_in empty because 4.5-dev4 is a dev build). Tuned on these 7 cases - not a test.
     W3n W3 without the user's line (file information only) - what the product sends when the user writes nothing.
+    W3h W3b with the user's line written by a team member who does not know the bug (--notes-file; 2026-12-09, review 7절
+        13번 - W2 · W3 · W3b are an upper bound because Claude knew the answer when it wrote the lines).
 Graded by code against the scenario's known_issue in lab/vm/scenarios.json (fixed_in, source). One case per known bug.
 
     eval\\.venv\\Scripts\\python.exe eval\\web_fix.py --cases F:\\pca-vm\\cases --model claude-haiku-5-5 --phase supp [--dry-run]
@@ -35,6 +37,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from provenance import provenance  # noqa: E402
 
 WEB_FIX_VERSION = "w2-2026-12-06"
 WEB_FIX_VERSION_W3 = "w3-2026-12-09b"        # the product sends W3b (12/9: 16/21 vs W3 14/21 with Haiku on the development cases)
@@ -84,10 +87,27 @@ def file_info_section(case_id: str) -> str:
     return f"{FILE_INFO_HEAD}\n{exe}: 제품 {product}, 판 {version}"
 
 
-def w2_section(case_id: str) -> str:
-    exe, product, version, note = W2_CONTEXT[case_id]
+def w2_section(case_id: str, note: str | None = None) -> str:
+    exe, product, version, claude_note = W2_CONTEXT[case_id]
     # the ended program's file information and the user's line, in the product's words
-    return f"{FILE_INFO_HEAD}\n{exe}: 제품 {product}, 판 {version}{NOTE_HEAD}{note}"
+    return f"{FILE_INFO_HEAD}\n{exe}: 제품 {product}, 판 {version}{NOTE_HEAD}{claude_note if note is None else note}"
+
+
+def read_human_notes(path: Path) -> tuple[str, dict[str, str]]:
+    """W3h (2026-12-09, owner: "4가지 모두 진행" - review 7절 13번): the user's line written by a team member who does NOT know
+    the bug, from eval/human/webfix-lines/form.txt (what the person did on screen, no cause). Blocks "[n] ..." follow
+    DEFAULT_CASES in order; the line after "한 줄:" is the note. "작성자:" names the writer (a label, e.g. "팀원 A")."""
+    author, notes, cur = "", {}, None
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
+        s = raw.strip()
+        m = re.match(r"^\[(\d+)\]", s)
+        if m:
+            cur = int(m.group(1))
+        elif s.startswith("작성자:"):
+            author = s.split(":", 1)[1].strip()
+        elif s.startswith("한 줄:") and cur is not None and s.split(":", 1)[1].strip():
+            notes[DEFAULT_CASES[cur - 1]] = s.split(":", 1)[1].strip()
+    return author, notes
 
 
 SYSTEM = """당신은 Windows PC 진단 도구의 '알려진 해결책 찾기' 단계입니다. 진단은 앞 단계(엔진과 AI)가 이미 했습니다. 사용자는 로그를 읽기 어려운 일반 사용자입니다.
@@ -193,7 +213,12 @@ def main() -> int:
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-usd", type=float, default=1.0, help="2026-12-06: stop this run when it has spent this much - the first Sonnet run cost 6 times the estimate and passed the phase's stop line")
+    ap.add_argument("--notes-file", default=None, help="W3h: a filled eval/human/webfix-lines form - the user's line written by someone who does not know the bug")
     args = ap.parse_args()
+    author, human = ("", {})
+    if args.notes_file:
+        author, human = read_human_notes(Path(args.notes_file))
+        print(f"W3h lines by '{author or '?'}': {len(human)} of {len(DEFAULT_CASES)}")
     if "cases-test" in str(args.cases).replace("\\", "/"):
         print("refused: development cases only")
         return 2
@@ -215,6 +240,8 @@ def main() -> int:
         print("not found:", missing)
         return 1
     conds = [x.strip() for x in args.conditions.split(",") if x.strip()]
+    if "W3h" in conds and not human:
+        ap.error("W3h needs --notes-file with at least one filled line")
     plan = []
     for i in ids:
         c = by_id[i]
@@ -231,8 +258,11 @@ def main() -> int:
     run_id = time.strftime("%Y%m%d-%H%M%S") + f"-webfix-{args.model.replace('claude-', '')}"
     out = Path(__file__).parent / "runs" / run_id
     (out / "transcripts").mkdir(parents=True)
-    (out / "config.json").write_text(json.dumps({"run_id": run_id, "version": WEB_FIX_VERSION, "model": args.model, "phase": args.phase, "conditions": conds,
-                                                  "max_uses": MAX_USES, "fetch_max_uses": FETCH_MAX_USES, "reps": args.reps, "tool": WEB_SEARCH["type"], "input": "A4 b4", "cases": ids, "post_hoc": True, "test_set": False},
+    # 2026-12-09: the version follows the conditions - the W3 · W3b runs of 12/9 were written as w2 (review 4.2)
+    version = WEB_FIX_VERSION_W3 if any(str(c).startswith("W3") for c in conds) else WEB_FIX_VERSION
+    (out / "config.json").write_text(json.dumps({"run_id": run_id, "version": version, **provenance(), "model": args.model, "phase": args.phase, "conditions": conds,
+                                                  "max_uses": MAX_USES, "fetch_max_uses": FETCH_MAX_USES, "reps": args.reps, "tool": WEB_SEARCH["type"], "input": "A4 b4", "cases": ids, "post_hoc": True, "test_set": False,
+                                                  **({"notes_file": str(args.notes_file), "notes_author": author, "human_notes": human} if human else {})},
                                                  indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"run {run_id} (stops at {args.max_usd:.2f} USD)")
     run_usd = 0.0
@@ -245,9 +275,12 @@ def main() -> int:
             if run_usd >= args.max_usd:
                 print(f"this run's cap reached ({run_usd:.2f} of {args.max_usd:.2f} USD) - stop")
                 return 4
-            tools = [SUBMIT] + ([WEB_SEARCH] if cond in ("W1", "W2", "W3", "W3n", "W3b") else []) + ([WEB_FETCH] if cond in ("W3", "W3n", "W3b") else [])
-            system = SYSTEM + (NOTE_W3B if cond == "W3b" else NOTE_W3 if cond in ("W3", "W3n") else NOTE_W1 if cond in ("W1", "W2") else NOTE_W0)
-            content = text + (w2_section(c.id) if cond in ("W2", "W3", "W3b") else file_info_section(c.id) if cond == "W3n" else "") + ASK
+            if cond == "W3h" and c.id not in human:
+                continue                       # that team member left this case blank
+            tools = [SUBMIT] + ([WEB_SEARCH] if cond in ("W1", "W2", "W3", "W3n", "W3b", "W3h") else []) + ([WEB_FETCH] if cond in ("W3", "W3n", "W3b", "W3h") else [])
+            system = SYSTEM + (NOTE_W3B if cond in ("W3b", "W3h") else NOTE_W3 if cond in ("W3", "W3n") else NOTE_W1 if cond in ("W1", "W2") else NOTE_W0)
+            content = text + (w2_section(c.id) if cond in ("W2", "W3", "W3b") else w2_section(c.id, human[c.id]) if cond == "W3h"
+                              else file_info_section(c.id) if cond == "W3n" else "") + ASK
             messages: list = [{"role": "user", "content": content}]
             usd, searches, fetches, turns, status, answer, nudged = 0.0, 0, 0, 0, "ok", None, False
             steps, queries = [], []

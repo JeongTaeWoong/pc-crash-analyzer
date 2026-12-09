@@ -67,9 +67,12 @@ public sealed class ActionExecutor
             case "firewall_allow":
                 return null;
             case "av_exclude":
-            case "av_realtime":
                 return IsDefender(Part(automation, 1)) ? null
                     : "Microsoft Defender 가 아닌 백신은 제품마다 설정 방법이 달라 자동 실행하지 않아요";
+            case "av_realtime":
+                // 2026-12-09 점검(review 4.4): 보안 기능 끄기는 하지 않는다 — 실행기 ce-exec 와 같은 정책(ExecutorTests "보안 끄기는 하지 않는다", 12/5).
+                // 전에는 이 실행기만 Set-MpPreference -DisableRealtimeMonitoring 으로 Defender 실시간 보호를 끌 수 있었다.
+                return "보안 기능(실시간 감시)을 끄는 조치는 자동으로 하지 않아요. 필요하면 백신 설정에서 직접 잠깐 멈춰 주세요";
             case "update":   // 2026-11-18 추가: 시연용 Godot 만 (실제 프로그램 업데이트는 제품마다 달라 하지 않는다)
                 return DemoFaults.IsDemoUpdate(automation) ? null
                     : "프로그램 업데이트는 제품마다 방법이 달라 자동 실행하지 않아요. 제조사 안내대로 직접 업데이트해 주세요";
@@ -209,6 +212,9 @@ public sealed class ActionExecutor
             if (subject.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || subject.EndsWith(".sys", StringComparison.OrdinalIgnoreCase))
                 throw new ExecException("DLL·드라이버(" + subject + ")는 프로세스로 끌 수 없어요");
             string name = BaseName(subject);
+            // 2026-12-09 점검(review 4.4): ce-exec 의 보호 목록(Executor.Protected)과 같은 이름은 끄지 않는다 — 끄면 Windows 가 멈추거나 로그아웃된다
+            if (RiskLevel.ProtectedProcesses.Contains(name))
+                throw new ExecException(name + " 은(는) Windows 가 쓰는 프로세스라 끄지 않아요");
             List<ProcInfo> procs = ops.FindProcesses(name);
             if (procs.Count == 0)
             {

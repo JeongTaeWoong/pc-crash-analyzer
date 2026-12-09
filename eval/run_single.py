@@ -27,6 +27,7 @@ from count_tokens import api_key  # noqa: E402
 from grade import grade  # noqa: E402
 from pricing import PRICES, cost_usd, usage_cost  # noqa: E402
 from prompts import ANSWER_SCHEMA, PROMPT_VERSION, SYSTEM, SYSTEM_P6, user_message  # noqa: E402
+from provenance import provenance  # noqa: E402
 
 # 4,000 since 2026-11-15 (was 16,000): answers under prompt p3 run 1,100-3,250 tokens (422 answers, none above 3,250),
 # while 4 of 70 Sonnet answers looped inside a JSON string and ran to the old limit at about 0.17 USD each. With the lower
@@ -96,7 +97,8 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "transcripts").mkdir()
     config = {"run_id": run_id, "condition": args.condition, "model": args.model, "effort": args.effort, "reps": args.reps, "phase": args.phase, "case_set": args.case_set,
-              "prompt_version": prompt_version, "bundle_version": BUNDLE_VERSIONS[args.bundle], "max_tokens": MAX_TOKENS, "cases": [c.id for c in cases], "estimate_usd": round(est, 4)}
+              "prompt_version": prompt_version, "bundle_version": BUNDLE_VERSIONS[args.bundle], "max_tokens": MAX_TOKENS, "cases": [c.id for c in cases], "estimate_usd": round(est, 4),
+              **provenance()}
     (out_dir / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
 
     output_config: dict = {"format": {"type": "json_schema", "schema": ANSWER_SCHEMA}}

@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import raw_compact  # noqa: E402
 from cases import A2C_GUIDE  # noqa: E402
+from provenance import provenance  # noqa: E402
 
 # r1  first version (2026-12-04 evening; runs 20261204-230130-P3 and -230132-P3r). After those runs one cosmetic change:
 #     a time span open at one end was written "@-60.0~@None초" in a result's head line; now "@-60~초". Nothing else.
@@ -560,7 +561,8 @@ def main() -> int:
     (out_dir / "transcripts").mkdir(parents=True)
     config = {"run_id": run_id, "condition": args.condition, "agent_version": agent_version, "model": args.model, "effort": None, "phase": args.phase,
               "prompt_version": PROMPT_VERSION, "bundle_version": BUNDLE_VERSIONS.get(args.bundle), "case_set": args.case_set, "max_tokens": MAX_TOKENS,
-              "max_calls": MAX_CALLS, "piece_chars": PIECE_CHARS, "total_chars": TOTAL_CHARS, "lab_mask": None if args.no_lab_mask else __import__("lab_mask").MASK_VERSION, "test_set": bool(args.test), "reps": args.reps, "cases": [c.id for c, _, _ in plan]}
+              "max_calls": MAX_CALLS, "piece_chars": PIECE_CHARS, "total_chars": TOTAL_CHARS, "lab_mask": None if args.no_lab_mask else __import__("lab_mask").MASK_VERSION, "test_set": bool(args.test), "reps": args.reps, "cases": [c.id for c, _, _ in plan],
+              **provenance()}
     (out_dir / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"run {run_id}: {len(plan)} cases x {args.reps} rep(s) (phase '{args.phase}')")
 

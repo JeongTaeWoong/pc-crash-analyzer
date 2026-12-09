@@ -503,4 +503,22 @@ public class ChangeTests
         Assert.True(again.Restored);
         Assert.Equal(calls, c.Calls.Count);                          // 이미 그 상태면 아무것도 하지 않는다
     }
+
+    [Fact]
+    public void Restore_only_puts_back_a_driver_or_installer_copy_kept_in_its_own_folder()
+    {
+        // 2026-12-09 점검(docs/review-2026-12-09.md 4.4): ce-exec restore 는 수준 · 승인을 다시 묻지 않으므로, 손으로 만든 원복 파일로
+        // 승인 없이 아무 드라이버나 설치하지 못하게 — 되붙이는 꾸러미는 실행기가 그 기록 폴더 안에 떠 둔 사본이어야 한다
+        string dir = Path.Combine(Path.GetTempPath(), "ce-exec-restore-test");
+        Assert.Null(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "driver", ExportedInf = Path.Combine(dir, "driver-backup", "oem2.inf") }, dir));
+        Assert.NotNull(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "driver", ExportedInf = @"C:\Users\x\Downloads\evil.inf" }, dir));
+        Assert.NotNull(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "driver", ExportedInf = Path.Combine(dir, "..", "evil.inf") }, dir));
+        Assert.NotNull(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "driver" }, dir));
+        Assert.NotNull(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "driver", ExportedInf = dir + "-other\\x.inf" }, dir));
+        Assert.Null(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "program", MsiBackup = Path.Combine(dir, "program-backup", "a.msi") }, dir));
+        Assert.Null(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "program" }, dir));   // 사본이 없는 제거: 되붙일 것이 없다(안내만)
+        Assert.NotNull(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "program", MsiBackup = @"D:\elsewhere\a.msi" }, dir));
+        Assert.Null(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "service_start_type" }, dir));
+        Assert.NotNull(ChangeRestore.RestoreProblem(new ChangeRestore { Kind = "registry_wipe" }, dir));
+    }
 }

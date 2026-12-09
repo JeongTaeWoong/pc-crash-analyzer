@@ -44,6 +44,7 @@ from cases import ENGINE, load_cases  # noqa: E402
 from grade import grade, same  # noqa: E402
 from pricing import PRICES, usage_cost  # noqa: E402
 from prompts import ANSWER_SCHEMA, PROMPT_VERSION, SYSTEM, user_message  # noqa: E402
+from provenance import provenance  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 RUNS = Path(__file__).parent / "runs"
@@ -154,7 +155,11 @@ def main() -> int:
     ap.add_argument("--models", default="claude-haiku-5-5,claude-sonnet-5-5")
     ap.add_argument("--collect-only", action="store_true", help="no paid call: the engine, Claude Code's stored runs and stored answers of an earlier run of this tool")
     ap.add_argument("--max-usd", type=float, default=3.0)
+    # 2026-12-09 (owner: "4가지 모두 진행"): only the ways named here are ASKED; stored answers of every way are still read
+    # and printed. Used to finish A0t for Opus · Fable (review 7절 15번, about 0.6 USD) without also paying to fill A0 · A4.
+    ap.add_argument("--ways", default="A0,A0t,A4", help="ways to ask, comma separated (A0, A0t, A4)")
     args = ap.parse_args()
+    ask_ways = {w.strip() for w in args.ways.split(",") if w.strip()}
     models = [m.strip() for m in args.models.split(",") if m.strip()]
     for m in models:
         if m not in PRICES:
@@ -179,7 +184,8 @@ def main() -> int:
         client = anthropic.Anthropic(api_key=api_key(), max_retries=3)
         out_dir.mkdir(parents=True)
         (out_dir / "config.json").write_text(json.dumps({"plan": args.plan, "models": models, "prompt_version": PROMPT_VERSION, "bundle": "b4", "phase": args.phase,
-                                                          "cases": [j["case_id"] for j in made], "post_hoc": True, "test_set": False}, indent=2, ensure_ascii=False), encoding="utf-8")
+                                                          "cases": [j["case_id"] for j in made], "ways_asked": sorted(ask_ways), "post_hoc": True, "test_set": False, **provenance()},
+                                                         indent=2, ensure_ascii=False), encoding="utf-8")
     cc = collect_cc({j["case_id"] for j in made})
     spent = 0.0
     table = []
@@ -204,7 +210,7 @@ def main() -> int:
                 if key in stored:
                     cells[f"{way}:{m}"] = stored[key]
                     continue
-                if args.collect_only or client is None or c is None and way == "A4":
+                if args.collect_only or client is None or c is None and way == "A4" or way not in ask_ways:
                     continue
                 if spent >= args.max_usd or ledger.near_limit(args.phase):
                     print("cap reached - stop asking")

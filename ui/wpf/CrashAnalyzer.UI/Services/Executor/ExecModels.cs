@@ -138,6 +138,38 @@ public static class RiskLevel
         _ => 0,
     };
 
+    /// <summary>
+    /// 2026-12-09 점검(review 4.4): 수준을 엔진의 실행 방식만으로 정하면 rules.json 의 auto_default 가 true 인 백신 예외 · 방화벽 허용 ·
+    /// 서비스 시작 유형이 Lv1(클릭 없이 자동 실행)이 됐다. CLAUDE.md 는 "백신 예외 등록, 서비스 일시 중지"를 Lv2(원클릭 동의)로 정했다.
+    /// 그래서 동작마다 최소 수준을 두고 둘 중 높은 쪽을 쓴다. 표는 실행기 ce-exec 의 Executor.VerbLevel 과 같다(바꿀 때 둘 다).
+    /// 하나만 다르다: ce-exec 의 update(Lv3)는 여기 없다 — 이 실행기의 update 는 시연 묶음 Godot 의 '설치된 버전' 표시만 바꾸고
+    /// (ActionExecutor: DemoFaults.IsDemoUpdate 가 아니면 거부) 실제 프로그램은 건드리지 않아 엔진의 실행 방식(Lv1)을 그대로 쓴다.
+    /// guide(0) 는 그대로 0 — 사용자가 '직접 할게요'를 고른 것이다.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, int> VerbLevel = new Dictionary<string, int>(StringComparer.Ordinal)
+    {
+        ["stop_process"] = 1, ["toggle_overlay"] = 1,
+        ["av_realtime"] = 2, ["av_exclude"] = 2, ["firewall_allow"] = 2, ["stop_service"] = 2, ["service_start_type"] = 2,
+        ["nic_power_saving"] = 2, ["gpu_power_limit"] = 2, ["fan_curve"] = 2, ["wu_pause"] = 2, ["wu_hide_driver"] = 2,
+        ["clean_boot"] = 3, ["launcher_repair"] = 3, ["driver_rollback"] = 3, ["driver_update"] = 3, ["uninstall"] = 3, ["reinstall"] = 3,
+    };
+
+    /// <summary>엔진의 실행 방식에서 나온 수준과 동작의 최소 수준 중 높은 쪽.</summary>
+    public static int FromAction(string execution, bool reversible, string automation)
+    {
+        int lv = FromAction(execution, reversible);
+        if (lv == 0) return 0;
+        string op = (automation ?? "").Split(':')[0];
+        return VerbLevel.TryGetValue(op, out int floor) && floor > lv ? floor : lv;
+    }
+
+    /// <summary>끝내면 Windows 가 멈추거나 로그아웃되는 프로세스 — ce-exec 의 Executor.Protected 와 같은 목록.</summary>
+    public static readonly IReadOnlySet<string> ProtectedProcesses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "system", "idle", "registry", "smss", "csrss", "wininit", "winlogon", "lsass", "services", "svchost", "dwm", "fontdrvhost",
+        "explorer", "sihost", "ctfmon", "taskhostw", "runtimebroker", "audiodg", "spoolsv", "memory compression", "secure system",
+    };
+
     public static string Name(int level) => level switch
     {
         1 => "Lv1 · 자동 실행",

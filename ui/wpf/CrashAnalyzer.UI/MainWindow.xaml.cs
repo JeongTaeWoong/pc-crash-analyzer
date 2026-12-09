@@ -635,11 +635,11 @@ public partial class MainWindow : Window
                 T(4, "엔진", $"점검 '{label}' 의 조치: {automation}", "raw");
                 T(4, "실행기", $"원복 지점 먼저 기록: 바꾸기 전 버전 = {DemoFaults.InstalledVersion(root)}", "raw");
                 await RunCurrentActionAsync();
-                T(4, "실행기", $"실행: 설치된 버전 {DemoFaults.BuggyVersion} → {DemoFaults.InstalledVersion(root)}", "raw");
+                T(4, "실행기", $"실행: 설치된 버전 {DemoFaults.BuggyVersion} → {DemoFaults.InstalledVersion(root)} (시연용 표시)", "raw");
                 T(4, "알림", "시연용 조치예요 — 이 PC 에 깔린 프로그램은 건드리지 않고, 묶음 안 Godot 의 '설치된 버전' 표시만 바꿉니다", "dim");
                 _godotUpdateEntry = execTarget is { } et && execSession is not null ? _executor.Latest(execSession, et.Context) : null;
                 LoopShot($"r{_loopRound}-4-조치");
-                AddAutoLog("조치 실행: Godot " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " 업데이트");
+                AddAutoLog("조치 실행: Godot " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " 업데이트(시연용 표시)");
                 RoundSet(action: "업데이트 " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " (시연용 표시)");
                 if (!await AutoWait(AutoStepMs)) break;
 
@@ -2176,7 +2176,7 @@ public partial class MainWindow : Window
         for (int i = 0; i < actions.Count; i++)
         {
             bool reversible = IsReversible(actions[i]);
-            int lv = RiskLevel.FromAction(Str(actions[i]["execution"]), reversible);
+            int lv = RiskLevel.FromAction(Str(actions[i]["execution"]), reversible, Str(actions[i]["automation"]));   // 2026-12-09: 동작별 최소 수준(백신 예외 = Lv2)
             if (lv > level) level = lv;
         }
         return level;

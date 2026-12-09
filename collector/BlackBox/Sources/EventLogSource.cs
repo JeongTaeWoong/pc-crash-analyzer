@@ -55,7 +55,12 @@ public sealed class EventLogSource : ISignalSource
                     using (rec)
                     {
                         try { Handle(logName, rec); }
-                        catch { /* 수집 실패로 죽지 않는다 */ }
+                        catch (Exception ex)
+                        {
+                            // 수집 실패로 죽지 않는다. 2026-12-09 점검(review 4.4, 원칙 4): 전에는 조용히 버렸다 — 읽지 못한 레코드가 있었다는 사실을 버퍼에 남긴다
+                            try { OnSignal?.Invoke(SignalEvent.Create(Name, new { status = "unavailable", reason = $"{ex.GetType().Name}: {ex.Message}", log = logName, eventId = SafeId(rec) })); }
+                            catch { }
+                        }
                     }
                 };
                 watcher.Enabled = true;
@@ -73,6 +78,8 @@ public sealed class EventLogSource : ISignalSource
             : "Application 1000/1001/1002 + System 41/4101/WHEA/BugCheck + Kernel-Processor-Power 37 구독 중"
               + (_hardwareEvents ? " + WHEA 전부 · 저장장치(disk · Ntfs · stornvme · storahci · volmgr) 오류 · 경고(버퍼만)" : ""));
     }
+
+    private static int? SafeId(EventRecord rec) { try { return rec.Id; } catch { return null; } }
 
     private void Handle(string logName, EventRecord rec)
     {
@@ -300,8 +307,9 @@ public sealed class EventLogSource : ISignalSource
         };
     }
 
-    /// <summary>유의성 점수의 "재발" 요소용: 최근 window 동안 같은 프로그램의 1000(앱 크래시) 건수.</summary>
-    public static int CountRecentCrashes(string processName, TimeSpan window)
+    /// <summary>유의성 점수의 "재발" 요소용: 최근 window 동안 같은 프로그램의 1000(앱 크래시) 건수. 로그를 읽지 못하면 null
+    /// (2026-12-09 점검 4.4: 전에는 0 이라 "0건"과 "읽지 못함"이 같았다).</summary>
+    public static int? CountRecentCrashes(string processName, TimeSpan window)
     {
         try
         {
@@ -319,7 +327,7 @@ public sealed class EventLogSource : ISignalSource
             }
             return n;
         }
-        catch { return 0; }
+        catch { return null; }
     }
 
     private static object? Val(IList<EventProperty> p, int i) => i < p.Count ? p[i].Value : null;

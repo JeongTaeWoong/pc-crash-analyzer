@@ -76,7 +76,9 @@ void Log(string what, object? detail)
 {
     if (logPath == null) return;
     var line = JsonSerializer.Serialize(new { at = DateTimeOffset.Now, what, detail }, new JsonSerializerOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-    File.AppendAllText(logPath, line + Environment.NewLine);
+    // 2026-12-09 점검 4.4: 로그를 못 쓰면 예외로 죽어 원복 전에 멈출 수 있었다 — 표준 오류로 돌리고 계속한다
+    try { File.AppendAllText(logPath, line + Environment.NewLine); }
+    catch (Exception e) { try { Console.Error.WriteLine($"[log-unavailable] {e.Message}: {line}"); } catch { } }
 }
 
 var ops = new WindowsOps();
@@ -89,6 +91,14 @@ if (mode == "restore")
         var cp = JsonSerializer.Deserialize<ChangeRestore>(File.ReadAllText(changePath!), jsonOut);
         var cr = new ExecResult { Outcome = "restore" };
         if (cp is null) { Console.Error.WriteLine("원복 지점을 읽지 못했습니다."); return 2; }
+        if (ChangeRestore.RestoreProblem(cp, outDir!) is { } bad)
+        {
+            cr.Outcome = "refused"; cr.Reason = bad;
+            Log("restore_refused", new { cp.Kind, cp.Target, reason = bad });
+            File.WriteAllText(Path.Combine(outDir!, "restore-result.json"), JsonSerializer.Serialize(cr, jsonOut));
+            Console.WriteLine(JsonSerializer.Serialize(cr, jsonOut));
+            return 1;
+        }
         if (!changes.IsElevated) { cr.Outcome = "needs_admin"; cr.Reason = "되돌리려면 관리자 권한이 필요합니다."; Console.WriteLine(JsonSerializer.Serialize(cr, jsonOut)); File.WriteAllText(Path.Combine(outDir!, "restore-result.json"), JsonSerializer.Serialize(cr, jsonOut)); return 1; }
         Log("restore_requested", new { cp.Kind, cp.Target });
         new ChangeRunner(changes, ops, Log, _ => true, new ExecOptions { OutDir = outDir }).Restore(cp, cr);

@@ -294,7 +294,8 @@ public partial class MainWindow
         if (!_traceOn || result is null) return;
         try
         {
-            T(4, "실행기", $"조치 {automation} · 수준 1(일시 조치) — 사람이 시작할 때 고른 수준 안", "raw");
+            // 2026-12-09 점검(review 4.3): 확인 창 없이(--demo-loop) 시작한 때는 "사람이 고른" 것이 명령줄의 수준이라 그렇게 적는다
+            T(4, "실행기", $"조치 {automation} · 수준 1(일시 조치) — " + (SuppressDialogs ? "시작 명령줄로 정한 수준(--level 1) 안" : "사람이 시작할 때 고른 수준 안"), "raw");
             if (result["restore_point"] is JsonArray rp)
                 foreach (JsonNode? x in rp)
                     T(4, "실행기", $"원복 지점 먼저 기록: {Str(x?["name"])} pid {x?["pid"]} (다시 켤 경로 · 인자)", "raw");
@@ -306,8 +307,9 @@ public partial class MainWindow
             if (v.Length > 0)
                 T(5, "실행기", "판정: " + v switch
                 {
-                    "load_relieved" => "PC 부하가 내려감(50% 아래로 · 15%p 넘게) → 해결", "load_same" => "부하가 그대로 → 원인이 아님 → 스스로 되돌림",
-                    "recovered" => "멈췄던 창이 다시 응답 → 해결", _ => v,
+                    // "해결"이 아니라 "증상이 사라짐": 원인 프로그램을 끝낸 것이지 그 프로그램을 고친 것은 아니다 (2026-12-09 점검 4.3)
+                    "load_relieved" => "PC 부하가 내려감(50% 아래로 · 15%p 넘게) → 증상이 사라짐(원인 프로그램을 끝냄 — 고친 것은 아님)", "load_same" => "부하가 그대로 → 원인이 아님 → 스스로 되돌림",
+                    "recovered" => "멈췄던 창이 다시 응답 → 증상이 사라짐(기다리던 상대를 끝냄 — 고친 것은 아님)", _ => v,
                 }, v is "load_relieved" or "recovered" ? "good" : "bad");
         }
         catch (Exception) { }

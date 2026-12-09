@@ -312,8 +312,8 @@ public partial class MainWindow
                                  "수집기는 멈춘 창의 스레드가 누구를 기다리는지(대기 사슬)를 읽어 둬요. 지금은 메모리의 링버퍼에만 있고, 표시하기 전에는 디스크에 쓰지 않아요.")) return (false, null);
 
         // ② 탐지: 멈춤도 Windows 가 스스로 기록하지 않는다(사용자가 강제로 닫아야 기록이 남는다) — 사용자의 표시가 탐지다
-        LoopStage(2, "② 탐지 — 사용자가 '멈췄어요'를 표시 (단축키 Ctrl+Shift+F12 와 같음)",
-                  "멈춘 창을 앞에 두고 단축키를 누른 것과 같아요. 블랙박스가 그 순간 앞뒤를 저장해요. 무엇을 기다리는지는 알려 주지 않아요.");
+        LoopStage(2, "② 탐지 — '멈췄어요' 표시 (시연이 사용자 대신 보냄 · 단축키 Ctrl+Shift+F12 와 같음)",
+                  "멈춘 창을 앞에 두고 단축키를 누른 것과 같아요(시연이 대신 누름). 블랙박스가 그 순간 앞뒤를 저장해요. 무엇을 기다리는지는 알려 주지 않아요.");
         if (!await AutoWait(AutoStepMs)) return (false, null);
         chkAutoDiagnose.IsChecked = true;
         string? before = _sourcePath;
