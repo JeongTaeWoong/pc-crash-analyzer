@@ -25,6 +25,9 @@ import cases as cases_mod  # noqa: E402
 from grade import same  # noqa: E402
 
 
+RULES: Path | None = None   # a rules file to diagnose with instead of the built-in one (eval/feedback_cycle.py, 2026-12-10)
+
+
 def run_engine(engine: Path, case) -> dict:
     snap = case.replay_snapshot or (case.dump_dir / "engine-snapshot.json")
     with tempfile.TemporaryDirectory() as td:
@@ -32,7 +35,8 @@ def run_engine(engine: Path, case) -> dict:
             snap = Path(td) / "view.json"
             snap.write_text(json.dumps(case.snapshot(), ensure_ascii=False), encoding="utf-8")
         out = Path(td) / "engine.json"
-        r = subprocess.run([str(engine), "diagnose", str(snap), "--json", str(out)], capture_output=True)
+        cmd = [str(engine), "diagnose", str(snap), "--json", str(out)] + (["--rules", str(RULES)] if RULES else [])
+        r = subprocess.run(cmd, capture_output=True)
         if r.returncode != 0 or not out.exists():
             raise RuntimeError(f"engine failed on {snap}: exit {r.returncode}")
         return json.loads(out.read_text(encoding="utf-8-sig"))
