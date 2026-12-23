@@ -635,11 +635,11 @@ public partial class MainWindow : Window
                 T(4, "엔진", $"점검 '{label}' 의 조치: {automation}", "raw");
                 T(4, "실행기", $"원복 지점 먼저 기록: 바꾸기 전 버전 = {DemoFaults.InstalledVersion(root)}", "raw");
                 await RunCurrentActionAsync();
-                T(4, "실행기", $"실행: 설치된 버전 {DemoFaults.BuggyVersion} → {DemoFaults.InstalledVersion(root)}", "raw");
+                T(4, "실행기", $"실행: 설치된 버전 {DemoFaults.BuggyVersion} → {DemoFaults.InstalledVersion(root)} (시연용 표시)", "raw");
                 T(4, "알림", "시연용 조치예요 — 이 PC 에 깔린 프로그램은 건드리지 않고, 묶음 안 Godot 의 '설치된 버전' 표시만 바꿉니다", "dim");
                 _godotUpdateEntry = execTarget is { } et && execSession is not null ? _executor.Latest(execSession, et.Context) : null;
                 LoopShot($"r{_loopRound}-4-조치");
-                AddAutoLog("조치 실행: Godot " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " 업데이트");
+                AddAutoLog("조치 실행: Godot " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " 업데이트(시연용 표시)");
                 RoundSet(action: "업데이트 " + DemoFaults.BuggyVersion + " → " + DemoFaults.InstalledVersion(root) + " (시연용 표시)");
                 if (!await AutoWait(AutoStepMs)) break;
 
@@ -1366,7 +1366,8 @@ public partial class MainWindow : Window
             if (p2 > 0.001) AddArc(c, cx, cy, 66, 6, p2, Ui.Accent2);
         }
         bool confirmed = _view?["confirmed"] is JsonObject;
-        txtRingCaption.Text = confirmed ? "확인된 원인" : "가장 의심되는 원인";   // 2026-11-17: 순위로 말하기
+        // 2026-11-17: 순위로 말하기. 2026-12-10: 엔진이 약한 진단이라고 한 기록에서는 "가장 의심되는 원인"이라고 하지 않는다
+        txtRingCaption.Text = confirmed ? "확인된 원인" : (WeakEvidence() ? "근거 약한 추정" : "가장 의심되는 원인");
         txtRingPct.Text = Ui.Pct(p1);
         txtRingPct.FontSize = 34;
         txtRingPct.Foreground = Ui.Accent;
@@ -1456,6 +1457,12 @@ public partial class MainWindow : Window
     {
         var cands = CandidatesNow();
         var lines = new List<string>();
+        // 2026-12-10 (11/2 계획서 목표 2 "근거 없이 단정"): 엔진은 1순위에 관측 근거가 없으면 weak_evidence 를 참으로 내는데
+        // 이 화면은 그 값을 보이지 않아, 문제가 없는 PC 에서도 백신 같은 상주 프로그램이 "1순위 65%"로만 보였다.
+        // 판단을 더하지 않는다 — 엔진이 이미 낸 값을 한 줄로 옮길 뿐이다. 멈춤 기록처럼 '무엇이 멈췄는지'는 있고 '왜'가 없는
+        // 경우에도 참이므로 문장은 "원인을 직접 가리키는 기록이 없다"까지만 말한다. 점검으로 확인된 뒤에는 보이지 않는다.
+        if (cands.Count > 0 && WeakEvidence() && _view?["confirmed"] is not JsonObject)
+            lines.Add("주의: 근거가 약한 진단이에요 — 원인을 직접 가리키는 기록이 없어, 아래 순위는 추정이에요.");
         if (cands.Count > 1)
         {
             var parts = new List<string>();
@@ -1475,6 +1482,9 @@ public partial class MainWindow : Window
             : null;
     }
 
+    /// <summary>엔진의 진단이 스스로 "근거가 약하다"고 표시했는가 (diagnosis.weak_evidence).</summary>
+    private bool WeakEvidence() => _diag?["weak_evidence"] is JsonValue v && v.TryGetValue<bool>(out bool weak) && weak;
+
     // ─── 원인 후보 순위 ───
 
     private void FillRank()
@@ -1483,11 +1493,12 @@ public partial class MainWindow : Window
         txtRankEmpty.Visibility = cands.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         var rows = new List<RankRow>();
         int n = Math.Min(3, cands.Count);
+        bool weak = WeakEvidence() && _view?["confirmed"] is not JsonObject;   // 점검으로 확인된 뒤에는 약한 추정이 아니다
         for (int i = 0; i < n; i++)
             rows.Add(new RankRow
             {
                 Index = i, Name = Ui.Short(NameOf(cands[i]), 20), Probability = Num(cands[i]?["probability"]),
-                IsFirst = i == 0, IsSelected = i == _selectedCand, Tip = EvidenceText(cands[i]),
+                IsFirst = i == 0, IsSelected = i == _selectedCand, Tip = EvidenceText(cands[i]), IsWeak = weak,
             });
         double rest = 0;
         for (int i = n; i < cands.Count; i++) rest += Num(cands[i]?["probability"]);
@@ -2100,7 +2111,10 @@ public partial class MainWindow : Window
         {
             var top = CandidatesNow();
             string name = top.Count > 0 ? NameOf(top[0]) : "-";
-            ChatAdd("bot", "검진 결과를 쉬운 말로 설명해 드릴게요. 지금 가장 의심되는 원인은 '" + name + "'이에요.\n" +
+            // 2026-12-10: 엔진이 약한 진단이라고 한 기록에서는 화면(고리 · 순위 줄)과 같은 말로 — "가장 의심되는 원인"이라고 하지 않는다
+            string lead = WeakEvidence() ? "이번 기록은 근거가 약해요. 1순위 후보는 '" + name + "'이지만 추정이에요."
+                                         : "지금 가장 의심되는 원인은 '" + name + "'이에요.";
+            ChatAdd("bot", "검진 결과를 쉬운 말로 설명해 드릴게요. " + lead + "\n" +
                              "점검은 '지금 할 점검'에서 진행하고, 궁금한 점이나 점검 결과를 여기에 말로 적어도 돼요.");
         }
     }
@@ -2176,7 +2190,7 @@ public partial class MainWindow : Window
         for (int i = 0; i < actions.Count; i++)
         {
             bool reversible = IsReversible(actions[i]);
-            int lv = RiskLevel.FromAction(Str(actions[i]["execution"]), reversible);
+            int lv = RiskLevel.FromAction(Str(actions[i]["execution"]), reversible, Str(actions[i]["automation"]));   // 2026-12-09: 동작별 최소 수준(백신 예외 = Lv2)
             if (lv > level) level = lv;
         }
         return level;

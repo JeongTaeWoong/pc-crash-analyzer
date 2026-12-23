@@ -14,6 +14,7 @@ public sealed class RankRow
     public bool IsFirst { get; init; }
     public bool IsSelected { get; init; }
     public string Tip { get; init; } = "";          // 근거 (마우스를 올리면 보임, 2026-11-02)
+    public bool IsWeak { get; init; }               // 엔진이 약한 진단이라고 한 기록 (2026-12-10) — 1순위를 '가장 의심'이라고 하지 않는다
 
     public Brush RowBg => IsSelected ? Ui.AccentSoft : Brushes.Transparent;
     public FontWeight Weight => IsFirst ? FontWeights.SemiBold : FontWeights.Normal;
@@ -21,7 +22,8 @@ public sealed class RankRow
     public Brush PctFg => IsFirst ? Ui.Accent : Ui.StrongFg;
     public Brush BarFill => IsFirst ? Ui.Accent : (Index < 0 ? Ui.Hex("#B9CBC1") : Ui.Accent2);
     // 2026-11-17 추가: 숫자 옆에 순위로 말한 의심 정도 ('가장 의심' / '의심' / '낮음'). '기타' 줄은 숫자만
-    public string PctText => Index < 0 ? Ui.Pct(Probability) : Ui.Pct(Probability) + " · " + Ui.SuspicionShort(IsFirst, Probability);
+    public string PctText => Index < 0 ? Ui.Pct(Probability)
+        : Ui.Pct(Probability) + " · " + (IsFirst && IsWeak ? "약한 추정" : Ui.SuspicionShort(IsFirst, Probability));
 }
 
 /// <summary>점검 진행 한 줄. Kind = done / now / later</summary>

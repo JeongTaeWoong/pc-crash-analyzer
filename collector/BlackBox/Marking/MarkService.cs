@@ -397,7 +397,8 @@ public sealed class MarkService
 
         int recurrence = 0;
         if (t.Kind == "crash-1000" && t.ProcessName != null)
-            recurrence = Math.Max(0, EventLogSource.CountRecentCrashes(t.ProcessName, TimeSpan.FromDays(7)) - 1);
+            // 읽지 못하면(null) 재발 없음으로 센다 — 점수는 정렬 · 숨김 힌트라 모르는 것을 올려 세지 않는다
+            recurrence = EventLogSource.CountRecentCrashes(t.ProcessName, TimeSpan.FromDays(7)) is { } n ? Math.Max(0, n - 1) : 0;
 
         // 12/4 07시: 브라우저 프로세스의 종료 코드는 WER 기록의 예외 코드와 같은 자리에 실려 오지만 점수에는 쓰지 않는다.
         // Firefox 의 탭과 Chrome · Edge 의 창은 크래시 때 스스로 0x80000003 으로 끝낸다 — WER 기록에서는 그 코드를 "디버그 중단점"으로 보고 10점을 깎는다.

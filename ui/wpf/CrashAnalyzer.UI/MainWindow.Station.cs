@@ -232,7 +232,7 @@ public partial class MainWindow
             var (ok, message) = await round();
             if (ok)
             {
-                RoundEnd(true, "해결");
+                RoundEnd(true, "증상 사라짐");   // 2026-12-09 점검 4.3: 이 바퀴들의 조치는 원인 프로그램을 끝내는 것 — "해결"(고침)이라 적지 않는다
                 _stationFailStreak = 0;
             }
             else

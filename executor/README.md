@@ -159,6 +159,40 @@ ce-exec loop    --snapshot s.json --engine <crash_engine.exe> --collector <Black
 → ③ + Lv3 → 승인 창(체크 전 [승인하고 실행] 꺼짐) → **취소: 실행 기록 0 · 장치 그대로** → 다시 → 체크 → 승인 → 23초 뒤 2.0 → 1.0, 확인 통과, 승인 파일 · 원복 지점 남음
 → [되돌리기] → 확인 창 "예" → 2.0, 창에 "되돌렸습니다". 같은 시험으로 찾아 고친 화면 결함 셋: 수준을 바꿔도 단계 안내가 옛 수준을 말함 · 살펴보기의 첫 단계 줄이 "고른 수준이 낮아 실행하지 않음"으로 보여 헷갈림 · 결과 줄이 스크롤 아래에 있음.
 
+### 게스트에서 본 것 (12/10 — 수준 2, `try1` 체크포인트 `clean`, 관리자)
+
+12/5 까지 수준 2 는 단위 시험뿐이었다. 12/10 16:27 에 수준 2 의 동작 넷을 **게스트에서 한 번씩 실제로 실행하고 되돌렸다**(동작마다 1회 — 되풀이하지 않았다. 스크립트 전체 80초).
+실행기는 발표 판 묶음 **2026.12.09.7** 의 것 그대로다(`ce-exec.exe` sha256 `2DFA30C3…22DC7` · `ce-exec.dll` `0C5E713F…D8C33` — 게스트 안에서 다시 잰 값이 같다). 게스트의 바탕 화면 세션에서 관리자로 돌렸다(`guest.ps1 -RunFile … -Desktop`).
+대상은 게스트에만 둔 해 없는 것이다: 아무 일도 하지 않는 서비스 `PcaLabSvc`(`sc create`, 자동 시작) · 기다리기만 하는 프로그램 `PcaLabApp.exe` · 서비스가 돌면 0 을 내는 `PcaLabCheck.exe`(`lab/vm/lv2-test/`).
+순서는 넷 다 같다: 바꾸기 전 상태를 Windows 에서 읽음 → `plan` → `run --level 2 --yes` → 상태를 다시 읽음 → `restore` → 상태를 다시 읽어 처음과 글자까지 견줌.
+
+| 동작 | 대상 | 바꾸기 전 | `run` 뒤 | `restore` 뒤 | 처음과 같은가 | run / restore |
+|---|---|---|---|---|---|---|
+| `stop_service` | `PcaLabSvc` | Running · 자동(Start=2) | **Stopped** · 자동 | Running · 자동 | 같음 | 6.3초 / 0.1초 |
+| `service_start_type` | `PcaLabSvc` → 사용 안 함 | Running · 자동(Start=2) | Running · **사용 안 함(Start=4)** | Running · 자동(Start=2) | 같음 | 0.1초 / 0.1초 |
+| `firewall_allow` | `PcaLabApp.exe` | 'PCA allow PcaLabApp' 규칙 0개 | **2개**(들어오는 것 · 나가는 것, 허용) | 0개 | 같음 | 6.4초 / 0.3초 |
+| `av_exclude` | Microsoft Defender : `PcaLabApp.exe` | 프로세스 예외 0개 | **1개**(`C:\lab\lv2\PcaLabApp.exe`) | 0개 | 같음 | 9.0초 / 1.9초 |
+
+**넷 모두 실행으로 바뀌었고, `restore` 뒤 처음 상태와 같았다(4/4).** run 의 시간은 대부분 실행 뒤 지켜보는 6초(`--watch-sec 6`)다. 시작 유형은 `needs_reboot`(다시 시작해야 적용) — 게스트를 다시 시작해 효과를 보지는 않았다.
+
+그 밖에 같은 실행에서 본 것(각 1회):
+
+| 시험 | 결과 |
+|---|---|
+| **수준 2 에서 "나빠지면 스스로 원복"** — `stop_service` 에 재현 확인 `--verify-command PcaLabCheck.exe` | 서비스를 멈춘 뒤 확인 실패(종료 코드 1) → `worse` → **실행기가 스스로 서비스를 다시 시작** → 원복 뒤 같은 확인 통과(`restore_check: ok`). 12.3초. 서비스 상태는 처음과 같음. 로그: requested > restore_point > changed > worse > restored > restore_checked > executed |
+| **수준 1 "끝냈는데 나아지지 않으면 다시 켜기"** — 다른 것(PowerShell 넷)이 CPU 를 100% 쓰는 동안 `stop_process:PcaLabApp.exe`(증상 slow) | 끝내기 전 PC 전체 CPU 100% → 끝낸 뒤 100% → `load_same` → **끝낸 프로그램을 적어 둔 경로로 다시 켬**(pid 8988 → 2604, 같은 경로), `engine_result: not_solved`. 10.4초 |
+| 같은 원복 지점으로 `restore` 를 한 번 더 | 아무것도 바뀌지 않음(서비스 상태 그대로) |
+| **거부 12건** — 전부 `plan` 이 아니라 실제 `run --yes` 로 부르고 앞뒤 상태를 읽음 | **12건 모두 실행되지 않았고 상태가 그대로**: `stop_service:WinDefend` · `service_start_type:WinDefend:disabled` → `refused` Lv4(Windows · 보안에 꼭 필요한 서비스) / `stop_service:Spooler` → `refused` Lv4(Windows 에 포함된 서비스 — 이름 목록에 없어도 실행 파일 위치로 막힘) / `firewall_allow:powershell.exe` · `av_exclude:Microsoft Defender:powershell.exe` → `refused`(Windows 의 프로그램) / `av_exclude:AhnLab V3:…` → `not_implemented` / 수준 1 을 고르고 `stop_service` → `level_too_low` / `stop_process:lsass.exe` · `explorer.exe` → `refused`(pid 그대로) / 엔진이 실제로 낸 진단 셋(묶음의 엔진 + 예시 스냅샷 s3 · s2 · s1): `av_realtime:Microsoft Defender:pause:600` → `refused`(실시간 감시 켜진 그대로) · `stop_service:nxkeyfilt.sys` · `service_start_type:vgk.sys:disabled` → `target_not_found`(게스트에 그 제품이 없음) |
+
+읽을 때의 단서:
+- **수준 2 단계의 진단 파일은 손으로 만든 것이다**(단계 하나짜리 — 엔진의 조치 id `a_finsec_stop` · `a_anticheat_stop` · `a_firewall_allow` · `a_av_exclude` 와 자동화 문자열 틀 그대로, 대상만 실험실 것). 엔진은 이 단계를 자기가 아는 보안 제품(금융 보안 모듈 · 안티치트 · 보안 제품의 방화벽)에만 내는데 게스트에는 그런 제품이 없다. 스냅샷도 손으로 만들었다(12/5 의 `snapshot-driver-update.json` 과 같은 방식). 엔진이 실제로 낸 진단은 거부 · 대상 없음 세 건에만 썼다.
+- 대상은 시험용 서비스 · 프로그램이다. 실제 보안 제품의 서비스 · Defender 가 아닌 백신 · 이 PC 나 컴퓨터실 PC 에서는 실행하지 않았다. 화면([원인 추적 · 조치…] 창)을 거친 수준 2 실행(관리자 확인 창 포함)도 하지 않았다 — 명령 줄로 불렀다.
+- 방화벽 규칙의 전체 개수는 시험 동안 480 → 482 → 480 이었고 끝날 때 481 이었다. 남은 1개는 실행기의 것이 아니다 — 게스트의 방화벽 기록(`guest-firewall-events.txt`)에 실행기(netsh)의 추가 2 · 삭제 2 가 16:27:39 · 16:27:46 에, 그 뒤 16:27:49 · 16:28:12 에 Edge 업데이트 설치 프로그램이 자기 규칙을 바꾼 것이 적혀 있다.
+- 찾은 것(고치지 않았다): `firewall_allow` · `av_exclude` · `service_start_type` 은 조치 로그에 `changed` 줄을 남기지 않는다(`stop_service` 만 남긴다). 무엇을 바꿨는지는 같은 로그의 `restore_point` 줄과 `result.json` 의 `changes` 에 있다.
+
+결과 원본 `F:\pca-vm\driver-test\results-20261210-lv2\`(`guest-log.txt` · `run\summary.json` · 동작마다 `run\t*\` 의 `actions.log.jsonl` · `restore-change.json` · `result.json` · `restore-result.json` · `states.txt`, 손으로 만든 진단 `run\diag\`, `versions.txt`).
+다시 하려면: `lab\vm\lv2-test\build.ps1` → `clone.ps1 -Restore try1 -Label clean -Boot` → `guest.ps1 -Name try1 -CopyTo F:\pca-vm\driver-test\lv2-kit -Dest C:\lab\lv2-kit` → `guest.ps1 -Name try1 -RunFile lab\vm\lv2-test\guest-lv2-test.ps1 -Desktop -TimeoutSec 900` → `guest.ps1 -Name try1 -CopyFrom C:\lab\lv2-test -Dest <결과 폴더>\run` → `clone.ps1 -Restore try1 -Label clean`. 끝난 뒤 `try1` 은 `clean` 으로 되돌려 꺼 두었다.
+
 ## 화면 — [원인 추적 · 조치…] 창 (12/4 낮, 7절 16번)
 
 앱(송민석의 화면, 빌드용 작업 트리 `ui/wpf/CrashAnalyzer.UI/TraceFixWindow.xaml(.cs)` — 패치 `F:\pca-build\patches\ui-20261204.patch`)의 검진 결과 화면에 단추가 하나 생겼다.

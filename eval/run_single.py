@@ -26,7 +26,8 @@ from cases import BUNDLE_VERSIONS, load_cases  # noqa: E402
 from count_tokens import api_key  # noqa: E402
 from grade import grade  # noqa: E402
 from pricing import PRICES, cost_usd, usage_cost  # noqa: E402
-from prompts import ANSWER_SCHEMA, PROMPT_VERSION, SYSTEM, SYSTEM_P6, user_message  # noqa: E402
+from prompts import ANSWER_SCHEMA, PROMPT_VERSION, SYSTEM, SYSTEM_P6, SYSTEM_P8X, user_message  # noqa: E402
+from provenance import provenance  # noqa: E402
 
 # 4,000 since 2026-11-15 (was 16,000): answers under prompt p3 run 1,100-3,250 tokens (422 answers, none above 3,250),
 # while 4 of 70 Sonnet answers looped inside a JSON string and ran to the old limit at about 0.17 USD each. With the lower
@@ -49,10 +50,14 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--include-leaky", action="store_true", help="also run cases whose culprit name gives the answer away (plumbing and cost only)")
     ap.add_argument("--dry-run", action="store_true", help="count tokens and estimate the cost, make no paid call")
-    ap.add_argument("--prompt", default=None, choices=["p6"], help="2026-12-06: run the previous prompt p6 (prompts.SYSTEM_P6) - only to compare it with the current one on the same inputs")
+    ap.add_argument("--prompt", default=None, choices=["p6", "p8x"], help="2026-12-06: run the previous prompt p6 (prompts.SYSTEM_P6) - only to compare it with the current one on the same inputs. "
+                    "2026-12-10: p8x = the candidate with the fact rules (prompts.SYSTEM_P8X) - development cases only")
     ap.add_argument("--bundle", default="b3", choices=sorted(BUNDLE_VERSIONS), help="evidence bundle version for A3/A4 (cases.py); b3 = the product's bundle")
     args = ap.parse_args()
-    system, prompt_version = (SYSTEM_P6, "p6-2026-11-19") if args.prompt == "p6" else (SYSTEM, PROMPT_VERSION)
+    system, prompt_version = (SYSTEM_P6, "p6-2026-11-19") if args.prompt == "p6" else (SYSTEM_P8X, "p8x-2026-12-10") if args.prompt == "p8x" else (SYSTEM, PROMPT_VERSION)
+    if args.prompt == "p8x" and "cases-test" in str(args.cases).replace("\\", "/"):
+        print("p8x was written after reading test-set answers: it is run on development cases only")
+        return 2
 
     cases = load_cases(args.cases, args.replay)
     if args.case_set:
@@ -76,7 +81,7 @@ def main() -> int:
 
     client = anthropic.Anthropic(api_key=api_key(), max_retries=3)
     run_id = (time.strftime("%Y%m%d-%H%M%S") + f"-{args.condition}-{args.model.replace('claude-', '')}" + (f"-{args.effort}" if args.effort else "")
-              + (f"-{args.bundle}" if args.bundle != "b3" else "") + f"-{prompt_version[:2]}")
+              + (f"-{args.bundle}" if args.bundle != "b3" else "") + f"-{prompt_version.split('-')[0]}")
     out_dir = Path(__file__).parent / "runs" / run_id
 
     # what each request will be, and what the run is expected to cost
@@ -96,7 +101,8 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "transcripts").mkdir()
     config = {"run_id": run_id, "condition": args.condition, "model": args.model, "effort": args.effort, "reps": args.reps, "phase": args.phase, "case_set": args.case_set,
-              "prompt_version": prompt_version, "bundle_version": BUNDLE_VERSIONS[args.bundle], "max_tokens": MAX_TOKENS, "cases": [c.id for c in cases], "estimate_usd": round(est, 4)}
+              "prompt_version": prompt_version, "bundle_version": BUNDLE_VERSIONS[args.bundle], "max_tokens": MAX_TOKENS, "cases": [c.id for c in cases], "estimate_usd": round(est, 4),
+              **provenance()}
     (out_dir / "config.json").write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
 
     output_config: dict = {"format": {"type": "json_schema", "schema": ANSWER_SCHEMA}}

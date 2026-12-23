@@ -308,17 +308,18 @@ public static class EngineSnapshotBuilder
                 .Where(f => f.LastWriteTime >= markTime.LocalDateTime.AddHours(-1) && f.LastWriteTime <= markTime.LocalDateTime.AddMinutes(10))
                 .OrderByDescending(f => f.LastWriteTime).Take(3).ToList();
             var rows = new List<Dictionary<string, object>>();
+            var failed = new List<string>();   // 2026-12-09 점검(review 4.4, 원칙 4): 전에는 읽지 못한 까닭을 버리고 "미니덤프를 읽지 못함"만 남겼다
             foreach (var f in files)
             {
                 var md = KernelMinidump.Read(f.FullName);
-                if (md.Status != "ok") continue;
+                if (md.Status != "ok") { failed.Add($"{f.Name}: {md.Why ?? md.Status}"); continue; }
                 var row = new Dictionary<string, object> { ["time"] = new DateTimeOffset(f.LastWriteTime), ["kind"] = "kernel", ["process"] = "System", ["bugcheck"] = $"0x{md.BugCheck:X}" };
                 if (md.Culprit != null) row["faulting_module"] = md.Culprit;
                 if (md.Why != null) row["note"] = md.Why;
                 rows.Add(row);
             }
             if (rows.Count > 0) snapshot["minidumps"] = rows;
-            else snapshot["minidump_status"] = new { status = "unavailable", reason = files.Count == 0 ? "그 시각의 미니덤프 파일이 없음" : "미니덤프를 읽지 못함" };
+            else snapshot["minidump_status"] = new { status = "unavailable", reason = files.Count == 0 ? "그 시각의 미니덤프 파일이 없음" : "미니덤프를 읽지 못함 — " + string.Join(" · ", failed) };
         }
         catch (UnauthorizedAccessException)
         {

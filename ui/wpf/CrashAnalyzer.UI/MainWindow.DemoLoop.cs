@@ -522,14 +522,14 @@ public partial class MainWindow
                                  "수집기는 사고 전부터 켜져 있었어요. 지금 이 순간도 메모리의 링버퍼에만 있고, 표시하기 전에는 디스크에 쓰지 않아요.")) return (false, null);
 
         // ② 탐지: 느려짐은 Windows 가 기록을 남기지 않는다 — 사용자의 표시가 탐지다
-        LoopStage(2, "② 탐지 — 사용자가 '느려요'를 표시 (단축키 Ctrl+Shift+F12 와 같음)",
+        LoopStage(2, "② 탐지 — '느려요' 표시 (시연이 사용자 대신 보냄 · 단축키 Ctrl+Shift+F12 와 같음)",
                   "느려짐은 Windows 이벤트 로그에 아무것도 남지 않아요. 표시하면 블랙박스가 그 순간 앞뒤를 저장해요. 어느 프로그램인지는 알려 주지 않아요.");
         if (!await AutoWait(AutoStepMs)) return (false, null);
         chkAutoDiagnose.IsChecked = true;
         string? before = _sourcePath;
         if (!_collector!.Mark("slow")) return (false, "수집기가 꺼져 있어 표시를 보내지 못했어요.");
         AppendLog("[반복 시연] 수동 마킹: m slow (대상 프로그램은 알려 주지 않음)");
-        T(2, "사용자", "'느려요' 표시(단축키 Ctrl+Shift+F12 와 같음) — 어느 프로그램 탓인지는 알려 주지 않았어요", "head");
+        T(2, "사용자", "'느려요' 표시(시연이 대신 보냄 · 단축키 Ctrl+Shift+F12 와 같음) — 어느 프로그램 탓인지는 알려 주지 않았어요", "head");
         AddAutoLog("'느려요' 표시 → 블랙박스가 기록 저장");
         LoopNote("marked slow");
         int rec = await LoopWaitRecord(before, timeoutSec: 110, symptom: "slow");

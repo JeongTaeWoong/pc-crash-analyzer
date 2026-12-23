@@ -38,6 +38,8 @@ def main() -> int:
         if not cfg_p.exists() or not res_p.exists():
             continue
         cfg = json.loads(cfg_p.read_text(encoding="utf-8"))
+        if "condition" not in cfg or "model" not in cfg:
+            continue   # 2026-12-09: runs of three_way.py / web_fix.py have their own tables (one config, several methods) - before, this stopped with KeyError
         key = (cfg["condition"], cfg["model"].replace("claude-", ""), cfg.get("effort") or "default", cfg.get("prompt_version"))
         for line in res_p.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)

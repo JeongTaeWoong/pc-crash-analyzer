@@ -130,8 +130,13 @@ HW 앰버 #C97A2B) · 실행 방식 필(안내 회색 / 자동 블루 / 동의 �
 | Lv3 명시적 승인 | `confirm` + 되돌릴 수 없음 | 실행하지 않음 (다음 단계: 승인 + 시스템 복원 지점) |
 | Lv4 직접 작업 | `manual` | 실행하지 않음 (단계 안내만) |
 
-* 자동 실행하는 조치: `stop_process`, `stop_service`, `service_start_type`, `firewall_allow`, Microsoft Defender 의 `av_exclude`·`av_realtime`.
+* 실행하는 조치: `stop_process`, `stop_service`, `service_start_type`, `firewall_allow`, Microsoft Defender 의 `av_exclude`.
   오버레이 끄기·다른 회사 백신·제거·드라이버 롤백 등은 "지원하지 않음"으로 보여 주고 단계만 안내한다.
+* **2026-12-09 점검(`docs/review-2026-12-09.md` 4.4) 뒤 바뀐 것**:
+  ① 수준은 엔진의 실행 방식과 **동작별 최소 수준** 중 높은 쪽이다(`RiskLevel.VerbLevel` — 실행기 ce-exec 의 `Executor.VerbLevel` 과 같은 표).
+  그래서 `av_exclude` · `firewall_allow` · `stop_service` · `service_start_type` 는 엔진이 `auto` 라고 해도 Lv2(동의 후 실행)다 — 전에는 Lv1 로 클릭 없이 실행될 수 있었다.
+  ② `av_realtime`(Defender 실시간 보호 끄기)는 하지 않는다 — ce-exec 와 같은 정책("보안 끄기는 하지 않는다").
+  ③ `stop_process` 는 ce-exec 의 보호 목록(`RiskLevel.ProtectedProcesses` — csrss · lsass · explorer 등)에 든 이름을 끄지 않는다.
 * 바꾸는 방법은 Windows 기본 도구만 쓴다: `sc.exe`, `netsh`, PowerShell Defender 명령, 레지스트리 읽기. 관리자 권한이 필요하다.
 * **되돌리는 경우**: 실행 도중 실패 / 점검 결과가 '그대로'·'할 수 없어요' / 확인 중에 블랙박스가 새 오류를 기록 / 해결책 검증이 '재발' /
   [지금 되돌리기] / 실시간 보호 일시 중지 시간이 끝남 / 다음에 UI 를 켤 때 '실행 중·확인 중'으로 남은 기록이 있음(도중에 꺼짐).

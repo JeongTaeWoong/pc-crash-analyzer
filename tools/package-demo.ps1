@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\package-demo.ps1               # build, self-check, zip
 #   powershell -ExecutionPolicy Bypass -File tools\package-demo.ps1 -Rehearse     # + on this PC: collector -> crash -> automatic diagnosis
 #   powershell -ExecutionPolicy Bypass -File tools\package-demo.ps1 -DemoKit      # + demo\ : Godot 4.3 and the project of a documented bug
-#   other switches: -Version 2026.11.20  -FixedGodot <folder>  -DemoSource <folder>  -SkipEngineBuild  -NoZip
+#   other switches: -Version 2026.11.20  -FixedGodot <folder>  -DemoSource <folder>  -DemoApps <folder>  -SkipEngineBuild  -NoZip  -Parts
 #
 # Result: dist\PcCrashAnalyzer-<Version>-win-x64\ and its .zip + .zip.sha256.txt (dist\ is not committed).
 #
@@ -33,7 +33,8 @@ param(
     [string]$FixedGodot,
     [string]$DemoApps,          # 2026-12-09: folder made by tools\make-demo-apps.ps1 (Blender, Notepad++, Python - buggy and fixed official builds)
     [switch]$SkipEngineBuild,
-    [switch]$NoZip
+    [switch]$NoZip,
+    [switch]$Parts              # 2026-12-09: also split the zip into dist\PCA-<Version>\ (short paths, Blender apart) - tools\repack-parts.ps1
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -300,3 +301,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
 "$hash  $name.zip" | Set-Content -Path "$zip.sha256.txt" -Encoding ASCII
 Step ("done: {0} ({1:N1} MB, {2} files, sha256 {3})" -f $zip, ((Get-Item $zip).Length / 1MB), ($files.Count + 1), $hash.Substring(0, 16))
+# The one zip is for this PC and the lab. For USB copies use the parts: with -DemoApps the paths inside Blender passed Windows'
+# 260 characters when the zip was unpacked with Explorer (2026-12-09, 12.09.6).
+if ($Parts) { & (Join-Path $PSScriptRoot 'repack-parts.ps1') -Zip $zip }
+elseif ($DemoApps) { Step 'for USB copies run tools\repack-parts.ps1 -Zip <this zip> (short paths, Blender in its own part)' }

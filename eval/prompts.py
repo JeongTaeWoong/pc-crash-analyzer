@@ -86,6 +86,28 @@ explanation_for_user 는 사용자가 읽을 설명입니다. 전문 용어를 �
 SYSTEM = SYSTEM_P6.replace('- Lv2 이상의 조치에는 주의할 점이나 되돌리는 방법을 why 에 한 마디 적습니다.\n', '- Lv2 이상의 조치에는 why 에 되돌리는 방법을 한 마디 적습니다(예: "문제가 생기면 이전 판을 다시 설치하면 됩니다", "예외 목록에서 빼면 원래대로 돌아갑니다"). 되돌릴 수 없는 조치라면 그렇다고 적고, 주의할 점이 있으면 함께 적습니다.\n- 프로그램을 끝내라고 권할 때는 그 프로그램에서 저장하지 않은 작업이 사라질 수 있으니 먼저 저장하라고 why 에 적습니다.\n')
 assert SYSTEM != SYSTEM_P6, "p7: the p6 rule was not found"
 
+# p8x (2026-12-10) - a CANDIDATE, not the product's prompt: PROMPT_VERSION stays p7 and nothing is exported to the product.
+#     After the first claim-level fact check (eval/fact_check.py, protocol f1; 66 stored test answers of Haiku, A4, p6):
+#     supported 475 of 517 claims (91.9 %, the plan's goal is 95 %). What was not supported fell into three kinds:
+#       - a CPU share of the whole PC retold as "about one core" (96 % on a 4-core PC is nearly the whole PC) - 6 claims;
+#       - things the material does not say, written as facts: what kind of program it is (read off its name), whether it is
+#         part of Windows, who ended it, what an event code means, that the antivirus "was scanning", how the PC is "normally";
+#       - times and counts (a negative sec_before_mark read as "before", one crash called "repeated").
+#     These rules were written after reading test-set answers, so p8x is measured on development cases only
+#     (eval/sets/dev-facts-1210.txt), never on the test set.
+#     RESULT (same day, Haiku, A4, b4, the same 59 development cases, one answer each, checker Sonnet): p7 436 of 468
+#     claims supported (93.2 %), p8x 519 of 563 (92.2 %); first candidate right 47/48 with both. NO GAIN - the rules did
+#     not stop "about one core", "Windows forced it to end", read/write guesses or event-code meanings, and the answers
+#     grew longer (more claims, as many unsupported). p8x is NOT adopted; it stays here only so the run can be repeated.
+#     What the answers keep guessing is what the bundle does not tell them - the next thing to try is to give those facts
+#     (cores used, what 0xCFFFFFFF means, that io_mbps is read + write), or a second pass that checks the sentences.
+FACT_RULES_P8X = """사실을 적을 때 지켜 주세요(reason · why · explanation_for_user 모두).
+- 프로세스의 CPU % 는 PC 전체(모든 코어)에 대한 몫입니다. "코어 몇 개분"으로 바꿔 말하려면 자료에 적힌 "코어 하나 = N%"로 나눈 값을 씁니다(코어가 4개인 PC 에서 96% 는 코어 하나가 아니라 PC 전체의 거의 전부입니다). 헷갈리면 % 그대로만 적습니다.
+- 자료에 적혀 있지 않은 것을 사실처럼 적지 않습니다: 그 프로그램이 무슨 일을 하는 프로그램인지, Windows 에 원래 들어 있는 것인지 아닌지, 누가 그 프로그램을 끝냈는지, 이벤트 이름이나 코드가 무슨 뜻인지, 백신이 검사 중이었는지, 이 PC 가 평소에는 어땠는지. 꼭 말해야 하면 "이름으로 보아 ~로 짐작됩니다"처럼 짐작임을 밝힙니다.
+- 시각 · 횟수 · 수치는 자료의 값 그대로 씁니다. sec_before_mark 가 음수이면 마킹 뒤에 기록된 것입니다. "반복해서", "계속", "~하던 동안에만"은 자료에 여러 번 · 구간 내내 · 그 구간에만이라고 적혀 있을 때만 씁니다."""
+SYSTEM_P8X = SYSTEM.replace("\n\nexplanation_for_user 는 사용자가 읽을 설명입니다.", "\n\n" + FACT_RULES_P8X + "\n\nexplanation_for_user 는 사용자가 읽을 설명입니다.")
+assert SYSTEM_P8X != SYSTEM, "p8x: the place for the fact rules was not found"
+
 
 ANSWER_SCHEMA = {
     "type": "object",

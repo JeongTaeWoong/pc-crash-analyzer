@@ -41,6 +41,28 @@ public sealed class ChangeRestore
     public string? MsiProductCode { get; set; }
     public string? MsiBackup { get; set; }               // 지우기 전에 떠 둔 MSI 사본
     public long? SystemRestoreSequence { get; set; }     // Windows 시스템 복원 지점(되돌리려면 재부팅)
+
+    /// <summary>
+    /// ce-exec restore 가 이 원복 지점을 써도 되는가 — 안 되면 까닭, 되면 null (2026-12-09 점검 docs/review-2026-12-09.md 4.4).
+    /// restore 는 수준 · 승인을 다시 묻지 않는다(도중에 꺼진 PC 를 되돌리는 길이라 막으면 안 된다). 대신 되붙이는 드라이버 꾸러미 · MSI 는
+    /// 실행기가 실행 전에 그 기록 폴더 안에 떠 둔 사본이어야 한다 — 손으로 만든 원복 파일로 승인 없이 아무 드라이버나 설치하는 길을 막는다.
+    /// </summary>
+    public static string? RestoreProblem(ChangeRestore cp, string outDir)
+    {
+        string root = Path.GetFullPath(outDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        bool Inside(string? p) => p is not null && Path.GetFullPath(p).StartsWith(root, StringComparison.OrdinalIgnoreCase);
+        switch (cp.Kind)
+        {
+            case "service_stop" or "service_start_type" or "firewall_rule" or "defender_exclusion":
+                return null;
+            case "driver":
+                return Inside(cp.ExportedInf) ? null : "원복 지점의 드라이버 꾸러미가 이 기록 폴더 안의 사본이 아닙니다 — 실행기가 만든 원복 지점이 아니라 되돌리지 않습니다.";
+            case "program":
+                return cp.MsiBackup is null || Inside(cp.MsiBackup) ? null : "원복 지점의 설치 꾸러미가 이 기록 폴더 안의 사본이 아닙니다 — 실행기가 만든 원복 지점이 아니라 되돌리지 않습니다.";
+            default:
+                return "모르는 원복 지점입니다: " + cp.Kind;
+        }
+    }
 }
 
 /// <summary>
